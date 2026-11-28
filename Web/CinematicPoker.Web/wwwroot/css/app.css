@@ -2213,8 +2213,10 @@ html.resume-play .boot-screen .intro-tap-mark {
 
 .actionbar {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    /* Keep stack + Fold + Call/Raise/All-In on one baseline. The new
+       plaques are wider; wrapping used to drop the right group a row. */
+    flex-wrap: nowrap;
+    align-items: flex-end;
     justify-content: flex-start;
     gap: 12px;
     overflow: visible;
@@ -2237,8 +2239,8 @@ html.resume-play .boot-screen .intro-tap-mark {
 .actionbar-left,
 .actionbar-right {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-wrap: nowrap;
+    align-items: flex-end;
     gap: 12px;
 }
 
@@ -2315,7 +2317,9 @@ button.act.plaque {
 
 button.act.plaque img {
     display: block;
-    height: 92px;
+    /* Wider art than the prior plaques — 76px keeps the same on-bar
+       footprint so Fold stays beside Call/Raise/All-In on one row. */
+    height: 76px;
     width: auto;
     pointer-events: none;
     user-select: none;
@@ -3708,7 +3712,7 @@ button.act.plaque.ff-next:hover {
 
 @media (max-width: 980px) {
     .act { padding: 13px 18px; font-size: 14px; }
-    button.act.plaque img { height: 76px; }
+    button.act.plaque img { height: 70px; }
     button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -2px; right: -2px; }
     .coach-back img,
     .coach-next img { height: 64px; }
