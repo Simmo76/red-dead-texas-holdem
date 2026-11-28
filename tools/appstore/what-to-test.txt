@@ -1,5 +1,12 @@
 What to test in this build:
 
+New — ornate action plaques (PR #363)
+• Fold / Check / Call / Bet / Raise / All-in use the new gold-framed colour plaques (not the older art).
+• Fold sits on the same row and vertical height as Call / Raise / All-in — not on a row above.
+• Call and All-in still show the amount pill on the plaque corner.
+• After a hand, NEXT HAND uses the dark “NEXT HAND →” plaque; coach review uses “← BACK TO TABLE” and matching Next Hand plaques.
+• SKIP mid-hand still uses the existing Skip plaque.
+
 New — lower action bar (PR #361)
 • Bottom plaques (stack / Fold / Call / Raise / All-in) sit closer to the screen edge; less empty wood under the row.
 • On iPhone, the row still clears the home indicator — buttons and Call/All-in amount pills should not be cut off.
