@@ -2241,21 +2241,26 @@ html.resume-play .boot-screen .intro-tap-mark {
     display: flex;
     flex-wrap: nowrap;
     align-items: flex-end;
+    align-self: flex-end;
     gap: 12px;
+    flex-shrink: 0;
 }
 
 .actionbar > .hud-stack {
     /* The green plate already paints the chip. Name and stack sit in the
        open felt to the right of that chip. Fixed size so the plate stays
-       beside Fold instead of stretching across the action bar. */
+       beside Fold instead of stretching across the action bar. Height
+       matches button.act.plaque img so stack + Fold + Call share one
+       baseline under align-items: flex-end. */
     flex: 0 0 266px;
     width: 266px;
     min-width: 266px;
     max-width: 266px;
-    height: 74px;
+    height: 76px;
     padding: 0 16px 0 78px;
     gap: 8px;
     justify-content: flex-start;
+    align-self: flex-end;
     border: none;
     border-radius: 0;
     background: transparent url("../img/ui/stack-plaque.png") center / 100% 100% no-repeat;
