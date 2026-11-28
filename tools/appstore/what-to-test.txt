@@ -1,5 +1,10 @@
 What to test in this build:
 
+New — lower action bar (PR #361)
+• Bottom plaques (stack / Fold / Call / Raise / All-in) sit closer to the screen edge; less empty wood under the row.
+• On iPhone, the row still clears the home indicator — buttons and Call/All-in amount pills should not be cut off.
+• Landscape phone: same check — plaques fully tappable, amount pills visible.
+
 New — larger Dead Man's Hand title logo (PR #360)
 • Top-left brand mark above the POT readout should look about 1.5× larger than before (taller than the pot pill).
 • On a narrow phone or short landscape screen, the logo still fits in the top bar without crowding Rules / Tune / Hands.
@@ -16,12 +21,7 @@ New — all-in stack amount pill (PR #357)
 • The pill shows your remaining stack (chips you can commit), and should match the stack readout on the green plate beside Fold.
 • When facing a bet, Call still shows the incremental call amount; All-in shows your full stack when both are offered.
 
-New — saloon title screen (PR #356)
-• The opening screen is the porch at sunset, with the Dead Man's Hand wordmark (including Texas Hold'em) and the red Tap to Play plaque.
-• Sky and table should show through around the wordmark and the plaque. Neither should sit on a black box.
-• Tap anywhere on that screen to start. The name prompt still appears when this device has no saved name.
-• Octagon’s title screen is unchanged.
-
 Also verify
 • Saloon music and >> tune; coach HIGHLIGHT on fold losses; win certificate export.
 • Two women at every table; landscape HUD insets; dealer/SB/BB on nameplates.
+• Saloon title: porch backdrop, wordmark, Tap to Play plaque (no black box behind them).
