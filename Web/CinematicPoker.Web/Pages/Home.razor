@@ -589,12 +589,27 @@
                           style="left: @SliderThumbPosition;">$@_sliderValue</span>
                 </div>
                 <div class="slider-row">
-                    <span class="slider-amount">$@_sliderValue</span>
-                    <button class="act small" @onclick="() => SetSlider(PotNow / 2)">½ POT</button>
-                    <button class="act small" @onclick="() => SetSlider(PotNow)">POT</button>
-                    <button class="act small" @onclick="() => SetSlider(_legal.MaxBetOrRaiseTo)">MAX</button>
-                    <button class="act call" @onclick="ConfirmSlider">CONFIRM</button>
-                    <button class="act small" @onclick="CloseSlider">BACK</button>
+                    <span class="slider-amount plaque" aria-label="@($"Bet ${_sliderValue}")">$@_sliderValue</span>
+                    <button class="act plaque slider-act" @onclick="() => SetSlider(PotNow / 2)"
+                            aria-label="Half pot">
+                        <img src="img/ui/action-halfpot.png?v=1" alt="Half pot" />
+                    </button>
+                    <button class="act plaque slider-act" @onclick="() => SetSlider(PotNow)"
+                            aria-label="Pot">
+                        <img src="img/ui/action-pot.png?v=1" alt="Pot" />
+                    </button>
+                    <button class="act plaque slider-act" @onclick="() => SetSlider(_legal.MaxBetOrRaiseTo)"
+                            aria-label="Max">
+                        <img src="img/ui/action-max.png?v=1" alt="Max" />
+                    </button>
+                    <button class="act plaque slider-act confirm" @onclick="ConfirmSlider"
+                            aria-label="Confirm">
+                        <img src="img/ui/action-confirm.png?v=1" alt="Confirm" />
+                    </button>
+                    <button class="act plaque slider-act" @onclick="CloseSlider"
+                            aria-label="Back">
+                        <img src="img/ui/action-back.png?v=1" alt="Back" />
+                    </button>
                 </div>
             </div>
         }
