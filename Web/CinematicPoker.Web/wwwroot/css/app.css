@@ -3710,6 +3710,8 @@ button.act.plaque.ff-next:hover {
     .act { padding: 13px 18px; font-size: 14px; }
     button.act.plaque img { height: 76px; }
     button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -2px; right: -2px; }
+    .coach-back img,
+    .coach-next img { height: 64px; }
     .actionbar { gap: 10px; }
     .actionbar-left, .actionbar-right { gap: 10px; }
     .brand { font-size: 14px; letter-spacing: 3px; }
@@ -3838,6 +3840,8 @@ button.act.plaque.ff-next:hover {
 
     .act { padding: 12px 14px; font-size: 13px; letter-spacing: 1px; flex: 0 1 auto; }
     button.act.plaque img { height: 68px; }
+    .coach-back img,
+    .coach-next img { height: 56px; }
     .actionbar > .hud-stack { flex-basis: 230px; width: 230px; min-width: 230px; max-width: 230px; height: 64px; padding: 0 12px 0 68px; font-size: 16px; }
     .actionbar { gap: 8px; }
     .actionbar-left, .actionbar-right { gap: 8px; }
@@ -3972,6 +3976,8 @@ button.act.plaque.ff-next:hover {
 
     .act { padding: 10px 14px; font-size: 12px; flex: 0 1 auto; }
     button.act.plaque img { height: 58px; }
+    .coach-back img,
+    .coach-next img { height: 48px; }
     button.act.plaque .plaque-amt { top: auto; bottom: -4px; right: 0; font-size: 24px; padding: 1px 6px 2px; }
     .actionbar {
         gap: 8px;
@@ -4061,8 +4067,8 @@ button.act.plaque.ff-next:hover {
 }
 
 .coach-layer {
-    /* 18px inset + 44px nav pill + 12px gap under the panel. */
-    --coach-nav-clearance: calc(74px + env(safe-area-inset-bottom, 0px));
+    /* 12px inset + 72px plaque + 12px gap under the panel. */
+    --coach-nav-clearance: calc(96px + env(safe-area-inset-bottom, 0px));
     /* Two windows share the right side once the key decision is open. */
     --coach-side-width: min(540px, calc((100% - 72px) * 0.38));
     --coach-side-gap: 14px;
@@ -4083,25 +4089,45 @@ button.act.plaque.ff-next:hover {
     z-index: 2;
     min-height: 44px;
     min-width: 44px;
-    padding: 0 18px;
-    border-radius: 999px;
-    border: 1px solid rgba(216, 178, 92, 0.7);
-    background: rgba(12, 9, 6, 0.72);
-    color: #f3ead7;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 16px;
-    letter-spacing: 2px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    line-height: 0;
     cursor: pointer;
+    transition: transform 0.08s, filter 0.15s;
+}
+
+.coach-back img,
+.coach-next img {
+    display: block;
+    height: 72px;
+    width: auto;
+    pointer-events: none;
+    user-select: none;
+}
+
+.coach-back:hover,
+.coach-next:hover { filter: brightness(1.08); }
+
+.coach-back:active,
+.coach-next:active { transform: translateY(2px); }
+
+.coach-back:focus-visible,
+.coach-next:focus-visible {
+    outline: 2px solid #fff3c4;
+    outline-offset: 3px;
 }
 
 .coach-back {
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-    left: calc(18px + env(safe-area-inset-left, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: calc(12px + env(safe-area-inset-left, 0px));
 }
 
 .coach-next {
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-    right: calc(18px + env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
 }
 
 .coach-portrait {
