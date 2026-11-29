@@ -44,7 +44,7 @@
     --toolbar-radius: 10px;
     /* Room below CALL/ALL-IN for amount badges and plaque frame glow before
        .game3d's overflow:hidden clips them. */
-    --actionbar-bottom-pad: 10px;
+    --actionbar-bottom-pad: 18px;
 }
 
 * { box-sizing: border-box; }
@@ -2246,7 +2246,7 @@ html.resume-play .boot-screen .intro-tap-mark {
    already consumes vertical space. Trim the badge pad so the action row
    sits closer to TestFlight / Home Screen (display-mode: standalone). */
 @media (display-mode: browser) {
-    :root { --actionbar-bottom-pad: 6px; }
+    :root { --actionbar-bottom-pad: 14px; }
 }
 
 .actionbar-left,
@@ -2358,9 +2358,9 @@ button.act.plaque.allin {
 
 button.act.plaque .plaque-amt {
     position: absolute;
-    /* Bottom-right corner. Overlaps the plaque frame, not the CALL word. */
+    /* Bottom-right corner, hung below the verb so CALL / ALL-IN stay clear. */
     top: auto;
-    bottom: -2px;
+    bottom: -14px;
     right: -2px;
     padding: 2px 7px 3px;
     border-radius: 999px;
@@ -3731,7 +3731,7 @@ button.act.plaque.ff-next:hover {
 @media (max-width: 980px) {
     .act { padding: 13px 18px; font-size: 14px; }
     button.act.plaque img { height: 70px; }
-    button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -2px; right: -2px; }
+    button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -14px; right: -2px; }
     .coach-back img,
     .coach-next img { height: 64px; }
     .actionbar { gap: 10px; }
@@ -4000,14 +4000,15 @@ button.act.plaque.ff-next:hover {
     button.act.plaque img { height: 58px; }
     .coach-back img,
     .coach-next img { height: 48px; }
-    button.act.plaque .plaque-amt { top: auto; bottom: -4px; right: 0; font-size: 24px; padding: 1px 6px 2px; }
+    button.act.plaque .plaque-amt { top: auto; bottom: -16px; right: 0; font-size: 24px; padding: 1px 6px 2px; }
     .actionbar {
         gap: 8px;
         /* Corners of this row sit below the notch, so the side inset no
            longer stacks the full safe area. */
         padding-left: 14px;
         padding-right: 14px;
-        --actionbar-bottom-pad: 8px;
+        /* Match hung plaque-amt (bottom: -16px) so pills stay unclipped. */
+        --actionbar-bottom-pad: 16px;
     }
     .actionbar-left, .actionbar-right { gap: 8px; }
     .slider-panel { gap: 4px; }

@@ -1,41 +1,13 @@
 What to test in this build:
 
-New — octagon title overlays (PR #366)
-• Octagon/street title keeps the fighter backdrop, but the wordmark and Tap to Play are the same layered plaques as the saloon (intro-title.png / intro-tap.png) — not painted into the JPG.
-• Painted title/CTA are gone from the street splash; no soft veil or blur over the fighters.
-• Tap to Play sits clearly below the title on phone landscape (no overlap).
-• Saloon title should still look the same (porch backdrop + overlays).
-
-New — ornate action plaques (PR #363)
-• Fold / Check / Call / Bet / Raise / All-in use the new gold-framed colour plaques (not the older art).
-• Fold sits on the same row and vertical height as Call / Raise / All-in — not on a row above.
-• Call and All-in still show the amount pill on the plaque corner.
-• After a hand, NEXT HAND uses the dark “NEXT HAND →” plaque; coach review uses “← BACK TO TABLE” and matching Next Hand plaques.
-• SKIP mid-hand still uses the existing Skip plaque.
-
-New — lower action bar (PR #361)
-• Bottom plaques (stack / Fold / Call / Raise / All-in) sit closer to the screen edge; less empty wood under the row.
-• On iPhone, the row still clears the home indicator — buttons and Call/All-in amount pills should not be cut off.
-• Landscape phone: same check — plaques fully tappable, amount pills visible.
-
-New — larger Dead Man's Hand title logo (PR #360)
-• Top-left brand mark above the POT readout should look about 1.5× larger than before (taller than the pot pill).
-• On a narrow phone or short landscape screen, the logo still fits in the top bar without crowding Rules / Tune / Hands.
-• Mark stays sharp (not blurry or pixelated).
-
-New — SKIP and NEXT HAND plaques (PR #359)
-• Fold mid-hand: SKIP and NEXT HAND appear as ornate gold-framed plaques (same family as Fold / Call / Raise / All-in), not plain text buttons.
-• After a hand result, NEXT HAND plaque advances to the next deal.
-• If you bust out, CONTINUE stays a text button and still works.
-• Plaques should look right on phone and desktop action bars.
-
-New — all-in stack amount pill (PR #357)
-• On your turn with All-in available, the All-in plaque shows the same gold-bordered pill as Call (bottom-right corner).
-• The pill shows your remaining stack (chips you can commit), and should match the stack readout on the green plate beside Fold.
-• When facing a bet, Call still shows the incremental call amount; All-in shows your full stack when both are offered.
+New — Call / All-in amount pill clearance (PR #367)
+• On Call and All-in plaques, the $ amount pill sits slightly lower so it does not cover the CALL / ALL-IN lettering.
+• Pill still reads clearly on the bottom-right corner; not clipped by the home indicator on iPhone (portrait or landscape).
+• Long stack amounts (e.g. five-digit All-in) still clear the verb.
 
 Also verify
+• Fold / Check / Call / Bet / Raise / All-in ornate plaques; Call shows call price, All-in shows your stack.
+• Octagon/street title: fighter backdrop + layered wordmark / Tap to Play (not painted into the JPG).
+• Saloon title: porch backdrop, wordmark, Tap to Play plaque.
 • Saloon music and >> tune; coach HIGHLIGHT on fold losses; win certificate export.
 • Two women at every table; landscape HUD insets; dealer/SB/BB on nameplates.
-• Saloon title: porch backdrop, wordmark, Tap to Play plaque (no black box behind them).
-• Octagon title: see New — octagon title overlays above.

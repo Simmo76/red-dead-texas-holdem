@@ -45,7 +45,7 @@ button.act.plaque.call {
 button.act.plaque .plaque-amt {
     position: absolute;
     top: auto;
-    bottom: -2px;
+    bottom: -14px;
     right: -2px;
     padding: 2px 7px 3px;
     border-radius: 999px;
