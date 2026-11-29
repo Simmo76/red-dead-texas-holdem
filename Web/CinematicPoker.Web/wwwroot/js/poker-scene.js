@@ -707,8 +707,9 @@ const PLATE_MAX_W = 896;
 const PLATE_H = 192;
 
 // Dealer / blind marks on the overhead plates. The old suffix was a text
-// "sb" / "bb" or a ◈; each is now the matching chip, drawn on the name row.
-const ROLE_CHIP = Math.round(92 * 1.2);
+// "sb" / "bb" or a ◈; each is now the matching gold button, drawn on the
+// name row. 90px ends above the stack glyphs (baseline 148, ascent ~47).
+const ROLE_CHIP = 90;
 const ROLE_GAP = 12;
 const roleChips = {
   dealer: new Image(),
@@ -790,7 +791,7 @@ function drawLabel(label, seat) {
     ctx.fillText(name, groupX, 78, drawNameW);
     const muted = seat.out || seat.folded;
     if (muted) { ctx.save(); ctx.globalAlpha = 0.45; }
-    const roleChipY = 14 - (ROLE_CHIP - 92) / 2;
+    const roleChipY = 8;
     ctx.drawImage(chip, groupX + drawNameW + ROLE_GAP, roleChipY, ROLE_CHIP, ROLE_CHIP);
     if (muted) ctx.restore();
   } else {
