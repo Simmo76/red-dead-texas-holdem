@@ -2368,6 +2368,90 @@ button.act.plaque:focus-visible {
     outline-offset: 3px;
 }
 
+/* Fold and Raise use the same pieces as Call: a banner whose middle
+   can stretch, the word, the top diamond and the bottom star. */
+button.act.plaque.fold,
+button.act.plaque.raise {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    height: calc(var(--plaque-h) * 0.921);
+    margin-bottom: calc(var(--plaque-h) * 0.066);
+    width: max-content;
+    box-sizing: border-box;
+    padding: 0 calc(var(--plaque-h) * 0.08);
+    border-style: solid;
+    border-color: transparent;
+    background: none;
+    line-height: normal;
+    z-index: 2;
+}
+
+button.act.plaque.fold {
+    --fold-cap: calc(var(--plaque-h) * 0.921 * 78 / 331);
+    border-width: 0 var(--fold-cap);
+    border-image-source: url("../img/ui/action-fold-banner.png?v=1");
+    border-image-slice: 0 78 0 78 fill;
+    border-image-repeat: stretch;
+}
+
+button.act.plaque.raise {
+    --raise-cap: calc(var(--plaque-h) * 0.921 * 84 / 332);
+    border-width: 0 var(--raise-cap);
+    border-image-source: url("../img/ui/action-raise-banner.png?v=1");
+    border-image-slice: 0 84 0 84 fill;
+    border-image-repeat: stretch;
+}
+
+button.act.plaque.fold .fold-word,
+button.act.plaque.raise .raise-word {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    min-width: 0;
+    pointer-events: none;
+}
+
+button.act.plaque.fold .fold-word {
+    height: calc(var(--plaque-h) * 0.921 * 114 / 331);
+    width: calc(var(--plaque-h) * 0.921 * 316 / 331);
+    max-width: calc(var(--plaque-h) * 0.921 * 316 / 331);
+}
+
+button.act.plaque.raise .raise-word {
+    height: calc(var(--plaque-h) * 0.921 * 115 / 332);
+    width: calc(var(--plaque-h) * 0.921 * 359 / 332);
+    max-width: calc(var(--plaque-h) * 0.921 * 359 / 332);
+}
+
+button.act.plaque.fold .fold-diamond,
+button.act.plaque.fold .fold-star,
+button.act.plaque.raise .raise-diamond,
+button.act.plaque.raise .raise-star {
+    position: absolute;
+    left: 50%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+button.act.plaque.fold .fold-diamond,
+button.act.plaque.raise .raise-diamond {
+    top: 0;
+    height: calc(var(--plaque-h) * 0.2);
+    width: auto;
+    transform: translate(-50%, -18%);
+}
+
+button.act.plaque.fold .fold-star,
+button.act.plaque.raise .raise-star {
+    bottom: 0;
+    height: calc(var(--plaque-h) * 0.28);
+    width: auto;
+    transform: translate(-50%, 42%);
+}
+
 /* Call is built from separate pieces, same as All-in. The green plaque
    is a horizontal slice so only the straight middle grows. The word,
    top diamond and bottom star keep their own size. The amount is

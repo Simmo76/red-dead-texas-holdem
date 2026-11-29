@@ -530,7 +530,9 @@
                 @if (_legal.CanFold)
                 {
                     <button class="act plaque fold" @onclick="() => Act(PlayerAction.Fold())">
-                        <img src="img/ui/action-fold.png?v=3" alt="Fold" />
+                        <img class="fold-word" src="img/ui/action-fold-word.png?v=1" alt="Fold" />
+                        <img class="fold-diamond" src="img/ui/action-fold-diamond.png?v=1" alt="" />
+                        <img class="fold-star" src="img/ui/action-fold-star.png?v=1" alt="" />
                     </button>
                 }
             </div>
@@ -558,8 +560,10 @@
                 }
                 @if (_legal.CanRaise)
                 {
-                    <button class="act plaque bet" @onclick="OpenSlider">
-                        <img src="img/ui/action-raise.png?v=3" alt="Raise" />
+                    <button class="act plaque raise" @onclick="OpenSlider">
+                        <img class="raise-word" src="img/ui/action-raise-word.png?v=1" alt="Raise" />
+                        <img class="raise-diamond" src="img/ui/action-raise-diamond.png?v=1" alt="" />
+                        <img class="raise-star" src="img/ui/action-raise-star.png?v=1" alt="" />
                     </button>
                 }
                 @if (_legal.CanAllIn)

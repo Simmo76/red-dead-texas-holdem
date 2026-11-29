@@ -36,6 +36,8 @@ assert(/button\.act\.plaque\.call \.call-word\s*\{[^}]*701 \/ 201/.test(css), 'c
 
 assert(/action-call-banner\.png/.test(previewCss), 'call-pill-preview uses the separate banner');
 assert(/action-call-word\.png/.test(previewHtml), 'call-pill-preview shows the word beside the amount');
+assert(/action-fold-word\.png/.test(home) && /action-fold-banner\.png/.test(css), 'Fold is split into banner, word, diamond and star');
+assert(/action-raise-word\.png/.test(home) && /action-raise-banner\.png/.test(css), 'Raise is split into banner, word, diamond and star');
 
 const actionBarJs = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/js/poker-actionbar.js'), 'utf8');
 const indexHtml = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/index.html'), 'utf8');
