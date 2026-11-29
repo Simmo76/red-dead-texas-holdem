@@ -1,4 +1,5 @@
-// Static acceptance: Call/All-in amount pills hang below plaque verbs.
+// Call and All-in amounts sit to the right of the verb, inside a plaque
+// that stretches with the label the same way the stack plate does.
 // Run: node tools/plaque-amt-clearance.test.mjs
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,68 +13,37 @@ function assert(cond, msg) {
 const home = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
 const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
 const previewCss = readFileSync(join(root, 'tools/call-pill-preview/css/preview.css'), 'utf8');
+const previewHtml = readFileSync(join(root, 'tools/call-pill-preview/index.html'), 'utf8');
 
 assert(
-  /class="act plaque call"[\s\S]*?class="plaque-amt"/.test(home),
-  'Home.razor: Call plaque has plaque-amt',
+  /class="act plaque call"[\s\S]*?action-call-word\.png[\s\S]*?class="plaque-amt"[\s\S]*?action-call-diamond\.png[\s\S]*?action-call-star\.png/.test(home),
+  'Home.razor: Call is the word, amount, diamond and star on the plaque',
 );
 assert(
-  /class="act plaque allin"[\s\S]*?class="plaque-amt"/.test(home),
-  'Home.razor: All-in plaque has plaque-amt',
+  /class="act plaque allin"[\s\S]*?action-allin-word\.png[\s\S]*?class="plaque-amt"[\s\S]*?action-allin-star\.png[\s\S]*?action-allin-chips\.png/.test(home),
+  'Home.razor: All-in is the word, amount, star and chips on the plaque',
 );
+assert(!/action-call\.png\?/.test(home), 'Home.razor: Call no longer uses the single fixed plaque');
+assert(/action-allin-banner\.png/.test(css), 'css: all-in plaque uses the separate banner');
+assert(/border-image-slice:\s*0 226 0 226 fill/.test(css), 'css: all-in banner grows from the middle');
+assert(/button\.act\.plaque\.allin \.plaque-amt\s*\{[^}]*justify-content:\s*center/.test(css), 'css: all-in amount is centered in the open field');
+assert(/button\.act\.plaque\.allin \.allin-word\s*\{[^}]*1855 \/ 415/.test(css), 'css: ALL-IN letters keep their own aspect');
 
-const baseRule = css.match(/button\.act\.plaque\s+\.plaque-amt\s*\{([^}]+)\}/);
-assert(baseRule, 'css: plaque-amt rule present');
-const bottomMatch = baseRule[1].match(/bottom:\s*(-?\d+)px/);
-assert(bottomMatch, 'css: plaque-amt has bottom offset');
-const bottomPx = Number(bottomMatch[1]);
-assert(
-  bottomPx <= -10,
-  `css: plaque-amt bottom must clear CALL/ALL-IN (got ${bottomPx}px, need <= -10px)`,
-);
+assert(/action-call-banner\.png/.test(css), 'css: call plaque uses the separate banner');
+assert(/border-image-slice:\s*0 184 0 184 fill/.test(css), 'css: call banner grows from the middle');
+assert(/button\.act\.plaque\.call \.plaque-amt\s*\{[^}]*justify-content:\s*center/.test(css), 'css: call amount is centered in the open field');
+assert(/button\.act\.plaque\.call \.call-word\s*\{[^}]*701 \/ 201/.test(css), 'css: CALL letters keep their own aspect');
 
-const padMatch = css.match(/:root\s*\{[^}]*--actionbar-bottom-pad:\s*(\d+)px/);
-assert(padMatch, 'css: --actionbar-bottom-pad defined on :root');
-const padPx = Number(padMatch[1]);
-assert(
-  padPx >= Math.abs(bottomPx),
-  `css: actionbar-bottom-pad (${padPx}px) must cover hung pill (${bottomPx}px)`,
-);
+assert(/action-call-banner\.png/.test(previewCss), 'call-pill-preview uses the separate banner');
+assert(/action-call-word\.png/.test(previewHtml), 'call-pill-preview shows the word beside the amount');
+assert(/action-fold-word\.png/.test(home) && /action-fold-banner\.png/.test(css), 'Fold is split into banner, word, diamond and star');
+assert(/action-raise-word\.png/.test(home) && /action-raise-banner\.png/.test(css), 'Raise is split into banner, word, diamond and star');
 
-assert(
-  /transform:\s*scale\(\s*0\.9\s*,\s*0\.78\s*\)/.test(baseRule[1]),
-  'css: plaque-amt must squash vertically (scale X,Y)',
-);
-assert(
-  /padding:\s*0\s+7px/.test(baseRule[1]),
-  'css: plaque-amt vertical padding must be tight (0 7px)',
-);
-assert(
-  /line-height:\s*1\.05/.test(baseRule[1]),
-  'css: plaque-amt line-height must be tightened',
-);
+const actionBarJs = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/js/poker-actionbar.js'), 'utf8');
+const indexHtml = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/index.html'), 'utf8');
+assert(/class="actionbar-slot"/.test(home), 'Home.razor: action row sits in a measured slot');
+assert(/zoom:\s*var\(--actionbar-fit\)/.test(css), 'css: the action row scales with --actionbar-fit');
+assert(/getBoundingClientRect/.test(actionBarJs), 'poker-actionbar.js fits from the real button edges');
+assert(/poker-actionbar\.js/.test(indexHtml), 'index.html loads the action-bar fitter');
 
-const compactAmt = css.match(
-  /button\.act\.plaque\s+\.plaque-amt\s*\{[^}]*bottom:\s*(-?\d+)px[^}]*font-size:\s*24px/,
-) || css.match(
-  /button\.act\.plaque\s+\.plaque-amt\s*\{[^}]*font-size:\s*24px[^}]*bottom:\s*(-?\d+)px/,
-);
-assert(compactAmt, 'css: compact plaque-amt bottom present');
-const compactBottom = Number(compactAmt[1]);
-assert(
-  compactBottom <= -10,
-  `css: compact plaque-amt bottom must clear verbs (got ${compactBottom}px)`,
-);
-assert(
-  /--actionbar-bottom-pad:\s*18px/.test(css),
-  'css: compact actionbar pad covers hung compact pill',
-);
-
-const previewBottom = previewCss.match(/button\.act\.plaque\s+\.plaque-amt\s*\{[^}]*bottom:\s*(-?\d+)px/);
-assert(previewBottom, 'call-pill-preview: plaque-amt bottom present');
-assert(
-  Number(previewBottom[1]) === bottomPx,
-  `call-pill-preview bottom (${previewBottom[1]}px) must match app.css (${bottomPx}px)`,
-);
-
-console.log(`plaque-amt-clearance: OK (bottom ${bottomPx}px, pad ${padPx}px)`);
+console.log('plaque-amt-clearance: OK (amount inside stretched call/all-in)');

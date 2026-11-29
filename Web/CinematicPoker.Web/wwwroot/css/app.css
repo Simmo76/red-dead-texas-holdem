@@ -2224,7 +2224,18 @@ html.resume-play .boot-screen .intro-tap-mark {
     padding: 0 calc(18px + env(safe-area-inset-right)) 2px calc(18px + env(safe-area-inset-left));
 }
 
+/* The slot is the width the bar is allowed to use. poker-actionbar.js
+   sets --actionbar-fit from the bar's content width, and zoom scales
+   the whole row — plaques, letters and amounts — so nothing is cut off. */
+.actionbar-slot {
+    --actionbar-fit: 1;
+    width: 100%;
+    min-width: 0;
+}
+
 .actionbar {
+    --plaque-h: 76px;
+    zoom: var(--actionbar-fit);
     display: flex;
     /* Keep stack + Fold + Call/Raise/All-In on one baseline. The new
        plaques are wider; wrapping used to drop the right group a row. */
@@ -2232,6 +2243,9 @@ html.resume-play .boot-screen .intro-tap-mark {
     align-items: flex-end;
     justify-content: flex-start;
     gap: 12px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     overflow: visible;
     padding-top: 8px;
     padding-left: calc(18px + env(safe-area-inset-left));
@@ -2265,12 +2279,13 @@ html.resume-play .boot-screen .intro-tap-mark {
        beside Fold instead of stretching across the action bar. Height
        matches button.act.plaque img so stack + Fold + Call share one
        baseline under align-items: flex-end. */
-    flex: 0 0 266px;
-    width: 266px;
-    min-width: 266px;
-    max-width: 266px;
-    height: 76px;
-    padding: 0 16px 0 78px;
+    flex: 0 1 auto;
+    width: calc(var(--plaque-h) * 2.9);
+    min-width: 0;
+    max-width: calc(var(--plaque-h) * 2.9);
+    height: var(--plaque-h);
+    padding: 0 calc(var(--plaque-h) * 0.16) 0 calc(var(--plaque-h) * 0.88);
+    font-size: calc(var(--plaque-h) * 0.29);
     gap: 8px;
     justify-content: flex-start;
     align-self: flex-end;
@@ -2320,9 +2335,11 @@ html.resume-play .boot-screen .intro-tap-mark {
 .act.bet   { background: #8a6a2a; }
 .act.allin { background: #7d2430; }
 
-/* Fold, Call, Raise, All-in, Skip and Next Hand use the ornate plaques.
-   The artwork already carries the verb, so the button is the image. Call
-   keeps the price as a badge so the amount stays visible. */
+/* Fold, Check, Bet, Raise, Skip and Next Hand use the ornate plaques.
+   The artwork already carries the verb, so the button is the image.
+   Call and All-in are layered: each banner's middle grows, and the
+   word and ornaments stay their own size. The amount is centered in
+   the open field to the right of the word. */
 button.act.plaque {
     padding: 0;
     border: none;
@@ -2337,7 +2354,7 @@ button.act.plaque img {
     display: block;
     /* Wider art than the prior plaques — 76px keeps the same on-bar
        footprint so Fold stays beside Call/Raise/All-In on one row. */
-    height: 76px;
+    height: var(--plaque-h, 76px);
     width: auto;
     pointer-events: none;
     user-select: none;
@@ -2351,30 +2368,272 @@ button.act.plaque:focus-visible {
     outline-offset: 3px;
 }
 
-button.act.plaque.call,
-button.act.plaque.allin {
+/* Fold and Raise use the same pieces as Call: a banner whose middle
+   can stretch, the word, the top diamond and the bottom star. */
+button.act.plaque.fold,
+button.act.plaque.raise {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    height: calc(var(--plaque-h) * 0.921);
+    margin-bottom: calc(var(--plaque-h) * 0.066);
+    width: max-content;
+    box-sizing: border-box;
+    padding: 0 calc(var(--plaque-h) * 0.08);
+    border-style: solid;
+    border-color: transparent;
+    background: none;
+    line-height: normal;
     z-index: 2;
 }
 
-button.act.plaque .plaque-amt {
+button.act.plaque.fold {
+    --fold-cap: calc(var(--plaque-h) * 0.921 * 78 / 331);
+    border-width: 0 var(--fold-cap);
+    border-image-source: url("../img/ui/action-fold-banner.png?v=1");
+    border-image-slice: 0 78 0 78 fill;
+    border-image-repeat: stretch;
+}
+
+button.act.plaque.raise {
+    --raise-cap: calc(var(--plaque-h) * 0.921 * 84 / 332);
+    border-width: 0 var(--raise-cap);
+    border-image-source: url("../img/ui/action-raise-banner.png?v=1");
+    border-image-slice: 0 84 0 84 fill;
+    border-image-repeat: stretch;
+}
+
+button.act.plaque.fold .fold-word,
+button.act.plaque.raise .raise-word {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    min-width: 0;
+    pointer-events: none;
+}
+
+button.act.plaque.fold .fold-word {
+    height: calc(var(--plaque-h) * 0.921 * 114 / 331);
+    width: calc(var(--plaque-h) * 0.921 * 316 / 331);
+    max-width: calc(var(--plaque-h) * 0.921 * 316 / 331);
+}
+
+button.act.plaque.raise .raise-word {
+    height: calc(var(--plaque-h) * 0.921 * 115 / 332);
+    width: calc(var(--plaque-h) * 0.921 * 359 / 332);
+    max-width: calc(var(--plaque-h) * 0.921 * 359 / 332);
+}
+
+button.act.plaque.fold .fold-diamond,
+button.act.plaque.fold .fold-star,
+button.act.plaque.raise .raise-diamond,
+button.act.plaque.raise .raise-star {
     position: absolute;
-    /* Bottom-right corner, hung below the verb so CALL / ALL-IN stay clear.
-       Squash Y only so the pill sits shorter and clears plaque lettering. */
+    left: 50%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+button.act.plaque.fold .fold-diamond,
+button.act.plaque.raise .raise-diamond {
+    top: 0;
+    height: calc(var(--plaque-h) * 0.2);
+    width: auto;
+    transform: translate(-50%, -18%);
+}
+
+button.act.plaque.fold .fold-star,
+button.act.plaque.raise .raise-star {
+    bottom: 0;
+    height: calc(var(--plaque-h) * 0.28);
+    width: auto;
+    transform: translate(-50%, 42%);
+}
+
+/* Call is built from separate pieces, same as All-in. The green plaque
+   is a horizontal slice so only the straight middle grows. The word,
+   top diamond and bottom star keep their own size. The amount is
+   centered in the field to the right of the word. */
+button.act.plaque.call {
+    /* Fold's artwork has a little clear space inside the image box.
+       The banner fills its box, so the box is inset to the same gold
+       edge and the cap keeps the banner's own aspect. */
+    --call-cap: calc(var(--plaque-h) * 0.921 * 184 / 436);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    height: calc(var(--plaque-h) * 0.921);
+    margin-bottom: calc(var(--plaque-h) * 0.066);
+    width: max-content;
+    box-sizing: border-box;
+    padding: 0;
+    border-style: solid;
+    border-color: transparent;
+    border-width: 0 var(--call-cap);
+    border-image-source: url("../img/ui/action-call-banner.png?v=1");
+    border-image-slice: 0 184 0 184 fill;
+    border-image-repeat: stretch;
+    background: none;
+    line-height: normal;
+    z-index: 2;
+}
+
+button.act.plaque.call .call-word {
+    position: relative;
+    z-index: 1;
+    /* FOLD / RAISE letters are a small cap inside the plaque. This word
+       image is almost entirely letter, so it is sized to that cap height.
+       min-width 0 stops the intrinsic image size from stretching the button. */
+    height: calc(var(--plaque-h) * 0.25);
+    width: calc(var(--plaque-h) * 0.25 * 701 / 201);
+    min-width: 0;
+    max-width: calc(var(--plaque-h) * 0.25 * 701 / 201);
+    flex: 0 0 auto;
+    pointer-events: none;
+}
+
+button.act.plaque.call .plaque-amt {
+    position: relative;
     top: auto;
-    bottom: -16px;
-    right: -2px;
-    padding: 0 7px;
+    bottom: auto;
+    right: auto;
+    transform: none;
+    z-index: 1;
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    margin: 0 0 0 calc(var(--plaque-h) * 0.03);
+    padding: 0 calc(var(--plaque-h) * 0.04);
     border-radius: 999px;
     background: rgba(8, 6, 4, 0.86);
     border: 1px solid #e6c56a;
     color: #f8e7b0;
-    font-size: 30px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: calc(var(--plaque-h) * 0.22);
     font-weight: bold;
     letter-spacing: 0.4px;
-    line-height: 1.05;
+    line-height: 1.15;
+    white-space: nowrap;
     pointer-events: none;
-    transform: scale(0.9, 0.78);
-    transform-origin: bottom right;
+    text-align: center;
+}
+
+button.act.plaque.call .call-diamond,
+button.act.plaque.call .call-star {
+    position: absolute;
+    left: 50%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+button.act.plaque.call .call-diamond {
+    top: 0;
+    height: calc(var(--plaque-h) * 0.2);
+    width: auto;
+    transform: translate(-50%, 0%);
+}
+
+button.act.plaque.call .call-star {
+    bottom: 0;
+    width: calc(var(--plaque-h) * 0.85);
+    height: auto;
+    transform: translate(-50%, 8%);
+}
+
+/* All-in is built from separate pieces. The red plaque is a horizontal
+   slice so only the straight middle grows. The word, top star and chip
+   flourish keep their own size. The amount is centered in the field
+   to the right of the word. */
+button.act.plaque.allin {
+    /* Same gold edge as Fold. The cap keeps the banner's own aspect
+       so the ends are not squashed taller than the other plaques. */
+    --allin-cap: calc(var(--plaque-h) * 0.921 * 226 / 513);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    height: calc(var(--plaque-h) * 0.921);
+    margin-bottom: calc(var(--plaque-h) * 0.066);
+    width: max-content;
+    box-sizing: border-box;
+    padding: 0;
+    border-style: solid;
+    border-color: transparent;
+    border-width: 0 var(--allin-cap);
+    border-image-source: url("../img/ui/action-allin-banner.png?v=1");
+    border-image-slice: 0 226 0 226 fill;
+    border-image-repeat: stretch;
+    background: none;
+    line-height: normal;
+    z-index: 2;
+}
+
+button.act.plaque.allin .allin-word {
+    position: relative;
+    z-index: 1;
+    height: calc(var(--plaque-h) * 0.24);
+    width: calc(var(--plaque-h) * 0.24 * 1855 / 415);
+    min-width: 0;
+    max-width: calc(var(--plaque-h) * 0.24 * 1855 / 415);
+    flex: 0 0 auto;
+    pointer-events: none;
+}
+
+button.act.plaque.allin .plaque-amt {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    right: auto;
+    transform: none;
+    z-index: 1;
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    margin: 0 0 0 calc(var(--plaque-h) * 0.03);
+    padding: 0 calc(var(--plaque-h) * 0.04);
+    border-radius: 999px;
+    background: rgba(8, 6, 4, 0.86);
+    border: 1px solid #e6c56a;
+    color: #f8e7b0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: calc(var(--plaque-h) * 0.22);
+    font-weight: bold;
+    letter-spacing: 0.4px;
+    line-height: 1.15;
+    white-space: nowrap;
+    pointer-events: none;
+    text-align: center;
+}
+
+button.act.plaque.allin .allin-star,
+button.act.plaque.allin .allin-chips {
+    position: absolute;
+    left: 50%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+button.act.plaque.allin .allin-star {
+    top: 0;
+    height: calc(var(--plaque-h) * 0.22);
+    width: auto;
+    transform: translate(-50%, 0%);
+}
+
+button.act.plaque.allin .allin-chips {
+    left: auto;
+    right: calc(var(--plaque-h) * 0.02);
+    bottom: 0;
+    width: calc(var(--plaque-h) * 1.15);
+    height: auto;
+    transform: translate(0, 22%);
 }
 
 /* Fast-forward through the rest of the hand after you've folded. */
@@ -3745,10 +4004,8 @@ button.act.plaque.slider-act img {
 
 @media (max-width: 980px) {
     .act { padding: 13px 18px; font-size: 14px; }
-    button.act.plaque img { height: 70px; }
     button.act.plaque.slider-act img { height: 46px; }
     .slider-amount.plaque { height: 46px; min-width: 104px; padding: 0 28px 3px; font-size: 22px; }
-    button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -16px; right: -2px; padding: 0 7px; }
     .coach-back img,
     .coach-next img { height: 64px; }
     .actionbar { gap: 10px; }
@@ -3823,7 +4080,7 @@ button.act.plaque.slider-act img {
     .hud-meters { top: calc(90px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); }
     .hud-pot { font-size: 15px; padding: 6px 14px; }
     .hud-stack { font-size: 20px; padding: 7px 14px; }
-    .actionbar > .hud-stack { flex-basis: 223px; width: 223px; min-width: 223px; max-width: 223px; height: 62px; padding: 0 12px 0 66px; font-size: 16px; }
+    .actionbar > .hud-stack { min-width: 0; font-size: 16px; }
     .hud-stack-icon { width: 20px; height: 20px; flex-basis: 20px; }
     .hud-hand-rail { top: calc(89px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); gap: 6px; }
     .hud-board { gap: 4px; padding: 4px 5px; }
@@ -3878,10 +4135,9 @@ button.act.plaque.slider-act img {
     .table-chat.collapsed { width: auto; max-height: none; }
 
     .act { padding: 12px 14px; font-size: 13px; letter-spacing: 1px; flex: 0 1 auto; }
-    button.act.plaque img { height: 68px; }
     .coach-back img,
     .coach-next img { height: 56px; }
-    .actionbar > .hud-stack { flex-basis: 230px; width: 230px; min-width: 230px; max-width: 230px; height: 64px; padding: 0 12px 0 68px; font-size: 16px; }
+    .actionbar > .hud-stack { min-width: 0; font-size: 16px; }
     .actionbar { gap: 8px; }
     .actionbar-left, .actionbar-right { gap: 8px; }
     .name-entry-row { gap: 8px; }
@@ -3935,7 +4191,7 @@ button.act.plaque.slider-act img {
     .hud-meters { top: calc(84px + env(safe-area-inset-top)); left: 14px; gap: 6px; }
     .hud-pot { font-size: 16px; padding: 6px 14px; }
     .hud-stack { font-size: 22px; padding: 7px 16px; }
-    .actionbar > .hud-stack { flex-basis: 208px; width: 208px; min-width: 208px; max-width: 208px; height: 58px; padding: 0 10px 0 60px; font-size: 15px; }
+    .actionbar > .hud-stack { min-width: 0; font-size: 15px; }
     .hud-stack-icon { width: 22px; height: 22px; flex-basis: 22px; }
     /* Clear the first chip row (6px pad + 32px button + gap). SETTINGS lives
        on that row, so the hand window must start below it. */
@@ -4016,25 +4272,14 @@ button.act.plaque.slider-act img {
     .hud-bottom-row.chat-open .ai-advice { width: min(210px, 34vw); }
 
     .act { padding: 10px 14px; font-size: 12px; flex: 0 1 auto; }
-    button.act.plaque img { height: 58px; }
     .coach-back img,
     .coach-next img { height: 48px; }
-    button.act.plaque .plaque-amt {
-        top: auto;
-        bottom: -18px;
-        right: 0;
-        font-size: 24px;
-        padding: 0 6px;
-        line-height: 1.05;
-        transform: scale(0.9, 0.78);
-    }
     .actionbar {
         gap: 8px;
         /* Corners of this row sit below the notch, so the side inset no
            longer stacks the full safe area. */
         padding-left: 14px;
         padding-right: 14px;
-        /* Match hung plaque-amt (bottom: -18px) so pills stay unclipped. */
         --actionbar-bottom-pad: 18px;
     }
     .actionbar-left, .actionbar-right { gap: 8px; }
