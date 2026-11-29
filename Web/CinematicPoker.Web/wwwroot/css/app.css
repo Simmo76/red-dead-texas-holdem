@@ -2271,7 +2271,7 @@ html.resume-play .boot-screen .intro-tap-mark {
    already consumes vertical space. Trim the badge pad so the action row
    sits closer to TestFlight / Home Screen (display-mode: standalone). */
 @media (display-mode: browser) {
-    :root { --actionbar-bottom-pad: 22px; }
+    :root { --actionbar-bottom-pad: 26px; }
 }
 
 .actionbar-left,
