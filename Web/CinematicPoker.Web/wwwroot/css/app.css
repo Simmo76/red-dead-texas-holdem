@@ -2280,11 +2280,11 @@ html.resume-play .boot-screen .intro-tap-mark {
        matches button.act.plaque img so stack + Fold + Call share one
        baseline under align-items: flex-end. */
     flex: 0 1 auto;
-    width: calc(var(--plaque-h) * 3.5);
+    width: calc(var(--plaque-h) * 2.9);
     min-width: 0;
-    max-width: calc(var(--plaque-h) * 3.5);
+    max-width: calc(var(--plaque-h) * 2.9);
     height: var(--plaque-h);
-    padding: 0 calc(var(--plaque-h) * 0.21) 0 calc(var(--plaque-h) * 1.03);
+    padding: 0 calc(var(--plaque-h) * 0.16) 0 calc(var(--plaque-h) * 0.88);
     font-size: calc(var(--plaque-h) * 0.29);
     gap: 8px;
     justify-content: flex-start;
@@ -2376,7 +2376,7 @@ button.act.plaque.call {
     /* Fold's artwork has a little clear space inside the image box.
        The banner fills its box, so the box is inset to the same gold
        edge and the cap keeps the banner's own aspect. */
-    --call-cap: calc(var(--plaque-h) * 0.921 * 230 / 436);
+    --call-cap: calc(var(--plaque-h) * 0.921 * 184 / 436);
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -2385,12 +2385,12 @@ button.act.plaque.call {
     margin-bottom: calc(var(--plaque-h) * 0.066);
     width: max-content;
     box-sizing: border-box;
-    padding: 0 calc(var(--plaque-h) * 0.04) 0 0;
+    padding: 0;
     border-style: solid;
     border-color: transparent;
     border-width: 0 var(--call-cap);
     border-image-source: url("../img/ui/action-call-banner.png?v=1");
-    border-image-slice: 0 230 0 230 fill;
+    border-image-slice: 0 184 0 184 fill;
     border-image-repeat: stretch;
     background: none;
     line-height: normal;
@@ -2423,8 +2423,8 @@ button.act.plaque.call .plaque-amt {
     align-items: center;
     justify-content: center;
     min-width: 0;
-    margin: 0 0 0 calc(var(--plaque-h) * 0.06);
-    padding: 0 calc(var(--plaque-h) * 0.06);
+    margin: 0 0 0 calc(var(--plaque-h) * 0.03);
+    padding: 0 calc(var(--plaque-h) * 0.04);
     border-radius: 999px;
     background: rgba(8, 6, 4, 0.86);
     border: 1px solid #e6c56a;
@@ -2468,7 +2468,7 @@ button.act.plaque.call .call-star {
 button.act.plaque.allin {
     /* Same gold edge as Fold. The cap keeps the banner's own aspect
        so the ends are not squashed taller than the other plaques. */
-    --allin-cap: calc(var(--plaque-h) * 0.921 * 300 / 513);
+    --allin-cap: calc(var(--plaque-h) * 0.921 * 226 / 513);
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -2477,12 +2477,12 @@ button.act.plaque.allin {
     margin-bottom: calc(var(--plaque-h) * 0.066);
     width: max-content;
     box-sizing: border-box;
-    padding: 0 calc(var(--plaque-h) * 0.04) 0 0;
+    padding: 0;
     border-style: solid;
     border-color: transparent;
     border-width: 0 var(--allin-cap);
     border-image-source: url("../img/ui/action-allin-banner.png?v=1");
-    border-image-slice: 0 300 0 300 fill;
+    border-image-slice: 0 226 0 226 fill;
     border-image-repeat: stretch;
     background: none;
     line-height: normal;
@@ -2512,8 +2512,8 @@ button.act.plaque.allin .plaque-amt {
     align-items: center;
     justify-content: center;
     min-width: 0;
-    margin: 0 0 0 calc(var(--plaque-h) * 0.06);
-    padding: 0 calc(var(--plaque-h) * 0.06);
+    margin: 0 0 0 calc(var(--plaque-h) * 0.03);
+    padding: 0 calc(var(--plaque-h) * 0.04);
     border-radius: 999px;
     background: rgba(8, 6, 4, 0.86);
     border: 1px solid #e6c56a;
@@ -3996,7 +3996,7 @@ button.act.plaque.slider-act img {
     .hud-meters { top: calc(90px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); }
     .hud-pot { font-size: 15px; padding: 6px 14px; }
     .hud-stack { font-size: 20px; padding: 7px 14px; }
-    .actionbar > .hud-stack { flex-basis: 223px; width: 223px; min-width: 223px; max-width: 223px; height: 62px; padding: 0 12px 0 66px; font-size: 16px; }
+    .actionbar > .hud-stack { min-width: 0; font-size: 16px; }
     .hud-stack-icon { width: 20px; height: 20px; flex-basis: 20px; }
     .hud-hand-rail { top: calc(89px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); gap: 6px; }
     .hud-board { gap: 4px; padding: 4px 5px; }
@@ -4053,7 +4053,7 @@ button.act.plaque.slider-act img {
     .act { padding: 12px 14px; font-size: 13px; letter-spacing: 1px; flex: 0 1 auto; }
     .coach-back img,
     .coach-next img { height: 56px; }
-    .actionbar > .hud-stack { flex-basis: 230px; width: 230px; min-width: 230px; max-width: 230px; height: 64px; padding: 0 12px 0 68px; font-size: 16px; }
+    .actionbar > .hud-stack { min-width: 0; font-size: 16px; }
     .actionbar { gap: 8px; }
     .actionbar-left, .actionbar-right { gap: 8px; }
     .name-entry-row { gap: 8px; }
