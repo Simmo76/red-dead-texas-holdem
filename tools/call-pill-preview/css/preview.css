@@ -35,10 +35,10 @@ button.act.plaque.call {
 button.act.plaque.call .call-word {
     position: relative;
     z-index: 1;
-    height: calc(var(--plaque-h) * 0.5);
-    width: calc(var(--plaque-h) * 0.5 * 701 / 201);
+    height: calc(var(--plaque-h) * 0.25);
+    width: calc(var(--plaque-h) * 0.25 * 701 / 201);
     min-width: 0;
-    max-width: calc(var(--plaque-h) * 0.5 * 701 / 201);
+    max-width: calc(var(--plaque-h) * 0.25 * 701 / 201);
 }
 
 button.act.plaque.call .plaque-amt {

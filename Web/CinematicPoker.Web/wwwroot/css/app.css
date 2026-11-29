@@ -2382,12 +2382,13 @@ button.act.plaque.call {
 button.act.plaque.call .call-word {
     position: relative;
     z-index: 1;
-    /* Letter height matches FOLD / RAISE. min-width 0 stops the image's
-       intrinsic size from stretching the button. */
-    height: calc(var(--plaque-h) * 0.5);
-    width: calc(var(--plaque-h) * 0.5 * 701 / 201);
+    /* FOLD / RAISE letters are a small cap inside the plaque. This word
+       image is almost entirely letter, so it is sized to that cap height.
+       min-width 0 stops the intrinsic image size from stretching the button. */
+    height: calc(var(--plaque-h) * 0.25);
+    width: calc(var(--plaque-h) * 0.25 * 701 / 201);
     min-width: 0;
-    max-width: calc(var(--plaque-h) * 0.5 * 701 / 201);
+    max-width: calc(var(--plaque-h) * 0.25 * 701 / 201);
     flex: 0 0 auto;
     pointer-events: none;
 }
@@ -2471,10 +2472,10 @@ button.act.plaque.allin {
 button.act.plaque.allin .allin-word {
     position: relative;
     z-index: 1;
-    height: calc(var(--plaque-h) * 0.5);
-    width: calc(var(--plaque-h) * 0.5 * 1855 / 415);
+    height: calc(var(--plaque-h) * 0.24);
+    width: calc(var(--plaque-h) * 0.24 * 1855 / 415);
     min-width: 0;
-    max-width: calc(var(--plaque-h) * 0.5 * 1855 / 415);
+    max-width: calc(var(--plaque-h) * 0.24 * 1855 / 415);
     flex: 0 0 auto;
     pointer-events: none;
 }
