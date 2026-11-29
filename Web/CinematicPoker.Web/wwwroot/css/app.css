@@ -2323,8 +2323,9 @@ html.resume-play .boot-screen .intro-tap-mark {
 /* Fold, Check, Bet, Raise, Skip and Next Hand use the ornate plaques.
    The artwork already carries the verb, so the button is the image.
    Call stretches its plaque so the amount sits to the right of the verb.
-   All-in uses a wider plaque with the amount centered in the open
-   felt to the right of the word. */
+   All-in is layered: the banner's middle grows, and the word, star
+   and chips stay their own size. The amount is centered to the right
+   of the word. */
 button.act.plaque {
     padding: 0;
     border: none;
@@ -2421,36 +2422,89 @@ button.act.plaque.call .plaque-amt {
     pointer-events: none;
 }
 
-/* All-in art already leaves an open field to the right of the word.
-   The amount is centered in that field; the plaque is not stretched. */
+/* All-in is built from separate pieces. The red plaque is a horizontal
+   slice so only the straight middle grows. The word, top star and chip
+   flourish keep their own size. The amount is centered in the field
+   to the right of the word. */
 button.act.plaque.allin {
+    --plaque-h: 76px;
+    --allin-cap: calc(var(--plaque-h) * 300 / 513);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    height: var(--plaque-h);
+    width: max-content;
+    box-sizing: border-box;
+    padding: 0 calc(var(--plaque-h) * 0.22) 0 calc(var(--plaque-h) * 0.16);
+    border-style: solid;
+    border-color: transparent;
+    border-width: 0 var(--allin-cap);
+    border-image-source: url("../img/ui/action-allin-banner.png?v=1");
+    border-image-slice: 0 300 0 300 fill;
+    border-image-repeat: stretch;
+    background: none;
+    line-height: normal;
     z-index: 2;
 }
 
+button.act.plaque.allin .allin-word {
+    position: relative;
+    z-index: 1;
+    height: calc(var(--plaque-h) * 0.56);
+    width: auto;
+    flex: 0 0 auto;
+    pointer-events: none;
+}
+
 button.act.plaque.allin .plaque-amt {
-    position: absolute;
-    left: 47%;
-    right: 7%;
-    top: 46%;
+    position: relative;
+    top: auto;
     bottom: auto;
-    transform: translateY(-50%);
+    right: auto;
+    transform: none;
+    z-index: 1;
+    flex: 1 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0;
-    padding: 0 8px;
+    min-width: calc(var(--plaque-h) * 1.35);
+    margin: 0 0 0 calc(var(--plaque-h) * 0.16);
+    padding: 0 calc(var(--plaque-h) * 0.1);
     border-radius: 999px;
     background: rgba(8, 6, 4, 0.86);
     border: 1px solid #e6c56a;
     color: #f8e7b0;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 22px;
+    font-size: calc(var(--plaque-h) * 0.28);
     font-weight: bold;
     letter-spacing: 0.4px;
     line-height: 1.15;
     white-space: nowrap;
     pointer-events: none;
     text-align: center;
+}
+
+button.act.plaque.allin .allin-star,
+button.act.plaque.allin .allin-chips {
+    position: absolute;
+    left: 50%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+button.act.plaque.allin .allin-star {
+    top: 0;
+    height: calc(var(--plaque-h) * 0.34);
+    width: auto;
+    transform: translate(-50%, -42%);
+}
+
+button.act.plaque.allin .allin-chips {
+    bottom: 0;
+    width: calc(var(--plaque-h) * 2.05);
+    height: auto;
+    transform: translate(-50%, 34%);
 }
 
 /* Fast-forward through the rest of the hand after you've folded. */
@@ -3822,8 +3876,8 @@ button.act.plaque.slider-act img {
 @media (max-width: 980px) {
     .act { padding: 13px 18px; font-size: 14px; }
     button.act.plaque img { height: 70px; }
-    button.act.plaque.call { --plaque-h: 70px; }
-    button.act.plaque.allin .plaque-amt { font-size: 20px; }
+    button.act.plaque.call,
+    button.act.plaque.allin { --plaque-h: 70px; }
     button.act.plaque.slider-act img { height: 46px; }
     .slider-amount.plaque { height: 46px; min-width: 104px; padding: 0 28px 3px; font-size: 22px; }
     .coach-back img,
@@ -3956,8 +4010,8 @@ button.act.plaque.slider-act img {
 
     .act { padding: 12px 14px; font-size: 13px; letter-spacing: 1px; flex: 0 1 auto; }
     button.act.plaque img { height: 68px; }
-    button.act.plaque.call { --plaque-h: 68px; }
-    button.act.plaque.allin .plaque-amt { font-size: 19px; }
+    button.act.plaque.call,
+    button.act.plaque.allin { --plaque-h: 68px; }
     .coach-back img,
     .coach-next img { height: 56px; }
     .actionbar > .hud-stack { flex-basis: 230px; width: 230px; min-width: 230px; max-width: 230px; height: 64px; padding: 0 12px 0 68px; font-size: 16px; }
@@ -4096,8 +4150,8 @@ button.act.plaque.slider-act img {
 
     .act { padding: 10px 14px; font-size: 12px; flex: 0 1 auto; }
     button.act.plaque img { height: 58px; }
-    button.act.plaque.call { --plaque-h: 58px; }
-    button.act.plaque.allin .plaque-amt { font-size: 16px; padding: 0 6px; }
+    button.act.plaque.call,
+    button.act.plaque.allin { --plaque-h: 58px; }
     .coach-back img,
     .coach-next img { height: 48px; }
     .actionbar {

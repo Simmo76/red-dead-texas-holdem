@@ -20,18 +20,18 @@ assert(
   'Home.razor: Call amount follows a sizer so it sits to the right of the verb',
 );
 assert(
-  /class="act plaque allin"[\s\S]*?action-allin\.png[\s\S]*?class="plaque-amt"/.test(home),
-  'Home.razor: All-in uses the plaque image with the amount over the open field',
+  /class="act plaque allin"[\s\S]*?action-allin-word\.png[\s\S]*?class="plaque-amt"[\s\S]*?action-allin-star\.png[\s\S]*?action-allin-chips\.png/.test(home),
+  'Home.razor: All-in is the word, amount, star and chips on the plaque',
 );
 assert(!/action-call\.png/.test(home), 'Home.razor: Call no longer uses a fixed img');
-assert(!/plaque allin"[\s\S]{0,240}plaque-sizer/.test(home), 'Home.razor: All-in does not stretch via a sizer');
+assert(/action-allin-banner\.png/.test(css), 'css: all-in plaque uses the separate banner');
+assert(/border-image-slice:\s*0 300 0 300 fill/.test(css), 'css: all-in banner grows from the middle');
+assert(/button\.act\.plaque\.allin \.plaque-amt\s*\{[^}]*justify-content:\s*center/.test(css), 'css: all-in amount is centered in the open field');
+assert(/button\.act\.plaque\.allin \.allin-word\s*\{[^}]*width:\s*auto/.test(css), 'css: ALL-IN letters are not stretched');
 
 assert(/background-size:\s*100% 100%/.test(css), 'css: call plaque stretches to the button box');
 assert(/width:\s*max-content/.test(css), 'css: call width follows the amount');
 assert(/--verb:\s*0\.78/.test(css), 'css: call keeps the amount to the right of CALL');
-assert(/button\.act\.plaque\.allin \.plaque-amt\s*\{[^}]*left:\s*47%/.test(css), 'css: all-in amount starts to the right of the word');
-assert(/button\.act\.plaque\.allin \.plaque-amt\s*\{[^}]*justify-content:\s*center/.test(css), 'css: all-in amount is centered in the open field');
-assert(!/button\.act\.plaque\.allin\s*\{[^}]*background-size:\s*100% 100%/.test(css), 'css: all-in plaque is not stretched');
 
 assert(
   /button\.act\.plaque\.call \.plaque-amt\s*\{[^}]*position:\s*relative/.test(css),

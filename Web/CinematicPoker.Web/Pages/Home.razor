@@ -563,8 +563,10 @@
                 {
                     var allInChips = ShownStack(0);
                     <button class="act plaque allin" aria-label="@($"All-in ${allInChips}")" @onclick="() => Act(PlayerAction.AllIn())">
-                        <img src="img/ui/action-allin.png?v=4" alt="All-in" />
+                        <img class="allin-word" src="img/ui/action-allin-word.png?v=1" alt="All-in" />
                         <span class="plaque-amt">$@allInChips</span>
+                        <img class="allin-star" src="img/ui/action-allin-star.png?v=1" alt="" />
+                        <img class="allin-chips" src="img/ui/action-allin-chips.png?v=1" alt="" />
                     </button>
                 }
             </div>
