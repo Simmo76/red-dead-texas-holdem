@@ -514,6 +514,7 @@
 
     </div>
 
+    <div class="actionbar-slot">
     <div class="actionbar">
         @if (Round != null)
         {
@@ -672,6 +673,7 @@
                 }
             }
         }
+    </div>
     </div>
 
     </div>
@@ -1791,6 +1793,9 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        try { await JS.InvokeVoidAsync("pokerActionBar.fit"); }
+        catch (JSException) { }
+        catch (InvalidOperationException) { }
         if (_chatPendingScroll)
         {
             _chatPendingScroll = false;

@@ -2224,11 +2224,18 @@ html.resume-play .boot-screen .intro-tap-mark {
     padding: 0 calc(18px + env(safe-area-inset-right)) 2px calc(18px + env(safe-area-inset-left));
 }
 
+/* The slot is the width the bar is allowed to use. poker-actionbar.js
+   sets --actionbar-fit from the bar's content width, and zoom scales
+   the whole row — plaques, letters and amounts — so nothing is cut off. */
+.actionbar-slot {
+    --actionbar-fit: 1;
+    width: 100%;
+    min-width: 0;
+}
+
 .actionbar {
-    /* Shrink with the window so Fold, Call, Raise and All-in stay on
-       one row. Full size from about 1400px wide; the floor still fits
-       a phone in landscape. */
-    --plaque-h: clamp(46px, 5.4vw, 76px);
+    --plaque-h: 76px;
+    zoom: var(--actionbar-fit);
     display: flex;
     /* Keep stack + Fold + Call/Raise/All-In on one baseline. The new
        plaques are wider; wrapping used to drop the right group a row. */
@@ -2238,7 +2245,6 @@ html.resume-play .boot-screen .intro-tap-mark {
     gap: 12px;
     width: 100%;
     min-width: 0;
-    max-width: 100%;
     box-sizing: border-box;
     overflow: visible;
     padding-top: 8px;

@@ -37,4 +37,11 @@ assert(/button\.act\.plaque\.call \.call-word\s*\{[^}]*701 \/ 201/.test(css), 'c
 assert(/action-call-banner\.png/.test(previewCss), 'call-pill-preview uses the separate banner');
 assert(/action-call-word\.png/.test(previewHtml), 'call-pill-preview shows the word beside the amount');
 
+const actionBarJs = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/js/poker-actionbar.js'), 'utf8');
+const indexHtml = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/index.html'), 'utf8');
+assert(/class="actionbar-slot"/.test(home), 'Home.razor: action row sits in a measured slot');
+assert(/zoom:\s*var\(--actionbar-fit\)/.test(css), 'css: the action row scales with --actionbar-fit');
+assert(/scrollWidth/.test(actionBarJs), 'poker-actionbar.js fits from the row content width');
+assert(/poker-actionbar\.js/.test(indexHtml), 'index.html loads the action-bar fitter');
+
 console.log('plaque-amt-clearance: OK (amount inside stretched call/all-in)');
