@@ -1,5 +1,11 @@
 What to test in this build:
 
+New — octagon title overlays (PR #366)
+• Octagon/street title keeps the fighter backdrop, but the wordmark and Tap to Play are the same layered plaques as the saloon (intro-title.png / intro-tap.png) — not painted into the JPG.
+• Painted title/CTA are gone from the street splash; no soft veil or blur over the fighters.
+• Tap to Play sits clearly below the title on phone landscape (no overlap).
+• Saloon title should still look the same (porch backdrop + overlays).
+
 New — ornate action plaques (PR #363)
 • Fold / Check / Call / Bet / Raise / All-in use the new gold-framed colour plaques (not the older art).
 • Fold sits on the same row and vertical height as Call / Raise / All-in — not on a row above.
@@ -32,3 +38,4 @@ Also verify
 • Saloon music and >> tune; coach HIGHLIGHT on fold losses; win certificate export.
 • Two women at every table; landscape HUD insets; dealer/SB/BB on nameplates.
 • Saloon title: porch backdrop, wordmark, Tap to Play plaque (no black box behind them).
+• Octagon title: see New — octagon title overlays above.
