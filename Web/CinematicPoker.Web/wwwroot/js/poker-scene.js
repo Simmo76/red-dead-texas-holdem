@@ -982,48 +982,53 @@ function makeChipStacks(amount, spread = 0.05) {
 
 // ------------------------------------------------------------------ button chips
 
-// Physical dealer/blind buttons, the standard home-game set: a white DEALER
-// puck, a blue SMALL BLIND and a yellow BIG BLIND. Each sits flat on the
-// felt beside its player's cards for the whole hand and slides across the
-// table when the deal passes on. (They used to leave at the flop, but pucks
-// blinking in and out mid-hand read as a rendering glitch.)
+// Physical dealer/blind buttons. Each sits flat on the felt beside its
+// player's cards for the whole hand and slides across the table when the
+// deal passes on. (They used to leave at the flop, but pucks blinking in
+// and out mid-hand read as a rendering glitch.) The top face is the same
+// gold button art as the overhead plates; the side is that gold rim.
 const BUTTON_RADIUS = 0.08 * 1.2;
 const BUTTON_HEIGHT = 0.02 * 1.2;
+const BUTTON_SIDE = 0xd4961e;
 
-function buttonFaceTexture(lines, bg, fg) {
+function buttonFaceTexture(src) {
   const c = document.createElement('canvas');
-  c.width = c.height = 256;
+  c.width = c.height = 512;
   const g = c.getContext('2d');
-  g.fillStyle = bg;
-  g.fillRect(0, 0, 256, 256); // the circular cap shows only the inscribed disc
-  g.fillStyle = fg;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.font = 'bold 58px Arial, sans-serif';
-  if (lines.length === 1) {
-    g.fillText(lines[0], 128, 132);
-  } else {
-    g.fillText(lines[0], 128, 99);
-    g.fillText(lines[1], 128, 163);
-  }
+  // The art is a disc with a thin transparent margin. Fill that margin with
+  // the rim colour, then scale the picture so the gold ring meets the cap.
+  g.fillStyle = '#d4961e';
+  g.fillRect(0, 0, 512, 512);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
+  const img = new Image();
+  img.onload = () => {
+    const cover = 1.045;
+    const s = 512 * cover;
+    const o = (512 - s) / 2;
+    g.fillStyle = '#d4961e';
+    g.fillRect(0, 0, 512, 512);
+    g.drawImage(img, o, o, s, s);
+    tex.needsUpdate = true;
+    markActivity();
+  };
+  img.src = src;
   return tex;
 }
 
-function makeButtonChip(lines, faceBg, textColor, sideColor) {
+function makeButtonChip(src) {
   const group = new THREE.Group();
   const body = new THREE.Mesh(
     new THREE.CylinderGeometry(BUTTON_RADIUS, BUTTON_RADIUS, BUTTON_HEIGHT, 32),
-    new THREE.MeshStandardMaterial({ color: sideColor, roughness: 0.35 }));
+    new THREE.MeshStandardMaterial({ color: BUTTON_SIDE, roughness: 0.38, metalness: 0.45 }));
   body.position.y = BUTTON_HEIGHT / 2;
   body.castShadow = true;
-  // Unlit face (like the community cards) so the text stays vivid and
+  // Unlit face (like the community cards) so the lettering stays vivid and
   // readable under every backdrop's mood lighting.
   const face = new THREE.Mesh(
-    new THREE.CircleGeometry(BUTTON_RADIUS * 0.985, 32),
-    new THREE.MeshBasicMaterial({ map: buttonFaceTexture(lines, faceBg, textColor) }));
+    new THREE.CircleGeometry(BUTTON_RADIUS * 0.992, 40),
+    new THREE.MeshBasicMaterial({ map: buttonFaceTexture(src) }));
   face.rotation.x = -Math.PI / 2; // lie flat, text upright from the player's seat
   face.position.y = BUTTON_HEIGHT + 0.0008;
   group.add(body, face);
@@ -1033,9 +1038,9 @@ function makeButtonChip(lines, faceBg, textColor, sideColor) {
 
 function makeButtonChips() {
   return {
-    dealer: { mesh: makeButtonChip(['DEALER'], '#f5f2ea', '#17151a', 0xe6e2d8), target: new THREE.Vector3() },
-    sb: { mesh: makeButtonChip(['SMALL', 'BLIND'], '#2e3192', '#f2f0ff', 0x272a7d), target: new THREE.Vector3() },
-    bb: { mesh: makeButtonChip(['BIG', 'BLIND'], '#f3c73f', '#241a05', 0xd8ac2a), target: new THREE.Vector3() },
+    dealer: { mesh: makeButtonChip('img/ui/chip-dealer.png'), target: new THREE.Vector3() },
+    sb: { mesh: makeButtonChip('img/ui/chip-small-blind.png'), target: new THREE.Vector3() },
+    bb: { mesh: makeButtonChip('img/ui/chip-big-blind.png'), target: new THREE.Vector3() },
   };
 }
 
