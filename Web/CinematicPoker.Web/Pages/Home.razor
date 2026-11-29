@@ -529,9 +529,7 @@
             <div class="actionbar-left">
                 @if (_legal.CanFold)
                 {
-                    <button class="act plaque fold" @onclick="() => Act(PlayerAction.Fold())">
-                        <img src="img/ui/action-fold.png?v=2" alt="Fold" />
-                    </button>
+                    <SliceActionButton Kind="fold" Label="Fold" OnClick="@(_ => Act(PlayerAction.Fold()))" />
                 }
             </div>
             <div class="actionbar-right">
@@ -543,10 +541,7 @@
                 }
                 @if (_legal.CanCall)
                 {
-                    <button class="act plaque call" @onclick="() => Act(PlayerAction.Call())">
-                        <img src="img/ui/action-call.png?v=2" alt="Call" />
-                        <span class="plaque-amt">$@_legal.CallAmount</span>
-                    </button>
+                    <SliceActionButton Kind="call" Label="Call" Amount="_legal.CallAmount" OnClick="@(_ => Act(PlayerAction.Call()))" />
                 }
                 @if (_legal.CanBet)
                 {
@@ -556,17 +551,11 @@
                 }
                 @if (_legal.CanRaise)
                 {
-                    <button class="act plaque bet" @onclick="OpenSlider">
-                        <img src="img/ui/action-raise.png?v=2" alt="Raise" />
-                    </button>
+                    <SliceActionButton Kind="raise" Label="Raise" OnClick="@(_ => OpenSlider())" />
                 }
                 @if (_legal.CanAllIn)
                 {
-                    var allInChips = ShownStack(0);
-                    <button class="act plaque allin" aria-label="@($"All-in ${allInChips}")" @onclick="() => Act(PlayerAction.AllIn())">
-                        <img src="img/ui/action-allin.png?v=2" alt="All-in" />
-                        <span class="plaque-amt">$@allInChips</span>
-                    </button>
+                    <SliceActionButton Kind="allin" Label="All-in" Amount="ShownStack(0)" OnClick="@(_ => Act(PlayerAction.AllIn()))" />
                 }
             </div>
         }

@@ -1,0 +1,37 @@
+@* Horizontal 3-slice action button. Caps stay at native aspect, the middle
+   tile repeats, and ornaments stay centered when the width changes. *@
+<button type="button"
+        class="act slice-btn @Kind @(Amount is not null ? "has-amt" : null) @CssClass"
+        @onclick="OnClick"
+        aria-label="@AriaLabel">
+    <span class="slice-bg" aria-hidden="true">
+        <img class="slice-cap left" src="img/ui/buttons/@(Kind)_left_cap.png?v=1" alt="" draggable="false" />
+        <span class="slice-mid" style="background-image:url('img/ui/buttons/@(Kind)_stretch_middle.png?v=1')"></span>
+        <img class="slice-cap right" src="img/ui/buttons/@(Kind)_right_cap.png?v=1" alt="" draggable="false" />
+    </span>
+    <img class="slice-orn top" src="img/ui/buttons/@(Kind)_top_ornament.png?v=1" alt="" draggable="false" />
+    <img class="slice-orn bot" src="img/ui/buttons/@(Kind)_bottom_ornament.png?v=1" alt="" draggable="false" />
+    <span class="slice-face">
+        <img class="slice-label" src="img/ui/buttons/@(Kind)_text.png?v=1" alt="" draggable="false" />
+        @if (Amount is long amount)
+        {
+            <span class="slice-amt">$@amount</span>
+        }
+    </span>
+</button>
+
+@code {
+    /// <summary>call, fold, raise, or allin. Selects the sliced artwork.</summary>
+    [Parameter, EditorRequired] public string Kind { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>Optional chip amount drawn on the right. Not baked into the art.</summary>
+    [Parameter] public long? Amount { get; set; }
+
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    [Parameter] public string CssClass { get; set; }
+
+    private string AriaLabel => Amount is long amount ? $"{Label} ${amount}" : Label;
+}
