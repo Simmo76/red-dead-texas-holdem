@@ -543,8 +543,10 @@
                 @if (_legal.CanCall)
                 {
                     <button class="act plaque call" aria-label="@($"Call ${_legal.CallAmount}")" @onclick="() => Act(PlayerAction.Call())">
-                        <span class="plaque-sizer" aria-hidden="true">$@_legal.CallAmount</span>
+                        <img class="call-word" src="img/ui/action-call-word.png?v=1" alt="Call" />
                         <span class="plaque-amt">$@_legal.CallAmount</span>
+                        <img class="call-diamond" src="img/ui/action-call-diamond.png?v=1" alt="" />
+                        <img class="call-star" src="img/ui/action-call-star.png?v=1" alt="" />
                     </button>
                 }
                 @if (_legal.CanBet)

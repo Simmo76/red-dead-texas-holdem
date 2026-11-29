@@ -5,8 +5,8 @@ body {
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    gap: 16px;
-    padding: 24px;
+    gap: 28px;
+    padding: 32px;
     background: #1a1208;
     color: #a89a84;
     font-family: Georgia, serif;
@@ -14,53 +14,69 @@ body {
 
 button.act.plaque.call {
     --plaque-h: 76px;
-    --pad: calc(var(--plaque-h) * 0.30);
-    --amt-size: calc(var(--plaque-h) * 0.29);
-    --amt-pad: calc(var(--plaque-h) * 0.09);
-    --art-w: 706;
-    --art-h: 328;
-    --verb: 0.78;
-    --rest: 0.22;
+    --call-cap: calc(var(--plaque-h) * 230 / 436);
+    position: relative;
     display: inline-flex;
     align-items: center;
-    justify-content: flex-end;
     height: var(--plaque-h);
     width: max-content;
-    min-width: calc(var(--plaque-h) * var(--art-w) / var(--art-h));
-    padding: 0 var(--pad) 0 0;
     box-sizing: border-box;
-    border: none;
+    padding: 0 calc(var(--plaque-h) * 0.22) 0 calc(var(--plaque-h) * 0.16);
+    border-style: solid;
+    border-color: transparent;
+    border-width: 0 var(--call-cap);
+    border-image-source: url("../img/ui/action-call-banner.png");
+    border-image-slice: 0 230 0 230 fill;
+    border-image-repeat: stretch;
+    background: none;
     line-height: normal;
-    background: transparent url("../img/ui/action-call.png") center / 100% 100% no-repeat;
-    background-size: 100% 100%;
-    cursor: default;
 }
 
-button.act.plaque.call .plaque-sizer,
-button.act.plaque.call .plaque-amt {
-    font-family: Georgia, "Times New Roman", serif;
-    font-weight: bold;
-    font-size: var(--amt-size);
-    letter-spacing: 0.4px;
-    padding: 0 var(--amt-pad);
-    white-space: nowrap;
-    box-sizing: border-box;
-}
-
-button.act.plaque.call .plaque-sizer {
-    visibility: hidden;
-    height: 0;
-    overflow: hidden;
-    font-size: calc(var(--amt-size) * var(--verb) / var(--rest));
-    padding: 0 calc(var(--amt-pad) * var(--verb) / var(--rest));
-    border: calc(1px * var(--verb) / var(--rest)) solid transparent;
+button.act.plaque.call .call-word {
+    position: relative;
+    z-index: 1;
+    height: calc(var(--plaque-h) * 0.56);
+    width: auto;
 }
 
 button.act.plaque.call .plaque-amt {
     position: relative;
+    z-index: 1;
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(var(--plaque-h) * 1.35);
+    margin: 0 0 0 calc(var(--plaque-h) * 0.16);
+    padding: 0 calc(var(--plaque-h) * 0.1);
     border-radius: 999px;
     background: rgba(8, 6, 4, 0.86);
     border: 1px solid #e6c56a;
     color: #f8e7b0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: calc(var(--plaque-h) * 0.28);
+    font-weight: bold;
     line-height: 1.15;
+    white-space: nowrap;
+}
+
+button.act.plaque.call .call-diamond,
+button.act.plaque.call .call-star {
+    position: absolute;
+    left: 50%;
+    z-index: 2;
+}
+
+button.act.plaque.call .call-diamond {
+    top: 0;
+    height: calc(var(--plaque-h) * 0.34);
+    width: auto;
+    transform: translate(-50%, -42%);
+}
+
+button.act.plaque.call .call-star {
+    bottom: 0;
+    width: calc(var(--plaque-h) * 1.45);
+    height: auto;
+    transform: translate(-50%, 46%);
 }
