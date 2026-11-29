@@ -40,6 +40,19 @@ assert(
   `css: actionbar-bottom-pad (${padPx}px) must cover hung pill (${bottomPx}px)`,
 );
 
+assert(
+  /transform:\s*scale\(\s*0\.9\s*,\s*0\.78\s*\)/.test(baseRule[1]),
+  'css: plaque-amt must squash vertically (scale X,Y)',
+);
+assert(
+  /padding:\s*0\s+7px/.test(baseRule[1]),
+  'css: plaque-amt vertical padding must be tight (0 7px)',
+);
+assert(
+  /line-height:\s*1\.05/.test(baseRule[1]),
+  'css: plaque-amt line-height must be tightened',
+);
+
 const compactAmt = css.match(
   /button\.act\.plaque\s+\.plaque-amt\s*\{[^}]*bottom:\s*(-?\d+)px[^}]*font-size:\s*24px/,
 ) || css.match(
@@ -52,7 +65,7 @@ assert(
   `css: compact plaque-amt bottom must clear verbs (got ${compactBottom}px)`,
 );
 assert(
-  /--actionbar-bottom-pad:\s*16px/.test(css),
+  /--actionbar-bottom-pad:\s*18px/.test(css),
   'css: compact actionbar pad covers hung compact pill',
 );
 

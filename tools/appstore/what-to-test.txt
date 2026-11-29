@@ -1,9 +1,14 @@
 What to test in this build:
 
-New — Call / All-in amount pill clearance (PR #367)
-• On Call and All-in plaques, the $ amount pill sits slightly lower so it does not cover the CALL / ALL-IN lettering.
-• Pill still reads clearly on the bottom-right corner; not clipped by the home indicator on iPhone (portrait or landscape).
-• Long stack amounts (e.g. five-digit All-in) still clear the verb.
+New — ornate bet-slider plaques
+• Open Bet or Raise: amount / ½ Pot / Pot / Max / Confirm / Back use gold-framed plaques (not flat brown pills).
+• Confirm is green; the others are dark chrome. Amount plaque updates as you drag the slider.
+• Slider row stays level with the stack plaque.
+
+New — Call / All-in amount pills squashed vertically
+• $ amount pills are slightly shorter on the Y axis, with tighter top/bottom padding inside the gold border.
+• Pills hang low enough that CALL / ALL-IN lettering stays clear (especially All-in with a long stack).
+• Not clipped by the home indicator on iPhone (portrait or landscape).
 
 Also verify
 • Fold / Check / Call / Bet / Raise / All-in ornate plaques; Call shows call price, All-in shows your stack.
