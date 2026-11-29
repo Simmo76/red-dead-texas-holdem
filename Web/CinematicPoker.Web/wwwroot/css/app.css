@@ -2382,8 +2382,12 @@ button.act.plaque.call {
 button.act.plaque.call .call-word {
     position: relative;
     z-index: 1;
-    height: calc(var(--plaque-h) * 0.38);
-    width: auto;
+    /* Letter height matches FOLD / RAISE. min-width 0 stops the image's
+       intrinsic size from stretching the button. */
+    height: calc(var(--plaque-h) * 0.5);
+    width: calc(var(--plaque-h) * 0.5 * 701 / 201);
+    min-width: 0;
+    max-width: calc(var(--plaque-h) * 0.5 * 701 / 201);
     flex: 0 0 auto;
     pointer-events: none;
 }
@@ -2467,8 +2471,10 @@ button.act.plaque.allin {
 button.act.plaque.allin .allin-word {
     position: relative;
     z-index: 1;
-    height: calc(var(--plaque-h) * 0.38);
-    width: auto;
+    height: calc(var(--plaque-h) * 0.5);
+    width: calc(var(--plaque-h) * 0.5 * 1855 / 415);
+    min-width: 0;
+    max-width: calc(var(--plaque-h) * 0.5 * 1855 / 415);
     flex: 0 0 auto;
     pointer-events: none;
 }
