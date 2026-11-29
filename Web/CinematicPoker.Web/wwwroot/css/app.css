@@ -2358,11 +2358,12 @@ button.act.plaque.allin {
 
 button.act.plaque .plaque-amt {
     position: absolute;
-    /* Bottom-right corner, hung below the verb so CALL / ALL-IN stay clear. */
+    /* Bottom-right corner, hung below the verb so CALL / ALL-IN stay clear.
+       Squash Y only so the pill sits shorter and clears plaque lettering. */
     top: auto;
-    bottom: -14px;
+    bottom: -16px;
     right: -2px;
-    padding: 2px 7px 3px;
+    padding: 0 7px;
     border-radius: 999px;
     background: rgba(8, 6, 4, 0.86);
     border: 1px solid #e6c56a;
@@ -2370,9 +2371,9 @@ button.act.plaque .plaque-amt {
     font-size: 30px;
     font-weight: bold;
     letter-spacing: 0.4px;
-    line-height: 1.2;
+    line-height: 1.05;
     pointer-events: none;
-    transform: scale(0.9);
+    transform: scale(0.9, 0.78);
     transform-origin: bottom right;
 }
 
@@ -3747,7 +3748,7 @@ button.act.plaque.slider-act img {
     button.act.plaque img { height: 70px; }
     button.act.plaque.slider-act img { height: 46px; }
     .slider-amount.plaque { height: 46px; min-width: 104px; padding: 0 28px 3px; font-size: 22px; }
-    button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -14px; right: -2px; }
+    button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -16px; right: -2px; padding: 0 7px; }
     .coach-back img,
     .coach-next img { height: 64px; }
     .actionbar { gap: 10px; }
@@ -4018,15 +4019,23 @@ button.act.plaque.slider-act img {
     button.act.plaque img { height: 58px; }
     .coach-back img,
     .coach-next img { height: 48px; }
-    button.act.plaque .plaque-amt { top: auto; bottom: -16px; right: 0; font-size: 24px; padding: 1px 6px 2px; }
+    button.act.plaque .plaque-amt {
+        top: auto;
+        bottom: -18px;
+        right: 0;
+        font-size: 24px;
+        padding: 0 6px;
+        line-height: 1.05;
+        transform: scale(0.9, 0.78);
+    }
     .actionbar {
         gap: 8px;
         /* Corners of this row sit below the notch, so the side inset no
            longer stacks the full safe area. */
         padding-left: 14px;
         padding-right: 14px;
-        /* Match hung plaque-amt (bottom: -16px) so pills stay unclipped. */
-        --actionbar-bottom-pad: 16px;
+        /* Match hung plaque-amt (bottom: -18px) so pills stay unclipped. */
+        --actionbar-bottom-pad: 18px;
     }
     .actionbar-left, .actionbar-right { gap: 8px; }
     .slider-panel { gap: 4px; }
