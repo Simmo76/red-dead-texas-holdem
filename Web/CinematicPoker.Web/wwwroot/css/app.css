@@ -2322,9 +2322,9 @@ html.resume-play .boot-screen .intro-tap-mark {
 
 /* Fold, Check, Bet, Raise, Skip and Next Hand use the ornate plaques.
    The artwork already carries the verb, so the button is the image.
-   Call and All-in stretch that same artwork (background-size 100% 100%,
-   the way the stack plate does) and widen so the amount sits to the
-   right of the verb, inside the frame. */
+   Call stretches its plaque so the amount sits to the right of the verb.
+   All-in uses a wider plaque with the amount centered in the open
+   felt to the right of the word. */
 button.act.plaque {
     padding: 0;
     border: none;
@@ -2353,8 +2353,7 @@ button.act.plaque:focus-visible {
     outline-offset: 3px;
 }
 
-button.act.plaque.call,
-button.act.plaque.allin {
+button.act.plaque.call {
     /* --verb is the fraction of the art that holds the word. A hidden
        copy of the amount, scaled by verb/rest, reserves that fraction
        so the visible amount stays to the right of the letters while the
@@ -2387,18 +2386,8 @@ button.act.plaque.call {
     background-image: url("../img/ui/action-call.png?v=3");
 }
 
-button.act.plaque.allin {
-    --art-w: 706;
-    --art-h: 332;
-    --verb: 0.86;
-    --rest: 0.14;
-    background-image: url("../img/ui/action-allin.png?v=3");
-}
-
 button.act.plaque.call .plaque-sizer,
-button.act.plaque.allin .plaque-sizer,
-button.act.plaque.call .plaque-amt,
-button.act.plaque.allin .plaque-amt {
+button.act.plaque.call .plaque-amt {
     font-family: Georgia, "Times New Roman", serif;
     font-weight: bold;
     font-size: var(--amt-size);
@@ -2408,8 +2397,7 @@ button.act.plaque.allin .plaque-amt {
     box-sizing: border-box;
 }
 
-button.act.plaque.call .plaque-sizer,
-button.act.plaque.allin .plaque-sizer {
+button.act.plaque.call .plaque-sizer {
     visibility: hidden;
     height: 0;
     overflow: hidden;
@@ -2419,8 +2407,7 @@ button.act.plaque.allin .plaque-sizer {
     border: calc(1px * var(--verb) / var(--rest)) solid transparent;
 }
 
-button.act.plaque.call .plaque-amt,
-button.act.plaque.allin .plaque-amt {
+button.act.plaque.call .plaque-amt {
     position: relative;
     top: auto;
     bottom: auto;
@@ -2432,6 +2419,38 @@ button.act.plaque.allin .plaque-amt {
     color: #f8e7b0;
     line-height: 1.15;
     pointer-events: none;
+}
+
+/* All-in art already leaves an open field to the right of the word.
+   The amount is centered in that field; the plaque is not stretched. */
+button.act.plaque.allin {
+    z-index: 2;
+}
+
+button.act.plaque.allin .plaque-amt {
+    position: absolute;
+    left: 47%;
+    right: 7%;
+    top: 46%;
+    bottom: auto;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: rgba(8, 6, 4, 0.86);
+    border: 1px solid #e6c56a;
+    color: #f8e7b0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 0.4px;
+    line-height: 1.15;
+    white-space: nowrap;
+    pointer-events: none;
+    text-align: center;
 }
 
 /* Fast-forward through the rest of the hand after you've folded. */
@@ -3803,8 +3822,8 @@ button.act.plaque.slider-act img {
 @media (max-width: 980px) {
     .act { padding: 13px 18px; font-size: 14px; }
     button.act.plaque img { height: 70px; }
-    button.act.plaque.call,
-    button.act.plaque.allin { --plaque-h: 70px; }
+    button.act.plaque.call { --plaque-h: 70px; }
+    button.act.plaque.allin .plaque-amt { font-size: 20px; }
     button.act.plaque.slider-act img { height: 46px; }
     .slider-amount.plaque { height: 46px; min-width: 104px; padding: 0 28px 3px; font-size: 22px; }
     .coach-back img,
@@ -3937,8 +3956,8 @@ button.act.plaque.slider-act img {
 
     .act { padding: 12px 14px; font-size: 13px; letter-spacing: 1px; flex: 0 1 auto; }
     button.act.plaque img { height: 68px; }
-    button.act.plaque.call,
-    button.act.plaque.allin { --plaque-h: 68px; }
+    button.act.plaque.call { --plaque-h: 68px; }
+    button.act.plaque.allin .plaque-amt { font-size: 19px; }
     .coach-back img,
     .coach-next img { height: 56px; }
     .actionbar > .hud-stack { flex-basis: 230px; width: 230px; min-width: 230px; max-width: 230px; height: 64px; padding: 0 12px 0 68px; font-size: 16px; }
@@ -4077,8 +4096,8 @@ button.act.plaque.slider-act img {
 
     .act { padding: 10px 14px; font-size: 12px; flex: 0 1 auto; }
     button.act.plaque img { height: 58px; }
-    button.act.plaque.call,
-    button.act.plaque.allin { --plaque-h: 58px; }
+    button.act.plaque.call { --plaque-h: 58px; }
+    button.act.plaque.allin .plaque-amt { font-size: 16px; padding: 0 6px; }
     .coach-back img,
     .coach-next img { height: 48px; }
     .actionbar {
