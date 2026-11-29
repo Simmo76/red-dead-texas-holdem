@@ -14,14 +14,14 @@ body {
 
 button.act.plaque.call {
     --plaque-h: 76px;
-    --call-cap: calc(var(--plaque-h) * 230 / 436);
+    --call-cap: calc(var(--plaque-h) * 0.32);
     position: relative;
     display: inline-flex;
     align-items: center;
     height: var(--plaque-h);
     width: max-content;
     box-sizing: border-box;
-    padding: 0 calc(var(--plaque-h) * 0.12) 0 calc(var(--plaque-h) * 0.08);
+    padding: 0 calc(var(--plaque-h) * 0.04) 0 0;
     border-style: solid;
     border-color: transparent;
     border-width: 0 var(--call-cap);
@@ -48,9 +48,9 @@ button.act.plaque.call .plaque-amt {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: calc(var(--plaque-h) * 0.72);
-    margin: 0 0 0 calc(var(--plaque-h) * 0.08);
-    padding: 0 calc(var(--plaque-h) * 0.08);
+    min-width: 0;
+    margin: 0 0 0 calc(var(--plaque-h) * 0.06);
+    padding: 0 calc(var(--plaque-h) * 0.06);
     border-radius: 999px;
     background: rgba(8, 6, 4, 0.86);
     border: 1px solid #e6c56a;
@@ -71,14 +71,14 @@ button.act.plaque.call .call-star {
 
 button.act.plaque.call .call-diamond {
     top: 0;
-    height: calc(var(--plaque-h) * 0.26);
+    height: calc(var(--plaque-h) * 0.2);
     width: auto;
-    transform: translate(-50%, -28%);
+    transform: translate(-50%, 0%);
 }
 
 button.act.plaque.call .call-star {
     bottom: 0;
-    width: calc(var(--plaque-h) * 1.15);
+    width: calc(var(--plaque-h) * 0.85);
     height: auto;
-    transform: translate(-50%, 52%);
+    transform: translate(-50%, 8%);
 }
