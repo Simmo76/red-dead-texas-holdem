@@ -502,8 +502,32 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .topbar-left .hud-pot {
-    /* Pot is in document flow under the brand — no absolute top needed. */
+    /* Pot is in document flow under the brand — no absolute top needed.
+       The gold button is 9-sliced: the rails stay in the border and the
+       amount sits in the dark well. padding-box keeps the fill off the
+       transparent corners of the stadium. */
     flex: 0 0 auto;
+    align-self: flex-start;
+    justify-content: center;
+    height: 44px;
+    min-width: 156px;
+    padding: 0 6px 1px;
+    border-style: solid;
+    border-color: transparent;
+    border-width: 7px 18px;
+    border-radius: 0;
+    border-image: url("../img/ui/pot-plaque.png?v=1") 36 83 32 85 fill / 7px 18px / 0 stretch;
+    background-color: #120c09;
+    background-clip: padding-box;
+    box-shadow: none;
+    font-size: 16px;
+    color: #f4ead4;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.topbar-left .hud-pot b {
+    color: #f0d078;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 
 /* Primary chips stay on one row; invite may sit beside them. */
@@ -724,9 +748,9 @@ html.resume-play .boot-screen .intro-tap-mark {
 
 .friend-seat-pill {
     position: absolute;
-    /* Clears the brand (40px) + gap + pot pill (~32px) under the topbar
+    /* Clears the logo (66px) + gap + pot plaque (44px) under the topbar
        padding, with a little spare when the right-side chips wrap. */
-    top: calc(100px + env(safe-area-inset-top));
+    top: calc(138px + env(safe-area-inset-top));
     left: calc(18px + env(safe-area-inset-left));
     z-index: 6;
     max-width: calc(100vw - 36px);
@@ -1062,9 +1086,9 @@ html.resume-play .boot-screen .intro-tap-mark {
 .hud-meters {
     position: absolute;
     /* Actor card only (pot lives under the brand in .topbar-left). Sit
-       just below the brand + pot stack: 10px pad + 40px brand + 8px gap +
-       ~32px pot + 8px breathing room. */
-    top: calc(98px + env(safe-area-inset-top));
+       just below the logo + pot plaque: 10px pad + 66px logo + 10px gap +
+       44px pot + 8px breathing room. */
+    top: calc(138px + env(safe-area-inset-top));
     left: calc(18px + env(safe-area-inset-left));
     display: flex;
     flex-direction: column;
@@ -1254,7 +1278,7 @@ html.resume-play .boot-screen .intro-tap-mark {
    pot (in the topbar) and actor card a notch so nothing competes with the
    big cards. */
 .board-expanded .topbar-left .hud-pot,
-.board-expanded .hud-pot { font-size: 13px; padding: 5px 12px; }
+.board-expanded .hud-pot { font-size: 14px; }
 .board-expanded .hud-stack { font-size: 16px; padding: 6px 12px; }
 
 /* The current actor's window joins the same column under the pot pill
@@ -3819,9 +3843,16 @@ button.act.plaque.slider-act img {
     .chip-gear { font-size: 14px; }
     .brand { font-size: 12px; letter-spacing: 2px; min-height: 34px; }
     .brand span { margin-inline-start: 2px; }
-    /* Actor card under the compact brand + pot stack. */
-    .hud-meters { top: calc(90px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); }
-    .hud-pot { font-size: 15px; padding: 6px 14px; }
+    /* Actor card under the compact brand + pot stack.
+       10px pad + 66px logo (51px below 560px) + 10px gap + 40px pot + 8px. */
+    .hud-meters { top: calc(134px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); }
+    .topbar-left .hud-pot {
+        height: 40px;
+        min-width: 142px;
+        border-width: 6px 16px;
+        border-image-width: 6px 16px;
+        font-size: 15px;
+    }
     .hud-stack { font-size: 20px; padding: 7px 14px; }
     .actionbar > .hud-stack { flex-basis: 223px; width: 223px; min-width: 223px; max-width: 223px; height: 62px; padding: 0 12px 0 66px; font-size: 16px; }
     .hud-stack-icon { width: 20px; height: 20px; flex-basis: 20px; }
@@ -3931,9 +3962,17 @@ button.act.plaque.slider-act img {
     .chip-gear { font-size: 14px; }
     .brand { font-size: 12px; letter-spacing: 2px; min-height: 32px; }
     .brand span { margin-inline-start: 2px; }
-    /* Actor card under the compact landscape brand + pot stack. */
-    .hud-meters { top: calc(84px + env(safe-area-inset-top)); left: 14px; gap: 6px; }
-    .hud-pot { font-size: 16px; padding: 6px 14px; }
+    /* Actor card under the compact landscape brand + pot stack.
+       6px pad + 51px logo + 10px gap + 38px pot + 8px. */
+    .hud-meters { top: calc(113px + env(safe-area-inset-top)); left: 14px; gap: 6px; }
+    .topbar-left .hud-pot {
+        height: 38px;
+        min-width: 136px;
+        border-width: 6px 15px;
+        border-image-width: 6px 15px;
+        font-size: 14px;
+        padding: 0 4px 1px;
+    }
     .hud-stack { font-size: 22px; padding: 7px 16px; }
     .actionbar > .hud-stack { flex-basis: 208px; width: 208px; min-width: 208px; max-width: 208px; height: 58px; padding: 0 10px 0 60px; font-size: 15px; }
     .hud-stack-icon { width: 22px; height: 22px; flex-basis: 22px; }
