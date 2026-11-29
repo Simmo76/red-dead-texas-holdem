@@ -41,7 +41,7 @@ const actionBarJs = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/js/p
 const indexHtml = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/index.html'), 'utf8');
 assert(/class="actionbar-slot"/.test(home), 'Home.razor: action row sits in a measured slot');
 assert(/zoom:\s*var\(--actionbar-fit\)/.test(css), 'css: the action row scales with --actionbar-fit');
-assert(/scrollWidth/.test(actionBarJs), 'poker-actionbar.js fits from the row content width');
+assert(/getBoundingClientRect/.test(actionBarJs), 'poker-actionbar.js fits from the real button edges');
 assert(/poker-actionbar\.js/.test(indexHtml), 'index.html loads the action-bar fitter');
 
 console.log('plaque-amt-clearance: OK (amount inside stretched call/all-in)');

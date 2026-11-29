@@ -2373,14 +2373,16 @@ button.act.plaque:focus-visible {
    top diamond and bottom star keep their own size. The amount is
    centered in the field to the right of the word. */
 button.act.plaque.call {
-    /* Fold's curved end is about 0.32 of the plaque height. The banner's
-       natural cap is wider, which made the whole Call plaque larger. */
-    --call-cap: calc(var(--plaque-h) * 0.32);
+    /* Fold's artwork has a little clear space inside the image box.
+       The banner fills its box, so the box is inset to the same gold
+       edge and the cap keeps the banner's own aspect. */
+    --call-cap: calc(var(--plaque-h) * 0.921 * 230 / 436);
     position: relative;
     display: inline-flex;
     align-items: center;
     flex: 0 0 auto;
-    height: var(--plaque-h);
+    height: calc(var(--plaque-h) * 0.921);
+    margin-bottom: calc(var(--plaque-h) * 0.066);
     width: max-content;
     box-sizing: border-box;
     padding: 0 calc(var(--plaque-h) * 0.04) 0 0;
@@ -2464,14 +2466,15 @@ button.act.plaque.call .call-star {
    flourish keep their own size. The amount is centered in the field
    to the right of the word. */
 button.act.plaque.allin {
-    /* Same end size as Fold, so the red plaque is not wider than the
-       other buttons and does not run off the right of the screen. */
-    --allin-cap: calc(var(--plaque-h) * 0.32);
+    /* Same gold edge as Fold. The cap keeps the banner's own aspect
+       so the ends are not squashed taller than the other plaques. */
+    --allin-cap: calc(var(--plaque-h) * 0.921 * 300 / 513);
     position: relative;
     display: inline-flex;
     align-items: center;
     flex: 0 0 auto;
-    height: var(--plaque-h);
+    height: calc(var(--plaque-h) * 0.921);
+    margin-bottom: calc(var(--plaque-h) * 0.066);
     width: max-content;
     box-sizing: border-box;
     padding: 0 calc(var(--plaque-h) * 0.04) 0 0;
