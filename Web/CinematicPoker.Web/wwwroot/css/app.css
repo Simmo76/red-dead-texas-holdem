@@ -2225,6 +2225,10 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .actionbar {
+    /* Shrink with the window so Fold, Call, Raise and All-in stay on
+       one row. Full size from about 1400px wide; the floor still fits
+       a phone in landscape. */
+    --plaque-h: clamp(46px, 5.4vw, 76px);
     display: flex;
     /* Keep stack + Fold + Call/Raise/All-In on one baseline. The new
        plaques are wider; wrapping used to drop the right group a row. */
@@ -2232,6 +2236,10 @@ html.resume-play .boot-screen .intro-tap-mark {
     align-items: flex-end;
     justify-content: flex-start;
     gap: 12px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     overflow: visible;
     padding-top: 8px;
     padding-left: calc(18px + env(safe-area-inset-left));
@@ -2265,12 +2273,13 @@ html.resume-play .boot-screen .intro-tap-mark {
        beside Fold instead of stretching across the action bar. Height
        matches button.act.plaque img so stack + Fold + Call share one
        baseline under align-items: flex-end. */
-    flex: 0 0 266px;
-    width: 266px;
-    min-width: 266px;
-    max-width: 266px;
-    height: 76px;
-    padding: 0 16px 0 78px;
+    flex: 0 1 auto;
+    width: calc(var(--plaque-h) * 3.5);
+    min-width: 0;
+    max-width: calc(var(--plaque-h) * 3.5);
+    height: var(--plaque-h);
+    padding: 0 calc(var(--plaque-h) * 0.21) 0 calc(var(--plaque-h) * 1.03);
+    font-size: calc(var(--plaque-h) * 0.29);
     gap: 8px;
     justify-content: flex-start;
     align-self: flex-end;
@@ -2339,7 +2348,7 @@ button.act.plaque img {
     display: block;
     /* Wider art than the prior plaques — 76px keeps the same on-bar
        footprint so Fold stays beside Call/Raise/All-In on one row. */
-    height: 76px;
+    height: var(--plaque-h, 76px);
     width: auto;
     pointer-events: none;
     user-select: none;
@@ -2358,7 +2367,6 @@ button.act.plaque:focus-visible {
    top diamond and bottom star keep their own size. The amount is
    centered in the field to the right of the word. */
 button.act.plaque.call {
-    --plaque-h: 76px;
     /* Fold's curved end is about 0.32 of the plaque height. The banner's
        natural cap is wider, which made the whole Call plaque larger. */
     --call-cap: calc(var(--plaque-h) * 0.32);
@@ -2450,8 +2458,9 @@ button.act.plaque.call .call-star {
    flourish keep their own size. The amount is centered in the field
    to the right of the word. */
 button.act.plaque.allin {
-    --plaque-h: 76px;
-    --allin-cap: calc(var(--plaque-h) * 300 / 513);
+    /* Same end size as Fold, so the red plaque is not wider than the
+       other buttons and does not run off the right of the screen. */
+    --allin-cap: calc(var(--plaque-h) * 0.32);
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -2459,7 +2468,7 @@ button.act.plaque.allin {
     height: var(--plaque-h);
     width: max-content;
     box-sizing: border-box;
-    padding: 0 calc(var(--plaque-h) * 0.12) 0 calc(var(--plaque-h) * 0.08);
+    padding: 0 calc(var(--plaque-h) * 0.04) 0 0;
     border-style: solid;
     border-color: transparent;
     border-width: 0 var(--allin-cap);
@@ -2493,9 +2502,9 @@ button.act.plaque.allin .plaque-amt {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: calc(var(--plaque-h) * 0.72);
-    margin: 0 0 0 calc(var(--plaque-h) * 0.08);
-    padding: 0 calc(var(--plaque-h) * 0.08);
+    min-width: 0;
+    margin: 0 0 0 calc(var(--plaque-h) * 0.06);
+    padding: 0 calc(var(--plaque-h) * 0.06);
     border-radius: 999px;
     background: rgba(8, 6, 4, 0.86);
     border: 1px solid #e6c56a;
@@ -2520,16 +2529,18 @@ button.act.plaque.allin .allin-chips {
 
 button.act.plaque.allin .allin-star {
     top: 0;
-    height: calc(var(--plaque-h) * 0.34);
+    height: calc(var(--plaque-h) * 0.22);
     width: auto;
-    transform: translate(-50%, -42%);
+    transform: translate(-50%, 0%);
 }
 
 button.act.plaque.allin .allin-chips {
+    left: auto;
+    right: calc(var(--plaque-h) * 0.02);
     bottom: 0;
-    width: calc(var(--plaque-h) * 2.05);
+    width: calc(var(--plaque-h) * 1.15);
     height: auto;
-    transform: translate(-50%, 34%);
+    transform: translate(0, 22%);
 }
 
 /* Fast-forward through the rest of the hand after you've folded. */
@@ -3900,9 +3911,6 @@ button.act.plaque.slider-act img {
 
 @media (max-width: 980px) {
     .act { padding: 13px 18px; font-size: 14px; }
-    button.act.plaque img { height: 70px; }
-    button.act.plaque.call,
-    button.act.plaque.allin { --plaque-h: 70px; }
     button.act.plaque.slider-act img { height: 46px; }
     .slider-amount.plaque { height: 46px; min-width: 104px; padding: 0 28px 3px; font-size: 22px; }
     .coach-back img,
@@ -4034,9 +4042,6 @@ button.act.plaque.slider-act img {
     .table-chat.collapsed { width: auto; max-height: none; }
 
     .act { padding: 12px 14px; font-size: 13px; letter-spacing: 1px; flex: 0 1 auto; }
-    button.act.plaque img { height: 68px; }
-    button.act.plaque.call,
-    button.act.plaque.allin { --plaque-h: 68px; }
     .coach-back img,
     .coach-next img { height: 56px; }
     .actionbar > .hud-stack { flex-basis: 230px; width: 230px; min-width: 230px; max-width: 230px; height: 64px; padding: 0 12px 0 68px; font-size: 16px; }
@@ -4093,7 +4098,7 @@ button.act.plaque.slider-act img {
     .hud-meters { top: calc(84px + env(safe-area-inset-top)); left: 14px; gap: 6px; }
     .hud-pot { font-size: 16px; padding: 6px 14px; }
     .hud-stack { font-size: 22px; padding: 7px 16px; }
-    .actionbar > .hud-stack { flex-basis: 208px; width: 208px; min-width: 208px; max-width: 208px; height: 58px; padding: 0 10px 0 60px; font-size: 15px; }
+    .actionbar > .hud-stack { min-width: 0; font-size: 15px; }
     .hud-stack-icon { width: 22px; height: 22px; flex-basis: 22px; }
     /* Clear the first chip row (6px pad + 32px button + gap). SETTINGS lives
        on that row, so the hand window must start below it. */
@@ -4174,9 +4179,6 @@ button.act.plaque.slider-act img {
     .hud-bottom-row.chat-open .ai-advice { width: min(210px, 34vw); }
 
     .act { padding: 10px 14px; font-size: 12px; flex: 0 1 auto; }
-    button.act.plaque img { height: 58px; }
-    button.act.plaque.call,
-    button.act.plaque.allin { --plaque-h: 58px; }
     .coach-back img,
     .coach-next img { height: 48px; }
     .actionbar {
