@@ -711,6 +711,13 @@ const PLATE_H = 192;
 // name row. 90px ends above the stack glyphs (baseline 148, ascent ~47).
 const ROLE_CHIP = 90;
 const ROLE_GAP = 12;
+// Same files for the overhead plates and the 3D pucks. The query string
+// busts phones that still hold the old flat blue/yellow chips under these names.
+const BUTTON_FACE_SRC = {
+  dealer: 'img/ui/chip-dealer.png?v=2',
+  sb: 'img/ui/chip-small-blind.png?v=2',
+  bb: 'img/ui/chip-big-blind.png?v=2',
+};
 const roleChips = {
   dealer: new Image(),
   sb: new Image(),
@@ -727,9 +734,9 @@ function roleChipImage(seat) {
 
 function bootRoleChips() {
   const src = {
-    dealer: 'img/ui/chip-dealer.png',
-    sb: 'img/ui/chip-small-blind.png',
-    bb: 'img/ui/chip-big-blind.png',
+    dealer: BUTTON_FACE_SRC.dealer,
+    sb: BUTTON_FACE_SRC.sb,
+    bb: BUTTON_FACE_SRC.bb,
   };
   for (const key of Object.keys(src)) {
     roleChips[key].onload = () => {
@@ -992,28 +999,12 @@ const BUTTON_HEIGHT = 0.02 * 1.2;
 const BUTTON_SIDE = 0xd4961e;
 
 function buttonFaceTexture(src) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const g = c.getContext('2d');
-  // The art is a disc with a thin transparent margin. Fill that margin with
-  // the rim colour, then scale the picture so the gold ring meets the cap.
-  g.fillStyle = '#d4961e';
-  g.fillRect(0, 0, 512, 512);
-  const tex = new THREE.CanvasTexture(c);
+  const tex = new THREE.TextureLoader().load(src, () => markActivity());
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  const img = new Image();
-  img.onload = () => {
-    const cover = 1.045;
-    const s = 512 * cover;
-    const o = (512 - s) / 2;
-    g.fillStyle = '#d4961e';
-    g.fillRect(0, 0, 512, 512);
-    g.drawImage(img, o, o, s, s);
-    tex.needsUpdate = true;
-    markActivity();
-  };
-  img.src = src;
+  tex.anisotropy = GFX_LITE ? 1 : Math.min(8, _maxAnisotropy || 4);
+  // Zoom past the PNG's transparent margin so the gold ring meets the cap.
+  tex.repeat.set(0.92, 0.92);
+  tex.offset.set(0.04, 0.04);
   return tex;
 }
 
@@ -1028,7 +1019,11 @@ function makeButtonChip(src) {
   // readable under every backdrop's mood lighting.
   const face = new THREE.Mesh(
     new THREE.CircleGeometry(BUTTON_RADIUS * 0.992, 40),
-    new THREE.MeshBasicMaterial({ map: buttonFaceTexture(src) }));
+    new THREE.MeshBasicMaterial({
+      map: buttonFaceTexture(src),
+      transparent: true,
+      alphaTest: 0.08,
+    }));
   face.rotation.x = -Math.PI / 2; // lie flat, text upright from the player's seat
   face.position.y = BUTTON_HEIGHT + 0.0008;
   group.add(body, face);
@@ -1038,9 +1033,9 @@ function makeButtonChip(src) {
 
 function makeButtonChips() {
   return {
-    dealer: { mesh: makeButtonChip('img/ui/chip-dealer.png'), target: new THREE.Vector3() },
-    sb: { mesh: makeButtonChip('img/ui/chip-small-blind.png'), target: new THREE.Vector3() },
-    bb: { mesh: makeButtonChip('img/ui/chip-big-blind.png'), target: new THREE.Vector3() },
+    dealer: { mesh: makeButtonChip(BUTTON_FACE_SRC.dealer), target: new THREE.Vector3() },
+    sb: { mesh: makeButtonChip(BUTTON_FACE_SRC.sb), target: new THREE.Vector3() },
+    bb: { mesh: makeButtonChip(BUTTON_FACE_SRC.bb), target: new THREE.Vector3() },
   };
 }
 
