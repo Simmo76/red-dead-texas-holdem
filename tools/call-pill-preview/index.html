@@ -3,14 +3,18 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Call pill — 90% scale preview</title>
+    <title>Call amount inside the plaque</title>
     <link rel="stylesheet" href="css/preview.css" />
 </head>
 <body>
-    <p>Call amount pill at 90% scale (matches in-game CSS)</p>
+    <p>Call amount sits to the right of the verb, inside the stretched plaque</p>
     <button type="button" class="act plaque call" aria-label="Call $10">
-        <img src="img/ui/action-call.png" alt="" />
+        <span class="plaque-sizer" aria-hidden="true">$10</span>
         <span class="plaque-amt">$10</span>
+    </button>
+    <button type="button" class="act plaque call" aria-label="Call $12450">
+        <span class="plaque-sizer" aria-hidden="true">$12,450</span>
+        <span class="plaque-amt">$12,450</span>
     </button>
 </body>
 </html>

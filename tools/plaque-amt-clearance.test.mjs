@@ -1,4 +1,5 @@
-// Static acceptance: Call/All-in amount pills hang below plaque verbs.
+// Call and All-in amounts sit to the right of the verb, inside a plaque
+// that stretches with the label the same way the stack plate does.
 // Run: node tools/plaque-amt-clearance.test.mjs
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,68 +13,34 @@ function assert(cond, msg) {
 const home = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
 const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
 const previewCss = readFileSync(join(root, 'tools/call-pill-preview/css/preview.css'), 'utf8');
+const previewHtml = readFileSync(join(root, 'tools/call-pill-preview/index.html'), 'utf8');
 
 assert(
-  /class="act plaque call"[\s\S]*?class="plaque-amt"/.test(home),
-  'Home.razor: Call plaque has plaque-amt',
+  /class="act plaque call"[\s\S]*?class="plaque-sizer"[\s\S]*?class="plaque-amt"/.test(home),
+  'Home.razor: Call amount follows a sizer so it sits to the right of the verb',
 );
 assert(
-  /class="act plaque allin"[\s\S]*?class="plaque-amt"/.test(home),
-  'Home.razor: All-in plaque has plaque-amt',
+  /class="act plaque allin"[\s\S]*?class="plaque-sizer"[\s\S]*?class="plaque-amt"/.test(home),
+  'Home.razor: All-in amount follows a sizer so it sits to the right of the verb',
 );
+assert(!/action-call\.png/.test(home), 'Home.razor: Call no longer uses a fixed img');
+assert(!/action-allin\.png/.test(home), 'Home.razor: All-in no longer uses a fixed img');
 
-const baseRule = css.match(/button\.act\.plaque\s+\.plaque-amt\s*\{([^}]+)\}/);
-assert(baseRule, 'css: plaque-amt rule present');
-const bottomMatch = baseRule[1].match(/bottom:\s*(-?\d+)px/);
-assert(bottomMatch, 'css: plaque-amt has bottom offset');
-const bottomPx = Number(bottomMatch[1]);
-assert(
-  bottomPx <= -10,
-  `css: plaque-amt bottom must clear CALL/ALL-IN (got ${bottomPx}px, need <= -10px)`,
-);
-
-const padMatch = css.match(/:root\s*\{[^}]*--actionbar-bottom-pad:\s*(\d+)px/);
-assert(padMatch, 'css: --actionbar-bottom-pad defined on :root');
-const padPx = Number(padMatch[1]);
-assert(
-  padPx >= Math.abs(bottomPx),
-  `css: actionbar-bottom-pad (${padPx}px) must cover hung pill (${bottomPx}px)`,
-);
+assert(/background-size:\s*100% 100%/.test(css), 'css: call/all-in plaque stretches to the button box');
+assert(/width:\s*max-content/.test(css), 'css: call/all-in width follows the amount');
+assert(/--verb:\s*0\.78/.test(css), 'css: call keeps the amount to the right of CALL');
+assert(/--verb:\s*0\.86/.test(css), 'css: all-in keeps the amount to the right of ALL-IN');
 
 assert(
-  /transform:\s*scale\(\s*0\.9\s*,\s*0\.78\s*\)/.test(baseRule[1]),
-  'css: plaque-amt must squash vertically (scale X,Y)',
+  /button\.act\.plaque\.call \.plaque-amt,\s*button\.act\.plaque\.allin \.plaque-amt\s*\{[^}]*position:\s*relative/.test(css),
+  'css: amount is in flow inside the plaque',
 );
 assert(
-  /padding:\s*0\s+7px/.test(baseRule[1]),
-  'css: plaque-amt vertical padding must be tight (0 7px)',
-);
-assert(
-  /line-height:\s*1\.05/.test(baseRule[1]),
-  'css: plaque-amt line-height must be tightened',
+  !/button\.act\.plaque\.call \.plaque-amt,\s*button\.act\.plaque\.allin \.plaque-amt\s*\{[^}]*bottom:\s*-/.test(css),
+  'css: amount is not hung below the plaque',
 );
 
-const compactAmt = css.match(
-  /button\.act\.plaque\s+\.plaque-amt\s*\{[^}]*bottom:\s*(-?\d+)px[^}]*font-size:\s*24px/,
-) || css.match(
-  /button\.act\.plaque\s+\.plaque-amt\s*\{[^}]*font-size:\s*24px[^}]*bottom:\s*(-?\d+)px/,
-);
-assert(compactAmt, 'css: compact plaque-amt bottom present');
-const compactBottom = Number(compactAmt[1]);
-assert(
-  compactBottom <= -10,
-  `css: compact plaque-amt bottom must clear verbs (got ${compactBottom}px)`,
-);
-assert(
-  /--actionbar-bottom-pad:\s*18px/.test(css),
-  'css: compact actionbar pad covers hung compact pill',
-);
+assert(/background-size:\s*100% 100%/.test(previewCss), 'call-pill-preview stretches like the app');
+assert(/plaque-sizer/.test(previewHtml), 'call-pill-preview shows the amount beside the verb');
 
-const previewBottom = previewCss.match(/button\.act\.plaque\s+\.plaque-amt\s*\{[^}]*bottom:\s*(-?\d+)px/);
-assert(previewBottom, 'call-pill-preview: plaque-amt bottom present');
-assert(
-  Number(previewBottom[1]) === bottomPx,
-  `call-pill-preview bottom (${previewBottom[1]}px) must match app.css (${bottomPx}px)`,
-);
-
-console.log(`plaque-amt-clearance: OK (bottom ${bottomPx}px, pad ${padPx}px)`);
+console.log('plaque-amt-clearance: OK (amount inside stretched call/all-in)');

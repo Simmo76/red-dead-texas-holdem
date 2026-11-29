@@ -542,8 +542,8 @@
                 }
                 @if (_legal.CanCall)
                 {
-                    <button class="act plaque call" @onclick="() => Act(PlayerAction.Call())">
-                        <img src="img/ui/action-call.png?v=2" alt="Call" />
+                    <button class="act plaque call" aria-label="@($"Call ${_legal.CallAmount}")" @onclick="() => Act(PlayerAction.Call())">
+                        <span class="plaque-sizer" aria-hidden="true">$@_legal.CallAmount</span>
                         <span class="plaque-amt">$@_legal.CallAmount</span>
                     </button>
                 }
@@ -563,7 +563,7 @@
                 {
                     var allInChips = ShownStack(0);
                     <button class="act plaque allin" aria-label="@($"All-in ${allInChips}")" @onclick="() => Act(PlayerAction.AllIn())">
-                        <img src="img/ui/action-allin.png?v=2" alt="All-in" />
+                        <span class="plaque-sizer" aria-hidden="true">$@allInChips</span>
                         <span class="plaque-amt">$@allInChips</span>
                     </button>
                 }

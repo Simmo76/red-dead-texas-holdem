@@ -1,63 +1,66 @@
-@font-face {
-    font-family: 'Rye';
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url(../fonts/rye-latin.woff2) format('woff2');
-}
-
 body {
     margin: 0;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     gap: 16px;
+    padding: 24px;
     background: #1a1208;
     color: #a89a84;
     font-family: Georgia, serif;
 }
 
-button.act.plaque {
-    padding: 0;
+button.act.plaque.call {
+    --plaque-h: 76px;
+    --pad: calc(var(--plaque-h) * 0.30);
+    --amt-size: calc(var(--plaque-h) * 0.29);
+    --amt-pad: calc(var(--plaque-h) * 0.09);
+    --art-w: 706;
+    --art-h: 328;
+    --verb: 0.78;
+    --rest: 0.22;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: var(--plaque-h);
+    width: max-content;
+    min-width: calc(var(--plaque-h) * var(--art-w) / var(--art-h));
+    padding: 0 var(--pad) 0 0;
+    box-sizing: border-box;
     border: none;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    line-height: 0;
-    position: relative;
+    line-height: normal;
+    background: transparent url("../img/ui/action-call.png") center / 100% 100% no-repeat;
+    background-size: 100% 100%;
     cursor: default;
 }
 
-button.act.plaque img {
-    display: block;
-    height: 92px;
-    width: auto;
-    pointer-events: none;
-    user-select: none;
+button.act.plaque.call .plaque-sizer,
+button.act.plaque.call .plaque-amt {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: bold;
+    font-size: var(--amt-size);
+    letter-spacing: 0.4px;
+    padding: 0 var(--amt-pad);
+    white-space: nowrap;
+    box-sizing: border-box;
 }
 
-button.act.plaque.call {
-    z-index: 2;
+button.act.plaque.call .plaque-sizer {
+    visibility: hidden;
+    height: 0;
+    overflow: hidden;
+    font-size: calc(var(--amt-size) * var(--verb) / var(--rest));
+    padding: 0 calc(var(--amt-pad) * var(--verb) / var(--rest));
+    border: calc(1px * var(--verb) / var(--rest)) solid transparent;
 }
 
-button.act.plaque .plaque-amt {
-    position: absolute;
-    top: auto;
-    bottom: -16px;
-    right: -2px;
-    padding: 0 7px;
+button.act.plaque.call .plaque-amt {
+    position: relative;
     border-radius: 999px;
     background: rgba(8, 6, 4, 0.86);
     border: 1px solid #e6c56a;
     color: #f8e7b0;
-    font-family: 'Rye', Georgia, serif;
-    font-size: 30px;
-    font-weight: bold;
-    letter-spacing: 0.4px;
-    line-height: 1.05;
-    pointer-events: none;
-    transform: scale(0.9, 0.78);
-    transform-origin: bottom right;
+    line-height: 1.15;
 }
