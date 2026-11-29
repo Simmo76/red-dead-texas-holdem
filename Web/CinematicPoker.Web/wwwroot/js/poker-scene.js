@@ -707,9 +707,17 @@ const PLATE_MAX_W = 896;
 const PLATE_H = 192;
 
 // Dealer / blind marks on the overhead plates. The old suffix was a text
-// "sb" / "bb" or a ◈; each is now the matching chip, drawn on the name row.
-const ROLE_CHIP = Math.round(92 * 1.2);
+// "sb" / "bb" or a ◈; each is now the matching gold button, drawn on the
+// name row. 90px ends above the stack glyphs (baseline 148, ascent ~47).
+const ROLE_CHIP = 90;
 const ROLE_GAP = 12;
+// Same files for the overhead plates and the 3D pucks. The query string
+// busts phones that still hold the old flat blue/yellow chips under these names.
+const BUTTON_FACE_SRC = {
+  dealer: 'img/ui/chip-dealer.png?v=2',
+  sb: 'img/ui/chip-small-blind.png?v=2',
+  bb: 'img/ui/chip-big-blind.png?v=2',
+};
 const roleChips = {
   dealer: new Image(),
   sb: new Image(),
@@ -726,9 +734,9 @@ function roleChipImage(seat) {
 
 function bootRoleChips() {
   const src = {
-    dealer: 'img/ui/chip-dealer.png',
-    sb: 'img/ui/chip-small-blind.png',
-    bb: 'img/ui/chip-big-blind.png',
+    dealer: BUTTON_FACE_SRC.dealer,
+    sb: BUTTON_FACE_SRC.sb,
+    bb: BUTTON_FACE_SRC.bb,
   };
   for (const key of Object.keys(src)) {
     roleChips[key].onload = () => {
@@ -790,7 +798,7 @@ function drawLabel(label, seat) {
     ctx.fillText(name, groupX, 78, drawNameW);
     const muted = seat.out || seat.folded;
     if (muted) { ctx.save(); ctx.globalAlpha = 0.45; }
-    const roleChipY = 14 - (ROLE_CHIP - 92) / 2;
+    const roleChipY = 8;
     ctx.drawImage(chip, groupX + drawNameW + ROLE_GAP, roleChipY, ROLE_CHIP, ROLE_CHIP);
     if (muted) ctx.restore();
   } else {
@@ -981,48 +989,41 @@ function makeChipStacks(amount, spread = 0.05) {
 
 // ------------------------------------------------------------------ button chips
 
-// Physical dealer/blind buttons, the standard home-game set: a white DEALER
-// puck, a blue SMALL BLIND and a yellow BIG BLIND. Each sits flat on the
-// felt beside its player's cards for the whole hand and slides across the
-// table when the deal passes on. (They used to leave at the flop, but pucks
-// blinking in and out mid-hand read as a rendering glitch.)
+// Physical dealer/blind buttons. Each sits flat on the felt beside its
+// player's cards for the whole hand and slides across the table when the
+// deal passes on. (They used to leave at the flop, but pucks blinking in
+// and out mid-hand read as a rendering glitch.) The top face is the same
+// gold button art as the overhead plates; the side is that gold rim.
 const BUTTON_RADIUS = 0.08 * 1.2;
 const BUTTON_HEIGHT = 0.02 * 1.2;
+const BUTTON_SIDE = 0xd4961e;
 
-function buttonFaceTexture(lines, bg, fg) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d');
-  g.fillStyle = bg;
-  g.fillRect(0, 0, 256, 256); // the circular cap shows only the inscribed disc
-  g.fillStyle = fg;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.font = 'bold 58px Arial, sans-serif';
-  if (lines.length === 1) {
-    g.fillText(lines[0], 128, 132);
-  } else {
-    g.fillText(lines[0], 128, 99);
-    g.fillText(lines[1], 128, 163);
-  }
-  const tex = new THREE.CanvasTexture(c);
+function buttonFaceTexture(src) {
+  const tex = new THREE.TextureLoader().load(src, () => markActivity());
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = GFX_LITE ? 1 : Math.min(8, _maxAnisotropy || 4);
+  // Zoom past the PNG's transparent margin so the gold ring meets the cap.
+  tex.repeat.set(0.92, 0.92);
+  tex.offset.set(0.04, 0.04);
   return tex;
 }
 
-function makeButtonChip(lines, faceBg, textColor, sideColor) {
+function makeButtonChip(src) {
   const group = new THREE.Group();
   const body = new THREE.Mesh(
     new THREE.CylinderGeometry(BUTTON_RADIUS, BUTTON_RADIUS, BUTTON_HEIGHT, 32),
-    new THREE.MeshStandardMaterial({ color: sideColor, roughness: 0.35 }));
+    new THREE.MeshStandardMaterial({ color: BUTTON_SIDE, roughness: 0.38, metalness: 0.45 }));
   body.position.y = BUTTON_HEIGHT / 2;
   body.castShadow = true;
-  // Unlit face (like the community cards) so the text stays vivid and
+  // Unlit face (like the community cards) so the lettering stays vivid and
   // readable under every backdrop's mood lighting.
   const face = new THREE.Mesh(
-    new THREE.CircleGeometry(BUTTON_RADIUS * 0.985, 32),
-    new THREE.MeshBasicMaterial({ map: buttonFaceTexture(lines, faceBg, textColor) }));
+    new THREE.CircleGeometry(BUTTON_RADIUS * 0.992, 40),
+    new THREE.MeshBasicMaterial({
+      map: buttonFaceTexture(src),
+      transparent: true,
+      alphaTest: 0.08,
+    }));
   face.rotation.x = -Math.PI / 2; // lie flat, text upright from the player's seat
   face.position.y = BUTTON_HEIGHT + 0.0008;
   group.add(body, face);
@@ -1032,9 +1033,9 @@ function makeButtonChip(lines, faceBg, textColor, sideColor) {
 
 function makeButtonChips() {
   return {
-    dealer: { mesh: makeButtonChip(['DEALER'], '#f5f2ea', '#17151a', 0xe6e2d8), target: new THREE.Vector3() },
-    sb: { mesh: makeButtonChip(['SMALL', 'BLIND'], '#2e3192', '#f2f0ff', 0x272a7d), target: new THREE.Vector3() },
-    bb: { mesh: makeButtonChip(['BIG', 'BLIND'], '#f3c73f', '#241a05', 0xd8ac2a), target: new THREE.Vector3() },
+    dealer: { mesh: makeButtonChip(BUTTON_FACE_SRC.dealer), target: new THREE.Vector3() },
+    sb: { mesh: makeButtonChip(BUTTON_FACE_SRC.sb), target: new THREE.Vector3() },
+    bb: { mesh: makeButtonChip(BUTTON_FACE_SRC.bb), target: new THREE.Vector3() },
   };
 }
 

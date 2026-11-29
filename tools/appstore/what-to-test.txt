@@ -1,18 +1,15 @@
 What to test in this build:
 
-New — ornate bet-slider plaques
-• Open Bet or Raise: amount / ½ Pot / Pot / Max / Confirm / Back use gold-framed plaques (not flat brown pills).
-• Confirm is green; the others are dark chrome. Amount plaque updates as you drag the slider.
-• Slider row stays level with the stack plaque.
-
-New — Call / All-in amount pills squashed vertically
-• $ amount pills are slightly shorter on the Y axis, with tighter top/bottom padding inside the gold border.
-• Pills hang low enough that CALL / ALL-IN lettering stays clear (especially All-in with a long stack).
-• Not clipped by the home indicator on iPhone (portrait or landscape).
+New — gold dealer, small blind, and big blind buttons
+• Overhead name plates: gold-rimmed DEALER / SMALL BLIND / BIG BLIND buttons beside each seat name (not the old flat white/blue/yellow chips).
+• 3D pucks on the felt: the same gold art on the top face of all three buttons — dealer, small blind, and big blind (not dealer only).
+• Gold rim on the puck edge matches the artwork.
 
 Also verify
+• Ornate bet-slider plaques (amount / ½ Pot / Pot / Max / Confirm / Back); Confirm is green.
+• Call / All-in amount pills: slightly shorter, hang low enough that lettering stays clear; not clipped by the home indicator.
 • Fold / Check / Call / Bet / Raise / All-in ornate plaques; Call shows call price, All-in shows your stack.
-• Octagon/street title: fighter backdrop + layered wordmark / Tap to Play (not painted into the JPG).
+• Octagon/street title: fighter backdrop + layered wordmark / Tap to Play.
 • Saloon title: porch backdrop, wordmark, Tap to Play plaque.
 • Saloon music and >> tune; coach HIGHLIGHT on fold losses; win certificate export.
-• Two women at every table; landscape HUD insets; dealer/SB/BB on nameplates.
+• Two women at every table; landscape HUD insets.
