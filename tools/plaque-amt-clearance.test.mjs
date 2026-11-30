@@ -33,8 +33,8 @@ assert(
   'Home.razor: Raise is the word only; the player chooses the size',
 );
 assert(
-  /<SliceActionButton Kind="bet"[^>]*\bAmount=/.test(home),
-  'Home.razor: Bet shows the minimum chips beside the word, not over it',
+  /<SliceActionButton Kind="bet"/.test(home) && !/<SliceActionButton Kind="bet"[^>]*\bAmount=/.test(home),
+  'Home.razor: Bet is the word only; the player chooses the size',
 );
 assert(
   /<SliceActionButton Kind="check"/.test(home) && !/<SliceActionButton Kind="check"[^>]*\bAmount=/.test(home),
