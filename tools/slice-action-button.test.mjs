@@ -56,6 +56,10 @@ assert(
   /--action-btn-h:\s*76px/.test(rootRule[1]),
   'css: desktop buttons stay 76px; phone scaling belongs in the landscape query',
 );
+assert(
+  /button\.act\.plaque\.ff img\s*\{[^}]*height:\s*calc\(var\(--action-btn-h\)\s*\*\s*var\(--ff-img-h\)\s*\/\s*var\(--ff-body-h\)\)/.test(css),
+  'css: Skip and Next Hand capsules track the shared action button height',
+);
 
 const heights = [...css.matchAll(/--action-btn-h:\s*([^;]+)/g)].map((m) => m[1].trim());
 assert(
@@ -169,9 +173,11 @@ assert(
 assert(!/position:\s*absolute/.test(amtRule[1]), 'css: slice amount stays in the button face');
 const amtEm = num(amtRule[1], /font-size:\s*calc\(var\(--action-btn-h\)\s*\*\s*([\d.]+)\)/, 'amount font');
 assert(Math.abs(amtEm - 0.364) < 0.001, `css: amount is 1.3× the original 0.28 size (got ${amtEm})`);
-assert(/background:\s*#080301/.test(amtRule[1]), 'css: amount background is opaque');
+assert(/background:\s*rgba\(8,\s*3,\s*1,\s*0\.62\)/.test(amtRule[1]), 'css: amount background is semi-transparent');
+assert(/border:\s*1px solid #e8c56a/.test(amtRule[1]), 'css: amount has a slim gold outline');
+assert(/border-radius:\s*999px/.test(amtRule[1]), 'css: amount is a capsule, round on both ends');
 const amtPadEm = 2 * num(amtRule[1], /padding:\s*[\d.]+em\s+([\d.]+)em/, 'amount horizontal padding');
-// Rye at this size is about half an em per character, measured from a 40px
+// The serif amount is about half an em per character, measured from a 40px
 // row (Fold 90, Call $26 128, Raise 106, All-in $1,000 154).
 const charEm = 0.5;
 
@@ -189,7 +195,8 @@ function buttonWidth(kind, height, amount, sidePad) {
   let faceWidth = label;
   if (amount) {
     const em = amtEm * height;
-    faceWidth += faceGap * height + (amount.length * charEm + amtPadEm) * em;
+    // 1px gold outline on each side.
+    faceWidth += faceGap * height + (amount.length * charEm + amtPadEm) * em + 2;
   }
   return sidePad * height + Math.max(faceWidth, faceMin * height);
 }

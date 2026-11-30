@@ -2370,6 +2370,38 @@ button.act.plaque img {
     user-select: none;
 }
 
+/* Skip and Next Hand bake the bottom star into the file, so a 1:1 image
+   height draws a shorter capsule than Fold / Call / All-in. Scale the art
+   so the capsule matches --action-btn-h at every breakpoint, and let the
+   star hang below the row the way the slice ornaments do. */
+button.act.plaque.ff {
+    --ff-img-w: 495;
+    --ff-img-h: 268;
+    --ff-body-top: 23;
+    --ff-body-h: 221;
+    height: var(--action-btn-h);
+    min-height: 0;
+    width: calc(var(--action-btn-h) * var(--ff-img-w) / var(--ff-body-h));
+    flex: 0 0 auto;
+    overflow: visible;
+}
+
+button.act.plaque.ff.ff-next {
+    --ff-img-w: 1021;
+    --ff-img-h: 366;
+    --ff-body-top: 30;
+    --ff-body-h: 305;
+}
+
+button.act.plaque.ff img {
+    position: absolute;
+    left: 0;
+    top: calc(var(--action-btn-h) * var(--ff-body-top) / var(--ff-body-h) * -1);
+    height: calc(var(--action-btn-h) * var(--ff-img-h) / var(--ff-body-h));
+    width: calc(var(--action-btn-h) * var(--ff-img-w) / var(--ff-body-h));
+    max-width: none;
+}
+
 button.act.plaque:hover { filter: brightness(1.08); }
 button.act.plaque:active { transform: translateY(2px); }
 
@@ -2564,26 +2596,26 @@ button.act.slice-btn .slice-amt {
     align-items: center;
     justify-content: center;
     margin-left: auto;
-    /* Even padding keeps the chip centred on the button midline. */
-    padding: 0.10em 0.42em;
-    border-radius: 0.42em;
-    /* Solid, so the button colour does not show through the price. */
-    background: #080301;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 226, 170, 0.22),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+    /* Black capsule on the right of Call, Raise, and All-in. Fully round
+       ends, pale gold numerals, and even padding so the price stays on
+       the button midline. em sizes track the shared button height. */
+    padding: 0.06em 0.48em;
+    border-radius: 999px;
+    /* Felt shows through the price. A 1px gold stroke keeps the capsule
+       readable on green, bronze, and red buttons. */
+    border: 1px solid #e8c56a;
+    background: rgba(8, 3, 1, 0.62);
     color: #f4d48a;
-    font-family: 'Rye', Georgia, "Times New Roman", serif;
+    font-family: Georgia, "Times New Roman", serif;
     /* 1.3× the original 0.28. Still shorter than the gold rails. */
     font-size: calc(var(--action-btn-h) * 0.364);
-    font-weight: 400;
-    letter-spacing: 0.3px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
     line-height: 1;
     white-space: nowrap;
     text-shadow:
-        0 1px 0 rgba(255, 236, 190, 0.35),
-        0 1px 1px #2a1406,
-        0 2px 2px rgba(0, 0, 0, 0.75);
+        0 1px 0 rgba(74, 48, 12, 0.95),
+        0 1px 1px rgba(0, 0, 0, 0.55);
 }
 
 button.act.slice-btn:hover { filter: brightness(1.08); }
