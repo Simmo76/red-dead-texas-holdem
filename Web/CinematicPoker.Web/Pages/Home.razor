@@ -590,12 +590,14 @@
                 </div>
                 <div class="slider-row">
                     <span class="slider-amount plaque" aria-label="@($"Bet ${_sliderValue}")">$@_sliderValue</span>
-                    @* Confirm / Back are live text on blank plaques (same as the
-                       amount) so the verbs stay centred inside the gold frame. *@
-                    <button class="act plaque slider-act confirm" @onclick="ConfirmSlider"
-                            aria-label="Confirm">CONFIRM</button>
-                    <button class="act plaque slider-act" @onclick="CloseSlider"
-                            aria-label="Back">BACK</button>
+                    @* Confirm / Back sit on the far right of the action bar
+                       (margin-left: auto), same idea as Fold vs Call/Raise. *@
+                    <div class="slider-row-actions">
+                        <button class="act plaque slider-act confirm" @onclick="ConfirmSlider"
+                                aria-label="Confirm">CONFIRM</button>
+                        <button class="act plaque slider-act" @onclick="CloseSlider"
+                                aria-label="Back">BACK</button>
+                    </div>
                 </div>
             </div>
         }

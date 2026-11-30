@@ -2843,16 +2843,18 @@ button.act.plaque.ff-next:hover {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    /* Fill the action bar after the stack so Confirm/Back can pin right. */
     flex: 1 1 auto;
     min-width: 0;
-    width: min(720px, 100%);
+    width: auto;
     margin: 0;
-    align-self: flex-end;
+    align-self: stretch;
 }
 
 .slider-control {
     position: relative;
     width: 100%;
+    max-width: 720px;
     /* Reserve the full diameter of the enlarged thumb so it cannot
        visually intrude into the amount/buttons row below. */
     height: 60px;
@@ -2972,8 +2974,18 @@ button.act.plaque.ff-next:hover {
     flex-wrap: nowrap;
     align-items: flex-end;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 12px;
+    width: 100%;
     overflow: visible;
+}
+
+.slider-row-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-left: auto;
+    flex-shrink: 0;
 }
 
 .slider-amount.plaque {
@@ -2981,14 +2993,15 @@ button.act.plaque.ff-next:hover {
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    height: 52px;
-    min-width: 118px;
-    padding: 0 34px 4px;
+    /* 1.5× the prior plaque footprint. */
+    height: 78px;
+    min-width: 177px;
+    padding: 0 51px 6px;
     border: none;
     border-radius: 0;
     color: #f8e6b4;
     background: transparent url("../img/ui/slider-amount-plaque.png") center / 100% 100% no-repeat;
-    font-size: 26px;
+    font-size: 39px;
     line-height: 1;
     font-weight: 800;
     letter-spacing: 0.5px;
@@ -3004,14 +3017,14 @@ button.act.plaque.slider-act {
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    height: 52px;
-    min-width: 118px;
-    padding: 0 34px 4px;
+    height: 78px;
+    min-width: 177px;
+    padding: 0 51px 6px;
     border: none;
     border-radius: 0;
     color: #f8e6b4;
     background: transparent url("../img/ui/slider-amount-plaque.png") center / 100% 100% no-repeat;
-    font-size: 22px;
+    font-size: 33px;
     line-height: 1;
     font-weight: 800;
     letter-spacing: 0.5px;
@@ -3022,12 +3035,12 @@ button.act.plaque.slider-act {
 }
 
 button.act.plaque.slider-act.confirm {
-    /* Match the amount plaque type size so capitals clear the gold rails. */
+    /* Same type size as Back so capitals clear the gold rails. */
     background-image: url("../img/ui/action-confirm-blank.png");
-    font-size: 22px;
+    font-size: 33px;
     letter-spacing: 0.6px;
-    min-width: 132px;
-    padding: 0 34px 4px;
+    min-width: 198px;
+    padding: 0 51px 6px;
 }
 
 /* ------------------------------------------------------------- overlay */
@@ -3800,17 +3813,17 @@ button.act.plaque.slider-act.confirm {
     .act { padding: 13px 18px; font-size: 14px; }
     button.act.plaque img { height: 70px; }
     button.act.plaque.slider-act {
-        height: 46px;
-        min-width: 104px;
-        padding: 0 28px 3px;
-        font-size: 20px;
+        height: 69px;
+        min-width: 156px;
+        padding: 0 42px 5px;
+        font-size: 30px;
     }
     button.act.plaque.slider-act.confirm {
-        font-size: 20px;
-        min-width: 118px;
-        padding: 0 28px 3px;
+        font-size: 30px;
+        min-width: 177px;
+        padding: 0 42px 5px;
     }
-    .slider-amount.plaque { height: 46px; min-width: 104px; padding: 0 28px 3px; font-size: 22px; }
+    .slider-amount.plaque { height: 69px; min-width: 156px; padding: 0 42px 5px; font-size: 33px; }
     button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -16px; right: -2px; padding: 0 7px; }
     .coach-back img,
     .coach-next img { height: 64px; }
@@ -3957,18 +3970,19 @@ button.act.plaque.slider-act.confirm {
     .name-entry-row { gap: 8px; }
     .name-entry-row .act.big { padding: 12px 14px; font-size: 13px; }
     button.act.plaque.slider-act {
-        height: 42px;
-        min-width: 96px;
-        padding: 0 24px 2px;
-        font-size: 18px;
+        height: 63px;
+        min-width: 144px;
+        padding: 0 36px 3px;
+        font-size: 27px;
     }
     button.act.plaque.slider-act.confirm {
-        font-size: 18px;
-        min-width: 108px;
-        padding: 0 24px 2px;
+        font-size: 27px;
+        min-width: 162px;
+        padding: 0 36px 3px;
     }
-    .slider-amount.plaque { height: 42px; min-width: 96px; padding: 0 24px 2px; font-size: 20px; }
-    .slider-row { gap: 6px; }
+    .slider-amount.plaque { height: 63px; min-width: 144px; padding: 0 36px 3px; font-size: 30px; }
+    .slider-row { gap: 9px; }
+    .slider-row-actions { gap: 9px; }
 }
 
 /* -------------------------------------- phones held sideways (iPhone 13) */
@@ -4128,18 +4142,19 @@ button.act.plaque.slider-act.confirm {
     .actionbar-left, .actionbar-right { gap: 8px; }
     .slider-panel { gap: 4px; }
     button.act.plaque.slider-act {
-        height: 40px;
-        min-width: 90px;
-        padding: 0 22px 2px;
-        font-size: 17px;
+        height: 60px;
+        min-width: 135px;
+        padding: 0 33px 3px;
+        font-size: 26px;
     }
     button.act.plaque.slider-act.confirm {
-        font-size: 16px;
-        min-width: 100px;
-        padding: 0 22px 2px;
+        font-size: 24px;
+        min-width: 150px;
+        padding: 0 33px 3px;
     }
-    .slider-amount.plaque { height: 40px; min-width: 90px; padding: 0 22px 2px; font-size: 18px; }
-    .slider-row { gap: 5px; }
+    .slider-amount.plaque { height: 60px; min-width: 135px; padding: 0 33px 3px; font-size: 27px; }
+    .slider-row { gap: 8px; }
+    .slider-row-actions { gap: 8px; }
     .overlay-box { padding: 22px 30px; gap: 14px; }
     .settings-box { padding: 16px 24px; gap: 10px; }
     .invite-box { padding: 14px 22px; gap: 10px; }
