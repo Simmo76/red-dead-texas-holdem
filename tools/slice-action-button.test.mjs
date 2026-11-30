@@ -221,6 +221,21 @@ assert(
   hangPad >= Math.ceil(0.325 * hMax - 1e-6),
   'css: landscape pad still clears the bottom chips at the tallest phone button',
 );
+assert(
+  /padding-bottom:\s*calc\(var\(--actionbar-bottom-pad\)\s*\+\s*env\(safe-area-inset-bottom/.test(phone),
+  'css: landscape bottom pad keeps the ornaments above the home indicator',
+);
+assert(
+  /html\.notch-left \.actionbar\s*\{[^}]*safe-area-inset-left/.test(phone)
+    && /html\.notch-right \.actionbar\s*\{[^}]*safe-area-inset-right/.test(phone),
+  'css: only the real notch side insets the action row',
+);
+// iPhone 13 mini / X is 812px wide and the housing eats about 47px on one side.
+const notched = rowWidth(812, '$26', '$40', '$1,000') - 10 + 47;
+assert(
+  notched <= 812,
+  `notched iPhone: row is ${notched.toFixed(0)}px once the housing side is inset`,
+);
 
 console.log(
   `slice-action-button: OK (SE ${rowWidth(667, '$26', '$40', '$1,000').toFixed(0)}px, `

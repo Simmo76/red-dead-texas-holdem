@@ -4365,12 +4365,20 @@ button.act.plaque.slider-act.confirm {
     }
     .actionbar {
         gap: 6px;
-        /* Corners of this row sit below the notch, so the side inset no
-           longer stacks the full safe area. */
         padding-left: 10px;
         padding-right: 10px;
-        /* Clear the bottom ornaments (chips hang lowest) so they stay unclipped. */
+        /* The home indicator sits on top of the bottom edge. The ornament
+           pad and that inset both have to be kept, or the chips are covered. */
+        padding-bottom: calc(var(--actionbar-bottom-pad) + env(safe-area-inset-bottom, 0px));
         --actionbar-bottom-pad: 24px;
+    }
+    /* iOS reports the landscape notch on both sides. Only the real housing
+       edge should push the row in, so All-in or the stack is not under it. */
+    html.notch-left .actionbar {
+        padding-left: max(10px, env(safe-area-inset-left, 0px));
+    }
+    html.notch-right .actionbar {
+        padding-right: max(10px, env(safe-area-inset-right, 0px));
     }
     .actionbar-left, .actionbar-right { gap: 6px; }
     .slider-panel { gap: 4px; }
