@@ -2569,8 +2569,10 @@ button.act.slice-btn .slice-amt {
        the button midline. em sizes track the shared button height. */
     padding: 0.06em 0.48em;
     border-radius: 999px;
-    /* Solid, so the felt does not show through the price. */
-    background: #080301;
+    /* Felt shows through the price. A 1px gold stroke keeps the capsule
+       readable on green, bronze, and red buttons. */
+    border: 1px solid #e8c56a;
+    background: rgba(8, 3, 1, 0.62);
     color: #f4d48a;
     font-family: Georgia, "Times New Roman", serif;
     /* 1.3× the original 0.28. Still shorter than the gold rails. */
