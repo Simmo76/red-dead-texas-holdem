@@ -159,7 +159,9 @@
            current-actor window under the pot while the enlarged card
            close-up owns the right edge, and also while the bet slider is
            open so Confirm/Back are not crowded on the right. *@
-        @if (ActorCardUnderPot && HudActor != null)
+        @* Local seat 0 already has name/stack (and role puck) on the bottom
+           plaque — only opponents still need this floating actor window. *@
+        @if (ActorCardUnderPot && ShowActorCard)
         {
             <div class="hud-meters">
                 @ActorCardFragment
@@ -246,8 +248,9 @@
             }
         </div>
             @* Pinned under the card panel on the right so it never stacks on
-               top of the board; close-up and raise-slider move it under the pot. *@
-            @if (HudActor != null && !ActorCardUnderPot)
+               top of the board; close-up and raise-slider move it under the pot.
+               Seat 0 is already named on the bottom stack plaque. *@
+            @if (ShowActorCard && !ActorCardUnderPot)
             {
                 @ActorCardFragment
             }
@@ -518,8 +521,15 @@
     <div class="actionbar">
         @if (Round != null)
         {
-            <div class="hud-stack" title="Chips you have left">
-                <span class="hud-stack-icon" aria-hidden="true"></span>
+            <div class="hud-stack @(HumanRoleChip != null ? "has-role" : "")" title="Chips you have left">
+                @if (HumanRoleChip != null)
+                {
+                    <img class="hud-stack-role" src="@HumanRoleChip" alt="@HumanRoleLabel" />
+                }
+                else
+                {
+                    <span class="hud-stack-icon" aria-hidden="true"></span>
+                }
                 <span class="hud-stack-name" style="color:@SeatColor(0)">@PlayerName.ToUpperInvariant()</span>
                 <b>$@ShownStack(0)</b>
             </div>
@@ -5149,6 +5159,10 @@
     private bool ActorCardUnderPot =>
         !_overheadView && (_hudBoardExpanded || _showSlider);
 
+    // The bottom stack plaque already shows seat 0's name, stack, and role
+    // puck — a second floating window for yourself is just clutter.
+    private bool ShowActorCard => HudActor != null && HudActor.Seat != 0;
+
     private RenderFragment ActorCardFragment => __builder =>
     {
         PokerPlayer actor = HudActor;
@@ -5173,27 +5187,33 @@
         </div>
     };
 
-    private string HudActorRoleChip
+    private static string RoleChipForSeat(int seat, PokerRound round)
     {
-        get
-        {
-            if (HudActor == null || Round == null) return null;
-            int seat = HudActor.Seat;
-            if (seat == Round.DealerSeat) return "img/ui/chip-dealer.png";
-            if (seat == Round.SmallBlindSeat) return "img/ui/chip-small-blind.png";
-            if (seat == Round.BigBlindSeat) return "img/ui/chip-big-blind.png";
-            return null;
-        }
+        if (round == null) return null;
+        if (seat == round.DealerSeat) return "img/ui/chip-dealer.png";
+        if (seat == round.SmallBlindSeat) return "img/ui/chip-small-blind.png";
+        if (seat == round.BigBlindSeat) return "img/ui/chip-big-blind.png";
+        return null;
     }
 
-    private string HudActorRoleLabel =>
-        HudActorRoleChip switch
-        {
-            "img/ui/chip-dealer.png" => "Dealer",
-            "img/ui/chip-small-blind.png" => "Small blind",
-            "img/ui/chip-big-blind.png" => "Big blind",
-            _ => ""
-        };
+    private static string RoleLabelForChip(string chip) => chip switch
+    {
+        "img/ui/chip-dealer.png" => "Dealer",
+        "img/ui/chip-small-blind.png" => "Small blind",
+        "img/ui/chip-big-blind.png" => "Big blind",
+        _ => ""
+    };
+
+    private string HudActorRoleChip =>
+        HudActor == null ? null : RoleChipForSeat(HudActor.Seat, Round);
+
+    private string HudActorRoleLabel => RoleLabelForChip(HudActorRoleChip);
+
+    // Seat 0's dealer / blind puck rides on the bottom stack plaque so the
+    // floating actor window does not have to repeat it for the local player.
+    private string HumanRoleChip => RoleChipForSeat(0, Round);
+
+    private string HumanRoleLabel => RoleLabelForChip(HumanRoleChip);
 
     private string HudActorStatusLine
     {
