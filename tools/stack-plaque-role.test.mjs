@@ -28,6 +28,14 @@ assert(/--stack-min-w:\s*calc\(var\(--stack-h\)\s*\*\s*2117\s*\/\s*580\)/.test(s
 assert(/width:\s*max-content/.test(stackRule[1]), 'css: plate grows with name and $');
 assert(/font-size:\s*calc\(var\(--stack-h\)\s*\*\s*0\.72\)/.test(stackRule[1]), 'css: name/$ scale with plaque height');
 assert(/font-weight:\s*700/.test(stackRule[1]), 'css: stack plate type is bold');
+assert(/background:\s*transparent;/.test(stackRule[1]), 'css: plate art is painted by ::before, not a stretched background');
+
+const frameRule = css.match(/\.actionbar\s*>\s*\.hud-stack::before\s*\{([^}]+)\}/);
+assert(frameRule, 'css: 9-slice ::before frame for the stack plaque');
+assert(/border-image-slice:\s*103\s+290\s+113\s+560\s+fill/.test(frameRule[1]), 'css: stack plaque slices keep caps and medallion fixed');
+assert(/border-image-repeat:\s*stretch/.test(frameRule[1]), 'css: only the middle felt stretches');
+
+assert(/left:\s*calc\(var\(--stack-h\)\s*\*\s*0\.13\)/.test(css), 'css: role puck is anchored to the fixed left cap');
 
 const nameRule = css.match(/\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*\{([^}]+)\}/);
 assert(nameRule, 'css: actionbar hud-stack-name rule');

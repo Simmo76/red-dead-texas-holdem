@@ -2285,28 +2285,38 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .actionbar > .hud-stack {
-    /* Rounded green plate. The chip well is painted on the left; name and
-       stack sit in the open felt. When seat 0 is dealer / SB / BB,
-       .hud-stack-role covers that well with the matching puck. Floor width
-       matches the artwork's aspect so short names keep round ends; the
-       plate then grows with the name and $ so big type clears the gold
-       rim. Height matches button.act.plaque img so stack + Fold + Call
-       share one baseline. */
+    /* Rounded green plate, 9-sliced like the pot plaque: circular end caps
+       (and the left medallion) stay fixed while the middle felt stretches
+       when the name / $ need more room. ::before paints the frame so the
+       content box stays full height for the large type. Height matches
+       button.act.plaque img so stack + Fold + Call share one baseline. */
     position: relative;
     --stack-h: 76px;
+    /* Source stack-plaque.png is 2117×580. Slices keep the left medallion
+       and both stadium caps out of the stretch zone. */
+    --stack-slice-t: 103;
+    --stack-slice-r: 290;
+    --stack-slice-b: 113;
+    --stack-slice-l: 560;
+    --stack-cap-r: calc(var(--stack-h) * var(--stack-slice-r) / 580);
+    --stack-cap-l: calc(var(--stack-h) * var(--stack-slice-l) / 580);
+    --stack-rail-t: calc(var(--stack-h) * var(--stack-slice-t) / 580);
+    --stack-rail-b: calc(var(--stack-h) * var(--stack-slice-b) / 580);
     --stack-min-w: calc(var(--stack-h) * 2117 / 580);
     flex: 0 0 auto;
     width: max-content;
     min-width: var(--stack-min-w);
     max-width: none;
     height: var(--stack-h);
-    padding: 0 calc(var(--stack-h) * 0.34) 0 calc(var(--stack-h) * 1.08);
+    /* Content clears the fixed caps; extra right pad covers text-stroke so
+       glyphs never paint onto the gold rim. */
+    padding: 0 calc(var(--stack-cap-r) + var(--stack-h) * 0.18) 0 calc(var(--stack-cap-l) + var(--stack-h) * 0.06);
     gap: 10px;
     justify-content: flex-start;
     align-self: flex-end;
     border: none;
     border-radius: 0;
-    background: transparent url("../img/ui/stack-plaque.png?v=2") center / 100% 100% no-repeat;
+    background: transparent;
     box-shadow: none;
     /* Fill the open felt — Georgia's cap height is ~0.7em, so ~0.72 of
        the plaque height puts the glyphs near the dealer puck's weight. */
@@ -2315,18 +2325,35 @@ html.resume-play .boot-screen .intro-tap-mark {
     line-height: 1;
 }
 
+/* 9-slice frame behind the type. Ends stay round; only the middle grows. */
+.actionbar > .hud-stack::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-style: solid;
+    border-color: transparent;
+    border-width: var(--stack-rail-t) var(--stack-cap-r) var(--stack-rail-b) var(--stack-cap-l);
+    border-image-source: url("../img/ui/stack-plaque.png?v=3");
+    border-image-slice: 103 290 113 560 fill;
+    border-image-width: var(--stack-rail-t) var(--stack-cap-r) var(--stack-rail-b) var(--stack-cap-l);
+    border-image-repeat: stretch;
+}
+
 .actionbar > .hud-stack .hud-stack-icon {
     display: none;
 }
 
-/* Cover the plaque's painted gear with the dealer / blind puck. Sized to
-   the medallion in stack-plaque.png (~22% wide, centred on its left well). */
+/* Cover the plaque's painted gear with the dealer / blind puck. Anchored
+   to the fixed left cap (not % of the growing plate) so it stays on the
+   medallion when the middle stretches. */
 .actionbar > .hud-stack .hud-stack-role {
     position: absolute;
-    left: 3.6%;
+    left: calc(var(--stack-h) * 0.13);
     top: 50%;
     transform: translateY(-50%);
-    width: 22%;
+    width: calc(var(--stack-h) * 0.80);
     height: auto;
     aspect-ratio: 1;
     object-fit: contain;
@@ -2335,6 +2362,8 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .actionbar > .hud-stack .hud-stack-name {
+    position: relative;
+    z-index: 1;
     overflow: visible;
     max-width: none;
     flex: 0 0 auto;
@@ -2353,6 +2382,8 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .actionbar > .hud-stack b {
+    position: relative;
+    z-index: 1;
     font-size: 1.08em;
     font-weight: 800;
     text-shadow:
@@ -4318,15 +4349,15 @@ button.act.plaque.slider-act.confirm {
     }
     .hud-stack { font-size: 22px; padding: 7px 16px; }
     .actionbar > .hud-stack {
-        /* Sideways phones keep a hard width cap so a long name cannot push
-           the action buttons off the row. Full flex shorthand, because the
-           desktop rule is `flex: 0 0 auto`. Ends squeeze only here. */
-        flex: 0 0 clamp(96px, 15vw, 148px);
-        width: clamp(96px, 15vw, 148px);
+        /* Sideways phones shrink the plate with the action row. The 9-slice
+           caps still stay round; width may grow with the name up to the
+           old hard cap so Fold / Call / Raise stay on screen. */
+        --stack-h: var(--action-btn-h);
+        flex: 0 0 auto;
+        width: max-content;
         min-width: clamp(96px, 15vw, 148px);
         max-width: clamp(96px, 15vw, 148px);
         height: var(--action-btn-h);
-        padding: 0 calc(var(--action-btn-h) * 0.16) 0 calc(var(--action-btn-h) * 1.02);
         font-size: calc(var(--action-btn-h) * 0.48);
     }
     .hud-stack-icon { width: 22px; height: 22px; flex-basis: 22px; }
@@ -4476,11 +4507,10 @@ button.act.plaque.slider-act.confirm {
     /* Free horizontal room for the right-pinned Confirm/Back pair. */
     .actionbar:has(.slider-panel) > .hud-stack {
         --stack-h: 58px;
-        flex: 0 0 168px;
-        width: 168px;
+        flex: 0 0 auto;
+        width: max-content;
         min-width: 168px;
         max-width: 168px;
-        padding: 0 10px 0 56px;
     }
     .overlay-box { padding: 22px 30px; gap: 14px; }
     .settings-box { padding: 16px 24px; gap: 10px; }
