@@ -6,6 +6,8 @@
     src: url(../fonts/rye-latin.woff2) format('woff2');
 }
 
+:root { --action-btn-h: 76px; }
+
 body {
     margin: 0;
     min-height: 100vh;
@@ -13,51 +15,100 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 16px;
+    gap: 28px;
     background: #1a1208;
     color: #a89a84;
     font-family: Georgia, serif;
 }
 
-button.act.plaque {
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    line-height: 0;
+button.act.slice-btn.call {
+    --label-r: 0.4575;
+    --top-r: 0.6243;
+    --bot-r: 0.5470;
+    --top-bar: 0.619;
+    --bot-mass: 0.505;
+    --bot-at: 0.93;
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: var(--action-btn-h);
+    padding: 0 calc(var(--action-btn-h) * 0.50) 0 calc(var(--action-btn-h) * 0.52);
+    border: none;
+    background: transparent;
+    line-height: 0;
     cursor: default;
 }
 
-button.act.plaque img {
-    display: block;
-    height: 92px;
-    width: auto;
-    pointer-events: none;
-    user-select: none;
-}
+button.act.slice-btn.call.wide { width: 420px; }
 
-button.act.plaque.call {
-    z-index: 2;
-}
-
-button.act.plaque .plaque-amt {
+button.act.slice-btn .slice-bg {
     position: absolute;
-    top: auto;
-    bottom: -16px;
-    right: -2px;
-    padding: 0 7px;
-    border-radius: 999px;
-    background: rgba(8, 6, 4, 0.86);
-    border: 1px solid #e6c56a;
-    color: #f8e7b0;
+    inset: 0;
+    display: flex;
+}
+
+button.act.slice-btn .slice-cap {
+    height: 100%;
+    width: auto;
+}
+
+button.act.slice-btn .slice-mid {
+    flex: 1 1 auto;
+    margin: 0 -3px;
+    background: url("../img/ui/buttons/call_stretch_middle.png") center / 100% 100% no-repeat;
+}
+
+button.act.slice-btn .slice-orn {
+    position: absolute;
+    left: 50%;
+    width: auto;
+    transform: translateX(-50%);
+}
+
+button.act.slice-btn .slice-orn.top {
+    display: none;
+    height: calc(var(--action-btn-h) * var(--top-r));
+    top: calc(var(--action-btn-h) * (0.09 - var(--top-bar) * var(--top-r)));
+}
+
+button.act.slice-btn .slice-orn.bot {
+    height: calc(var(--action-btn-h) * var(--bot-r));
+    top: calc(var(--action-btn-h) * (var(--bot-at) - var(--bot-mass) * var(--bot-r)));
+}
+
+button.act.slice-btn .slice-face {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+}
+
+button.act.slice-btn .slice-label {
+    height: calc(var(--action-btn-h) * var(--label-r));
+    width: auto;
+}
+
+button.act.slice-btn .slice-amt {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.10em 0.42em;
+    border-radius: 0.42em;
+    background: #080301;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 226, 170, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+    color: #f4d48a;
     font-family: 'Rye', Georgia, serif;
-    font-size: 30px;
-    font-weight: bold;
-    letter-spacing: 0.4px;
-    line-height: 1.05;
-    pointer-events: none;
-    transform: scale(0.9, 0.78);
-    transform-origin: bottom right;
+    font-size: calc(var(--action-btn-h) * 0.364);
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow:
+        0 1px 0 rgba(255, 236, 190, 0.35),
+        0 1px 1px #2a1406,
+        0 2px 2px rgba(0, 0, 0, 0.75);
 }

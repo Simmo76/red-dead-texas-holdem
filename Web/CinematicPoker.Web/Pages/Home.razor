@@ -529,9 +529,7 @@
             <div class="actionbar-left">
                 @if (_legal.CanFold)
                 {
-                    <button class="act plaque fold" @onclick="() => Act(PlayerAction.Fold())">
-                        <img src="img/ui/action-fold.png?v=2" alt="Fold" />
-                    </button>
+                    <SliceActionButton Kind="fold" Label="Fold" OnClick="@(_ => Act(PlayerAction.Fold()))" />
                 }
             </div>
             <div class="actionbar-right">
@@ -543,30 +541,28 @@
                 }
                 @if (_legal.CanCall)
                 {
-                    <button class="act plaque call" @onclick="() => Act(PlayerAction.Call())">
-                        <img src="img/ui/action-call.png?v=2" alt="Call" />
-                        <span class="plaque-amt">$@_legal.CallAmount</span>
-                    </button>
+                    <SliceActionButton Kind="call" Label="Call" Amount="_legal.CallAmount" OnClick="@(_ => Act(PlayerAction.Call()))" />
                 }
                 @if (_legal.CanBet)
                 {
-                    <button class="act plaque bet" @onclick="OpenSlider">
-                        <img src="img/ui/action-bet.png?v=2" alt="Bet" />
+                    <button class="act plaque bet" @onclick="OpenSlider" aria-label="@($"Bet ${MinBetOrRaiseChips().ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}")">
+                        <span class="bet-bg" aria-hidden="true">
+                            <img class="bet-cap left" src="img/ui/buttons/bet_left_cap.png?v=1" alt="" draggable="false" />
+                            <span class="bet-mid"></span>
+                            <img class="bet-cap right" src="img/ui/buttons/bet_right_cap.png?v=1" alt="" draggable="false" />
+                        </span>
+                        <span class="bet-face">
+                            <span class="slice-amt">$@MinBetOrRaiseChips().ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
+                        </span>
                     </button>
                 }
                 @if (_legal.CanRaise)
                 {
-                    <button class="act plaque bet" @onclick="OpenSlider">
-                        <img src="img/ui/action-raise.png?v=2" alt="Raise" />
-                    </button>
+                    <SliceActionButton Kind="raise" Label="Raise" Amount="MinBetOrRaiseChips()" OnClick="@(_ => OpenSlider())" />
                 }
                 @if (_legal.CanAllIn)
                 {
-                    var allInChips = ShownStack(0);
-                    <button class="act plaque allin" aria-label="@($"All-in ${allInChips}")" @onclick="() => Act(PlayerAction.AllIn())">
-                        <img src="img/ui/action-allin.png?v=2" alt="All-in" />
-                        <span class="plaque-amt">$@allInChips</span>
-                    </button>
+                    <SliceActionButton Kind="allin" Label="All-in" Amount="ShownStack(0)" OnClick="@(_ => Act(PlayerAction.AllIn()))" />
                 }
             </div>
         }
@@ -4878,6 +4874,16 @@
     // Stack as the table currently shows it: winnings (and returned uncalled
     // bets) that are still queued behind the reveal pauses are hidden, so
     // nobody's chip count gives away the result before it is announced.
+    // Chips a minimum bet or raise adds. Call shows the chips to put in,
+    // so Bet and Raise use the same figure rather than the raise-to total.
+    private long MinBetOrRaiseChips()
+    {
+        if (_legal == null) return 0;
+        long committed = SeatOf(0)?.CommittedThisStreet ?? 0;
+        long chips = _legal.MinBetOrRaiseTo - committed;
+        return chips < 0 ? 0 : chips;
+    }
+
     private long ShownStack(int seat)
     {
         long stack = SeatOf(seat)?.Stack ?? _game.GetPlayer(seat).Stack;

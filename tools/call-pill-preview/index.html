@@ -3,14 +3,34 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Call pill — 90% scale preview</title>
+    <title>Call button — slice preview</title>
     <link rel="stylesheet" href="css/preview.css" />
 </head>
 <body>
-    <p>Call amount pill at 90% scale (matches in-game CSS)</p>
-    <button type="button" class="act plaque call" aria-label="Call $10">
-        <img src="img/ui/action-call.png" alt="" />
-        <span class="plaque-amt">$10</span>
+    <p>Call amount sits inside the 3-slice button</p>
+    <button type="button" class="act slice-btn call" aria-label="Call $10">
+        <span class="slice-bg" aria-hidden="true">
+            <img class="slice-cap left" src="img/ui/buttons/call_left_cap.png" alt="" />
+            <span class="slice-mid"></span>
+            <img class="slice-cap right" src="img/ui/buttons/call_right_cap.png" alt="" />
+        </span>
+        <img class="slice-orn bot" src="img/ui/buttons/call_bottom_ornament.png" alt="" />
+        <span class="slice-face">
+            <img class="slice-label" src="img/ui/buttons/call_text.png" alt="" />
+            <span class="slice-amt">$10</span>
+        </span>
+    </button>
+    <button type="button" class="act slice-btn call wide" aria-label="Call $250">
+        <span class="slice-bg" aria-hidden="true">
+            <img class="slice-cap left" src="img/ui/buttons/call_left_cap.png" alt="" />
+            <span class="slice-mid"></span>
+            <img class="slice-cap right" src="img/ui/buttons/call_right_cap.png" alt="" />
+        </span>
+        <img class="slice-orn bot" src="img/ui/buttons/call_bottom_ornament.png" alt="" />
+        <span class="slice-face">
+            <img class="slice-label" src="img/ui/buttons/call_text.png" alt="" />
+            <span class="slice-amt">$250</span>
+        </span>
     </button>
 </body>
 </html>

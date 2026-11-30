@@ -42,9 +42,11 @@
     --toolbar-active: #ffc66b;
     --toolbar-gap: 8px;
     --toolbar-radius: 10px;
-    /* Room below CALL/ALL-IN for amount badges and plaque frame glow before
-       .game3d's overflow:hidden clips them. */
-    --actionbar-bottom-pad: 18px;
+    /* Room below CALL/ALL-IN for bottom ornaments and plaque frame glow
+       before .game3d's overflow:hidden clips them. */
+    --actionbar-bottom-pad: 26px;
+    /* Shared height for plaque art and the 3-slice action buttons. */
+    --action-btn-h: 76px;
 }
 
 * { box-sizing: border-box; }
@@ -2269,7 +2271,7 @@ html.resume-play .boot-screen .intro-tap-mark {
    already consumes vertical space. Trim the badge pad so the action row
    sits closer to TestFlight / Home Screen (display-mode: standalone). */
 @media (display-mode: browser) {
-    :root { --actionbar-bottom-pad: 14px; }
+    :root { --actionbar-bottom-pad: 26px; }
 }
 
 .actionbar-left,
@@ -2359,8 +2361,10 @@ button.act.plaque {
 button.act.plaque img {
     display: block;
     /* Wider art than the prior plaques — 76px keeps the same on-bar
-       footprint so Fold stays beside Call/Raise/All-In on one row. */
+       footprint so Fold stays beside Call/Raise/All-In on one row.
+       min-height: 0 lets a later phone height win over the PNG's own size. */
     height: 76px;
+    min-height: 0;
     width: auto;
     pointer-events: none;
     user-select: none;
@@ -2398,6 +2402,226 @@ button.act.plaque .plaque-amt {
     pointer-events: none;
     transform: scale(0.9, 0.78);
     transform-origin: bottom right;
+}
+
+/* CALL / FOLD / RAISE / ALL-IN: fixed caps, stretchable middle, bottom
+   ornament, left label art, optional amount on the right. Width can grow
+   without stretching the rounded ends or the word. The top diamond is not shown. */
+button.act.slice-btn {
+    --label-r: 0.45;
+    --top-r: 0.6;
+    --bot-r: 0.55;
+    --top-bar: 0.65;
+    --bot-mass: 0.5;
+    --bot-at: 0.93;
+    --label-nudge: 0px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    height: var(--action-btn-h);
+    /* iOS keeps a flex item at least as tall as its artwork. Without this,
+       the cap PNGs paint at their file height and Fold/All-in tower over
+       Check and Bet, which already have an explicit height. */
+    min-height: 0;
+    padding: 0 calc(var(--action-btn-h) * 0.50) 0 calc(var(--action-btn-h) * 0.52);
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    line-height: 0;
+    overflow: visible;
+    flex: 0 0 auto;
+}
+
+button.act.slice-btn.call {
+    /* Glyph height is shared: label image is almost all ink, so these
+       ratios keep FOLD / CALL / RAISE / ALL-IN the same cap height. */
+    --label-r: 0.4575;
+    --top-r: 0.6243;
+    --bot-r: 0.5470;
+    --top-bar: 0.619;
+    --bot-mass: 0.505;
+}
+button.act.slice-btn.fold {
+    --label-r: 0.4568;
+    --top-r: 0.5255;
+    --bot-r: 0.4471;
+    --top-bar: 0.664;
+    --bot-mass: 0.447;
+}
+button.act.slice-btn.raise {
+    --label-r: 0.4622;
+    --top-r: 0.6532;
+    --bot-r: 0.6069;
+    --top-bar: 0.726;
+    --bot-mass: 0.484;
+}
+button.act.slice-btn.allin {
+    --label-r: 0.4577;
+    --top-r: 0.7963;
+    /* Chips are taller than the other crests. Slightly smaller, and sat
+       lower, so they stay on the border instead of covering ALL-IN. */
+    --bot-r: 0.60;
+    --top-bar: 0.566;
+    --bot-mass: 0.525;
+    --bot-at: 1.04;
+    --label-nudge: -2px;
+}
+
+button.act.slice-btn .slice-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: stretch;
+    pointer-events: none;
+    z-index: 0;
+}
+
+button.act.slice-btn .slice-cap {
+    display: block;
+    /* A percentage height does not shrink these images on iOS, so Fold and
+       All-in rendered at the PNG's own height. Use the same length Check uses. */
+    height: var(--action-btn-h);
+    max-height: var(--action-btn-h);
+    min-height: 0;
+    width: auto;
+    flex: 0 0 auto;
+    user-select: none;
+}
+
+button.act.slice-btn .slice-mid {
+    flex: 1 1 auto;
+    min-width: 8px;
+    /* The tile fades from the left cap's edge color to the right cap's,
+       so stretch it across the gap instead of repeating a mismatched slice.
+       Overlap the caps by a hair so subpixel rounding cannot open a gap. */
+    margin: 0 -3px;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center;
+}
+
+button.act.slice-btn .slice-orn {
+    position: absolute;
+    left: 50%;
+    width: auto;
+    pointer-events: none;
+    user-select: none;
+    z-index: 1;
+}
+
+button.act.slice-btn .slice-orn.top {
+    display: none;
+    height: calc(var(--action-btn-h) * var(--top-r));
+    top: calc(var(--action-btn-h) * (0.09 - var(--top-bar) * var(--top-r)));
+    transform: translateX(-50%);
+}
+
+button.act.slice-btn .slice-orn.bot {
+    height: calc(var(--action-btn-h) * var(--bot-r));
+    top: calc(var(--action-btn-h) * (var(--bot-at) - var(--bot-mass) * var(--bot-r)));
+    transform: translateX(-50%);
+}
+
+button.act.slice-btn .slice-face {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--action-btn-h) * 0.22);
+    width: 100%;
+    min-width: calc(var(--action-btn-h) * 1.15);
+    pointer-events: none;
+}
+
+button.act.slice-btn .slice-label {
+    display: block;
+    height: calc(var(--action-btn-h) * var(--label-r));
+    width: auto;
+    flex: 0 0 auto;
+    user-select: none;
+    transform: translateY(var(--label-nudge));
+}
+
+button.act.slice-btn .slice-amt,
+button.act.plaque.bet .slice-amt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    /* Even padding keeps the chip centred on the button midline. */
+    padding: 0.10em 0.42em;
+    border-radius: 0.42em;
+    /* Solid, so the button colour does not show through the price. */
+    background: #080301;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 226, 170, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+    color: #f4d48a;
+    font-family: 'Rye', Georgia, "Times New Roman", serif;
+    /* 1.3× the original 0.28. Still shorter than the gold rails. */
+    font-size: calc(var(--action-btn-h) * 0.364);
+    font-weight: 400;
+    letter-spacing: 0.3px;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow:
+        0 1px 0 rgba(255, 236, 190, 0.35),
+        0 1px 1px #2a1406,
+        0 2px 2px rgba(0, 0, 0, 0.75);
+}
+
+/* BET's word is baked into the left of the plaque. The middle stretches
+   so the price can sit beside the word, centred on the same line, without
+   crossing the letters or the rounded rim. */
+button.act.plaque.bet {
+    display: inline-flex;
+    align-items: center;
+    height: var(--action-btn-h);
+    min-height: 0;
+    padding: 0;
+}
+button.act.plaque.bet .bet-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: stretch;
+    pointer-events: none;
+}
+button.act.plaque.bet .bet-cap {
+    display: block;
+    height: var(--action-btn-h);
+    max-height: var(--action-btn-h);
+    min-height: 0;
+    width: auto;
+    flex: 0 0 auto;
+}
+button.act.plaque.bet .bet-mid {
+    flex: 1 1 auto;
+    min-width: 8px;
+    margin: 0 -2px;
+    background: url("../img/ui/buttons/bet_stretch_middle.png") center / 100% 100% no-repeat;
+}
+button.act.plaque.bet .bet-face {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    /* 1.585 matches the left cap (the word ends just inside it). */
+    padding: 0 calc(var(--action-btn-h) * 0.36) 0 calc(var(--action-btn-h) * 1.585);
+}
+button.act.plaque.bet .slice-amt {
+    margin: 0;
+}
+
+button.act.slice-btn:hover { filter: brightness(1.08); }
+button.act.slice-btn:active { transform: translateY(2px); }
+
+button.act.slice-btn:focus-visible {
+    outline: 2px solid #fff3c4;
+    outline-offset: 3px;
 }
 
 /* Fast-forward through the rest of the hand after you've folded. */
@@ -3810,6 +4034,7 @@ button.act.plaque.slider-act.confirm {
 /* ------------------------------------------------------------- small screens */
 
 @media (max-width: 980px) {
+    :root { --action-btn-h: 70px; }
     .act { padding: 13px 18px; font-size: 14px; }
     button.act.plaque img { height: 70px; }
     button.act.plaque.slider-act {
@@ -3960,6 +4185,7 @@ button.act.plaque.slider-act.confirm {
     .table-chat { width: min(220px, 70vw); max-height: none; }
     .table-chat.collapsed { width: auto; max-height: none; }
 
+    :root { --action-btn-h: 68px; }
     .act { padding: 12px 14px; font-size: 13px; letter-spacing: 1px; flex: 0 1 auto; }
     button.act.plaque img { height: 68px; }
     .coach-back img,
@@ -4037,7 +4263,20 @@ button.act.plaque.slider-act.confirm {
         padding: 0 4px 1px;
     }
     .hud-stack { font-size: 22px; padding: 7px 16px; }
-    .actionbar > .hud-stack { flex-basis: 208px; width: 208px; min-width: 208px; max-width: 208px; height: 58px; padding: 0 10px 0 60px; font-size: 15px; }
+    .actionbar > .hud-stack {
+        /* flex shorthand, not flex-basis alone: the desktop rule is
+           `flex: 0 0 266px` and a lone flex-basis leaves that basis in place.
+           The chip well is a fraction of this plaque's height. A percentage
+           left pad would resolve against the action bar and grow the plaque
+           past max-width. */
+        flex: 0 0 clamp(96px, 15vw, 148px);
+        width: clamp(96px, 15vw, 148px);
+        min-width: clamp(96px, 15vw, 148px);
+        max-width: clamp(96px, 15vw, 148px);
+        height: var(--action-btn-h);
+        padding: 0 calc(var(--action-btn-h) * 0.16) 0 calc(var(--action-btn-h) * 1.02);
+        font-size: calc(var(--action-btn-h) * 0.26);
+    }
     .hud-stack-icon { width: 22px; height: 22px; flex-basis: 22px; }
     /* Clear the first chip row (6px pad + 32px button + gap). SETTINGS lives
        on that row, so the hand window must start below it. */
@@ -4117,8 +4356,26 @@ button.act.plaque.slider-act.confirm {
     }
     .hud-bottom-row.chat-open .ai-advice { width: min(210px, 34vw); }
 
+    /* Four slice buttons plus the stack plaque do not fit an iPhone
+       landscape width at the desktop height. Scale the row to the screen.
+       tools/slice-action-button.test.mjs checks this still fits 667 and 844. */
+    :root { --action-btn-h: clamp(30px, 5.1vw, 46px); }
     .act { padding: 10px 14px; font-size: 12px; flex: 0 1 auto; }
-    button.act.plaque img { height: 58px; }
+    button.act.slice-btn {
+        padding: 0 calc(var(--action-btn-h) * 0.30) 0 calc(var(--action-btn-h) * 0.32);
+    }
+    /* Check and Bet must not shrink below Fold and All-in when the row is tight. */
+    button.act.plaque.check,
+    button.act.plaque.bet {
+        flex: 0 0 auto;
+        min-height: 0;
+        height: var(--action-btn-h);
+    }
+    button.act.plaque.check img {
+        height: var(--action-btn-h);
+        max-height: var(--action-btn-h);
+    }
+    button.act.plaque img { height: var(--action-btn-h); }
     .coach-back img,
     .coach-next img { height: 48px; }
     button.act.plaque .plaque-amt {
@@ -4131,15 +4388,26 @@ button.act.plaque.slider-act.confirm {
         transform: scale(0.9, 0.78);
     }
     .actionbar {
-        gap: 8px;
-        /* Corners of this row sit below the notch, so the side inset no
-           longer stacks the full safe area. */
-        padding-left: 14px;
-        padding-right: 14px;
-        /* Match hung plaque-amt (bottom: -18px) so pills stay unclipped. */
-        --actionbar-bottom-pad: 18px;
+        gap: 6px;
+        padding-left: 10px;
+        padding-right: 10px;
+        /* Installed app: the chips hang about a third of the button, and
+           the home indicator is already taller than that. Use the larger
+           one. Stacking both left a button-height of floor. The website
+           override below drops the inset, because Safari already sits
+           above the browser chrome. */
+        --actionbar-bottom-pad: 16px;
+        padding-bottom: max(var(--actionbar-bottom-pad), env(safe-area-inset-bottom, 0px));
     }
-    .actionbar-left, .actionbar-right { gap: 8px; }
+    /* iOS reports the landscape notch on both sides. Only the real housing
+       edge should push the row in, so All-in or the stack is not under it. */
+    html.notch-left .actionbar {
+        padding-left: max(10px, env(safe-area-inset-left, 0px));
+    }
+    html.notch-right .actionbar {
+        padding-right: max(10px, env(safe-area-inset-right, 0px));
+    }
+    .actionbar-left, .actionbar-right { gap: 6px; }
     .slider-panel { gap: 4px; }
     /* Keep 1.5× height on phones, but let width follow the label so
        Confirm/Back still clear the right edge beside the stack. */
@@ -4196,6 +4464,16 @@ button.act.plaque.slider-act.confirm {
     .win-amount { font-size: 36px; }
     .win-stat { padding: 0 12px; }
     .win-stat-num { font-size: 17px; }
+}
+
+/* The preview is the website. Safari's layout already ends above the
+   toolbar, and it still reports a home-indicator inset, so adding that
+   inset leaves a band of floor under the buttons. `not (standalone)`
+   is used because iOS Safari does not match `display-mode: browser`. */
+@media (not (display-mode: standalone)) and (max-height: 500px) and (orientation: landscape) {
+    .actionbar {
+        padding-bottom: var(--actionbar-bottom-pad);
+    }
 }
 
 /* ------------------------------------------------------------- post-hand coach */

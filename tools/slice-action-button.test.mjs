@@ -1,0 +1,265 @@
+// Acceptance for the Fold / Call / Raise / All-in slice buttons.
+// Guards the contracts from the button pass: one shared height, one letter
+// size, no top diamond, thousands-separated amounts, and a landscape row
+// that stays on an iPhone (the 58px row was wider than the screen and
+// All-in was clipped on the right).
+// Run: node tools/slice-action-button.test.mjs
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = new URL('..', import.meta.url).pathname;
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
+const razor = readFileSync(join(root, 'Web/CinematicPoker.Web/Components/SliceActionButton.razor'), 'utf8');
+const buttons = join(root, 'Web/CinematicPoker.Web/wwwroot/img/ui/buttons');
+
+function pngSize(name) {
+  const buf = readFileSync(join(buttons, name));
+  assert(buf.toString('ascii', 1, 4) === 'PNG', `${name} is not a PNG`);
+  return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+}
+
+function lastBlock(source, header) {
+  const start = source.lastIndexOf(header);
+  assert(start >= 0, `missing ${header}`);
+  const open = source.indexOf('{', start);
+  let depth = 0;
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === '{') depth++;
+    else if (source[i] === '}') {
+      depth--;
+      if (depth === 0) return source.slice(open + 1, i);
+    }
+  }
+  throw new Error(`unclosed ${header}`);
+}
+
+function rule(block, selector) {
+  const found = block.match(new RegExp(`${selector}\\s*\\{([^}]+)\\}`));
+  assert(found, `missing ${selector}`);
+  return found[1];
+}
+
+function num(block, pattern, label) {
+  const found = block.match(pattern);
+  assert(found, `missing ${label}`);
+  return Number(found[1]);
+}
+
+const rootRule = css.match(/:root\s*\{([^}]+)\}/);
+assert(rootRule, 'css: :root present');
+assert(
+  /--action-btn-h:\s*76px/.test(rootRule[1]),
+  'css: desktop buttons stay 76px; phone scaling belongs in the landscape query',
+);
+
+const heights = [...css.matchAll(/--action-btn-h:\s*([^;]+)/g)].map((m) => m[1].trim());
+assert(
+  heights[heights.length - 1].startsWith('clamp('),
+  'css: the last button height is the landscape clamp, so a later fixed height cannot undo it',
+);
+
+const sliceBtn = rule(css, 'button\\.act\\.slice-btn');
+assert(/min-height:\s*0/.test(sliceBtn), 'css: slice buttons can shrink to the shared height on iOS');
+const sliceCap = rule(css, 'button\\.act\\.slice-btn \\.slice-cap');
+assert(
+  /height:\s*var\(--action-btn-h\)/.test(sliceCap) && /max-height:\s*var\(--action-btn-h\)/.test(sliceCap),
+  'css: slice caps use the shared height, so iOS cannot paint the PNG file size',
+);
+const betCap = rule(css, 'button\\.act\\.plaque\\.bet \\.bet-cap');
+assert(
+  /height:\s*var\(--action-btn-h\)/.test(betCap),
+  'css: Bet caps use the same height as Fold and All-in',
+);
+const landscape = lastBlock(css, '@media (max-height: 500px) and (orientation: landscape)');
+assert(
+  /button\.act\.plaque\.check[\s\S]*?height:\s*var\(--action-btn-h\)/.test(landscape),
+  'css: Check is the same height as the slice buttons on a phone',
+);
+
+const kinds = ['call', 'fold', 'raise', 'allin'];
+const labelR = {};
+for (const kind of kinds) {
+  const block = rule(css, `button\\.act\\.slice-btn\\.${kind}`);
+  assert(!/\bheight\s*:/.test(block), `css: ${kind} must use the shared button height`);
+  labelR[kind] = num(block, /--label-r:\s*([\d.]+)/, `${kind} --label-r`);
+}
+const ratios = kinds.map((kind) => labelR[kind]);
+assert(
+  Math.max(...ratios) - Math.min(...ratios) <= 0.01,
+  `css: action words must be the same size (label ratios ${ratios.join(', ')})`,
+);
+assert(
+  Math.max(...ratios) <= 0.47 && Math.min(...ratios) >= 0.4,
+  'css: action words stay a little under half the button, and still readable',
+);
+
+assert(
+  !razor.includes('slice-orn top'),
+  'SliceActionButton: the top diamond is not rendered',
+);
+assert(
+  /button\.act\.slice-btn \.slice-orn\.top\s*\{[^}]*display:\s*none/.test(css),
+  'css: a leftover top ornament stays hidden',
+);
+assert(
+  razor.includes('slice-orn bot'),
+  'SliceActionButton: the bottom suit mark stays',
+);
+assert(
+  razor.includes('ToString("N0"') && (razor.match(/ToString\("N0"/g) || []).length >= 2,
+  'SliceActionButton: the amount and its aria label use thousands separators',
+);
+assert(
+  /button\.act\.slice-btn \.slice-mid\s*\{[^}]*margin:\s*0\s+-\d+px/.test(css),
+  'css: the stretch middle overlaps the caps so the rail does not split',
+);
+
+const phone = lastBlock(css, '@media (max-height: 500px) and (orientation: landscape)');
+const heightClamp = phone.match(/--action-btn-h:\s*clamp\(\s*([\d.]+)px\s*,\s*([\d.]+)vw\s*,\s*([\d.]+)px\s*\)/);
+assert(heightClamp, 'css: landscape button height is clamp(min, vw, max)');
+const hMin = Number(heightClamp[1]);
+const hVw = Number(heightClamp[2]);
+const hMax = Number(heightClamp[3]);
+assert(hMax <= 48 && hMin <= 36, 'css: landscape buttons stay well under the old 58px phone height');
+
+const padRule = rule(phone, 'button\\.act\\.slice-btn');
+const pad = padRule.match(
+  /padding:\s*0\s+calc\(var\(--action-btn-h\)\s*\*\s*([\d.]+)\)\s+0\s+calc\(var\(--action-btn-h\)\s*\*\s*([\d.]+)\)/,
+);
+assert(pad, 'css: landscape slice padding scales with the button');
+const padSum = Number(pad[1]) + Number(pad[2]);
+assert(padSum < 1.02, 'css: landscape side padding is tighter than the desktop 0.50 + 0.52');
+
+const stack = rule(phone, '\\.actionbar > \\.hud-stack');
+assert(/flex:\s*0\s+0\s+clamp\(/.test(stack), 'css: landscape stack replaces the desktop flex basis');
+assert(!/%/.test(stack), 'css: landscape stack pad is not a percentage of the action bar');
+const stackClamp = stack.match(/width:\s*clamp\(\s*([\d.]+)px\s*,\s*([\d.]+)vw\s*,\s*([\d.]+)px\s*\)/);
+assert(stackClamp, 'css: landscape stack width is clamped');
+const stackMin = Number(stackClamp[1]);
+const stackVw = Number(stackClamp[2]);
+const stackMax = Number(stackClamp[3]);
+
+const bar = rule(phone, '\\.actionbar');
+const barGap = num(bar, /gap:\s*([\d.]+)px/, 'landscape actionbar gap');
+const barPad = num(bar, /padding-left:\s*([\d.]+)px/, 'landscape actionbar padding-left')
+  + num(bar, /padding-right:\s*([\d.]+)px/, 'landscape actionbar padding-right');
+const groupGap = num(
+  rule(phone, '\\.actionbar-left,\\s*\\.actionbar-right'),
+  /gap:\s*([\d.]+)px/,
+  'landscape group gap',
+);
+
+const face = rule(css, 'button\\.act\\.slice-btn \\.slice-face');
+const faceGap = num(face, /gap:\s*calc\(var\(--action-btn-h\)\s*\*\s*([\d.]+)\)/, 'face gap');
+const faceMin = num(face, /min-width:\s*calc\(var\(--action-btn-h\)\s*\*\s*([\d.]+)\)/, 'face min-width');
+const amtRule = css.match(/button\.act\.slice-btn \.slice-amt[^{]*\{([^}]+)\}/);
+assert(amtRule, 'css: slice-amt rule present');
+assert(
+  /display:\s*inline-flex/.test(amtRule[1]) && /align-items:\s*center/.test(amtRule[1]),
+  'css: the amount chip is centred on the button midline',
+);
+assert(!/position:\s*absolute/.test(amtRule[1]), 'css: slice amount stays in the button face');
+const amtEm = num(amtRule[1], /font-size:\s*calc\(var\(--action-btn-h\)\s*\*\s*([\d.]+)\)/, 'amount font');
+assert(Math.abs(amtEm - 0.364) < 0.001, `css: amount is 1.3× the original 0.28 size (got ${amtEm})`);
+assert(/background:\s*#080301/.test(amtRule[1]), 'css: amount background is opaque');
+const amtPadEm = 2 * num(amtRule[1], /padding:\s*[\d.]+em\s+([\d.]+)em/, 'amount horizontal padding');
+// Rye at this size is about half an em per character, measured from a 40px
+// row (Fold 90, Call $26 128, Raise 106, All-in $1,000 154).
+const charEm = 0.5;
+
+const aspects = Object.fromEntries(kinds.map((kind) => {
+  const size = pngSize(`${kind}_text.png`);
+  return [kind, size.w / size.h];
+}));
+
+function buttonHeight(viewport) {
+  return Math.min(hMax, Math.max(hMin, (hVw / 100) * viewport));
+}
+
+function buttonWidth(kind, height, amount, sidePad) {
+  const label = aspects[kind] * labelR[kind] * height;
+  let faceWidth = label;
+  if (amount) {
+    const em = amtEm * height;
+    faceWidth += faceGap * height + (amount.length * charEm + amtPadEm) * em;
+  }
+  return sidePad * height + Math.max(faceWidth, faceMin * height);
+}
+
+function stackWidth(viewport) {
+  return Math.min(stackMax, Math.max(stackMin, (stackVw / 100) * viewport));
+}
+
+function rowWidth(viewport, callAmount, raiseAmount, allInAmount) {
+  const height = buttonHeight(viewport);
+  return stackWidth(viewport)
+    + buttonWidth('fold', height, null, padSum)
+    + buttonWidth('call', height, callAmount, padSum)
+    + buttonWidth('raise', height, raiseAmount, padSum)
+    + buttonWidth('allin', height, allInAmount, padSum)
+    + barGap * 2
+    + groupGap * 2
+    + barPad;
+}
+
+// Painted at height 40 with side padding 0.34 + 0.36 of the height:
+// Fold 90, Call $26 128, Raise 106, All-in $1,000 154. The letter and
+// amount math has to stay at least that wide, independent of the phone
+// padding, or the fit check could pass on an optimistic model.
+const paintedPad = 0.7;
+assert(buttonWidth('fold', 40, null, paintedPad) >= 90, 'model: Fold is at least the painted width');
+assert(buttonWidth('call', 40, '$26', paintedPad) >= 128, 'model: Call $26 is at least the painted width');
+assert(buttonWidth('raise', 40, null, paintedPad) >= 106, 'model: Raise is at least the painted width');
+assert(buttonWidth('allin', 40, '$1,000', paintedPad) >= 154, 'model: All-in $1,000 is at least the painted width');
+
+const phones = [
+  { name: 'iPhone SE landscape', width: 667 },
+  { name: 'iPhone 13 landscape', width: 844 },
+];
+for (const phone of phones) {
+  const shown = rowWidth(phone.width, '$26', '$40', '$1,000');
+  assert(
+    shown <= phone.width - 16,
+    `${phone.name}: Fold/Call/Raise/All-in row is ${shown.toFixed(0)}px in a ${phone.width}px screen`,
+  );
+  const wide = rowWidth(phone.width, '$1,000', '$1,000', '$10,000');
+  assert(
+    wide <= phone.width,
+    `${phone.name}: a larger pot still stays on screen (${wide.toFixed(0)}px of ${phone.width}px)`,
+  );
+}
+
+const hangPad = num(bar, /--actionbar-bottom-pad:\s*([\d.]+)px/, 'landscape ornament pad');
+assert(
+  hangPad >= Math.ceil(0.325 * hMax - 1e-6),
+  'css: landscape pad still clears the bottom chips at the tallest phone button',
+);
+assert(
+  /padding-bottom:\s*max\(\s*var\(--actionbar-bottom-pad\)\s*,\s*env\(safe-area-inset-bottom/.test(phone),
+  'css: landscape bottom pad is the chip clearance or the home indicator, not both stacked',
+);
+assert(
+  /@media \(not \(display-mode:\s*standalone\)\) and \(max-height:\s*500px\) and \(orientation:\s*landscape\)\s*\{[^}]*padding-bottom:\s*var\(--actionbar-bottom-pad\)/.test(css),
+  'css: the website does not add the home-indicator inset under the buttons',
+);
+assert(
+  /html\.notch-left \.actionbar\s*\{[^}]*safe-area-inset-left/.test(phone)
+    && /html\.notch-right \.actionbar\s*\{[^}]*safe-area-inset-right/.test(phone),
+  'css: only the real notch side insets the action row',
+);
+// iPhone 13 mini / X is 812px wide and the housing eats about 47px on one side.
+const notched = rowWidth(812, '$26', '$40', '$1,000') - 10 + 47;
+assert(
+  notched <= 812,
+  `notched iPhone: row is ${notched.toFixed(0)}px once the housing side is inset`,
+);
+
+console.log(
+  `slice-action-button: OK (SE ${rowWidth(667, '$26', '$40', '$1,000').toFixed(0)}px, `
+  + `13 ${rowWidth(844, '$26', '$40', '$1,000').toFixed(0)}px)`,
+);
