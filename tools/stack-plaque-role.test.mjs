@@ -49,9 +49,10 @@ const shinyRule = css.match(
   /\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*,\s*\.actionbar\s*>\s*\.hud-stack\s+b\s*\{([^}]+)\}/,
 );
 assert(shinyRule, 'css: shared shiny name/$ rule');
-assert(/#f8e6b4/.test(shinyRule[1]), 'css: pale gold face matches slider/Call plaque type');
+assert(/linear-gradient/.test(shinyRule[1]), 'css: chrome-gold vertical gradient like Fold/Call glyphs');
+assert(/background-clip:\s*text/.test(shinyRule[1]), 'css: gradient clipped to letter shapes');
 assert(/font-weight:\s*800/.test(shinyRule[1]), 'css: plaque type is extra bold');
-assert(/text-shadow:/.test(shinyRule[1]), 'css: emboss glint/bevel matches Fold/Call lettering');
+assert(/drop-shadow/.test(shinyRule[1]), 'css: emboss drop under chrome fill');
 assert(/-webkit-text-stroke:/.test(shinyRule[1]), 'css: dark gold edge bevel on name/$');
 
 const nameRule = css.match(/\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*\{([^}]+)\}/);
