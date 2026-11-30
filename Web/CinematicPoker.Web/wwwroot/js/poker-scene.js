@@ -708,9 +708,17 @@ const PLATE_H = 192;
 
 // Dealer / blind marks on the overhead plates. The old suffix was a text
 // "sb" / "bb" or a ◈; each is now the matching gold button, drawn on the
-// name row. 90px ends above the stack glyphs (baseline 148, ascent ~47).
-const ROLE_CHIP = 90;
-const ROLE_GAP = 12;
+// name row, inside the plaque's dark well so it clears both gold rails.
+const ROLE_CHIP = 64;
+const ROLE_GAP = 10;
+// Empty gold button behind every overhead name/stack plate. The file is
+// 991×239; the slices are the stadium ends and the gold rails, and the
+// centre cell is the dark well the two text rows sit in.
+const STAT_PLATE_SRC = 'img/ui/stat-plaque.png?v=1';
+const STAT_PLATE_H = 239;
+const STAT_SLICE = { top: 28, right: 91, bottom: 31, left: 89 };
+const statPlate = new Image();
+let statPlateReady = false;
 // Same files for the overhead plates and the 3D pucks. The query string
 // busts phones that still hold the old flat blue/yellow chips under these names.
 const BUTTON_FACE_SRC = {
@@ -747,9 +755,63 @@ function bootRoleChips() {
 }
 bootRoleChips();
 
+function bootStatPlate() {
+  statPlate.onload = () => {
+    statPlateReady = true;
+    if (lastOverheadRows && state.overhead) drawOverheadLabels(lastOverheadRows);
+  };
+  statPlate.src = STAT_PLATE_SRC;
+  if (statPlate.complete && statPlate.naturalWidth) statPlateReady = true;
+}
+bootStatPlate();
+
+// 9-slice the gold button so a long name stretches the dark middle and
+// leaves the rounded ends circular. Edges are drawn after the middle so
+// they cover the seam.
+function statPlateInsets(h) {
+  const scale = h / STAT_PLATE_H;
+  return {
+    left: Math.round(STAT_SLICE.left * scale),
+    right: Math.round(STAT_SLICE.right * scale),
+    top: Math.round(STAT_SLICE.top * scale),
+    bottom: Math.round(STAT_SLICE.bottom * scale),
+  };
+}
+
+function drawStatPlate(ctx, x, y, w, h) {
+  const img = statPlate;
+  const sw = img.naturalWidth;
+  const sh = img.naturalHeight;
+  let { left: dL, right: dR, top: dT, bottom: dB } = statPlateInsets(h);
+  if (dL + dR > w - 4) {
+    const k = (w - 4) / (dL + dR);
+    dL = Math.max(1, Math.floor(dL * k));
+    dR = Math.max(1, Math.floor(dR * k));
+  }
+  if (dT + dB > h - 4) {
+    const k = (h - 4) / (dT + dB);
+    dT = Math.max(1, Math.floor(dT * k));
+    dB = Math.max(1, Math.floor(dB * k));
+  }
+  const sL = STAT_SLICE.left, sR = STAT_SLICE.right, sT = STAT_SLICE.top, sB = STAT_SLICE.bottom;
+  const cols = [[0, sL, dL], [sL, sw - sL - sR, w - dL - dR], [sw - sR, sR, dR]];
+  const rows = [[0, sT, dT], [sT, sh - sT - sB, h - dT - dB], [sh - sB, sB, dB]];
+  const order = [[1, 1], [0, 1], [2, 1], [1, 0], [1, 2], [0, 0], [2, 0], [0, 2], [2, 2]];
+  for (let i = 0; i < order.length; i++) {
+    const c = order[i][0], r = order[i][1];
+    const sx = cols[c][0], swid = cols[c][1], dw = cols[c][2];
+    const sy = rows[r][0], shgt = rows[r][1], dh = rows[r][2];
+    if (dw <= 0 || dh <= 0 || swid <= 0 || shgt <= 0) continue;
+    const dx = x + (c === 0 ? 0 : c === 1 ? dL : w - dR);
+    const dy = y + (r === 0 ? 0 : r === 1 ? dT : h - dB);
+    ctx.drawImage(img, sx, sy, swid, shgt, dx, dy, dw, dh);
+  }
+}
+
 function drawLabel(label, seat) {
   const chip = roleChipImage(seat);
-  const key = JSON.stringify([seat.name, seat.stack, seat.status, seat.actor, seat.out, seat.folded, seat.dealer, seat.sb, seat.bb, !!chip]);
+  const plated = statPlateReady;
+  const key = JSON.stringify([seat.name, seat.stack, seat.status, seat.actor, seat.out, seat.folded, seat.dealer, seat.sb, seat.bb, !!chip, plated]);
   if (key === label.text) return;
   label.text = key;
 
@@ -762,59 +824,84 @@ function drawLabel(label, seat) {
 
   const ctx = label.canvas.getContext('2d');
   const MAXW = PLATE_MAX_W, H = PLATE_H;
-  const NAME_FONT = 'bold 58px Georgia, serif';
-  const LINE_FONT = 'bold 50px Georgia, serif';
+  const NAME_FONT = 'bold 54px Georgia, serif';
+  const LINE_FONT = 'bold 46px Georgia, serif';
+  // A few pixels of canvas stay clear of the texture edge so the gold
+  // rim's antialiasing is not cut off. The well insets match that height.
+  const plateY = 4;
+  const plateH = H - plateY * 2;
+  const inset = statPlateInsets(plateH);
+  const cap = Math.max(inset.left, inset.right) + 14;
   // The box grows with its text instead of cutting long names at the
-  // border: measure both rows and draw a box just wide enough. The cap
-  // keeps a runaway status line from walling off half the table.
+  // border: measure both rows and draw a button just wide enough. The
+  // extra width is the stadium caps, so glyphs stay off the gold ends.
   ctx.font = NAME_FONT;
   const nameWidth = ctx.measureText(name).width;
   const chipPad = chip ? ROLE_CHIP + ROLE_GAP : 0;
   ctx.font = LINE_FONT;
-  let needed = Math.max(nameWidth + chipPad, ctx.measureText(line).width);
-  const W = Math.round(THREE.MathUtils.clamp(needed + 88, 512, MAXW));
+  const needed = Math.max(nameWidth + chipPad, ctx.measureText(line).width);
+  const W = Math.round(THREE.MathUtils.clamp(needed + cap * 2, 520, MAXW));
   const x0 = (MAXW - W) / 2;
   ctx.clearRect(0, 0, MAXW, H);
 
-  ctx.fillStyle = seat.actor ? 'rgba(46,32,14,0.88)' : 'rgba(12,10,8,0.72)';
-  ctx.beginPath();
-  ctx.roundRect(x0 + 8, 8, W - 16, H - 16, 26);
-  ctx.fill();
-  if (seat.actor) {
-    ctx.strokeStyle = '#e8b23c'; ctx.lineWidth = 8; ctx.stroke();
+  const muted = seat.out || seat.folded;
+  ctx.save();
+  if (muted) ctx.globalAlpha = 0.58;
+  if (seat.actor) ctx.filter = 'brightness(1.32) saturate(1.12)';
+  if (plated) {
+    drawStatPlate(ctx, x0, plateY, W, plateH);
+  } else {
+    ctx.fillStyle = seat.actor ? 'rgba(46,32,14,0.88)' : 'rgba(12,10,8,0.72)';
+    ctx.beginPath();
+    ctx.roundRect(x0 + 8, 8, W - 16, H - 16, 26);
+    ctx.fill();
+    if (seat.actor) {
+      ctx.filter = 'none';
+      ctx.strokeStyle = '#e8b23c';
+      ctx.lineWidth = 8;
+      ctx.stroke();
+    }
   }
+  ctx.restore();
+
+  const innerLeft = x0 + inset.left + 8;
+  const innerRight = x0 + W - inset.right - 8;
+  const innerW = Math.max(40, innerRight - innerLeft);
+  const wellTop = plateY + inset.top;
+  const wellH = plateH - inset.top - inset.bottom;
+  const nameBaseline = wellTop + wellH * 0.40;
+  const lineBaseline = wellTop + wellH * 0.78;
 
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = seat.out || seat.folded ? '#8a7f70' : '#f0e2c8';
+  ctx.fillStyle = muted ? '#8a7f70' : '#f0e2c8';
   ctx.font = NAME_FONT;
   if (chip) {
     // Name plus chip, centred as one group, the way the old suffix sat
     // immediately after the name. The chip stays on the name row so it
     // never covers the stack line underneath.
-    const maxInner = W - 72;
-    const drawNameW = Math.min(nameWidth, Math.max(40, maxInner - chipPad));
-    const groupX = (MAXW - (drawNameW + chipPad)) / 2;
+    const drawNameW = Math.min(nameWidth, Math.max(40, innerW - chipPad));
+    const groupW = drawNameW + chipPad;
+    const groupX = Math.max(innerLeft, Math.min((MAXW - groupW) / 2, innerRight - groupW));
     ctx.textAlign = 'left';
-    ctx.fillText(name, groupX, 78, drawNameW);
-    const muted = seat.out || seat.folded;
+    ctx.fillText(name, groupX, nameBaseline, drawNameW);
     if (muted) { ctx.save(); ctx.globalAlpha = 0.45; }
-    const roleChipY = 8;
+    const roleChipY = nameBaseline - ROLE_CHIP * 0.78;
     ctx.drawImage(chip, groupX + drawNameW + ROLE_GAP, roleChipY, ROLE_CHIP, ROLE_CHIP);
     if (muted) ctx.restore();
   } else {
     ctx.textAlign = 'center';
-    ctx.fillText(name, MAXW / 2, 78, W - 72);
+    ctx.fillText(name, MAXW / 2, nameBaseline, innerW);
   }
 
   ctx.textAlign = 'center';
   ctx.font = LINE_FONT;
-  if (seat.out) { ctx.fillStyle = '#b0483c'; ctx.fillText('OUT', MAXW / 2, 148); }
+  if (seat.out) { ctx.fillStyle = '#b0483c'; ctx.fillText('OUT', MAXW / 2, lineBaseline, innerW); }
   else {
     // A folded seat's whole plate mutes — gold stack figures read as "still
     // in the hand", so they keep the same grey as the name until the next
     // deal brings the seat back.
     ctx.fillStyle = seat.folded ? '#8a7f70' : '#e0b95e';
-    ctx.fillText(line, MAXW / 2, 148, W - 72);
+    ctx.fillText(line, MAXW / 2, lineBaseline, innerW);
   }
   label.tex.needsUpdate = true;
 }
