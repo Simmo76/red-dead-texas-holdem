@@ -38,8 +38,8 @@ assert(
   'css: caps keep their aspect (height 100%, width auto)',
 );
 assert(
-  /button\.act\.slice-btn \.slice-mid\s*\{[^}]*background-repeat:\s*repeat-x[^}]*background-size:\s*auto 100%/.test(css),
-  'css: middle repeats horizontally and is not stretched vertically',
+  /button\.act\.slice-btn \.slice-mid\s*\{[^}]*background-repeat:\s*no-repeat[^}]*background-size:\s*100% 100%/.test(css),
+  'css: middle stretches across the gap at the button height',
 );
 assert(
   /button\.act\.slice-btn \.slice-orn\.top\s*\{[^}]*translateX\(\s*-50%\s*\)/.test(css)
@@ -51,6 +51,10 @@ assert(amtRule, 'css: slice-amt rule present');
 assert(
   !/position:\s*absolute/.test(amtRule[1]),
   'css: amount stays in the button face, not a hung badge',
+);
+assert(
+  /border-radius:/.test(amtRule[1]) && /background:\s*rgba\(/.test(amtRule[1]),
+  'css: amount sits in a rounded semi-transparent box',
 );
 
 function num(block, name) {
