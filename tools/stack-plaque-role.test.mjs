@@ -22,6 +22,24 @@ assert(home.includes('ActorCardUnderPot && ShowActorCard'), 'Home.razor: under-p
 assert(css.includes('.actionbar > .hud-stack .hud-stack-role'), 'css: stack plaque role puck rule');
 assert(css.includes('position: absolute'), 'css: role puck is absolutely placed on the plaque');
 
+const stackRule = css.match(/\.actionbar\s*>\s*\.hud-stack\s*\{([^}]+)\}/);
+assert(stackRule, 'css: actionbar hud-stack rule');
+assert(/--stack-min-w:\s*calc\(var\(--stack-h\)\s*\*\s*2117\s*\/\s*580\)/.test(stackRule[1]), 'css: rounded plaque floors width to artwork aspect');
+assert(/width:\s*max-content/.test(stackRule[1]), 'css: plate grows with name and $');
+assert(/font-size:\s*calc\(var\(--stack-h\)\s*\*\s*0\.72\)/.test(stackRule[1]), 'css: name/$ scale with plaque height');
+assert(/font-weight:\s*700/.test(stackRule[1]), 'css: stack plate type is bold');
+
+const nameRule = css.match(/\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*\{([^}]+)\}/);
+assert(nameRule, 'css: actionbar hud-stack-name rule');
+assert(/font-size:\s*1em/.test(nameRule[1]), 'css: player name is full plate size');
+assert(/font-weight:\s*700/.test(nameRule[1]), 'css: player name is bold');
+assert(/-webkit-text-stroke:/.test(nameRule[1]), 'css: player name uses hairline stroke weight');
+
+const amtRule = css.match(/\.actionbar\s*>\s*\.hud-stack\s+b\s*\{([^}]+)\}/);
+assert(amtRule, 'css: actionbar hud-stack amount rule');
+assert(/font-weight:\s*800/.test(amtRule[1]), 'css: $ amount is extra bold');
+assert(/-webkit-text-stroke:/.test(amtRule[1]), 'css: $ amount uses hairline stroke weight');
+
 for (const name of ['chip-dealer.png', 'chip-small-blind.png', 'chip-big-blind.png', 'stack-plaque.png']) {
   assert(
     existsSync(join(root, `Web/CinematicPoker.Web/wwwroot/img/ui/${name}`)),
