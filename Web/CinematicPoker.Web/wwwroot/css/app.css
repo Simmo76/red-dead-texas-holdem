@@ -2615,10 +2615,12 @@ button.act.slice-btn .slice-amt {
     align-items: center;
     justify-content: center;
     margin-left: auto;
-    /* Black capsule on the right of Call, Raise, and All-in. Fully round
-       ends, pale gold numerals, and even padding so the price stays on
-       the button midline. em sizes track the shared button height. */
-    padding: 0.06em 0.48em;
+    /* Black capsule on the right of Call and All-in. Fully round ends,
+       pale gold numerals, and even padding so the price stays on the
+       button midline. em sizes track the shared button height; the
+       pill grows with the type while the button's side padding keeps
+       it inside the gold rails. */
+    padding: 0.08em 0.55em;
     border-radius: 999px;
     /* Felt shows through the price. A 1px gold stroke keeps the capsule
        readable on green, bronze, and red buttons. */
@@ -2626,9 +2628,13 @@ button.act.slice-btn .slice-amt {
     background: rgba(8, 3, 1, 0.62);
     color: #f4d48a;
     font-family: Georgia, "Times New Roman", serif;
-    /* 1.3× the original 0.28. Still shorter than the gold rails. */
-    font-size: calc(var(--action-btn-h) * 0.364);
+    /* ~1.5× the original 0.28. Still shorter than the gold rails. */
+    font-size: calc(var(--action-btn-h) * 0.42);
     font-weight: 700;
+    /* Georgia tops out at bold; a hairline stroke thickens the numerals
+       without growing the pill past the parent gold rails. */
+    -webkit-text-stroke: 0.45px currentColor;
+    paint-order: stroke fill;
     letter-spacing: 0.2px;
     line-height: 1;
     white-space: nowrap;
