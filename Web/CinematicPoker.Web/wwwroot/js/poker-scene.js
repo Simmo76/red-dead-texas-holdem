@@ -719,6 +719,9 @@ const STAT_PLATE_H = 239;
 const STAT_SLICE = { top: 28, right: 91, bottom: 31, left: 89 };
 const statPlate = new Image();
 let statPlateReady = false;
+// Pixel greyscale bake — canvas `filter: grayscale()` is ignored on many
+// iPhone Safari builds, so muted overhead plates stayed gold on device.
+let statPlateGrey = null;
 // Same files for the overhead plates and the 3D pucks. The query string
 // busts phones that still hold the old flat blue/yellow chips under these names.
 const BUTTON_FACE_SRC = {
@@ -731,13 +734,35 @@ const roleChips = {
   sb: new Image(),
   bb: new Image(),
 };
+const roleChipsGrey = { dealer: null, sb: null, bb: null };
 let lastOverheadRows = null;
 
-function roleChipImage(seat) {
+// Bake a canvas copy of an Image with luminance RGB (alpha preserved).
+function greyscaleCanvas(img) {
+  if (!img || !img.naturalWidth) return null;
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0);
+  const data = g.getImageData(0, 0, c.width, c.height);
+  const px = data.data;
+  for (let i = 0; i < px.length; i += 4) {
+    const y = (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) | 0;
+    px[i] = px[i + 1] = px[i + 2] = y;
+  }
+  g.putImageData(data, 0, 0);
+  return c;
+}
+
+function roleChipImage(seat, muted) {
   const key = seat.dealer ? 'dealer' : seat.sb ? 'sb' : seat.bb ? 'bb' : '';
   if (!key) return null;
   const img = roleChips[key];
-  return img.complete && img.naturalWidth ? img : null;
+  if (!(img.complete && img.naturalWidth)) return null;
+  if (!muted) return img;
+  if (!roleChipsGrey[key]) roleChipsGrey[key] = greyscaleCanvas(img);
+  return roleChipsGrey[key] || img;
 }
 
 function bootRoleChips() {
@@ -748,6 +773,7 @@ function bootRoleChips() {
   };
   for (const key of Object.keys(src)) {
     roleChips[key].onload = () => {
+      roleChipsGrey[key] = greyscaleCanvas(roleChips[key]);
       if (lastOverheadRows && state.overhead) drawOverheadLabels(lastOverheadRows);
     };
     roleChips[key].src = src[key];
@@ -756,12 +782,14 @@ function bootRoleChips() {
 bootRoleChips();
 
 function bootStatPlate() {
-  statPlate.onload = () => {
+  const ready = () => {
     statPlateReady = true;
+    statPlateGrey = greyscaleCanvas(statPlate);
     if (lastOverheadRows && state.overhead) drawOverheadLabels(lastOverheadRows);
   };
+  statPlate.onload = ready;
   statPlate.src = STAT_PLATE_SRC;
-  if (statPlate.complete && statPlate.naturalWidth) statPlateReady = true;
+  if (statPlate.complete && statPlate.naturalWidth) ready();
 }
 bootStatPlate();
 
@@ -778,10 +806,12 @@ function statPlateInsets(h) {
   };
 }
 
-function drawStatPlate(ctx, x, y, w, h) {
-  const img = statPlate;
-  const sw = img.naturalWidth;
-  const sh = img.naturalHeight;
+function drawStatPlate(ctx, x, y, w, h, muted) {
+  // Prefer the baked greyscale canvas on muted seats (iOS-safe). Fall back
+  // to the colour PNG if the bake has not finished yet.
+  const img = (muted && statPlateGrey) ? statPlateGrey : statPlate;
+  const sw = img.width || img.naturalWidth;
+  const sh = img.height || img.naturalHeight;
   let { left: dL, right: dR, top: dT, bottom: dB } = statPlateInsets(h);
   if (dL + dR > w - 4) {
     const k = (w - 4) / (dL + dR);
@@ -809,9 +839,10 @@ function drawStatPlate(ctx, x, y, w, h) {
 }
 
 function drawLabel(label, seat) {
-  const chip = roleChipImage(seat);
+  const muted = seat.out || seat.folded;
+  const chip = roleChipImage(seat, muted);
   const plated = statPlateReady;
-  const key = JSON.stringify([seat.name, seat.stack, seat.status, seat.actor, seat.out, seat.folded, seat.dealer, seat.sb, seat.bb, !!chip, plated]);
+  const key = JSON.stringify([seat.name, seat.stack, seat.status, seat.actor, seat.out, seat.folded, seat.dealer, seat.sb, seat.bb, !!chip, plated, !!statPlateGrey]);
   if (key === label.text) return;
   label.text = key;
 
@@ -844,18 +875,19 @@ function drawLabel(label, seat) {
   const x0 = (MAXW - W) / 2;
   ctx.clearRect(0, 0, MAXW, H);
 
-  const muted = seat.out || seat.folded;
   ctx.save();
-  if (muted) ctx.globalAlpha = 0.58;
-  if (seat.actor) ctx.filter = 'brightness(1.32) saturate(1.12)';
+  // Folded/out plates use a baked greyscale plaque (not canvas filter — that
+  // fails on iPhone Safari). Keep opacity high so the well covers the floor.
+  if (muted) ctx.globalAlpha = 0.88;
+  else if (seat.actor) ctx.filter = 'brightness(1.32) saturate(1.12)';
   if (plated) {
-    drawStatPlate(ctx, x0, plateY, W, plateH);
+    drawStatPlate(ctx, x0, plateY, W, plateH, muted);
   } else {
-    ctx.fillStyle = seat.actor ? 'rgba(46,32,14,0.88)' : 'rgba(12,10,8,0.72)';
+    ctx.fillStyle = seat.actor && !muted ? 'rgba(46,32,14,0.88)' : 'rgba(12,10,8,0.72)';
     ctx.beginPath();
     ctx.roundRect(x0 + 8, 8, W - 16, H - 16, 26);
     ctx.fill();
-    if (seat.actor) {
+    if (seat.actor && !muted) {
       ctx.filter = 'none';
       ctx.strokeStyle = '#e8b23c';
       ctx.lineWidth = 8;
@@ -873,7 +905,8 @@ function drawLabel(label, seat) {
   const lineBaseline = wellTop + wellH * 0.78;
 
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = muted ? '#8a7f70' : '#f0e2c8';
+  // Cool grey for folded/out — matches the desaturated plaque, still readable.
+  ctx.fillStyle = muted ? '#b9b4ab' : '#f0e2c8';
   ctx.font = NAME_FONT;
   if (chip) {
     // Name plus chip, centred as one group, the way the old suffix sat
@@ -884,7 +917,7 @@ function drawLabel(label, seat) {
     const groupX = Math.max(innerLeft, Math.min((MAXW - groupW) / 2, innerRight - groupW));
     ctx.textAlign = 'left';
     ctx.fillText(name, groupX, nameBaseline, drawNameW);
-    if (muted) { ctx.save(); ctx.globalAlpha = 0.45; }
+    if (muted) { ctx.save(); ctx.globalAlpha = 0.78; }
     const roleChipY = nameBaseline - ROLE_CHIP * 0.78;
     ctx.drawImage(chip, groupX + drawNameW + ROLE_GAP, roleChipY, ROLE_CHIP, ROLE_CHIP);
     if (muted) ctx.restore();
@@ -895,12 +928,12 @@ function drawLabel(label, seat) {
 
   ctx.textAlign = 'center';
   ctx.font = LINE_FONT;
-  if (seat.out) { ctx.fillStyle = '#b0483c'; ctx.fillText('OUT', MAXW / 2, lineBaseline, innerW); }
+  if (seat.out) { ctx.fillStyle = '#b9b4ab'; ctx.fillText('OUT', MAXW / 2, lineBaseline, innerW); }
   else {
     // A folded seat's whole plate mutes — gold stack figures read as "still
     // in the hand", so they keep the same grey as the name until the next
     // deal brings the seat back.
-    ctx.fillStyle = seat.folded ? '#8a7f70' : '#e0b95e';
+    ctx.fillStyle = seat.folded ? '#b9b4ab' : '#e0b95e';
     ctx.fillText(line, MAXW / 2, lineBaseline, innerW);
   }
   label.tex.needsUpdate = true;
