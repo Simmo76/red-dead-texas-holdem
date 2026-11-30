@@ -1281,10 +1281,9 @@ html.resume-play .boot-screen .intro-tap-mark {
 .board-expanded .hud-pot { font-size: 14px; }
 .board-expanded .hud-stack { font-size: 16px; padding: 6px 12px; }
 
-/* The current actor's window joins the same column under the pot pill
-   (moved there in the markup), shrunk to match its neighbours so the
-   enlarged cards can never cover it on the right. */
-.board-expanded .hud-meters .actor-card {
+/* Actor window under the pot (card close-up or raise slider): left-align
+   and shrink so it sits cleanly under the pot plaque. */
+.hud-meters .actor-card {
     order: 0;
     margin-left: 0;
     min-width: 0;
@@ -1292,10 +1291,10 @@ html.resume-play .boot-screen .intro-tap-mark {
     text-align: left;
 }
 
-.board-expanded .hud-meters .actor-name { font-size: 14px; }
-.board-expanded .hud-meters .actor-role { width: 18px; height: 18px; margin-left: 6px; }
-.board-expanded .hud-meters .actor-stack { font-size: 15px; margin-top: 1px; }
-.board-expanded .hud-meters .actor-status { font-size: 11px; }
+.hud-meters .actor-name { font-size: 14px; }
+.hud-meters .actor-role { width: 18px; height: 18px; margin-left: 6px; }
+.hud-meters .actor-stack { font-size: 15px; margin-top: 1px; }
+.hud-meters .actor-status { font-size: 11px; }
 
 .hud-card.facedown { opacity: 0.35; }
 

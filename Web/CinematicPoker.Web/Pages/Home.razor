@@ -155,10 +155,11 @@
 
     @if (Round != null)
     {
-        @* Pot lives under the brand in the topbar. This column only keeps
-           the current-actor window while the enlarged card close-up owns
-           the right edge, so those big cards can never cover it. *@
-        @if (_hudBoardExpanded && HudActor != null && !_overheadView)
+        @* Pot lives under the brand in the topbar. This column keeps the
+           current-actor window under the pot while the enlarged card
+           close-up owns the right edge, and also while the bet slider is
+           open so Confirm/Back are not crowded on the right. *@
+        @if (ActorCardUnderPot && HudActor != null)
         {
             <div class="hud-meters">
                 @ActorCardFragment
@@ -245,8 +246,8 @@
             }
         </div>
             @* Pinned under the card panel on the right so it never stacks on
-               top of the board; the close-up moves the actor to hud-meters. *@
-            @if (HudActor != null && !_hudBoardExpanded)
+               top of the board; close-up and raise-slider move it under the pot. *@
+            @if (HudActor != null && !ActorCardUnderPot)
             {
                 @ActorCardFragment
             }
@@ -5148,9 +5149,11 @@
     private PokerPlayer HudActor =>
         _game == null || _sessionOver ? null : _game.CurrentPlayer;
 
-    // The current actor's window has two homes: the top-right hand rail
-    // (under the card panel) while collapsed, and the top-left meter column
-    // (under the pot pill) while the enlarged close-up owns the right edge.
+    // Top-left under the pot while the card close-up or bet slider owns the
+    // right / bottom-right; otherwise under the collapsed card panel.
+    private bool ActorCardUnderPot =>
+        !_overheadView && (_hudBoardExpanded || _showSlider);
+
     private RenderFragment ActorCardFragment => __builder =>
     {
         PokerPlayer actor = HudActor;
