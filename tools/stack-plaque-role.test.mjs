@@ -23,6 +23,24 @@ assert(home.includes('hud-stack-mid'), 'Home.razor: stretch mid');
 assert(home.includes('hud-stack-cap-r'), 'Home.razor: right cap');
 assert(home.includes('ShowActorCard && !ActorCardUnderPot'), 'Home.razor: hand-rail actor card uses ShowActorCard');
 assert(home.includes('ActorCardUnderPot && ShowActorCard'), 'Home.razor: under-pot actor card uses ShowActorCard');
+assert(
+  /PlayerNameMaxLength\s*=\s*6/.test(home),
+  'Home.razor: player names capped at 6 chars so the stack plaque cannot blow out',
+);
+assert(
+  /maxlength="@PlayerNameMaxLength"/.test(home),
+  'Home.razor: name inputs bind maxlength to PlayerNameMaxLength',
+);
+
+const profile = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/js/poker-profile.js'), 'utf8');
+assert(/MAX_NAME_LEN\s*=\s*6/.test(profile), 'poker-profile.js: persisted names clipped to 6');
+assert(/function clipName/.test(profile), 'poker-profile.js: clipName helper');
+
+const hub = readFileSync(join(root, 'Web/CinematicPoker.Server/PokerHub.cs'), 'utf8');
+assert(
+  /\.Take\(6\)/.test(hub),
+  'PokerHub: CleanName caps guest names at 6 characters',
+);
 
 assert(css.includes('.actionbar > .hud-stack .hud-stack-role'), 'css: stack plaque role puck rule');
 assert(css.includes('position: absolute'), 'css: role puck is absolutely placed on the plaque');

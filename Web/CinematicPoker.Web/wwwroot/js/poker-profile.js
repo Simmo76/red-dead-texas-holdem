@@ -6,9 +6,11 @@
     var COOKIE = 'cp_player_name';
     var HINT_KEY = 'cinematic-poker-board-hint-seen';
     var HINT_COOKIE = 'cp_board_hint_seen';
+    // Keep in sync with Home.razor PlayerNameMaxLength — long names stretch the stack plaque.
+    var MAX_NAME_LEN = 6;
 
     function readCookie() {
-        var parts = ('; ' + document.cookie).split('; ' + COOKIE + '=');
+        var parts = (' ' + document.cookie).split('; ' + COOKIE + '=');
         if (parts.length < 2) return '';
         try { return decodeURIComponent(parts.pop().split(';').shift() || ''); }
         catch (e) { return ''; }
@@ -19,11 +21,19 @@
             + '; Max-Age=315360000; Path=/; SameSite=Lax';
     }
 
+    function clipName(name) {
+        name = (name || '').trim();
+        if (!name) return '';
+        if (name.length > MAX_NAME_LEN) name = name.slice(0, MAX_NAME_LEN).trim();
+        return name;
+    }
+
     function loadName() {
         var name = '';
         try { name = localStorage.getItem(KEY) || ''; }
         catch (e) { name = ''; }
         if (!name) name = readCookie();
+        name = clipName(name);
         if (name) {
             try { localStorage.setItem(KEY, name); } catch (e) { /* private mode */ }
             try { writeCookie(name); } catch (e) { /* ignore */ }
@@ -32,7 +42,7 @@
     }
 
     function saveName(name) {
-        name = (name || '').trim();
+        name = clipName(name);
         if (!name) return;
         try { localStorage.setItem(KEY, name); } catch (e) { /* private mode */ }
         try { writeCookie(name); } catch (e) { /* ignore */ }
@@ -44,7 +54,7 @@
     function boardHintSeen() {
         var seen = '';
         try { seen = localStorage.getItem(HINT_KEY) || ''; } catch (e) { seen = ''; }
-        if (!seen && ('; ' + document.cookie).indexOf('; ' + HINT_COOKIE + '=1') >= 0) seen = '1';
+        if (!seen && (' ' + document.cookie).indexOf('; ' + HINT_COOKIE + '=1') >= 0) seen = '1';
         return seen === '1';
     }
 

@@ -45,7 +45,7 @@
                     <div class="intro-title">WHAT DO THEY <span>CALL YOU</span></div>
                     <p class="name-blurb">We’ll remember it on this device so you only enter it once.</p>
                     <div class="name-entry-row">
-                        <input class="name-input" type="text" maxlength="16"
+                        <input class="name-input" type="text" maxlength="@PlayerNameMaxLength"
                                autocapitalize="words" autocomplete="nickname" autocorrect="off" spellcheck="false"
                                placeholder="Your name" @bind="_nameDraft" @bind:event="oninput"
                                @onkeydown="OnNameKeyDown" />
@@ -774,7 +774,7 @@
                 <div class="settings-name">
                     <label class="settings-label" for="settings-name-input">YOUR NAME</label>
                     <div class="settings-name-controls">
-                        <input id="settings-name-input" class="name-input settings-name-input" type="text" maxlength="16"
+                        <input id="settings-name-input" class="name-input settings-name-input" type="text" maxlength="@PlayerNameMaxLength"
                                autocapitalize="words" autocomplete="nickname" autocorrect="off" spellcheck="false"
                                placeholder="Your name" @bind="_settingsNameDraft" @bind:event="oninput"
                                @onkeydown="OnSettingsNameKeyDown" />
@@ -1530,7 +1530,8 @@
     private int ThinkTimeMs => _quickMode ? 1000 : _rng.Next(1000, 2200);
     private int NextHandDelayMs => _quickMode ? 700 : 2600;
     private const int EquityIterations = 200;
-    private const int PlayerNameMaxLength = 16;
+    // Stack plaque grows with the name; keep it short so Fold/Call stay visible.
+    private const int PlayerNameMaxLength = 6;
 
     private string _playerName = "";
     private string _nameDraft = "";
