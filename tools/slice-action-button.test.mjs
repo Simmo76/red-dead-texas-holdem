@@ -70,23 +70,26 @@ assert(
   /height:\s*var\(--action-btn-h\)/.test(sliceCap) && /max-height:\s*var\(--action-btn-h\)/.test(sliceCap),
   'css: slice caps use the shared height, so iOS cannot paint the PNG file size',
 );
-const betCap = rule(css, 'button\\.act\\.plaque\\.bet \\.bet-cap');
+const home = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
 assert(
-  /height:\s*var\(--action-btn-h\)/.test(betCap),
-  'css: Bet caps use the same height as Fold and All-in',
+  /Kind="check"/.test(home) && /Kind="bet"/.test(home),
+  'Home: Check and Bet use SliceActionButton like Fold and All-in',
 );
-const landscape = lastBlock(css, '@media (max-height: 500px) and (orientation: landscape)');
 assert(
-  /button\.act\.plaque\.check[\s\S]*?height:\s*var\(--action-btn-h\)/.test(landscape),
-  'css: Check is the same height as the slice buttons on a phone',
+  !/action-check\.png/.test(home) && !/bet-cap/.test(home),
+  'Home: Check/Bet no longer use the old full-plaque or hybrid bet markup',
 );
 
-const kinds = ['call', 'fold', 'raise', 'allin'];
+const kinds = ['check', 'bet', 'call', 'fold', 'raise', 'allin'];
 const labelR = {};
 for (const kind of kinds) {
   const block = rule(css, `button\\.act\\.slice-btn\\.${kind}`);
   assert(!/\bheight\s*:/.test(block), `css: ${kind} must use the shared button height`);
   labelR[kind] = num(block, /--label-r:\s*([\d.]+)/, `${kind} --label-r`);
+  for (const part of ['left_cap', 'right_cap', 'stretch_middle', 'text', 'bottom_ornament']) {
+    const size = pngSize(`${kind}_${part}.png`);
+    assert(size.h > 0 && size.w > 0, `art: ${kind}_${part}.png present`);
+  }
 }
 const ratios = kinds.map((kind) => labelR[kind]);
 assert(

@@ -5,13 +5,13 @@
         @onclick="OnClick"
         aria-label="@AriaLabel">
     <span class="slice-bg" aria-hidden="true">
-        <img class="slice-cap left" src="img/ui/buttons/@(Kind)_left_cap.png?v=2" alt="" draggable="false" />
-        <span class="slice-mid" style="background-image:url('img/ui/buttons/@(Kind)_stretch_middle.png?v=2')"></span>
-        <img class="slice-cap right" src="img/ui/buttons/@(Kind)_right_cap.png?v=2" alt="" draggable="false" />
+        <img class="slice-cap left" src="img/ui/buttons/@(Kind)_left_cap.png?v=3" alt="" draggable="false" />
+        <span class="slice-mid" style="background-image:url('img/ui/buttons/@(Kind)_stretch_middle.png?v=3')"></span>
+        <img class="slice-cap right" src="img/ui/buttons/@(Kind)_right_cap.png?v=3" alt="" draggable="false" />
     </span>
-    <img class="slice-orn bot" src="img/ui/buttons/@(Kind)_bottom_ornament.png?v=2" alt="" draggable="false" />
+    <img class="slice-orn bot" src="img/ui/buttons/@(Kind)_bottom_ornament.png?v=3" alt="" draggable="false" />
     <span class="slice-face">
-        <img class="slice-label" src="img/ui/buttons/@(Kind)_text.png?v=2" alt="" draggable="false" />
+        <img class="slice-label" src="img/ui/buttons/@(Kind)_text.png?v=3" alt="" draggable="false" />
         @if (Amount is long amount)
         {
             <span class="slice-amt">$@amount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
@@ -20,7 +20,7 @@
 </button>
 
 @code {
-    /// <summary>call, fold, raise, or allin. Selects the sliced artwork.</summary>
+    /// <summary>check, bet, call, fold, raise, or allin. Selects the sliced artwork.</summary>
     [Parameter, EditorRequired] public string Kind { get; set; } = "";
 
     [Parameter, EditorRequired] public string Label { get; set; } = "";
