@@ -2350,7 +2350,7 @@ html.resume-play .boot-screen .intro-tap-mark {
     flex: 1 1 auto;
     min-width: 0;
     height: 100%;
-    background: url("../img/ui/stack-plaque-mid.png?v=1") center / 100% 100% no-repeat;
+    background: url("../img/ui/stack-plaque-mid.png?v=3") center / 100% 100% no-repeat;
 }
 
 .actionbar > .hud-stack .hud-stack-icon {
@@ -2372,42 +2372,43 @@ html.resume-play .boot-screen .intro-tap-mark {
     z-index: 1;
 }
 
-.actionbar > .hud-stack .hud-stack-name {
-    position: relative;
-    z-index: 1;
-    overflow: visible;
-    max-width: none !important;
-    width: max-content;
-    flex: 0 0 auto;
-    flex-shrink: 0;
-    text-overflow: clip;
-    /* Override the generic 0.72em dim label — name reads as large as the $. */
-    font-size: 1em;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    /* Georgia tops out at bold; horizontal shadow + stroke thicken strokes. */
-    text-shadow:
-        0.6px 0 0 currentColor,
-        -0.6px 0 0 currentColor,
-        0 1px 2px rgba(0, 0, 0, 0.9);
-    -webkit-text-stroke: 1.15px currentColor;
-    paint-order: stroke fill;
-}
-
+/* Shiny plaque type — chrome-gold like Fold/Call glyphs and the
+   bet-slider amounts: pale face, bright top glint, dark gold bevel. */
+.actionbar > .hud-stack .hud-stack-name,
 .actionbar > .hud-stack b {
     position: relative;
     z-index: 1;
     flex: 0 0 auto;
     flex-shrink: 0;
     width: max-content;
-    font-size: 1.08em;
+    font-family: Georgia, "Times New Roman", serif;
     font-weight: 800;
+    letter-spacing: 0.8px;
+    line-height: 1;
+    color: #f8e6b4;
+    -webkit-text-fill-color: #f8e6b4;
+    background: none;
+    /* Top glint + bottom bevel + drop, matching the baked FOLD/CALL face. */
     text-shadow:
-        0.7px 0 0 currentColor,
-        -0.7px 0 0 currentColor,
-        0 1px 2px rgba(0, 0, 0, 0.9);
-    -webkit-text-stroke: 1.25px currentColor;
+        0 -1px 0 #fff8e0,
+        0 -2px 1px rgba(255, 248, 224, 0.45),
+        0 1px 0 #8a5a18,
+        0 2px 0 #5c3a10,
+        0 3px 4px rgba(0, 0, 0, 0.75);
+    -webkit-text-stroke: 0.45px #6e4e16;
     paint-order: stroke fill;
+    filter: none;
+}
+
+.actionbar > .hud-stack .hud-stack-name {
+    overflow: visible;
+    max-width: none !important;
+    text-overflow: clip;
+    font-size: 1em;
+}
+
+.actionbar > .hud-stack b {
+    font-size: 1.08em;
 }
 
 .actionbar-right {

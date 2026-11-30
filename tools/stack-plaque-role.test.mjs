@@ -40,17 +40,23 @@ assert(css.includes('stack-plaque-mid.png'), 'css: mid stretch art');
 assert(css.includes('stack-plaque-right.png'), 'css: right cap art');
 assert(/left:\s*calc\(var\(--stack-h\)\s*\*\s*0\.13\)/.test(css), 'css: role puck is anchored to the fixed left cap');
 
+assert(
+  !/hud-stack-name" style="color:@SeatColor/.test(home),
+  'Home.razor: stack name uses shiny plaque CSS, not seat-color inline',
+);
+
+const shinyRule = css.match(
+  /\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*,\s*\.actionbar\s*>\s*\.hud-stack\s+b\s*\{([^}]+)\}/,
+);
+assert(shinyRule, 'css: shared shiny name/$ rule');
+assert(/#f8e6b4/.test(shinyRule[1]), 'css: pale gold face matches slider/Call plaque type');
+assert(/font-weight:\s*800/.test(shinyRule[1]), 'css: plaque type is extra bold');
+assert(/text-shadow:/.test(shinyRule[1]), 'css: emboss glint/bevel matches Fold/Call lettering');
+assert(/-webkit-text-stroke:/.test(shinyRule[1]), 'css: dark gold edge bevel on name/$');
+
 const nameRule = css.match(/\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*\{([^}]+)\}/);
 assert(nameRule, 'css: actionbar hud-stack-name rule');
 assert(/max-width:\s*none\s*!important/.test(nameRule[1]), 'css: player name is not capped at 9em');
-assert(/width:\s*max-content/.test(nameRule[1]), 'css: player name contributes its full width');
-assert(/font-weight:\s*700/.test(nameRule[1]), 'css: player name is bold');
-assert(/-webkit-text-stroke:/.test(nameRule[1]), 'css: player name uses hairline stroke weight');
-
-const amtRule = css.match(/\.actionbar\s*>\s*\.hud-stack\s+b\s*\{([^}]+)\}/);
-assert(amtRule, 'css: actionbar hud-stack amount rule');
-assert(/font-weight:\s*800/.test(amtRule[1]), 'css: $ amount is extra bold');
-assert(/-webkit-text-stroke:/.test(amtRule[1]), 'css: $ amount uses hairline stroke weight');
 
 for (const name of [
   'chip-dealer.png',
