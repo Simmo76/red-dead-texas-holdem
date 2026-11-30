@@ -4,6 +4,7 @@ New — rounded stack plaque with chrome-gold name / $
 • Bottom-left player stack plate is fully rounded (no chamfered corners). Long names widen the mid felt; the round gold end caps stay undistorted.
 • Player name and $ stack use the same shiny chrome-gold lettering language as Fold / Call (champagne top → burnished base, embossed bevel).
 • Dealer / blind puck stays anchored on the left medallion and does not drift when the plate grows.
+• Build includes PR #387 (rounded stack plaque + chrome-gold name/$).
 
 Also verify
 • Check, Bet, Fold, Call, Raise, and All-in share one height and one letter size; only width grows for longer $ amounts. Call and All-in show the chip amount in an opaque rounded box; Bet and Raise are the word only.
