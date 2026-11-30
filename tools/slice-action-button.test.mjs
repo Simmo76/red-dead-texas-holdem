@@ -57,8 +57,9 @@ assert(
   'css: desktop buttons stay 76px; phone scaling belongs in the landscape query',
 );
 assert(
-  /button\.act\.plaque\.ff img\s*\{[^}]*height:\s*calc\(var\(--action-btn-h\)\s*\*\s*var\(--ff-img-h\)\s*\/\s*var\(--ff-body-h\)\)/.test(css),
-  'css: Skip and Next Hand capsules track the shared action button height',
+  /button\.act\.plaque\.ff\s*\{[^}]*--ff-scale:\s*1\.2/.test(css)
+  && /button\.act\.plaque\.ff img\s*\{[^}]*height:\s*calc\(var\(--ff-h\)\s*\*\s*var\(--ff-img-h\)\s*\/\s*var\(--ff-body-h\)\)/.test(css),
+  'css: Skip and Next Hand capsules are 1.2× the shared action button height',
 );
 
 const heights = [...css.matchAll(/--action-btn-h:\s*([^;]+)/g)].map((m) => m[1].trim());
