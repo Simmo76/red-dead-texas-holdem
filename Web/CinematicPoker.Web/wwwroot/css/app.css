@@ -2389,16 +2389,18 @@ button.act.plaque img {
 
 /* Skip and Next Hand bake the bottom star into the file, so a 1:1 image
    height draws a shorter capsule than Fold / Call / All-in. Scale the art
-   so the capsule matches --action-btn-h at every breakpoint, and let the
+   so the capsule is 1.2× --action-btn-h at every breakpoint, and let the
    star hang below the row the way the slice ornaments do. */
 button.act.plaque.ff {
+    --ff-scale: 1.2;
+    --ff-h: calc(var(--action-btn-h) * var(--ff-scale));
     --ff-img-w: 495;
     --ff-img-h: 268;
     --ff-body-top: 23;
     --ff-body-h: 221;
-    height: var(--action-btn-h);
+    height: var(--ff-h);
     min-height: 0;
-    width: calc(var(--action-btn-h) * var(--ff-img-w) / var(--ff-body-h));
+    width: calc(var(--ff-h) * var(--ff-img-w) / var(--ff-body-h));
     flex: 0 0 auto;
     overflow: visible;
 }
@@ -2413,9 +2415,9 @@ button.act.plaque.ff.ff-next {
 button.act.plaque.ff img {
     position: absolute;
     left: 0;
-    top: calc(var(--action-btn-h) * var(--ff-body-top) / var(--ff-body-h) * -1);
-    height: calc(var(--action-btn-h) * var(--ff-img-h) / var(--ff-body-h));
-    width: calc(var(--action-btn-h) * var(--ff-img-w) / var(--ff-body-h));
+    top: calc(var(--ff-h) * var(--ff-body-top) / var(--ff-body-h) * -1);
+    height: calc(var(--ff-h) * var(--ff-img-h) / var(--ff-body-h));
+    width: calc(var(--ff-h) * var(--ff-img-w) / var(--ff-body-h));
     max-width: none;
 }
 
@@ -4383,8 +4385,8 @@ button.act.plaque.slider-act.confirm {
     button.act.slice-btn {
         padding: 0 calc(var(--action-btn-h) * 0.30) 0 calc(var(--action-btn-h) * 0.32);
     }
-    /* Every action uses slice-btn now; keep leftover plaque art (slider,
-       skip, coach) on the same height token. */
+    /* Slice buttons own the row. Leftover plaque art (slider, coach) stays
+       on this height. Skip and Next Hand are 1.2× via .plaque.ff. */
     button.act.plaque img { height: var(--action-btn-h); }
     .coach-back img,
     .coach-next img { height: 48px; }
