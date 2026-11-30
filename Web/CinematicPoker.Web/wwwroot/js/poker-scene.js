@@ -666,8 +666,13 @@ function makeLabel() {
   canvas.width = 512; canvas.height = 192;
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  // HUD plates are authored in canvas sRGB. ACES tone mapping (and scene fog)
+  // crush cream name glyphs and gold role chips toward a muddy grey, so a
+  // still-in hand seat reads as folded even when the plaque stays gold. Keep
+  // the sprite unmapped so live vs muted colours match what drawLabel paints.
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: tex, transparent: true, depthTest: false
+    map: tex, transparent: true, depthTest: false, depthWrite: false,
+    toneMapped: false, fog: false
   }));
   // Modest bump over the old 0.46×0.1725 so stacks stay readable without
   // exploding on seats closest to the camera.
@@ -911,7 +916,9 @@ function drawLabel(label, seat) {
 
   ctx.textBaseline = 'alphabetic';
   // Cool grey for folded/out — matches the desaturated plaque, still readable.
-  ctx.fillStyle = muted ? '#b9b4ab' : '#f0e2c8';
+  // Live names stay a bright warm cream so they cannot be mistaken for the
+  // muted grey (tone-mapped sprites used to crush cream into the same mud).
+  ctx.fillStyle = muted ? '#b9b4ab' : '#f6e7c6';
   ctx.font = NAME_FONT;
   if (chip) {
     // Name plus chip, centred as one group, the way the old suffix sat
