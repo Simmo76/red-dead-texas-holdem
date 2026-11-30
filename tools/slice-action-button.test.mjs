@@ -240,8 +240,12 @@ assert(
   'css: landscape pad still clears the bottom chips at the tallest phone button',
 );
 assert(
-  /padding-bottom:\s*calc\(var\(--actionbar-bottom-pad\)\s*\+\s*env\(safe-area-inset-bottom/.test(phone),
-  'css: landscape bottom pad keeps the ornaments above the home indicator',
+  /padding-bottom:\s*max\(\s*var\(--actionbar-bottom-pad\)\s*,\s*env\(safe-area-inset-bottom/.test(phone),
+  'css: landscape bottom pad is the chip clearance or the home indicator, not both stacked',
+);
+assert(
+  /@media \(not \(display-mode:\s*standalone\)\) and \(max-height:\s*500px\) and \(orientation:\s*landscape\)\s*\{[^}]*padding-bottom:\s*var\(--actionbar-bottom-pad\)/.test(css),
+  'css: the website does not add the home-indicator inset under the buttons',
 );
 assert(
   /html\.notch-left \.actionbar\s*\{[^}]*safe-area-inset-left/.test(phone)

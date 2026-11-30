@@ -4391,10 +4391,13 @@ button.act.plaque.slider-act.confirm {
         gap: 6px;
         padding-left: 10px;
         padding-right: 10px;
-        /* The home indicator sits on top of the bottom edge. The ornament
-           pad and that inset both have to be kept, or the chips are covered. */
-        padding-bottom: calc(var(--actionbar-bottom-pad) + env(safe-area-inset-bottom, 0px));
-        --actionbar-bottom-pad: 24px;
+        /* Installed app: the chips hang about a third of the button, and
+           the home indicator is already taller than that. Use the larger
+           one. Stacking both left a button-height of floor. The website
+           override below drops the inset, because Safari already sits
+           above the browser chrome. */
+        --actionbar-bottom-pad: 16px;
+        padding-bottom: max(var(--actionbar-bottom-pad), env(safe-area-inset-bottom, 0px));
     }
     /* iOS reports the landscape notch on both sides. Only the real housing
        edge should push the row in, so All-in or the stack is not under it. */
@@ -4461,6 +4464,16 @@ button.act.plaque.slider-act.confirm {
     .win-amount { font-size: 36px; }
     .win-stat { padding: 0 12px; }
     .win-stat-num { font-size: 17px; }
+}
+
+/* The preview is the website. Safari's layout already ends above the
+   toolbar, and it still reports a home-indicator inset, so adding that
+   inset leaves a band of floor under the buttons. `not (standalone)`
+   is used because iOS Safari does not match `display-mode: browser`. */
+@media (not (display-mode: standalone)) and (max-height: 500px) and (orientation: landscape) {
+    .actionbar {
+        padding-bottom: var(--actionbar-bottom-pad);
+    }
 }
 
 /* ------------------------------------------------------------- post-hand coach */
