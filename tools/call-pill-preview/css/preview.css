@@ -22,7 +22,7 @@ body {
 }
 
 button.act.slice-btn.call {
-    --label-r: 0.5083;
+    --label-r: 0.4575;
     --top-r: 0.6243;
     --bot-r: 0.5470;
     --top-bar: 0.619;
@@ -66,6 +66,7 @@ button.act.slice-btn .slice-orn {
 }
 
 button.act.slice-btn .slice-orn.top {
+    display: none;
     height: calc(var(--action-btn-h) * var(--top-r));
     top: calc(var(--action-btn-h) * (0.09 - var(--top-bar) * var(--top-r)));
 }
