@@ -231,13 +231,14 @@ const phones = [
   { name: 'iPhone SE landscape', width: 667 },
   { name: 'iPhone 13 landscape', width: 844 },
 ];
+// Raise is null: the button is the word only. The player sets the size.
 for (const phone of phones) {
-  const shown = rowWidth(phone.width, '$26', '$40', '$1,000');
+  const shown = rowWidth(phone.width, '$26', null, '$1,000');
   assert(
     shown <= phone.width - 16,
     `${phone.name}: Fold/Call/Raise/All-in row is ${shown.toFixed(0)}px in a ${phone.width}px screen`,
   );
-  const wide = rowWidth(phone.width, '$1,000', '$1,000', '$10,000');
+  const wide = rowWidth(phone.width, '$1,000', null, '$10,000');
   assert(
     wide <= phone.width,
     `${phone.name}: a larger pot still stays on screen (${wide.toFixed(0)}px of ${phone.width}px)`,
@@ -263,13 +264,13 @@ assert(
   'css: only the real notch side insets the action row',
 );
 // iPhone 13 mini / X is 812px wide and the housing eats about 47px on one side.
-const notched = rowWidth(812, '$26', '$40', '$1,000') - 10 + 47;
+const notched = rowWidth(812, '$26', null, '$1,000') - 10 + 47;
 assert(
   notched <= 812,
   `notched iPhone: row is ${notched.toFixed(0)}px once the housing side is inset`,
 );
 
 console.log(
-  `slice-action-button: OK (SE ${rowWidth(667, '$26', '$40', '$1,000').toFixed(0)}px, `
-  + `13 ${rowWidth(844, '$26', '$40', '$1,000').toFixed(0)}px)`,
+  `slice-action-button: OK (SE ${rowWidth(667, '$26', null, '$1,000').toFixed(0)}px, `
+  + `13 ${rowWidth(844, '$26', null, '$1,000').toFixed(0)}px)`,
 );

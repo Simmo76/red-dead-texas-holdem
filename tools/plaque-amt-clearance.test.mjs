@@ -29,12 +29,12 @@ assert(
   'Home.razor: Fold is a slice button without a baked amount',
 );
 assert(
-  /<SliceActionButton Kind="raise"[^>]*\bAmount=/.test(home),
-  'Home.razor: Raise shows the minimum chips the raise adds',
+  /<SliceActionButton Kind="raise"/.test(home) && !/<SliceActionButton Kind="raise"[^>]*\bAmount=/.test(home),
+  'Home.razor: Raise is the word only; the player chooses the size',
 );
 assert(
-  /<SliceActionButton Kind="bet"[^>]*\bAmount=/.test(home),
-  'Home.razor: Bet shows the minimum chips beside the word, not over it',
+  /<SliceActionButton Kind="bet"/.test(home) && !/<SliceActionButton Kind="bet"[^>]*\bAmount=/.test(home),
+  'Home.razor: Bet is the word only; the player chooses the size',
 );
 assert(
   /<SliceActionButton Kind="check"/.test(home) && !/<SliceActionButton Kind="check"[^>]*\bAmount=/.test(home),
