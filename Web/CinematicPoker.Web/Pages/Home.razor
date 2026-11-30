@@ -590,14 +590,8 @@
                 </div>
                 <div class="slider-row">
                     <span class="slider-amount plaque" aria-label="@($"Bet ${_sliderValue}")">$@_sliderValue</span>
-                    @* Labels are CSS text on blank plaques (same as the amount)
-                       so verbs stay centred and Confirm can size independently. *@
-                    <button class="act plaque slider-act" @onclick="() => SetSlider(PotNow / 2)"
-                            aria-label="Half pot">½ POT</button>
-                    <button class="act plaque slider-act" @onclick="() => SetSlider(PotNow)"
-                            aria-label="Pot">POT</button>
-                    <button class="act plaque slider-act" @onclick="() => SetSlider(_legal.MaxBetOrRaiseTo)"
-                            aria-label="Max">MAX</button>
+                    @* Confirm / Back are live text on blank plaques (same as the
+                       amount) so the verbs stay centred inside the gold frame. *@
                     <button class="act plaque slider-act confirm" @onclick="ConfirmSlider"
                             aria-label="Confirm">CONFIRM</button>
                     <button class="act plaque slider-act" @onclick="CloseSlider"
@@ -2635,13 +2629,6 @@
     private void BeginSliderInteraction() => _sliderInteracting = true;
 
     private void EndSliderInteraction() => _sliderInteracting = false;
-
-    private async Task SetSlider(long amount)
-    {
-        _sliderValue = Math.Clamp(amount, _legal.MinBetOrRaiseTo, _legal.MaxBetOrRaiseTo);
-        _sliderPosition = BetAmountToSliderPosition(_sliderValue);
-        await PushBetPreview();
-    }
 
     // Keep the slider position independent from the money amount. A
     // logarithmic scale makes $20-$100 easy to select even when the all-in

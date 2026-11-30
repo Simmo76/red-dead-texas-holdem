@@ -9,6 +9,8 @@ New — parchment + gold-border 3D table card faces
 Also verify
 • Top-left pot and overhead seat plates still use the gold stadium button frames.
 • Folded / out overhead labels stay greyscale and readable.
-• Ornate bet-slider plaques; Call / All-in amount pills; Fold / Check / Call / Bet / Raise / All-in plaques.
+• Ornate bet-slider plaques (amount / Confirm / Back); Confirm is green; Confirm + Back pin right.
+• Call / All-in amount pills: slightly shorter, hang low enough that lettering stays clear; not clipped by the home indicator.
+• Fold / Check / Call / Bet / Raise / All-in ornate plaques; Call shows call price, All-in shows your stack.
 • Octagon/street and saloon titles; saloon music; coach HIGHLIGHT; win certificate export.
 • Two women at every table; landscape HUD insets.
