@@ -63,6 +63,24 @@ assert(
   'css: the last button height is the landscape clamp, so a later fixed height cannot undo it',
 );
 
+const sliceBtn = rule(css, 'button\\.act\\.slice-btn');
+assert(/min-height:\s*0/.test(sliceBtn), 'css: slice buttons can shrink to the shared height on iOS');
+const sliceCap = rule(css, 'button\\.act\\.slice-btn \\.slice-cap');
+assert(
+  /height:\s*var\(--action-btn-h\)/.test(sliceCap) && /max-height:\s*var\(--action-btn-h\)/.test(sliceCap),
+  'css: slice caps use the shared height, so iOS cannot paint the PNG file size',
+);
+const betCap = rule(css, 'button\\.act\\.plaque\\.bet \\.bet-cap');
+assert(
+  /height:\s*var\(--action-btn-h\)/.test(betCap),
+  'css: Bet caps use the same height as Fold and All-in',
+);
+const landscape = lastBlock(css, '@media (max-height: 500px) and (orientation: landscape)');
+assert(
+  /button\.act\.plaque\.check[\s\S]*?height:\s*var\(--action-btn-h\)/.test(landscape),
+  'css: Check is the same height as the slice buttons on a phone',
+);
+
 const kinds = ['call', 'fold', 'raise', 'allin'];
 const labelR = {};
 for (const kind of kinds) {

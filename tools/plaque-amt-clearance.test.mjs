@@ -38,8 +38,8 @@ assert(
 );
 
 assert(
-  /button\.act\.slice-btn \.slice-cap\s*\{[^}]*height:\s*100%[^}]*width:\s*auto/.test(css),
-  'css: caps keep their aspect (height 100%, width auto)',
+  /button\.act\.slice-btn \.slice-cap\s*\{[^}]*height:\s*var\(--action-btn-h\)[^}]*width:\s*auto/.test(css),
+  'css: caps use the shared button height, not the PNG file size',
 );
 assert(
   /button\.act\.slice-btn \.slice-mid\s*\{[^}]*background-repeat:\s*no-repeat[^}]*background-size:\s*100% 100%/.test(css),

@@ -2361,8 +2361,10 @@ button.act.plaque {
 button.act.plaque img {
     display: block;
     /* Wider art than the prior plaques — 76px keeps the same on-bar
-       footprint so Fold stays beside Call/Raise/All-In on one row. */
+       footprint so Fold stays beside Call/Raise/All-In on one row.
+       min-height: 0 lets a later phone height win over the PNG's own size. */
     height: 76px;
+    min-height: 0;
     width: auto;
     pointer-events: none;
     user-select: none;
@@ -2418,6 +2420,10 @@ button.act.slice-btn {
     align-items: center;
     justify-content: flex-start;
     height: var(--action-btn-h);
+    /* iOS keeps a flex item at least as tall as its artwork. Without this,
+       the cap PNGs paint at their file height and Fold/All-in tower over
+       Check and Bet, which already have an explicit height. */
+    min-height: 0;
     padding: 0 calc(var(--action-btn-h) * 0.50) 0 calc(var(--action-btn-h) * 0.52);
     border: none;
     border-radius: 0;
@@ -2474,7 +2480,11 @@ button.act.slice-btn .slice-bg {
 
 button.act.slice-btn .slice-cap {
     display: block;
-    height: 100%;
+    /* A percentage height does not shrink these images on iOS, so Fold and
+       All-in rendered at the PNG's own height. Use the same length Check uses. */
+    height: var(--action-btn-h);
+    max-height: var(--action-btn-h);
+    min-height: 0;
     width: auto;
     flex: 0 0 auto;
     user-select: none;
@@ -2570,6 +2580,7 @@ button.act.plaque.bet {
     display: inline-flex;
     align-items: center;
     height: var(--action-btn-h);
+    min-height: 0;
     padding: 0;
 }
 button.act.plaque.bet .bet-bg {
@@ -2581,7 +2592,9 @@ button.act.plaque.bet .bet-bg {
 }
 button.act.plaque.bet .bet-cap {
     display: block;
-    height: 100%;
+    height: var(--action-btn-h);
+    max-height: var(--action-btn-h);
+    min-height: 0;
     width: auto;
     flex: 0 0 auto;
 }
@@ -4350,6 +4363,17 @@ button.act.plaque.slider-act.confirm {
     .act { padding: 10px 14px; font-size: 12px; flex: 0 1 auto; }
     button.act.slice-btn {
         padding: 0 calc(var(--action-btn-h) * 0.30) 0 calc(var(--action-btn-h) * 0.32);
+    }
+    /* Check and Bet must not shrink below Fold and All-in when the row is tight. */
+    button.act.plaque.check,
+    button.act.plaque.bet {
+        flex: 0 0 auto;
+        min-height: 0;
+        height: var(--action-btn-h);
+    }
+    button.act.plaque.check img {
+        height: var(--action-btn-h);
+        max-height: var(--action-btn-h);
     }
     button.act.plaque img { height: var(--action-btn-h); }
     .coach-back img,
