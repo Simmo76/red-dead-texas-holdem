@@ -29,8 +29,12 @@ assert(
   'Home.razor: Fold is a slice button without a baked amount',
 );
 assert(
-  /<SliceActionButton Kind="raise"/.test(home) && !/<SliceActionButton Kind="raise"[^>]*\bAmount=/.test(home),
-  'Home.razor: Raise is a slice button without a baked amount',
+  /<SliceActionButton Kind="raise"[^>]*\bAmount=/.test(home),
+  'Home.razor: Raise shows the minimum chips the raise adds',
+);
+assert(
+  /class="act plaque bet"[\s\S]*?bet_left_cap\.png[\s\S]*?class="slice-amt"/.test(home),
+  'Home.razor: Bet shows the minimum chips beside the word, not over it',
 );
 
 assert(
@@ -46,7 +50,7 @@ assert(
     && /button\.act\.slice-btn \.slice-orn\.bot\s*\{[^}]*translateX\(\s*-50%\s*\)/.test(css),
   'css: ornaments stay horizontally centered',
 );
-const amtRule = css.match(/button\.act\.slice-btn \.slice-amt\s*\{([^}]+)\}/);
+const amtRule = css.match(/button\.act\.slice-btn \.slice-amt[^{]*\{([^}]+)\}/);
 assert(amtRule, 'css: slice-amt rule present');
 assert(
   !/position:\s*absolute/.test(amtRule[1]),

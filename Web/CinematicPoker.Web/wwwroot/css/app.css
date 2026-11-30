@@ -2520,7 +2520,7 @@ button.act.slice-btn .slice-face {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: calc(var(--action-btn-h) * 0.16);
+    gap: calc(var(--action-btn-h) * 0.22);
     width: 100%;
     min-width: calc(var(--action-btn-h) * 1.15);
     pointer-events: none;
@@ -2535,9 +2535,14 @@ button.act.slice-btn .slice-label {
     transform: translateY(var(--label-nudge));
 }
 
-button.act.slice-btn .slice-amt {
+button.act.slice-btn .slice-amt,
+button.act.plaque.bet .slice-amt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     margin-left: auto;
-    padding: 0.16em 0.48em 0.12em;
+    /* Even padding keeps the chip centred on the button midline. */
+    padding: 0.10em 0.42em;
     border-radius: 0.42em;
     /* Dark glass so the button color still shows through the plaque. */
     background: rgba(8, 3, 1, 0.62);
@@ -2546,7 +2551,8 @@ button.act.slice-btn .slice-amt {
         inset 0 -1px 0 rgba(0, 0, 0, 0.45);
     color: #f4d48a;
     font-family: 'Rye', Georgia, "Times New Roman", serif;
-    font-size: calc(var(--action-btn-h) * 0.28);
+    /* 1.2× the previous 0.28. Still shorter than the gold rails. */
+    font-size: calc(var(--action-btn-h) * 0.336);
     font-weight: 400;
     letter-spacing: 0.3px;
     line-height: 1;
@@ -2555,6 +2561,46 @@ button.act.slice-btn .slice-amt {
         0 1px 0 rgba(255, 236, 190, 0.35),
         0 1px 1px #2a1406,
         0 2px 2px rgba(0, 0, 0, 0.75);
+}
+
+/* BET's word is baked into the left of the plaque. The middle stretches
+   so the price can sit beside the word, centred on the same line, without
+   crossing the letters or the rounded rim. */
+button.act.plaque.bet {
+    display: inline-flex;
+    align-items: center;
+    height: var(--action-btn-h);
+    padding: 0;
+}
+button.act.plaque.bet .bet-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: stretch;
+    pointer-events: none;
+}
+button.act.plaque.bet .bet-cap {
+    display: block;
+    height: 100%;
+    width: auto;
+    flex: 0 0 auto;
+}
+button.act.plaque.bet .bet-mid {
+    flex: 1 1 auto;
+    min-width: 8px;
+    margin: 0 -2px;
+    background: url("../img/ui/buttons/bet_stretch_middle.png") center / 100% 100% no-repeat;
+}
+button.act.plaque.bet .bet-face {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    /* 1.585 matches the left cap (the word ends just inside it). */
+    padding: 0 calc(var(--action-btn-h) * 0.36) 0 calc(var(--action-btn-h) * 1.585);
+}
+button.act.plaque.bet .slice-amt {
+    margin: 0;
 }
 
 button.act.slice-btn:hover { filter: brightness(1.08); }

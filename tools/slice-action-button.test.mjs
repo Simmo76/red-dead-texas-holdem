@@ -139,9 +139,16 @@ const groupGap = num(
 const face = rule(css, 'button\\.act\\.slice-btn \\.slice-face');
 const faceGap = num(face, /gap:\s*calc\(var\(--action-btn-h\)\s*\*\s*([\d.]+)\)/, 'face gap');
 const faceMin = num(face, /min-width:\s*calc\(var\(--action-btn-h\)\s*\*\s*([\d.]+)\)/, 'face min-width');
-const amtRule = rule(css, 'button\\.act\\.slice-btn \\.slice-amt');
-const amtEm = num(amtRule, /font-size:\s*calc\(var\(--action-btn-h\)\s*\*\s*([\d.]+)\)/, 'amount font');
-const amtPadEm = 2 * num(amtRule, /padding:\s*[\d.]+em\s+([\d.]+)em/, 'amount horizontal padding');
+const amtRule = css.match(/button\.act\.slice-btn \.slice-amt[^{]*\{([^}]+)\}/);
+assert(amtRule, 'css: slice-amt rule present');
+assert(
+  /display:\s*inline-flex/.test(amtRule[1]) && /align-items:\s*center/.test(amtRule[1]),
+  'css: the amount chip is centred on the button midline',
+);
+assert(!/position:\s*absolute/.test(amtRule[1]), 'css: slice amount stays in the button face');
+const amtEm = num(amtRule[1], /font-size:\s*calc\(var\(--action-btn-h\)\s*\*\s*([\d.]+)\)/, 'amount font');
+assert(Math.abs(amtEm - 0.336) < 0.001, `css: amount is 1.2× the previous size (got ${amtEm})`);
+const amtPadEm = 2 * num(amtRule[1], /padding:\s*[\d.]+em\s+([\d.]+)em/, 'amount horizontal padding');
 // Rye at this size is about half an em per character, measured from a 40px
 // row (Fold 90, Call $26 128, Raise 106, All-in $1,000 154).
 const charEm = 0.5;
@@ -169,12 +176,12 @@ function stackWidth(viewport) {
   return Math.min(stackMax, Math.max(stackMin, (stackVw / 100) * viewport));
 }
 
-function rowWidth(viewport, callAmount, allInAmount) {
+function rowWidth(viewport, callAmount, raiseAmount, allInAmount) {
   const height = buttonHeight(viewport);
   return stackWidth(viewport)
     + buttonWidth('fold', height, null, padSum)
     + buttonWidth('call', height, callAmount, padSum)
-    + buttonWidth('raise', height, null, padSum)
+    + buttonWidth('raise', height, raiseAmount, padSum)
     + buttonWidth('allin', height, allInAmount, padSum)
     + barGap * 2
     + groupGap * 2
@@ -196,12 +203,12 @@ const phones = [
   { name: 'iPhone 13 landscape', width: 844 },
 ];
 for (const phone of phones) {
-  const shown = rowWidth(phone.width, '$26', '$1,000');
+  const shown = rowWidth(phone.width, '$26', '$40', '$1,000');
   assert(
     shown <= phone.width - 16,
     `${phone.name}: Fold/Call/Raise/All-in row is ${shown.toFixed(0)}px in a ${phone.width}px screen`,
   );
-  const wide = rowWidth(phone.width, '$1,000', '$10,000');
+  const wide = rowWidth(phone.width, '$1,000', '$1,000', '$10,000');
   assert(
     wide <= phone.width,
     `${phone.name}: a larger pot still stays on screen (${wide.toFixed(0)}px of ${phone.width}px)`,
@@ -215,6 +222,6 @@ assert(
 );
 
 console.log(
-  `slice-action-button: OK (SE ${rowWidth(667, '$26', '$1,000').toFixed(0)}px, `
-  + `13 ${rowWidth(844, '$26', '$1,000').toFixed(0)}px)`,
+  `slice-action-button: OK (SE ${rowWidth(667, '$26', '$40', '$1,000').toFixed(0)}px, `
+  + `13 ${rowWidth(844, '$26', '$40', '$1,000').toFixed(0)}px)`,
 );

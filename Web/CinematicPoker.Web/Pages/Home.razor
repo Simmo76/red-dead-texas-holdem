@@ -545,13 +545,20 @@
                 }
                 @if (_legal.CanBet)
                 {
-                    <button class="act plaque bet" @onclick="OpenSlider">
-                        <img src="img/ui/action-bet.png?v=2" alt="Bet" />
+                    <button class="act plaque bet" @onclick="OpenSlider" aria-label="@($"Bet ${MinBetOrRaiseChips().ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}")">
+                        <span class="bet-bg" aria-hidden="true">
+                            <img class="bet-cap left" src="img/ui/buttons/bet_left_cap.png?v=1" alt="" draggable="false" />
+                            <span class="bet-mid"></span>
+                            <img class="bet-cap right" src="img/ui/buttons/bet_right_cap.png?v=1" alt="" draggable="false" />
+                        </span>
+                        <span class="bet-face">
+                            <span class="slice-amt">$@MinBetOrRaiseChips().ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
+                        </span>
                     </button>
                 }
                 @if (_legal.CanRaise)
                 {
-                    <SliceActionButton Kind="raise" Label="Raise" OnClick="@(_ => OpenSlider())" />
+                    <SliceActionButton Kind="raise" Label="Raise" Amount="MinBetOrRaiseChips()" OnClick="@(_ => OpenSlider())" />
                 }
                 @if (_legal.CanAllIn)
                 {
@@ -4867,6 +4874,16 @@
     // Stack as the table currently shows it: winnings (and returned uncalled
     // bets) that are still queued behind the reveal pauses are hidden, so
     // nobody's chip count gives away the result before it is announced.
+    // Chips a minimum bet or raise adds. Call shows the chips to put in,
+    // so Bet and Raise use the same figure rather than the raise-to total.
+    private long MinBetOrRaiseChips()
+    {
+        if (_legal == null) return 0;
+        long committed = SeatOf(0)?.CommittedThisStreet ?? 0;
+        long chips = _legal.MinBetOrRaiseTo - committed;
+        return chips < 0 ? 0 : chips;
+    }
+
     private long ShownStack(int seat)
     {
         long stack = SeatOf(seat)?.Stack ?? _game.GetPlayer(seat).Stack;
