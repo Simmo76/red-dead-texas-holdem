@@ -2285,11 +2285,13 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .actionbar > .hud-stack {
-    /* The green plate already paints the chip. Name and stack sit in the
-       open felt to the right of that chip. Fixed size so the plate stays
-       beside Fold instead of stretching across the action bar. Height
-       matches button.act.plaque img so stack + Fold + Call share one
-       baseline under align-items: flex-end. */
+    /* The green plate already paints a decorative chip well. Name and stack
+       sit in the open felt to its right. When seat 0 is dealer / SB / BB,
+       .hud-stack-role covers that well with the matching puck. Fixed size
+       so the plate stays beside Fold instead of stretching across the
+       action bar. Height matches button.act.plaque img so stack + Fold +
+       Call share one baseline under align-items: flex-end. */
+    position: relative;
     flex: 0 0 266px;
     width: 266px;
     min-width: 266px;
@@ -2307,6 +2309,21 @@ html.resume-play .boot-screen .intro-tap-mark {
 
 .actionbar > .hud-stack .hud-stack-icon {
     display: none;
+}
+
+/* Cover the plaque's painted gear with the dealer / blind puck. Sized to
+   the medallion in stack-plaque.png (~22% wide, centred on its left well). */
+.actionbar > .hud-stack .hud-stack-role {
+    position: absolute;
+    left: 3.6%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 1;
 }
 
 .actionbar > .hud-stack .hud-stack-name {
