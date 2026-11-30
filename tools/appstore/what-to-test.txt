@@ -1,9 +1,10 @@
 What to test in this build:
 
-New — gold dealer, small blind, and big blind buttons
-• Overhead name plates: gold-rimmed DEALER / SMALL BLIND / BIG BLIND buttons beside each seat name (not the old flat white/blue/yellow chips).
-• 3D pucks on the felt: the same gold art on the top face of all three buttons — dealer, small blind, and big blind (not dealer only).
-• Gold rim on the puck edge matches the artwork.
+New — gold button frames on the pot and overhead seat plates
+• Top-left pot: "POT" and the amount sit on the gold stadium button under the logo. The amount stays inside the dark center as the pot grows.
+• Overhead view (View): each other player's name and stack sit on the same gold button. Long names stay inside the frame. Dealer / small blind / big blind chips stay on the name row.
+• Folded and out seats use the same button, dimmed, with grey text (OUT in red).
+• Your own stack on the action bar stays the green plaque.
 
 Also verify
 • Ornate bet-slider plaques (amount / ½ Pot / Pot / Max / Confirm / Back); Confirm is green.
