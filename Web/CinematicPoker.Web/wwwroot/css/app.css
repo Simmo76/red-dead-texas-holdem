@@ -3008,6 +3008,7 @@ button.act.plaque.ff-next:hover {
     text-align: center;
     text-shadow: 0 2px 3px rgba(0, 0, 0, 0.85);
     box-shadow: none;
+    flex-shrink: 0;
 }
 
 /* Bet-size verbs share the amount plaque chrome; text is live so it can
@@ -4141,20 +4142,37 @@ button.act.plaque.slider-act.confirm {
     }
     .actionbar-left, .actionbar-right { gap: 8px; }
     .slider-panel { gap: 4px; }
+    /* Keep 1.5× height on phones, but let width follow the label so
+       Confirm/Back still clear the right edge beside the stack. */
     button.act.plaque.slider-act {
         height: 60px;
-        min-width: 135px;
-        padding: 0 33px 3px;
-        font-size: 26px;
+        min-width: 0;
+        padding: 0 28px 3px;
+        font-size: 22px;
     }
     button.act.plaque.slider-act.confirm {
-        font-size: 24px;
-        min-width: 150px;
-        padding: 0 33px 3px;
+        font-size: 22px;
+        min-width: 0;
+        padding: 0 28px 3px;
     }
-    .slider-amount.plaque { height: 60px; min-width: 135px; padding: 0 33px 3px; font-size: 27px; }
+    .slider-amount.plaque {
+        height: 60px;
+        min-width: 0;
+        padding: 0 28px 3px;
+        font-size: 24px;
+    }
     .slider-row { gap: 8px; }
     .slider-row-actions { gap: 8px; }
+    /* Free horizontal room for the right-pinned Confirm/Back pair. */
+    .actionbar:has(.slider-panel) > .hud-stack {
+        flex-basis: 168px;
+        width: 168px;
+        min-width: 168px;
+        max-width: 168px;
+        height: 58px;
+        padding: 0 10px 0 56px;
+        font-size: 14px;
+    }
     .overlay-box { padding: 22px 30px; gap: 14px; }
     .settings-box { padding: 16px 24px; gap: 10px; }
     .invite-box { padding: 14px 22px; gap: 10px; }
