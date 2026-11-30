@@ -557,7 +557,7 @@
                 }
                 @if (_legal.CanRaise)
                 {
-                    <SliceActionButton Kind="raise" Label="Raise" Amount="MinBetOrRaiseChips()" OnClick="@(_ => OpenSlider())" />
+                    <SliceActionButton Kind="raise" Label="Raise" OnClick="@(_ => OpenSlider())" />
                 }
                 @if (_legal.CanAllIn)
                 {
@@ -4873,8 +4873,8 @@
     // Stack as the table currently shows it: winnings (and returned uncalled
     // bets) that are still queued behind the reveal pauses are hidden, so
     // nobody's chip count gives away the result before it is announced.
-    // Chips a minimum bet or raise adds. Call shows the chips to put in,
-    // so Bet and Raise use the same figure rather than the raise-to total.
+    // Chips a minimum bet adds, shown on Bet. Call shows the chips to put in.
+    // Raise opens the slider and the player chooses the size.
     private long MinBetOrRaiseChips()
     {
         if (_legal == null) return 0;

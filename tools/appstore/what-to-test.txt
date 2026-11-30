@@ -2,7 +2,7 @@ What to test in this build:
 
 New — uniform stretchable action buttons
 • Check, Bet, Fold, Call, Raise, and All-in share one height and one letter size. Only the button width grows so a longer $ amount can fit. The gold rail meets the curved end without a step. No top diamond. The suit mark, chevrons, or chips stay under the button.
-• Call, Raise, Bet, and All-in show the chip amount in an opaque rounded box, centred, clear of the word and the gold rim. Raise and Bet show the chips a minimum bet or raise adds. All-in shows your stack. Amounts use a thousands separator.
+• Call, Bet, and All-in show the chip amount in an opaque rounded box, centred, clear of the word and the gold rim. Bet shows the chips a minimum bet adds. All-in shows your stack. Raise is the word only, and the player sets the size on the slider. Amounts use a thousands separator.
 • On a phone held sideways the row stays on screen, including beside the notch. In the app the chips sit above the home indicator, without a tall empty band under the buttons.
 
 Also verify
