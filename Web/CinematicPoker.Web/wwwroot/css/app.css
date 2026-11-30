@@ -2300,7 +2300,7 @@ html.resume-play .boot-screen .intro-tap-mark {
     min-width: var(--stack-min-w);
     max-width: none;
     height: var(--stack-h);
-    padding: 0 calc(var(--stack-h) * 0.34) 0 calc(var(--stack-h) * 0.95);
+    padding: 0 calc(var(--stack-h) * 0.34) 0 calc(var(--stack-h) * 1.08);
     gap: 10px;
     justify-content: flex-start;
     align-self: flex-end;
