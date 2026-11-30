@@ -5190,7 +5190,7 @@
         {
             if (HudActor == null || Round == null) return null;
             int seat = HudActor.Seat;
-            if (seat == Round.DealerSeat) return "img/ui/chip-dealer.png";
+            if (seat == Round.DealerSeat) return "img/ui/chip-dealer.png?v=2";
             if (seat == Round.SmallBlindSeat) return "img/ui/chip-small-blind.png";
             if (seat == Round.BigBlindSeat) return "img/ui/chip-big-blind.png";
             return null;
@@ -5200,7 +5200,7 @@
     private string HudActorRoleLabel =>
         HudActorRoleChip switch
         {
-            "img/ui/chip-dealer.png" => "Dealer",
+            "img/ui/chip-dealer.png?v=2" => "Dealer",
             "img/ui/chip-small-blind.png" => "Small blind",
             "img/ui/chip-big-blind.png" => "Big blind",
             _ => ""
