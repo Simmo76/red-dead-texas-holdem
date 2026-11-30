@@ -96,14 +96,16 @@ button.act.slice-btn .slice-amt {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.06em 0.48em;
+    padding: 0.08em 0.55em;
     border-radius: 999px;
     border: 1px solid #e8c56a;
     background: rgba(8, 3, 1, 0.62);
     color: #f4d48a;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: calc(var(--action-btn-h) * 0.364);
+    font-size: calc(var(--action-btn-h) * 0.42);
     font-weight: 700;
+    -webkit-text-stroke: 0.45px currentColor;
+    paint-order: stroke fill;
     letter-spacing: 0.2px;
     line-height: 1;
     white-space: nowrap;
