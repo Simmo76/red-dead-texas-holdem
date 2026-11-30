@@ -170,8 +170,9 @@ assert(!/position:\s*absolute/.test(amtRule[1]), 'css: slice amount stays in the
 const amtEm = num(amtRule[1], /font-size:\s*calc\(var\(--action-btn-h\)\s*\*\s*([\d.]+)\)/, 'amount font');
 assert(Math.abs(amtEm - 0.364) < 0.001, `css: amount is 1.3× the original 0.28 size (got ${amtEm})`);
 assert(/background:\s*#080301/.test(amtRule[1]), 'css: amount background is opaque');
+assert(/border-radius:\s*999px/.test(amtRule[1]), 'css: amount is a black capsule, round on both ends');
 const amtPadEm = 2 * num(amtRule[1], /padding:\s*[\d.]+em\s+([\d.]+)em/, 'amount horizontal padding');
-// Rye at this size is about half an em per character, measured from a 40px
+// The serif amount is about half an em per character, measured from a 40px
 // row (Fold 90, Call $26 128, Raise 106, All-in $1,000 154).
 const charEm = 0.5;
 
