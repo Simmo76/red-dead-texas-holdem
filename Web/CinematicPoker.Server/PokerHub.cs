@@ -294,7 +294,8 @@ public sealed class PokerHub : Hub
     private static string CleanName(string name)
     {
         string cleaned = string.Join(" ", (name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries));
-        cleaned = new string(cleaned.Where(c => char.IsLetterOrDigit(c) || c == ' ' || c == '-' || c == '_').Take(16).ToArray());
+        // Match the web HUD's 6-character name cap so guest names cannot blow out the stack plaque.
+        cleaned = new string(cleaned.Where(c => char.IsLetterOrDigit(c) || c == ' ' || c == '-' || c == '_').Take(6).ToArray());
         return cleaned.Length == 0 ? "Friend" : cleaned;
     }
 

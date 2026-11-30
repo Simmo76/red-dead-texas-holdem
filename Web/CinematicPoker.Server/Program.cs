@@ -23,7 +23,7 @@ app.MapPost("/usage", (UsageReport body, ILoggerFactory logs) =>
 {
     var log = logs.CreateLogger("GameUsage");
     string raw = string.Join(" ", (body?.Player ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries));
-    string player = new string(raw.Where(c => char.IsLetterOrDigit(c) || c == ' ' || c == '-' || c == '_').Take(16).ToArray());
+    string player = new string(raw.Where(c => char.IsLetterOrDigit(c) || c == ' ' || c == '-' || c == '_').Take(6).ToArray());
     if (player.Length == 0) player = "Player";
     string mode = (body?.Mode ?? "solo").Trim().ToLowerInvariant();
     mode = mode switch
