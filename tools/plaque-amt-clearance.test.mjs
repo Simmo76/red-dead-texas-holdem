@@ -57,8 +57,8 @@ assert(
   'css: amount stays in the button face, not a hung badge',
 );
 assert(
-  /border-radius:/.test(amtRule[1]) && /background:\s*rgba\(/.test(amtRule[1]),
-  'css: amount sits in a rounded semi-transparent box',
+  /border-radius:/.test(amtRule[1]) && /background:\s*#080301/.test(amtRule[1]),
+  'css: amount sits in a rounded opaque box',
 );
 
 function num(block, name) {

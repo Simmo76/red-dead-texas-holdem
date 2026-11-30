@@ -2544,15 +2544,15 @@ button.act.plaque.bet .slice-amt {
     /* Even padding keeps the chip centred on the button midline. */
     padding: 0.10em 0.42em;
     border-radius: 0.42em;
-    /* Dark glass so the button color still shows through the plaque. */
-    background: rgba(8, 3, 1, 0.62);
+    /* Solid, so the button colour does not show through the price. */
+    background: #080301;
     box-shadow:
         inset 0 1px 0 rgba(255, 226, 170, 0.22),
         inset 0 -1px 0 rgba(0, 0, 0, 0.45);
     color: #f4d48a;
     font-family: 'Rye', Georgia, "Times New Roman", serif;
-    /* 1.2× the previous 0.28. Still shorter than the gold rails. */
-    font-size: calc(var(--action-btn-h) * 0.336);
+    /* 1.3× the original 0.28. Still shorter than the gold rails. */
+    font-size: calc(var(--action-btn-h) * 0.364);
     font-weight: 400;
     letter-spacing: 0.3px;
     line-height: 1;
