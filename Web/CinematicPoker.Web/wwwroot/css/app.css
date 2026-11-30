@@ -2285,40 +2285,86 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .actionbar > .hud-stack {
-    /* The green plate already paints a decorative chip well. Name and stack
-       sit in the open felt to its right. When seat 0 is dealer / SB / BB,
-       .hud-stack-role covers that well with the matching puck. Fixed size
-       so the plate stays beside Fold instead of stretching across the
-       action bar. Height matches button.act.plaque img so stack + Fold +
-       Call share one baseline under align-items: flex-end. */
+    /* Rounded green plate as a 3-slice frame (left cap + stretch mid +
+       right cap), same idea as the Fold/Call buttons. The plate's flex
+       basis is the name+$ max-content so a long name widens the mid
+       strip; the circular ends never stretch. Height matches the action
+       plaques so stack + Fold + Call share one baseline. */
     position: relative;
-    flex: 0 0 266px;
-    width: 266px;
-    min-width: 266px;
-    max-width: 266px;
-    height: 76px;
-    padding: 0 16px 0 78px;
-    gap: 8px;
+    --stack-h: 76px;
+    /* Source slices: left 560px (medallion), mid 8px strip, right 290px. */
+    --stack-cap-l: calc(var(--stack-h) * 560 / 580);
+    --stack-cap-r: calc(var(--stack-h) * 290 / 580);
+    --stack-min-w: calc(var(--stack-cap-l) + var(--stack-cap-r) + var(--stack-h) * 0.35);
+    flex: 0 0 max-content;
+    width: max-content;
+    min-width: var(--stack-min-w);
+    max-width: none;
+    height: var(--stack-h);
+    /* Content clears the fixed caps; extra right pad covers text-stroke. */
+    padding: 0 calc(var(--stack-cap-r) + var(--stack-h) * 0.16) 0 calc(var(--stack-cap-l) + var(--stack-h) * 0.04);
+    gap: 10px;
     justify-content: flex-start;
     align-self: flex-end;
     border: none;
     border-radius: 0;
-    background: transparent url("../img/ui/stack-plaque.png") center / 100% 100% no-repeat;
+    background: transparent;
     box-shadow: none;
+    overflow: visible;
+    /* Fill the open felt — Georgia's cap height is ~0.7em, so ~0.72 of
+       the plaque height puts the glyphs near the dealer puck's weight. */
+    font-size: calc(var(--stack-h) * 0.72);
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* Absolute 3-slice frame tracks the content-sized plate. */
+.actionbar > .hud-stack .hud-stack-frame {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    pointer-events: none;
+}
+
+.actionbar > .hud-stack .hud-stack-cap {
+    flex: 0 0 auto;
+    height: 100%;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+
+.actionbar > .hud-stack .hud-stack-cap-l {
+    width: var(--stack-cap-l);
+    background-image: url("../img/ui/stack-plaque-left.png?v=1");
+}
+
+.actionbar > .hud-stack .hud-stack-cap-r {
+    width: var(--stack-cap-r);
+    background-image: url("../img/ui/stack-plaque-right.png?v=1");
+}
+
+.actionbar > .hud-stack .hud-stack-mid {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    background: url("../img/ui/stack-plaque-mid.png?v=3") center / 100% 100% no-repeat;
 }
 
 .actionbar > .hud-stack .hud-stack-icon {
     display: none;
 }
 
-/* Cover the plaque's painted gear with the dealer / blind puck. Sized to
-   the medallion in stack-plaque.png (~22% wide, centred on its left well). */
+/* Cover the plaque's painted gear with the dealer / blind puck. Anchored
+   to the fixed left cap so it stays on the medallion when the mid grows. */
 .actionbar > .hud-stack .hud-stack-role {
     position: absolute;
-    left: 3.6%;
+    left: calc(var(--stack-h) * 0.13);
     top: 50%;
     transform: translateY(-50%);
-    width: 22%;
+    width: calc(var(--stack-h) * 0.80);
     height: auto;
     aspect-ratio: 1;
     object-fit: contain;
@@ -2326,14 +2372,52 @@ html.resume-play .boot-screen .intro-tap-mark {
     z-index: 1;
 }
 
+/* Shiny plaque type — chrome-gold like the baked Fold/Call glyphs:
+   pale top → warm gold → specular mid band → burnished base. */
+.actionbar > .hud-stack .hud-stack-name,
+.actionbar > .hud-stack b {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    width: max-content;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    line-height: 1;
+    color: #f0c850;
+    /* Stops sampled from action-fold.png letter faces (champagne → gold). */
+    background-image: linear-gradient(
+        180deg,
+        #fff8d8 0%,
+        #f4de9a 22%,
+        #f2cc55 42%,
+        #fff6d0 50%,
+        #e8b830 58%,
+        #d09020 82%,
+        #a06014 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0.45px #5a3810;
+    paint-order: stroke fill;
+    /* Top glint + bottom bevel via drop-shadow so the clipped fill stays. */
+    filter:
+        drop-shadow(0 -1px 0 rgba(255, 250, 230, 0.95))
+        drop-shadow(0 1px 0 #6a4010)
+        drop-shadow(0 2px 2px rgba(0, 0, 0, 0.85));
+}
+
 .actionbar > .hud-stack .hud-stack-name {
     overflow: visible;
-    max-width: 7em;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    max-width: none !important;
+    text-overflow: clip;
+    font-size: 1em;
 }
 
 .actionbar > .hud-stack b {
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    font-size: 1.08em;
 }
 
 .actionbar-right {
@@ -4158,7 +4242,7 @@ button.act.plaque.slider-act.confirm {
         font-size: 15px;
     }
     .hud-stack { font-size: 20px; padding: 7px 14px; }
-    .actionbar > .hud-stack { flex-basis: 223px; width: 223px; min-width: 223px; max-width: 223px; height: 62px; padding: 0 12px 0 66px; font-size: 16px; }
+    .actionbar > .hud-stack { --stack-h: 62px; }
     .hud-stack-icon { width: 20px; height: 20px; flex-basis: 20px; }
     .hud-hand-rail { top: calc(89px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); gap: 6px; }
     .hud-board { gap: 4px; padding: 4px 5px; }
@@ -4217,7 +4301,7 @@ button.act.plaque.slider-act.confirm {
     button.act.plaque img { height: 68px; }
     .coach-back img,
     .coach-next img { height: 56px; }
-    .actionbar > .hud-stack { flex-basis: 230px; width: 230px; min-width: 230px; max-width: 230px; height: 64px; padding: 0 12px 0 68px; font-size: 16px; }
+    .actionbar > .hud-stack { --stack-h: 64px; }
     .actionbar { gap: 8px; }
     .actionbar-left, .actionbar-right { gap: 8px; }
     .name-entry-row { gap: 8px; }
@@ -4291,18 +4375,15 @@ button.act.plaque.slider-act.confirm {
     }
     .hud-stack { font-size: 22px; padding: 7px 16px; }
     .actionbar > .hud-stack {
-        /* flex shorthand, not flex-basis alone: the desktop rule is
-           `flex: 0 0 266px` and a lone flex-basis leaves that basis in place.
-           The chip well is a fraction of this plaque's height. A percentage
-           left pad would resolve against the action bar and grow the plaque
-           past max-width. */
-        flex: 0 0 clamp(96px, 15vw, 148px);
-        width: clamp(96px, 15vw, 148px);
+        /* Sideways phones shrink the plate with the action row. Caps stay
+           round via the 3-slice frame; the mid still grows with the name. */
+        --stack-h: var(--action-btn-h);
+        flex: 0 0 max-content;
+        width: max-content;
         min-width: clamp(96px, 15vw, 148px);
-        max-width: clamp(96px, 15vw, 148px);
+        max-width: none;
         height: var(--action-btn-h);
-        padding: 0 calc(var(--action-btn-h) * 0.16) 0 calc(var(--action-btn-h) * 1.02);
-        font-size: calc(var(--action-btn-h) * 0.26);
+        font-size: calc(var(--action-btn-h) * 0.48);
     }
     .hud-stack-icon { width: 22px; height: 22px; flex-basis: 22px; }
     /* Clear the first chip row (6px pad + 32px button + gap). SETTINGS lives
@@ -4450,13 +4531,11 @@ button.act.plaque.slider-act.confirm {
     .slider-row-actions { gap: 8px; }
     /* Free horizontal room for the right-pinned Confirm/Back pair. */
     .actionbar:has(.slider-panel) > .hud-stack {
-        flex-basis: 168px;
-        width: 168px;
-        min-width: 168px;
-        max-width: 168px;
-        height: 58px;
-        padding: 0 10px 0 56px;
-        font-size: 14px;
+        --stack-h: 58px;
+        flex: 0 0 max-content;
+        width: max-content;
+        min-width: 0;
+        max-width: 40vw;
     }
     .overlay-box { padding: 22px 30px; gap: 14px; }
     .settings-box { padding: 16px 24px; gap: 10px; }
