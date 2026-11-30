@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 BG_PATH = ROOT / "Web/CinematicPoker.Web/wwwroot/img/cards/front-bg.jpg"
@@ -23,9 +23,29 @@ PREVIEW_DIR = ROOT / "tools/settings-preview/img/cards"
 PREVIEW_FACES = {"clubs_6.png", "hearts_7.png"}
 
 W, H = 140, 190
+# Grow the transparent outside at full-res so LANCZOS AA against studio white
+# does not leave a pale halo around the gold frame (~3px at card size).
+OUTSIDE_DILATE_ITERS = 12
 
 
-def composite(face_rgba: np.ndarray, bg: np.ndarray) -> np.ndarray:
+def card_alpha_from_bg(bg_full: Image.Image) -> np.ndarray:
+    """Alpha mask at card size: 0 outside the gold rounded frame, 1 on face."""
+    arr = np.array(bg_full.convert("RGB"), dtype=np.float32)
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    mx = np.maximum(np.maximum(r, g), b)
+    mn = np.minimum(np.minimum(r, g), b)
+    sat = mx - mn
+    dist = np.sqrt((255.0 - r) ** 2 + (255.0 - g) ** 2 + (255.0 - b) ** 2)
+    outside = ((mn >= 248.0) & (sat <= 12.0)) | (dist < 12.0)
+    mask = Image.fromarray((outside.astype(np.uint8) * 255), "L")
+    for _ in range(OUTSIDE_DILATE_ITERS):
+        mask = mask.filter(ImageFilter.MaxFilter(3))
+    card = Image.fromarray(np.where(np.array(mask) > 128, 0, 255).astype(np.uint8), "L")
+    card = card.filter(ImageFilter.GaussianBlur(radius=1.2))
+    return np.array(card.resize((W, H), Image.Resampling.LANCZOS), dtype=np.float32) / 255.0
+
+
+def composite(face_rgba: np.ndarray, bg: np.ndarray, card_a: np.ndarray) -> np.ndarray:
     r, g, b, a = face_rgba[..., 0], face_rgba[..., 1], face_rgba[..., 2], face_rgba[..., 3]
     out = np.zeros_like(face_rgba, dtype=np.float32)
 
@@ -53,12 +73,19 @@ def composite(face_rgba: np.ndarray, bg: np.ndarray) -> np.ndarray:
             face_rgba[use_ink, c] * ink_a[use_ink] + bg[use_ink, c] * (1.0 - ink_a[use_ink])
         )
     out[use_ink, 3] = a[use_ink]
+
+    out[..., 3] = out[..., 3] * card_a
+    gone = out[..., 3] < 12
+    out[gone, 0:3] = 0
+    out[gone, 3] = 0
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
 def main() -> None:
+    bg_full = Image.open(BG_PATH)
+    card_a = card_alpha_from_bg(bg_full)
     bg = np.array(
-        Image.open(BG_PATH).convert("RGB").resize((W, H), Image.Resampling.LANCZOS),
+        bg_full.convert("RGB").resize((W, H), Image.Resampling.LANCZOS),
         dtype=np.float32,
     )
     faces = sorted(SRC_DIR.glob("*.png"))
@@ -69,7 +96,7 @@ def main() -> None:
         face = np.array(Image.open(src).convert("RGBA"), dtype=np.float32)
         if face.shape[0] != H or face.shape[1] != W:
             raise SystemExit(f"unexpected size {src} {face.shape}")
-        baked = Image.fromarray(composite(face, bg), "RGBA")
+        baked = Image.fromarray(composite(face, bg, card_a), "RGBA")
         for out_dir in OUT_DIRS:
             out_dir.mkdir(parents=True, exist_ok=True)
             baked.save(out_dir / src.name, optimize=True)

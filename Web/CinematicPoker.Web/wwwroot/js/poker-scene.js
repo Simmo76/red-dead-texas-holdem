@@ -578,10 +578,15 @@ function cardGeometry(w) {
 
 function makeCard(path, w = 0.18, unlit = false) {
   const geo = cardGeometry(w);
+  // alphaTest (not transparent) so rounded PNG corners cut out while cards
+  // stay in the opaque depth pass — needed for held-card occlusion/stencil.
   const mat = unlit
-    ? new THREE.MeshBasicMaterial({ map: texture(path), side: THREE.DoubleSide })
+    ? new THREE.MeshBasicMaterial({
+        map: texture(path), side: THREE.DoubleSide, alphaTest: 0.35
+      })
     : new THREE.MeshStandardMaterial({
-        map: texture(path), side: THREE.DoubleSide, roughness: 0.8, metalness: 0
+        map: texture(path), side: THREE.DoubleSide, roughness: 0.8, metalness: 0,
+        alphaTest: 0.35
       });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = false;
