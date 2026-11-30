@@ -1,16 +1,14 @@
 What to test in this build:
 
-New — gold button frames on the pot and overhead seat plates
-• Top-left pot: "POT" and the amount sit on the gold stadium button under the logo. The amount stays inside the dark center as the pot grows.
-• Overhead view (View): each other player's name and stack sit on the same gold button. Long names stay inside the frame. Dealer / small blind / big blind chips stay on the name row.
-• Folded and out seats use the same button, dimmed, with grey text (OUT in red).
-• Your own stack on the action bar stays the green plaque.
+New — parchment + gold-border 3D table card faces
+• Hole cards in hand, board cards, and opponent reveals use the cream parchment face with the metallic gold beveled frame.
+• Rank/suit ink (numbers, pips, crown/face icons) matches the previous Kenney layout — only the face ground changed.
+• No white fringe outside the gold rounded border; corners should cut clean against the felt.
+• HUD / advice 2D cards (ui/) and the card back are unchanged.
 
 Also verify
-• Ornate bet-slider plaques (amount / ½ Pot / Pot / Max / Confirm / Back); Confirm is green.
-• Call / All-in amount pills: slightly shorter, hang low enough that lettering stays clear; not clipped by the home indicator.
-• Fold / Check / Call / Bet / Raise / All-in ornate plaques; Call shows call price, All-in shows your stack.
-• Octagon/street title: fighter backdrop + layered wordmark / Tap to Play.
-• Saloon title: porch backdrop, wordmark, Tap to Play plaque.
-• Saloon music and >> tune; coach HIGHLIGHT on fold losses; win certificate export.
+• Top-left pot and overhead seat plates still use the gold stadium button frames.
+• Folded / out overhead labels stay greyscale and readable.
+• Ornate bet-slider plaques; Call / All-in amount pills; Fold / Check / Call / Bet / Raise / All-in plaques.
+• Octagon/street and saloon titles; saloon music; coach HIGHLIGHT; win certificate export.
 • Two women at every table; landscape HUD insets.
