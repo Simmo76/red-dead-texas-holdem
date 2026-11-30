@@ -1,16 +1,15 @@
 What to test in this build:
 
-New — parchment + gold-border 3D table card faces
-• Hole cards in hand, board cards, and opponent reveals use the cream parchment face with the metallic gold beveled frame.
-• Rank/suit ink (numbers, pips, crown/face icons) matches the previous Kenney layout — only the face ground changed.
-• No white fringe outside the gold rounded border; corners should cut clean against the felt.
-• HUD / advice 2D cards (ui/) and the card back are unchanged.
+New — stretchable action buttons
+• Fold, Call, Raise, and All-in share one height and one letter size. The gold rail meets the curved end without a step. No top diamond. The suit mark, chevrons, or chips stay under the button.
+• Call, Raise, and Bet show the chip amount in an opaque rounded box, centred, clear of the word and the gold rim. Raise and Bet show the chips a minimum bet or raise adds. All-in shows your stack. Amounts use a thousands separator.
+• Check and Bet are the same height as Fold and All-in.
+• On a phone held sideways the row stays on screen, including beside the notch. In the app the chips sit above the home indicator, without a tall empty band under the buttons.
 
 Also verify
+• Parchment + gold-border 3D table card faces (hole cards, board, opponent reveals). HUD / advice 2D cards and the card back are unchanged.
 • Top-left pot and overhead seat plates still use the gold stadium button frames.
 • Folded / out overhead labels stay greyscale and readable.
 • Ornate bet-slider plaques (amount / Confirm / Back); Confirm is green; Confirm + Back pin right.
-• Call / All-in amount pills: slightly shorter, hang low enough that lettering stays clear; not clipped by the home indicator.
-• Fold / Check / Call / Bet / Raise / All-in ornate plaques; Call shows call price, All-in shows your stack.
 • Octagon/street and saloon titles; saloon music; coach HIGHLIGHT; win certificate export.
 • Two women at every table; landscape HUD insets.
