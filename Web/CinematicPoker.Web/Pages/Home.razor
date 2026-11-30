@@ -535,9 +535,7 @@
             <div class="actionbar-right">
                 @if (_legal.CanCheck)
                 {
-                    <button class="act plaque check" @onclick="() => Act(PlayerAction.Check())">
-                        <img src="img/ui/action-check.png?v=2" alt="Check" />
-                    </button>
+                    <SliceActionButton Kind="check" Label="Check" OnClick="@(_ => Act(PlayerAction.Check()))" />
                 }
                 @if (_legal.CanCall)
                 {
@@ -545,16 +543,7 @@
                 }
                 @if (_legal.CanBet)
                 {
-                    <button class="act plaque bet" @onclick="OpenSlider" aria-label="@($"Bet ${MinBetOrRaiseChips().ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}")">
-                        <span class="bet-bg" aria-hidden="true">
-                            <img class="bet-cap left" src="img/ui/buttons/bet_left_cap.png?v=1" alt="" draggable="false" />
-                            <span class="bet-mid"></span>
-                            <img class="bet-cap right" src="img/ui/buttons/bet_right_cap.png?v=1" alt="" draggable="false" />
-                        </span>
-                        <span class="bet-face">
-                            <span class="slice-amt">$@MinBetOrRaiseChips().ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
-                        </span>
-                    </button>
+                    <SliceActionButton Kind="bet" Label="Bet" Amount="MinBetOrRaiseChips()" OnClick="@(_ => OpenSlider())" />
                 }
                 @if (_legal.CanRaise)
                 {

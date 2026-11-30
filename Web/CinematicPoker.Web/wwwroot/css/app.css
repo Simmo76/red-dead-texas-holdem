@@ -2404,11 +2404,12 @@ button.act.plaque .plaque-amt {
     transform-origin: bottom right;
 }
 
-/* CALL / FOLD / RAISE / ALL-IN: fixed caps, stretchable middle, bottom
-   ornament, left label art, optional amount on the right. Width can grow
-   without stretching the rounded ends or the word. The top diamond is not shown. */
+/* CHECK / BET / CALL / FOLD / RAISE / ALL-IN: fixed caps, stretchable
+   middle, bottom ornament, left label art, optional amount on the right.
+   Height and letter size stay shared; only width grows for $ amounts.
+   The top diamond is not shown. */
 button.act.slice-btn {
-    --label-r: 0.45;
+    --label-r: 0.4575;
     --top-r: 0.6;
     --bot-r: 0.55;
     --top-bar: 0.65;
@@ -2421,8 +2422,7 @@ button.act.slice-btn {
     justify-content: flex-start;
     height: var(--action-btn-h);
     /* iOS keeps a flex item at least as tall as its artwork. Without this,
-       the cap PNGs paint at their file height and Fold/All-in tower over
-       Check and Bet, which already have an explicit height. */
+       the cap PNGs paint at their file height and tower over siblings. */
     min-height: 0;
     padding: 0 calc(var(--action-btn-h) * 0.50) 0 calc(var(--action-btn-h) * 0.52);
     border: none;
@@ -2434,9 +2434,23 @@ button.act.slice-btn {
     flex: 0 0 auto;
 }
 
+button.act.slice-btn.check {
+    --label-r: 0.4575;
+    --top-r: 0.6243;
+    --bot-r: 0.5470;
+    --top-bar: 0.619;
+    --bot-mass: 0.505;
+}
+button.act.slice-btn.bet {
+    --label-r: 0.4575;
+    --top-r: 0.6532;
+    --bot-r: 0.6069;
+    --top-bar: 0.726;
+    --bot-mass: 0.484;
+}
 button.act.slice-btn.call {
     /* Glyph height is shared: label image is almost all ink, so these
-       ratios keep FOLD / CALL / RAISE / ALL-IN the same cap height. */
+       ratios keep every action word the same cap height. */
     --label-r: 0.4575;
     --top-r: 0.6243;
     --bot-r: 0.5470;
@@ -2444,21 +2458,21 @@ button.act.slice-btn.call {
     --bot-mass: 0.505;
 }
 button.act.slice-btn.fold {
-    --label-r: 0.4568;
+    --label-r: 0.4575;
     --top-r: 0.5255;
     --bot-r: 0.4471;
     --top-bar: 0.664;
     --bot-mass: 0.447;
 }
 button.act.slice-btn.raise {
-    --label-r: 0.4622;
+    --label-r: 0.4575;
     --top-r: 0.6532;
     --bot-r: 0.6069;
     --top-bar: 0.726;
     --bot-mass: 0.484;
 }
 button.act.slice-btn.allin {
-    --label-r: 0.4577;
+    --label-r: 0.4575;
     --top-r: 0.7963;
     /* Chips are taller than the other crests. Slightly smaller, and sat
        lower, so they stay on the border instead of covering ALL-IN. */
@@ -2545,8 +2559,7 @@ button.act.slice-btn .slice-label {
     transform: translateY(var(--label-nudge));
 }
 
-button.act.slice-btn .slice-amt,
-button.act.plaque.bet .slice-amt {
+button.act.slice-btn .slice-amt {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2571,49 +2584,6 @@ button.act.plaque.bet .slice-amt {
         0 1px 0 rgba(255, 236, 190, 0.35),
         0 1px 1px #2a1406,
         0 2px 2px rgba(0, 0, 0, 0.75);
-}
-
-/* BET's word is baked into the left of the plaque. The middle stretches
-   so the price can sit beside the word, centred on the same line, without
-   crossing the letters or the rounded rim. */
-button.act.plaque.bet {
-    display: inline-flex;
-    align-items: center;
-    height: var(--action-btn-h);
-    min-height: 0;
-    padding: 0;
-}
-button.act.plaque.bet .bet-bg {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: stretch;
-    pointer-events: none;
-}
-button.act.plaque.bet .bet-cap {
-    display: block;
-    height: var(--action-btn-h);
-    max-height: var(--action-btn-h);
-    min-height: 0;
-    width: auto;
-    flex: 0 0 auto;
-}
-button.act.plaque.bet .bet-mid {
-    flex: 1 1 auto;
-    min-width: 8px;
-    margin: 0 -2px;
-    background: url("../img/ui/buttons/bet_stretch_middle.png") center / 100% 100% no-repeat;
-}
-button.act.plaque.bet .bet-face {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    /* 1.585 matches the left cap (the word ends just inside it). */
-    padding: 0 calc(var(--action-btn-h) * 0.36) 0 calc(var(--action-btn-h) * 1.585);
-}
-button.act.plaque.bet .slice-amt {
-    margin: 0;
 }
 
 button.act.slice-btn:hover { filter: brightness(1.08); }
@@ -4364,17 +4334,8 @@ button.act.plaque.slider-act.confirm {
     button.act.slice-btn {
         padding: 0 calc(var(--action-btn-h) * 0.30) 0 calc(var(--action-btn-h) * 0.32);
     }
-    /* Check and Bet must not shrink below Fold and All-in when the row is tight. */
-    button.act.plaque.check,
-    button.act.plaque.bet {
-        flex: 0 0 auto;
-        min-height: 0;
-        height: var(--action-btn-h);
-    }
-    button.act.plaque.check img {
-        height: var(--action-btn-h);
-        max-height: var(--action-btn-h);
-    }
+    /* Every action uses slice-btn now; keep leftover plaque art (slider,
+       skip, coach) on the same height token. */
     button.act.plaque img { height: var(--action-btn-h); }
     .coach-back img,
     .coach-next img { height: 48px; }

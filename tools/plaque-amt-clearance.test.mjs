@@ -33,8 +33,12 @@ assert(
   'Home.razor: Raise shows the minimum chips the raise adds',
 );
 assert(
-  /class="act plaque bet"[\s\S]*?bet_left_cap\.png[\s\S]*?class="slice-amt"/.test(home),
+  /<SliceActionButton Kind="bet"[^>]*\bAmount=/.test(home),
   'Home.razor: Bet shows the minimum chips beside the word, not over it',
+);
+assert(
+  /<SliceActionButton Kind="check"/.test(home) && !/<SliceActionButton Kind="check"[^>]*\bAmount=/.test(home),
+  'Home.razor: Check is a slice button without a baked amount',
 );
 
 assert(

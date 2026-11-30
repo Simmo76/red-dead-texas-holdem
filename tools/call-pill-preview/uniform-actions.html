@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Uniform action buttons</title>
+  <!-- Serve from the repo root: python3 -m http.server 8766
+       then open /tools/call-pill-preview/uniform-actions.html -->
+  <link rel="stylesheet" href="/Web/CinematicPoker.Web/wwwroot/css/app.css" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      background:
+        radial-gradient(ellipse at center, #2a4a30 0%, #142018 55%, #0a100c 100%);
+      color: #a89a84;
+      font-family: Georgia, serif;
+    }
+    h1 { font-size: 16px; letter-spacing: 2px; font-weight: normal; margin: 0; }
+    .row {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      padding: 24px 18px 40px;
+    }
+    .phone {
+      width: 844px;
+      max-width: 96vw;
+      height: 160px;
+      border: 1px solid rgba(216, 178, 92, 0.35);
+      border-radius: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(0,0,0,0.25);
+      overflow: visible;
+    }
+    .phone.small { width: 667px; }
+    .phone.small, .phone {
+      --action-btn-h: clamp(30px, 5.1vw, 46px);
+    }
+    .phone.desktop { --action-btn-h: 76px; width: auto; height: 140px; }
+    .caption { font-size: 12px; opacity: 0.8; }
+  </style>
+</head>
+<body>
+  <h1>CHECK / BET / ALL-IN — shared height, width grows for $</h1>
+  <p class="caption">Desktop 76px</p>
+  <div class="phone desktop">
+    <div class="row" id="desktop"></div>
+  </div>
+  <p class="caption">iPhone landscape (~46px clamp)</p>
+  <div class="phone">
+    <div class="row" id="phone"></div>
+  </div>
+
+  <template id="btn">
+    <button type="button" class="act slice-btn">
+      <span class="slice-bg" aria-hidden="true">
+        <img class="slice-cap left" alt="" draggable="false" />
+        <span class="slice-mid"></span>
+        <img class="slice-cap right" alt="" draggable="false" />
+      </span>
+      <img class="slice-orn bot" alt="" draggable="false" />
+      <span class="slice-face">
+        <img class="slice-label" alt="" draggable="false" />
+        <span class="slice-amt" hidden></span>
+      </span>
+    </button>
+  </template>
+
+  <script>
+    const base = '/Web/CinematicPoker.Web/wwwroot/img/ui/buttons/';
+    function make(kind, amount) {
+      const node = document.getElementById('btn').content.firstElementChild.cloneNode(true);
+      node.classList.add(kind);
+      if (amount) node.classList.add('has-amt');
+      node.querySelector('.slice-cap.left').src = `${base}${kind}_left_cap.png?v=3`;
+      node.querySelector('.slice-cap.right').src = `${base}${kind}_right_cap.png?v=3`;
+      node.querySelector('.slice-mid').style.backgroundImage = `url('${base}${kind}_stretch_middle.png?v=3')`;
+      node.querySelector('.slice-orn.bot').src = `${base}${kind}_bottom_ornament.png?v=3`;
+      node.querySelector('.slice-label').src = `${base}${kind}_text.png?v=3`;
+      const amt = node.querySelector('.slice-amt');
+      if (amount) { amt.hidden = false; amt.textContent = amount; }
+      else amt.remove();
+      return node;
+    }
+    for (const id of ['desktop', 'phone']) {
+      const row = document.getElementById(id);
+      row.append(
+        make('check'),
+        make('bet', '$10'),
+        make('allin', '$2,495'),
+      );
+    }
+  </script>
+</body>
+</html>
