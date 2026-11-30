@@ -4204,7 +4204,20 @@ button.act.plaque.slider-act.confirm {
         padding: 0 4px 1px;
     }
     .hud-stack { font-size: 22px; padding: 7px 16px; }
-    .actionbar > .hud-stack { flex-basis: 208px; width: 208px; min-width: 208px; max-width: 208px; height: 58px; padding: 0 10px 0 60px; font-size: 15px; }
+    .actionbar > .hud-stack {
+        /* flex shorthand, not flex-basis alone: the desktop rule is
+           `flex: 0 0 266px` and a lone flex-basis leaves that basis in place.
+           The chip well is a fraction of this plaque's height. A percentage
+           left pad would resolve against the action bar and grow the plaque
+           past max-width. */
+        flex: 0 0 clamp(96px, 15vw, 148px);
+        width: clamp(96px, 15vw, 148px);
+        min-width: clamp(96px, 15vw, 148px);
+        max-width: clamp(96px, 15vw, 148px);
+        height: var(--action-btn-h);
+        padding: 0 calc(var(--action-btn-h) * 0.16) 0 calc(var(--action-btn-h) * 1.02);
+        font-size: calc(var(--action-btn-h) * 0.26);
+    }
     .hud-stack-icon { width: 22px; height: 22px; flex-basis: 22px; }
     /* Clear the first chip row (6px pad + 32px button + gap). SETTINGS lives
        on that row, so the hand window must start below it. */
@@ -4284,9 +4297,15 @@ button.act.plaque.slider-act.confirm {
     }
     .hud-bottom-row.chat-open .ai-advice { width: min(210px, 34vw); }
 
-    :root { --action-btn-h: 58px; }
+    /* Four slice buttons plus the stack plaque do not fit an iPhone
+       landscape width at the desktop height. Scale the row to the screen.
+       tools/slice-action-button.test.mjs checks this still fits 667 and 844. */
+    :root { --action-btn-h: clamp(30px, 5.1vw, 46px); }
     .act { padding: 10px 14px; font-size: 12px; flex: 0 1 auto; }
-    button.act.plaque img { height: 58px; }
+    button.act.slice-btn {
+        padding: 0 calc(var(--action-btn-h) * 0.30) 0 calc(var(--action-btn-h) * 0.32);
+    }
+    button.act.plaque img { height: var(--action-btn-h); }
     .coach-back img,
     .coach-next img { height: 48px; }
     button.act.plaque .plaque-amt {
@@ -4299,15 +4318,15 @@ button.act.plaque.slider-act.confirm {
         transform: scale(0.9, 0.78);
     }
     .actionbar {
-        gap: 8px;
+        gap: 6px;
         /* Corners of this row sit below the notch, so the side inset no
            longer stacks the full safe area. */
-        padding-left: 14px;
-        padding-right: 14px;
+        padding-left: 10px;
+        padding-right: 10px;
         /* Clear the bottom ornaments (chips hang lowest) so they stay unclipped. */
         --actionbar-bottom-pad: 24px;
     }
-    .actionbar-left, .actionbar-right { gap: 8px; }
+    .actionbar-left, .actionbar-right { gap: 6px; }
     .slider-panel { gap: 4px; }
     /* Keep 1.5× height on phones, but let width follow the label so
        Confirm/Back still clear the right edge beside the stack. */
