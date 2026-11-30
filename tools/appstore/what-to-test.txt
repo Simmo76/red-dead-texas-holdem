@@ -1,11 +1,12 @@
 What to test in this build:
 
-New — uniform stretchable action buttons
-• Check, Bet, Fold, Call, Raise, and All-in share one height and one letter size. Only the button width grows so a longer $ amount can fit. The gold rail meets the curved end without a step. No top diamond. The suit mark, chevrons, or chips stay under the button.
-• Call and All-in show the chip amount in an opaque rounded box, centred, clear of the word and the gold rim. All-in shows your stack. Bet and Raise are the word only, and the player sets the size on the slider. Amounts use a thousands separator.
-• On a phone held sideways the row stays on screen, including beside the notch. In the app the chips sit above the home indicator, without a tall empty band under the buttons.
+New — rounded stack plaque with chrome-gold name / $
+• Bottom-left player stack plate is fully rounded (no chamfered corners). Long names widen the mid felt; the round gold end caps stay undistorted.
+• Player name and $ stack use the same shiny chrome-gold lettering language as Fold / Call (champagne top → burnished base, embossed bevel).
+• Dealer / blind puck stays anchored on the left medallion and does not drift when the plate grows.
 
 Also verify
+• Check, Bet, Fold, Call, Raise, and All-in share one height and one letter size; only width grows for longer $ amounts. Call and All-in show the chip amount in an opaque rounded box; Bet and Raise are the word only.
 • Parchment + gold-border 3D table card faces (hole cards, board, opponent reveals). HUD / advice 2D cards and the card back are unchanged.
 • Top-left pot and overhead seat plates still use the gold stadium button frames.
 • Folded / out overhead labels stay greyscale and readable.
