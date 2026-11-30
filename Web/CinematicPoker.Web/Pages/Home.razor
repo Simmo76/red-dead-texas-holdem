@@ -522,6 +522,11 @@
         @if (Round != null)
         {
             <div class="hud-stack @(HumanRoleChip != null ? "has-role" : "")" title="Chips you have left">
+                <span class="hud-stack-frame" aria-hidden="true">
+                    <span class="hud-stack-cap hud-stack-cap-l"></span>
+                    <span class="hud-stack-mid"></span>
+                    <span class="hud-stack-cap hud-stack-cap-r"></span>
+                </span>
                 @if (HumanRoleChip != null)
                 {
                     <img class="hud-stack-role" src="@HumanRoleChip" alt="@HumanRoleLabel" />

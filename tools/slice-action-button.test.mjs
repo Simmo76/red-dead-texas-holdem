@@ -144,12 +144,13 @@ const padSum = Number(pad[1]) + Number(pad[2]);
 assert(padSum < 1.02, 'css: landscape side padding is tighter than the desktop 0.50 + 0.52');
 
 const stack = rule(phone, '\\.actionbar > \\.hud-stack');
-assert(/flex:\s*0\s+0\s+auto/.test(stack), 'css: landscape stack keeps growable flex basis');
+assert(/flex:\s*0\s+0\s+max-content/.test(stack), 'css: landscape stack flex-basis follows the name');
 assert(/width:\s*max-content/.test(stack), 'css: landscape stack may grow with the name');
+assert(/max-width:\s*none/.test(stack), 'css: landscape stack is not hard-capped short of the name');
 assert(!/%/.test(stack), 'css: landscape stack pad is not a percentage of the action bar');
-const stackClamp = stack.match(/max-width:\s*clamp\(\s*([\d.]+)px\s*,\s*([\d.]+)vw\s*,\s*([\d.]+)px\s*\)/);
-assert(stackClamp, 'css: landscape stack max-width is clamped so actions stay on screen');
-const stackMin = Number(stack.match(/min-width:\s*clamp\(\s*([\d.]+)px/)?.[1] ?? stackClamp[1]);
+const stackClamp = stack.match(/min-width:\s*clamp\(\s*([\d.]+)px\s*,\s*([\d.]+)vw\s*,\s*([\d.]+)px\s*\)/);
+assert(stackClamp, 'css: landscape stack min-width is clamped');
+const stackMin = Number(stackClamp[1]);
 const stackVw = Number(stackClamp[2]);
 const stackMax = Number(stackClamp[3]);
 
