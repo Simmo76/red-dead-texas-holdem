@@ -2997,8 +2997,36 @@ button.act.plaque.ff-next:hover {
     box-shadow: none;
 }
 
-button.act.plaque.slider-act img {
+/* Bet-size verbs share the amount plaque chrome; text is live so it can
+   stay optically centred in the dark well (bottom pad clears the star). */
+button.act.plaque.slider-act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
     height: 52px;
+    min-width: 118px;
+    padding: 0 34px 4px;
+    border: none;
+    border-radius: 0;
+    color: #f8e6b4;
+    background: transparent url("../img/ui/slider-amount-plaque.png") center / 100% 100% no-repeat;
+    font-size: 22px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-align: center;
+    text-shadow: 0 2px 3px rgba(0, 0, 0, 0.85);
+    box-shadow: none;
+    white-space: nowrap;
+}
+
+button.act.plaque.slider-act.confirm {
+    background-image: url("../img/ui/action-confirm-blank.png");
+    font-size: 32px;
+    letter-spacing: 1px;
+    min-width: 158px;
+    padding: 0 40px 4px;
 }
 
 /* ------------------------------------------------------------- overlay */
@@ -3770,7 +3798,17 @@ button.act.plaque.slider-act img {
 @media (max-width: 980px) {
     .act { padding: 13px 18px; font-size: 14px; }
     button.act.plaque img { height: 70px; }
-    button.act.plaque.slider-act img { height: 46px; }
+    button.act.plaque.slider-act {
+        height: 46px;
+        min-width: 104px;
+        padding: 0 28px 3px;
+        font-size: 20px;
+    }
+    button.act.plaque.slider-act.confirm {
+        font-size: 28px;
+        min-width: 140px;
+        padding: 0 34px 3px;
+    }
     .slider-amount.plaque { height: 46px; min-width: 104px; padding: 0 28px 3px; font-size: 22px; }
     button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -16px; right: -2px; padding: 0 7px; }
     .coach-back img,
@@ -3917,7 +3955,17 @@ button.act.plaque.slider-act img {
     .actionbar-left, .actionbar-right { gap: 8px; }
     .name-entry-row { gap: 8px; }
     .name-entry-row .act.big { padding: 12px 14px; font-size: 13px; }
-    button.act.plaque.slider-act img { height: 42px; }
+    button.act.plaque.slider-act {
+        height: 42px;
+        min-width: 96px;
+        padding: 0 24px 2px;
+        font-size: 18px;
+    }
+    button.act.plaque.slider-act.confirm {
+        font-size: 26px;
+        min-width: 128px;
+        padding: 0 30px 2px;
+    }
     .slider-amount.plaque { height: 42px; min-width: 96px; padding: 0 24px 2px; font-size: 20px; }
     .slider-row { gap: 6px; }
 }
@@ -4078,7 +4126,17 @@ button.act.plaque.slider-act img {
     }
     .actionbar-left, .actionbar-right { gap: 8px; }
     .slider-panel { gap: 4px; }
-    button.act.plaque.slider-act img { height: 40px; }
+    button.act.plaque.slider-act {
+        height: 40px;
+        min-width: 90px;
+        padding: 0 22px 2px;
+        font-size: 17px;
+    }
+    button.act.plaque.slider-act.confirm {
+        font-size: 24px;
+        min-width: 118px;
+        padding: 0 28px 2px;
+    }
     .slider-amount.plaque { height: 40px; min-width: 90px; padding: 0 22px 2px; font-size: 18px; }
     .slider-row { gap: 5px; }
     .overlay-box { padding: 22px 30px; gap: 14px; }

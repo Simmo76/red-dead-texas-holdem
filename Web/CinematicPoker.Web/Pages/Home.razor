@@ -590,26 +590,18 @@
                 </div>
                 <div class="slider-row">
                     <span class="slider-amount plaque" aria-label="@($"Bet ${_sliderValue}")">$@_sliderValue</span>
+                    @* Labels are CSS text on blank plaques (same as the amount)
+                       so verbs stay centred and Confirm can size independently. *@
                     <button class="act plaque slider-act" @onclick="() => SetSlider(PotNow / 2)"
-                            aria-label="Half pot">
-                        <img src="img/ui/action-halfpot.png?v=1" alt="Half pot" />
-                    </button>
+                            aria-label="Half pot">½ POT</button>
                     <button class="act plaque slider-act" @onclick="() => SetSlider(PotNow)"
-                            aria-label="Pot">
-                        <img src="img/ui/action-pot.png?v=1" alt="Pot" />
-                    </button>
+                            aria-label="Pot">POT</button>
                     <button class="act plaque slider-act" @onclick="() => SetSlider(_legal.MaxBetOrRaiseTo)"
-                            aria-label="Max">
-                        <img src="img/ui/action-max.png?v=1" alt="Max" />
-                    </button>
+                            aria-label="Max">MAX</button>
                     <button class="act plaque slider-act confirm" @onclick="ConfirmSlider"
-                            aria-label="Confirm">
-                        <img src="img/ui/action-confirm.png?v=1" alt="Confirm" />
-                    </button>
+                            aria-label="Confirm">CONFIRM</button>
                     <button class="act plaque slider-act" @onclick="CloseSlider"
-                            aria-label="Back">
-                        <img src="img/ui/action-back.png?v=1" alt="Back" />
-                    </button>
+                            aria-label="Back">BACK</button>
                 </div>
             </div>
         }
