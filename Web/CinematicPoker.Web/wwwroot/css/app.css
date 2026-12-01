@@ -5172,6 +5172,19 @@ html.notch-right .overlay.win-celebration {
     pointer-events: none;
 }
 
+/* The pack panel already has the gold frame. The CSS double border
+   was the stand-in and would sit on top of that art. */
+.win-plaque:has(.win-plaque-bg) {
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+}
+
+.win-plaque:has(.win-plaque-bg) .win-plaque-content {
+    padding: clamp(8px, 2dvh, 26px) clamp(14px, 3.2vw, 36px) clamp(8px, 1.6dvh, 20px);
+}
+
 .win-plaque-content {
     position: relative;
     z-index: 1;
@@ -5218,27 +5231,27 @@ html.notch-right .overlay.win-celebration {
 }
 
 .win-plaque .win-card {
-    width: clamp(28px, 9dvh, 72px);
+    width: clamp(38px, 10.5dvh, 84px);
     height: auto;
-    aspect-ratio: 5 / 7;
+    aspect-ratio: auto;
     object-fit: contain;
-    margin: 0 clamp(-16px, -1.5vw, -8px);
+    margin: 0 clamp(-14px, -1.2vw, -6px);
     padding: 0;
     display: block;
     background: transparent;
     border: none;
-    border-radius: 6px;
+    border-radius: 5px;
     color: transparent;
     font-size: 0;
     box-shadow:
-        0 8px 16px rgba(0, 0, 0, 0.55),
-        0 0 10px rgba(255, 214, 120, 0.38);
+        0 8px 16px rgba(0, 0, 0, 0.5),
+        0 0 12px rgba(255, 214, 130, 0.28);
 }
 
 .win-plaque .win-card:nth-child(3) {
     box-shadow:
-        0 10px 18px rgba(0, 0, 0, 0.6),
-        0 0 16px rgba(255, 220, 150, 0.72);
+        0 10px 18px rgba(0, 0, 0, 0.55),
+        0 0 16px rgba(255, 220, 150, 0.45);
 }
 
 .win-banner,
@@ -5274,14 +5287,18 @@ html.notch-right .overlay.win-celebration {
 .win-divider-img,
 .win-rides-img {
     display: block;
+    width: auto;
     height: auto;
-    max-width: min(100%, 460px);
+    max-width: 96%;
     margin: 0 auto;
+    object-fit: contain;
 }
 
-.win-banner-img { max-height: 48px; }
-.win-divider-img { max-height: 28px; }
-.win-rides-img { max-height: 36px; }
+/* Height follows the screen; width follows the art so the gold
+   banners are not squashed into strips. */
+.win-banner-img { height: clamp(18px, 5.6dvh, 54px); }
+.win-divider-img { height: clamp(8px, 2.6dvh, 26px); }
+.win-rides-img { height: clamp(16px, 5dvh, 48px); }
 
 .win-plaque .overlay-title {
     font-family: "Rye", Georgia, "Times New Roman", serif;
@@ -5345,7 +5362,7 @@ html.notch-right .overlay.win-celebration {
 }
 
 .v-pill {
-    --pill-h: clamp(34px, 9dvh, 72px);
+    --pill-h: clamp(40px, 10dvh, 48px);
     position: relative;
     display: flex;
     align-items: center;
@@ -5364,9 +5381,9 @@ html.notch-right .overlay.win-celebration {
 }
 
 .v-pill-winnings {
-    --pill-h: clamp(40px, 12dvh, 92px);
-    height: auto;
-    min-height: var(--pill-h);
+    --pill-h: clamp(46px, 12.5dvh, 96px);
+    height: var(--pill-h);
+    min-height: 0;
     overflow: visible;
 }
 
@@ -5404,6 +5421,18 @@ html.notch-right .overlay.win-celebration {
 .v-pill-cap-l { width: var(--cap-l, 0px); }
 .v-pill-cap-r { width: var(--cap-r, 0px); }
 
+/* Cap width is sourceCap * height / sourceHeight. Tie it to the live
+   --pill-h so a shorter phone does not squash the leaves. */
+.v-pill-winnings.v-pill-sliced .v-pill-cap-l,
+.v-pill-winnings.v-pill-sliced .v-pill-cap-r {
+    width: calc(var(--pill-h) * 591 / 544);
+}
+
+.v-pill-stat.v-pill-sliced .v-pill-cap-l,
+.v-pill-stat.v-pill-sliced .v-pill-cap-r {
+    width: calc(var(--pill-h) * 285 / 255);
+}
+
 .v-pill-mid {
     flex: 1 1 auto;
     min-width: 0;
@@ -5424,6 +5453,14 @@ html.notch-right .overlay.win-celebration {
 
 .v-pill-sliced .v-pill-text {
     padding: 0 calc(var(--cap-l, 0px) + 10px) 0 calc(var(--cap-r, 0px) + 10px);
+}
+
+.v-pill-winnings.v-pill-sliced .v-pill-text {
+    padding: 0 calc(var(--pill-h) * 591 / 544 + 8px);
+}
+
+.v-pill-stat.v-pill-sliced .v-pill-text {
+    padding: 2px calc(var(--pill-h) * 285 / 255 + 2px);
 }
 
 .v-pill-stat .v-pill-text {
@@ -5490,12 +5527,19 @@ html.notch-right .overlay.win-celebration {
     height: min(calc(var(--src-h) * 1px), 84px);
 }
 
+.win-plaque .vg-fit.overlay-title {
+    height: clamp(26px, 7.6dvh, 68px);
+    width: min(100%, 640px);
+}
+
 .v-pill-winnings .vg-fit {
-    height: min(calc(var(--src-h) * 1px), calc(var(--pill-h) - 20px));
+    height: calc(var(--pill-h) * 0.58);
+    width: 100%;
 }
 
 .v-pill-stat .vg-fit {
-    height: min(calc(var(--src-h) * 1px), 30px);
+    height: calc(var(--pill-h) * 0.42);
+    width: 100%;
 }
 
 .vg-line {
@@ -5562,22 +5606,12 @@ html.notch-right .overlay.win-celebration {
     }
     .win-corner { width: 22px; height: 22px; border-width: 2px; }
     .win-corner::after { width: 6px; height: 6px; }
-    .win-plaque-content { gap: 3px; }
-    .win-plaque .win-cards { padding: 6px 4px 0; }
-    .win-plaque .win-card { width: clamp(26px, 8dvh, 34px); }
+    .win-plaque-content { gap: 2px; }
+    .win-plaque .win-cards { padding: 2px 2px 0; }
     .win-plaque .win-card:nth-child(1),
-    .win-plaque .win-card:nth-child(5) { --y: 4px; }
-    .win-plaque .overlay-title { font-size: clamp(16px, 5.2dvh, 22px); }
-    .win-banner-text { font-size: 9px; letter-spacing: 1.2px; padding: 2px 10px; }
-    .win-rides { font-size: 9px; letter-spacing: 1.4px; padding: 2px 10px; }
-    .win-divider { width: min(200px, 64%); gap: 6px; }
-    .win-divider i { font-size: 11px; }
-    .win-haul { gap: 3px; }
-    .v-pill-winnings { --pill-h: 40px; min-height: 40px; }
-    .v-pill-stat { --pill-h: 32px; }
-    .v-pill .win-amount { font-size: clamp(18px, 5.4dvh, 24px); }
-    .v-pill .win-stat-num { font-size: 13px; }
-    .v-pill .win-stat-label { font-size: 8px; letter-spacing: 0.6px; }
+    .win-plaque .win-card:nth-child(5) { --y: 3px; }
+    .win-stat-label { font-size: 8px; letter-spacing: 0.4px; }
+    .win-haul { gap: 2px; }
     .win-stats { gap: 6px; }
     .overlay-box.table-win .overlay-actions {
         flex-direction: row;

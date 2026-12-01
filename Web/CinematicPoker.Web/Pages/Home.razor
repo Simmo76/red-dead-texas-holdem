@@ -735,7 +735,7 @@
                                 {
                                     <div class="win-rides">RIDES OFF WITH</div>
                                 }
-                                <div class="v-pill v-pill-winnings @(_winningsSlice.IsReady ? "v-pill-sliced" : "")" style="@WinningsPillStyle">
+                                <div class="v-pill v-pill-winnings @(_winningsSlice.IsReady ? "v-pill-sliced" : "")">
                                     @if (_winningsSlice.IsReady)
                                     {
                                         <div class="v-pill-frame" aria-hidden="true">
@@ -752,7 +752,7 @@
                             @if (_game != null)
                             {
                                 <div class="win-stats">
-                                    <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")" style="@StatPillStyle">
+                                    <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")">
                                         @if (_statSlice.IsReady)
                                         {
                                             <div class="v-pill-frame" aria-hidden="true">
@@ -766,7 +766,7 @@
                                             <span class="win-stat-label">@VictoryHandsLabel</span>
                                         </div>
                                     </div>
-                                    <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")" style="@StatPillStyle">
+                                    <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")">
                                         @if (_statSlice.IsReady)
                                         {
                                             <div class="v-pill-frame" aria-hidden="true">
@@ -782,7 +782,7 @@
                                     </div>
                                     @if (ShowBiggestPot)
                                     {
-                                        <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")" style="@StatPillStyle">
+                                        <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")">
                                             @if (_statSlice.IsReady)
                                             {
                                                 <div class="v-pill-frame" aria-hidden="true">
