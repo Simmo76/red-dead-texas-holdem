@@ -1,12 +1,13 @@
 What to test in this build:
 
-New — rounded stack plaque with chrome-gold name / $
-• Bottom-left player stack plate is fully rounded (no chamfered corners). Long names widen the mid felt; the round gold end caps stay undistorted.
-• Player name and $ stack use the same shiny chrome-gold lettering language as Fold / Call (champagne top → burnished base, embossed bevel).
-• Dealer / blind puck stays anchored on the left medallion and does not drift when the plate grows.
-• Build includes PR #387 (rounded stack plaque + chrome-gold name/$).
+New — dealer and blind pucks
+• Overhead name plates show a larger DEALER, SB, or BB puck on the right of the name. The name and the stack / bet line stay fully readable to the left of the puck.
+• The puck faces read BB, SB, and DEALER on one line. The gold rim, club, and rules are unchanged. The same faces sit on the felt buttons.
+• Build includes PR #389 (BB / SB / DEALER pucks, larger and right-aligned on the overhead plates).
 
 Also verify
+• Bottom-left player stack plate is fully rounded (no chamfered corners). Long names widen the mid felt; the round gold end caps stay undistorted.
+• Player name and $ stack use the shiny chrome-gold lettering. The stack-plaque dealer / blind puck stays on the left medallion and does not drift when the plate grows.
 • Check, Bet, Fold, Call, Raise, and All-in share one height and one letter size; only width grows for longer $ amounts. Call and All-in show the chip amount in an opaque rounded box; Bet and Raise are the word only.
 • Parchment + gold-border 3D table card faces (hole cards, board, opponent reveals). HUD / advice 2D cards and the card back are unchanged.
 • Top-left pot and overhead seat plates still use the gold stadium button frames.

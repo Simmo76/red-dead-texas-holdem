@@ -717,10 +717,11 @@ const PLATE_MAX_W = 896;
 const PLATE_H = 192;
 
 // Dealer / blind marks on the overhead plates. The old suffix was a text
-// "sb" / "bb" or a ◈; each is now the matching gold button, drawn on the
-// name row, inside the plaque's dark well so it clears both gold rails.
-const ROLE_CHIP = 64;
-const ROLE_GAP = 10;
+// "sb" / "bb" or a ◈; each is now the matching gold button. It sits on the
+// right of the dark well, tall enough to span both text rows, with a gap
+// so it never covers the name or the stack line to its left.
+const ROLE_CHIP = 100;
+const ROLE_GAP = 36;
 // Empty gold button behind every overhead name/stack plate. The file is
 // 991×239; the slices are the stadium ends and the gold rails, and the
 // centre cell is the dark well the two text rows sit in.
@@ -736,8 +737,8 @@ let statPlateGrey = null;
 // busts phones that still hold the old flat blue/yellow chips under these names.
 const BUTTON_FACE_SRC = {
   dealer: 'img/ui/chip-dealer.png?v=2',
-  sb: 'img/ui/chip-small-blind.png?v=2',
-  bb: 'img/ui/chip-big-blind.png?v=2',
+  sb: 'img/ui/chip-small-blind.png?v=5',
+  bb: 'img/ui/chip-big-blind.png?v=4',
 };
 const roleChips = {
   dealer: new Image(),
@@ -878,9 +879,12 @@ function drawLabel(label, seat) {
   // extra width is the stadium caps, so glyphs stay off the gold ends.
   ctx.font = NAME_FONT;
   const nameWidth = ctx.measureText(name).width;
-  const chipPad = chip ? ROLE_CHIP + ROLE_GAP : 0;
   ctx.font = LINE_FONT;
-  const needed = Math.max(nameWidth + chipPad, ctx.measureText(line).width);
+  const lineWidth = ctx.measureText(line).width;
+  // Both rows stay left of the chip. The plate grows by the chip and the
+  // gap, instead of letting a long stack line run underneath it.
+  const textW = Math.max(nameWidth, lineWidth);
+  const needed = textW + (chip ? ROLE_CHIP + ROLE_GAP : 0);
   const W = Math.round(THREE.MathUtils.clamp(needed + cap * 2, 520, MAXW));
   const x0 = (MAXW - W) / 2;
   ctx.clearRect(0, 0, MAXW, H);
@@ -908,7 +912,6 @@ function drawLabel(label, seat) {
 
   const innerLeft = x0 + inset.left + 8;
   const innerRight = x0 + W - inset.right - 8;
-  const innerW = Math.max(40, innerRight - innerLeft);
   const wellTop = plateY + inset.top;
   const wellH = plateH - inset.top - inset.bottom;
   const nameBaseline = wellTop + wellH * 0.40;
@@ -920,33 +923,30 @@ function drawLabel(label, seat) {
   // muted grey (tone-mapped sprites used to crush cream into the same mud).
   ctx.fillStyle = muted ? '#b9b4ab' : '#f6e7c6';
   ctx.font = NAME_FONT;
+  // Chip parked on the right of the well. Text is centred in the space to
+  // its left, so a long name or stack line stops short of the puck.
+  const textRight = chip ? innerRight - ROLE_CHIP - ROLE_GAP : innerRight;
+  const textLeft = innerLeft;
+  const textMid = (textLeft + textRight) / 2;
+  const textMax = Math.max(40, textRight - textLeft);
+  ctx.textAlign = 'center';
+  ctx.fillText(name, textMid, nameBaseline, textMax);
   if (chip) {
-    // Name plus chip, centred as one group, the way the old suffix sat
-    // immediately after the name. The chip stays on the name row so it
-    // never covers the stack line underneath.
-    const drawNameW = Math.min(nameWidth, Math.max(40, innerW - chipPad));
-    const groupW = drawNameW + chipPad;
-    const groupX = Math.max(innerLeft, Math.min((MAXW - groupW) / 2, innerRight - groupW));
-    ctx.textAlign = 'left';
-    ctx.fillText(name, groupX, nameBaseline, drawNameW);
     if (muted) { ctx.save(); ctx.globalAlpha = 0.78; }
-    const roleChipY = nameBaseline - ROLE_CHIP * 0.78;
-    ctx.drawImage(chip, groupX + drawNameW + ROLE_GAP, roleChipY, ROLE_CHIP, ROLE_CHIP);
+    const roleChipY = wellTop + (wellH - ROLE_CHIP) / 2;
+    ctx.drawImage(chip, textRight + ROLE_GAP, roleChipY, ROLE_CHIP, ROLE_CHIP);
     if (muted) ctx.restore();
-  } else {
-    ctx.textAlign = 'center';
-    ctx.fillText(name, MAXW / 2, nameBaseline, innerW);
   }
 
   ctx.textAlign = 'center';
   ctx.font = LINE_FONT;
-  if (seat.out) { ctx.fillStyle = '#b9b4ab'; ctx.fillText('OUT', MAXW / 2, lineBaseline, innerW); }
+  if (seat.out) { ctx.fillStyle = '#b9b4ab'; ctx.fillText('OUT', textMid, lineBaseline, textMax); }
   else {
     // A folded seat's whole plate mutes — gold stack figures read as "still
     // in the hand", so they keep the same grey as the name until the next
     // deal brings the seat back.
     ctx.fillStyle = seat.folded ? '#b9b4ab' : '#e0b95e';
-    ctx.fillText(line, MAXW / 2, lineBaseline, innerW);
+    ctx.fillText(line, textMid, lineBaseline, textMax);
   }
   label.tex.needsUpdate = true;
 }
