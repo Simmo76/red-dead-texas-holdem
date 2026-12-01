@@ -1,15 +1,15 @@
 What to test in this build:
 
-New — table-win plaque
-• When you take the table, the victory plaque uses the Dead Man's Hand panel. The five winning cards fan from the bottom, with a trophy on each side.
-• Winner Takes All, Rides Off With, and the money pill are the gold lettering on the burgundy plaque. The three stats (hands, rivals busted, biggest pot) are larger inside their capsules.
-• Export Certificate, Sit New Table, and Export Stats are the gold icon buttons under the plaque. The plaque keeps the artwork shape and fills a landscape phone inside the notch and the home indicator.
-• Build includes PR #390 (table-win plaque for iPhone landscape).
+New — action-button polish
+• Bottom icons on Check, Bet, Fold, Call, Raise, and All-in sit alone on the gold rail — no side "wings" / flourishes flanking the medallion or chip stack.
+• Call and All-in $ amounts are larger and bold inside their gold-outline pills; the pill grows with the amount and stays inside the button's gold frame (does not cross the outer border).
+• Build includes PR #391 (wingless bottom ornaments) and #386 (larger Call / All-in amounts).
 
 Also verify
+• When you take the table, the victory plaque uses the Dead Man's Hand panel. The five winning cards fan from the bottom, with a trophy on each side. Export Certificate, Sit New Table, and Export Stats are the gold icon buttons under the plaque.
 • Bottom-left player stack plate is fully rounded (no chamfered corners). Long names widen the mid felt; the round gold end caps stay undistorted.
 • Player name and $ stack use the shiny chrome-gold lettering. The stack-plaque dealer / blind puck stays on the left medallion and does not drift when the plate grows.
-• Check, Bet, Fold, Call, Raise, and All-in share one height and one letter size; only width grows for longer $ amounts. Call and All-in show the chip amount in an opaque rounded box; Bet and Raise are the word only.
+• Check, Bet, Fold, Call, Raise, and All-in share one height and one letter size; only width grows for longer $ amounts. Bet and Raise are the word only (no baked $).
 • Parchment + gold-border 3D table card faces (hole cards, board, opponent reveals). HUD / advice 2D cards and the card back are unchanged.
 • Top-left pot and overhead seat plates still use the gold stadium button frames.
 • Folded / out overhead labels stay greyscale and readable.
