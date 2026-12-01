@@ -4959,13 +4959,34 @@ html.notch-right .settings-overlay {
     font-size: 9px;
 }
 
-/* Coach review card: keep the flat glass chrome. Victory / Settings use the
-   embossed burgundy plaque; this panel stays a thin gold hairline over a
-   translucent dark fill so the coach character remains visible behind it. */
+/* Coach review card: same burgundy leather + embossed gold chrome as
+   Settings / Winner Takes All. CSS plaque (not the fixed 1377×1053 bitmap)
+   so the tall side panel can stretch while the coach stays in frame. */
+.coach-panel,
+.coach-key-panel {
+    --coach-plaque-radius: 22px;
+    border-radius: var(--coach-plaque-radius);
+    border: 3px solid #e6c36a;
+    background-color: #4a1219;
+    background-image:
+        radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255, 214, 150, 0.18), transparent 58%),
+        radial-gradient(ellipse 70% 45% at 50% 100%, rgba(0, 0, 0, 0.38), transparent 72%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 6px),
+        linear-gradient(180deg, #7a242c 0%, #5a1520 40%, #3c0c13 100%);
+    box-shadow:
+        0 0 0 1px #6e4e22,
+        0 0 0 7px #2a100e,
+        0 0 0 9px #c6a15a,
+        0 22px 60px rgba(0, 0, 0, 0.72),
+        inset 0 0 70px rgba(0, 0, 0, 0.28);
+    color: #f6e7c1;
+}
+
 .coach-panel {
     pointer-events: auto;
     position: absolute;
-    top: env(safe-area-inset-top, 0px);
+    top: max(10px, env(safe-area-inset-top, 0px));
     right: calc(18px + env(safe-area-inset-right, 0px));
     bottom: var(--coach-nav-clearance);
     left: auto;
@@ -4976,12 +4997,7 @@ html.notch-right .settings-overlay {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    padding: 18px 22px 12px;
-    border-radius: 0 0 18px 18px;
-    border: 1px solid rgba(196, 164, 96, 0.85);
-    background: rgba(18, 12, 8, 0.94);
-    color: #f4ecdc;
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    padding: 20px 24px 14px;
 }
 
 /* Key decision sits in its own window, immediately to the right of the coach. */
@@ -4990,21 +5006,15 @@ html.notch-right .settings-overlay {
     right: calc(18px + env(safe-area-inset-right, 0px) + var(--coach-side-width) + var(--coach-side-gap));
 }
 
-/* Same simple chrome as .coach-panel — not the settings/victory plaque. */
 .coach-key-panel {
     pointer-events: auto;
     position: absolute;
-    top: env(safe-area-inset-top, 0px);
+    top: max(10px, env(safe-area-inset-top, 0px));
     right: calc(18px + env(safe-area-inset-right, 0px));
     bottom: var(--coach-nav-clearance);
     width: var(--coach-side-width);
     overflow: auto;
     padding: 26px 28px 20px;
-    border-radius: 0 0 18px 18px;
-    border: 1px solid rgba(196, 164, 96, 0.85);
-    background: rgba(12, 9, 6, 0.94);
-    color: #f4ecdc;
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
     font-size: 20px;
     line-height: 1.38;
 }
@@ -5016,32 +5026,44 @@ html.notch-right .settings-overlay {
 .coach-name {
     margin: 0;
     text-align: center;
+    font-family: 'Rye', Georgia, "Times New Roman", serif;
     font-size: 28px;
-    letter-spacing: 4px;
-    font-weight: 500;
+    letter-spacing: 3px;
+    font-weight: 400;
+    color: #f0d78c;
+    text-shadow: 0 2px 0 rgba(40, 18, 8, 0.85), 0 0 18px rgba(230, 195, 106, 0.28);
 }
 
 .coach-role {
-    margin: 2px 0 0;
+    margin: 4px 0 0;
     text-align: center;
-    color: var(--gold);
-    letter-spacing: 3px;
-    font-size: 13px;
+    font-family: Georgia, "Times New Roman", serif;
+    color: #e6d3a4;
+    letter-spacing: 0.22em;
+    font-size: 12px;
+    font-weight: 700;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
 }
 
 .coach-rule {
-    height: 1px;
+    height: 2px;
     margin: 16px 0 12px;
     border: 0;
-    background: linear-gradient(90deg, transparent, rgba(196, 164, 96, 0.7), transparent);
+    background:
+        linear-gradient(90deg, transparent, rgba(230, 195, 106, 0.15), transparent),
+        linear-gradient(90deg, transparent, #e6c36a 18%, #f4e1a4 50%, #e6c36a 82%, transparent);
+    box-shadow: 0 1px 0 rgba(42, 16, 14, 0.65);
 }
 
 .coach-section-title {
     margin: 0;
     text-align: center;
-    letter-spacing: 3px;
-    font-size: 22px;
-    font-weight: 500;
+    font-family: Georgia, "Times New Roman", serif;
+    letter-spacing: 0.18em;
+    font-size: 20px;
+    font-weight: 700;
+    color: #f0d78c;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
 }
 
 .coach-block {
@@ -5051,34 +5073,45 @@ html.notch-right .settings-overlay {
 }
 
 .coach-mark {
-    flex: 0 0 28px;
-    width: 28px;
-    height: 28px;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--gold);
-    border: 1px solid rgba(196, 164, 96, 0.45);
-    font-size: 14px;
+    color: #1a1008;
+    border: 2px solid #f0d78c;
+    background:
+        radial-gradient(circle at 35% 30%, #fff6d2, #e6c36a 46%, #8a5a18);
+    box-shadow:
+        0 0 0 1px #6e4e22,
+        0 2px 6px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    font-size: 13px;
+    font-weight: 700;
 }
 
 .coach-kicker {
     margin: 0;
-    color: var(--gold);
-    letter-spacing: 1.5px;
+    font-family: Georgia, "Times New Roman", serif;
+    color: #e6d3a4;
+    letter-spacing: 0.14em;
     font-size: 13px;
+    font-weight: 700;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
 }
 
 .coach-copy {
     margin: 4px 0 0;
     font-size: 16px;
-    line-height: 1.35;
+    line-height: 1.4;
+    color: #f6e7c1;
 }
 
 .coach-chips {
     margin: 12px 0 0;
-    color: var(--text-dim);
+    color: rgba(246, 231, 193, 0.72);
     font-size: 15px;
 }
 
@@ -5099,8 +5132,9 @@ html.notch-right .settings-overlay {
     max-height: 64%;
     overflow: auto;
     margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(196, 164, 96, 0.28);
+    padding-top: 10px;
+    border-top: 1px solid rgba(230, 195, 106, 0.38);
+    box-shadow: inset 0 1px 0 rgba(255, 230, 160, 0.08);
 }
 
 .coach-cards {
@@ -5171,42 +5205,54 @@ html.notch-right .settings-overlay {
     flex: 1 1 0;
     min-width: 0;
     min-height: 48px;
-    font-size: 14px;
-    letter-spacing: 0.6px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
     line-height: 1.15;
     padding: 10px 8px;
+    border-radius: 999px;
+    border: 2px solid #c6a15a;
+    box-shadow:
+        0 0 0 1px #2a100e,
+        inset 0 1px 0 rgba(255, 230, 160, 0.22);
 }
 
 .coach-actions .act.call {
-    background: #2f8f58;
-    border-color: #1d5c38;
+    background: linear-gradient(180deg, #3f9f62 0%, #246b40 100%);
+    border-color: #d4b56a;
+    color: #f6e7c1;
 }
 
 .coach-actions .act.call.on {
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.38);
+    box-shadow:
+        0 0 0 1px #2a100e,
+        inset 0 0 0 2px rgba(255, 255, 255, 0.34);
 }
 
 /* Shown whenever HighlightCodes is set — fold wins, fold losses with
    known winner cards, and showdowns alike (see HandOutcomeExplainer).
    Closing coach note is hand-specific (HandClosingInsight / PR #315). */
 .coach-actions .act.highlight {
-    background: #e2c36a;
-    border-color: #c4a24a;
-    color: #1a120c;
+    background: linear-gradient(180deg, #f0d78c 0%, #c6a15a 100%);
+    border-color: #f4e1a4;
+    color: #2a160c;
 }
 
 .coach-actions .act.highlight.off {
-    background: transparent;
-    color: #f3ead7;
-    border-color: #c4a460;
+    background: linear-gradient(180deg, #5a1520 0%, #3c0c13 100%);
+    color: #f6e7c1;
+    border-color: #c6a15a;
 }
 
 .coach-foot {
     margin: 14px 0 0;
     text-align: center;
-    letter-spacing: 3px;
-    color: rgba(243, 234, 215, 0.55);
-    font-size: 12px;
+    font-family: Georgia, "Times New Roman", serif;
+    letter-spacing: 0.22em;
+    color: rgba(246, 231, 193, 0.55);
+    font-size: 11px;
+    font-weight: 700;
 }
 
 .coach-dock .coach-detail {
@@ -5257,22 +5303,24 @@ html.notch-right .settings-overlay {
 
 .coach-note {
     margin: 8px 0 0;
-    color: var(--text-dim);
+    color: rgba(246, 231, 193, 0.72);
     font-size: 14px;
 }
 
 .coach-handoff {
     margin: 0 0 14px;
     padding: 10px 14px;
-    border: 1px solid rgba(196, 164, 96, 0.55);
-    border-radius: 10px;
-    background: rgba(196, 164, 96, 0.14);
+    border: 1px solid rgba(230, 195, 106, 0.55);
+    border-radius: 12px;
+    background: rgba(20, 8, 10, 0.35);
+    box-shadow: inset 0 0 0 1px rgba(42, 16, 14, 0.55);
     font-size: 15px;
     line-height: 1.5;
+    color: #f6e7c1;
 }
 
 .coach-handoff b {
-    color: var(--gold);
+    color: #f0d78c;
     letter-spacing: 1px;
 }
 
@@ -5286,18 +5334,30 @@ html.notch-right .settings-overlay {
         --coach-side-width: calc(50% - 22px - env(safe-area-inset-right, 0px));
         --coach-side-gap: 8px;
     }
+    .coach-panel,
+    .coach-key-panel {
+        --coach-plaque-radius: 18px;
+        border-width: 2px;
+        box-shadow:
+            0 0 0 1px #6e4e22,
+            0 0 0 5px #2a100e,
+            0 0 0 7px #c6a15a,
+            0 16px 40px rgba(0, 0, 0, 0.7),
+            inset 0 0 48px rgba(0, 0, 0, 0.28);
+    }
     .coach-panel {
-        top: env(safe-area-inset-top, 0px);
+        top: max(8px, env(safe-area-inset-top, 0px));
         right: calc(10px + env(safe-area-inset-right, 0px));
         bottom: var(--coach-nav-clearance);
         width: calc(50% - 16px - env(safe-area-inset-right, 0px));
-        padding: 16px 14px 12px;
+        padding: 14px 14px 10px;
     }
     .coach-layer.key-open .coach-panel {
         width: var(--coach-side-width);
         right: calc(10px + env(safe-area-inset-right, 0px) + var(--coach-side-width) + var(--coach-side-gap));
     }
     .coach-key-panel {
+        top: max(8px, env(safe-area-inset-top, 0px));
         right: calc(10px + env(safe-area-inset-right, 0px));
         padding: 16px 14px 12px;
         font-size: 16px;

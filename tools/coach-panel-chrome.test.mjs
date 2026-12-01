@@ -1,5 +1,5 @@
-// Coach review panel keeps the simple glass chrome — not the embossed
-// burgundy plaque used by Settings and Winner Takes All.
+// Coach review panel uses the Settings / Winner Takes All plaque chrome:
+// burgundy leather fill and embossed multi-ring gold border.
 // Run: node tools/coach-panel-chrome.test.mjs
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,68 +13,41 @@ function assert(cond, msg) {
 const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
 const razor = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
 
-function ruleBlock(selector) {
-  const re = new RegExp(
-    `${selector.replace('.', '\\.')}\\s*\\{([\\s\\S]*?)\\n\\}`,
-  );
-  const m = css.match(re);
-  assert(m, `missing ${selector} rule`);
-  return m[1];
-}
-
-const panel = ruleBlock('.coach-panel');
-const key = ruleBlock('.coach-key-panel');
-
-for (const [name, block] of [
-  ['.coach-panel', panel],
-  ['.coach-key-panel', key],
-]) {
-  assert(
-    /border:\s*1px solid rgba\(196,\s*164,\s*96/.test(block),
-    `${name} keeps the thin gold hairline border`,
-  );
-  assert(
-    /background:\s*rgba\(/.test(block),
-    `${name} keeps a translucent rgba fill (not a plaque bitmap)`,
-  );
-  assert(
-    !/background(?:-image)?:\s*url\(/.test(block),
-    `${name} must not use a plaque background image`,
-  );
-  assert(
-    !/box-shadow:[^;]*0 0 0 7px/.test(block),
-    `${name} must not use the multi-ring embossed plaque shadow`,
-  );
-}
-
 assert(
-  css.includes('Coach review card: keep the flat glass chrome'),
-  'coach chrome design note is present',
+  css.includes('.coach-panel,\n.coach-key-panel') ||
+    css.includes('.coach-panel,\r\n.coach-key-panel'),
+  'coach panels share a chrome rule',
 );
 
-const coachMarkup = razor.slice(
-  razor.indexOf('class="coach-layer'),
-  razor.indexOf('coach-key-panel') > 0
-    ? razor.indexOf('id="coach-key-decision"') + 80
-    : razor.length,
+const sharedStart = css.indexOf('.coach-panel,\n.coach-key-panel');
+const sharedAlt = css.indexOf('.coach-panel,\r\n.coach-key-panel');
+const start = sharedStart >= 0 ? sharedStart : sharedAlt;
+assert(start >= 0, 'shared coach chrome selector present');
+const brace = css.indexOf('{', start);
+const end = css.indexOf('\n}', brace);
+const shared = css.slice(brace, end);
+
+assert(/border:\s*3px solid #e6c36a/.test(shared), 'embossed gold border');
+assert(/background-color:\s*#4a1219/.test(shared), 'burgundy leather fill');
+assert(/linear-gradient\(180deg,\s*#7a242c/.test(shared), 'burgundy vertical wash');
+assert(/0 0 0 9px #c6a15a/.test(shared), 'outer gold plaque ring');
+assert(/0 0 0 7px #2a100e/.test(shared), 'dark plaque ring');
+
+assert(/\.coach-name\s*\{[\s\S]*?font-family:\s*'Rye'/.test(css), 'coach name uses Rye');
+assert(
+  /\.coach-section-title\s*\{[\s\S]*?font-family:\s*Georgia/.test(css),
+  'section title uses Georgia',
+);
+assert(
+  /\.coach-kicker\s*\{[\s\S]*?font-family:\s*Georgia/.test(css),
+  'kickers use Georgia',
+);
+assert(
+  /\.coach-mark\s*\{[\s\S]*?#e6c36a/.test(css),
+  'coach marks use gold medallion fill',
 );
 
 assert(razor.includes('class="coach-panel"'), 'coach panel markup exists');
-assert(
-  !/<section class="coach-panel"[\s\S]*?settings-panel-bg/.test(razor),
-  'coach panel must not host the settings plaque bitmap',
-);
-assert(
-  !/<section class="coach-panel"[\s\S]*?win-plaque-bg/.test(razor),
-  'coach panel must not host the victory plaque bitmap',
-);
-assert(
-  !coachMarkup.includes('img/settings/background.png'),
-  'coach layer must not load settings/background.png',
-);
-assert(
-  !coachMarkup.includes('img/victory/ui/background.png'),
-  'coach layer must not load victory plaque background.png',
-);
+assert(razor.includes('class="coach-key-panel"'), 'key decision panel markup exists');
 
 console.log('coach-panel-chrome: OK');
