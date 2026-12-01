@@ -5654,9 +5654,12 @@ html.notch-right .overlay.win-celebration {
     .win-stat-label { font-size: 8px; letter-spacing: 0.4px; }
     .win-haul { gap: 2px; }
     .win-stats { gap: 6px; }
+    /* Keep wrap: victory-shot-status uses flex-basis 100% so it drops to a
+       second row after Export Certificate. nowrap crushed the three painted
+       buttons to zero width once that status appeared. */
     .overlay-box.table-win .overlay-actions {
         flex-direction: row;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         align-items: stretch;
         gap: 6px;
         width: 100%;
@@ -5668,7 +5671,7 @@ html.notch-right .overlay.win-celebration {
     .overlay-box.table-win .overlay-actions .act.small,
     .overlay-box.table-win .overlay-actions .act.victory-shot {
         flex: 1 1 0;
-        min-width: 0;
+        min-width: 72px;
         height: 44px;
         min-height: 44px;
         margin: 0;
@@ -5684,7 +5687,9 @@ html.notch-right .overlay.win-celebration {
    are in the art; the button stays a real control. */
 .overlay-box.table-win .overlay-actions .act.win-action {
     flex: 1 1 0;
-    min-width: 0;
+    /* Keep a real floor so a full-width status sibling cannot crush the
+       painted plaques to an untappable 0px strip. */
+    min-width: 72px;
     width: auto;
     height: auto;
     min-height: 44px;
@@ -5710,6 +5715,7 @@ html.notch-right .overlay.win-celebration {
 
 .overlay-box.table-win .victory-shot-status {
     flex: 1 0 100%;
+    order: 1;
     margin: 0;
     text-align: center;
 }

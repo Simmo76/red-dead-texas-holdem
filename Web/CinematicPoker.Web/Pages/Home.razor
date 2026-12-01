@@ -258,7 +258,9 @@
         }
     }
 
-    @if (_banner != null)
+    @* Session-over celebration owns the screen — keep the last-hand result
+       out of the DOM so its Export status cannot stack under Winner Takes All. *@
+    @if (_banner != null && !_sessionOver)
     {
         @* While the result is announced, fade the table (3D cards, board
            HUD) behind a dim veil so the banner and the hand-compare strip
@@ -1895,10 +1897,14 @@
             }
             else if (_winPreview)
             {
-                _introStarted = true;
                 _settingsLoaded = true;
                 if (string.IsNullOrEmpty(_playerName))
                     _playerName = "Jt";
+                // Open the mock Winner Takes All plaque before the 3D scene
+                // finishes loading so Export Certificate is testable at once.
+                if (_game == null)
+                    StartSessionCore(run: false);
+                StateHasChanged();
             }
             else
             {
@@ -5722,8 +5728,16 @@
     // behaves normally afterwards.
     private bool _winPreview;
 
-    private void NoteWinPreviewFromUrl() =>
+    private void NoteWinPreviewFromUrl()
+    {
         _winPreview = Nav.Uri.Contains("winpreview=1", StringComparison.OrdinalIgnoreCase);
+        if (!_winPreview) return;
+        // Skip splash / name entry on first paint so Export Certificate is
+        // reachable without tapping through the title screen.
+        _introStarted = true;
+        if (string.IsNullOrEmpty(_playerName))
+            _playerName = "Jt";
+    }
 
     // ?victorygallery=1 opens the stored victory certificate carousel from
     // localStorage without finishing a live pot win — for preview QA.
