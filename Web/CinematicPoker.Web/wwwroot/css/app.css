@@ -4959,6 +4959,9 @@ html.notch-right .settings-overlay {
     font-size: 9px;
 }
 
+/* Coach review card: keep the flat glass chrome. Victory / Settings use the
+   embossed burgundy plaque; this panel stays a thin gold hairline over a
+   translucent dark fill so the coach character remains visible behind it. */
 .coach-panel {
     pointer-events: auto;
     position: absolute;
@@ -4987,6 +4990,7 @@ html.notch-right .settings-overlay {
     right: calc(18px + env(safe-area-inset-right, 0px) + var(--coach-side-width) + var(--coach-side-gap));
 }
 
+/* Same simple chrome as .coach-panel — not the settings/victory plaque. */
 .coach-key-panel {
     pointer-events: auto;
     position: absolute;
