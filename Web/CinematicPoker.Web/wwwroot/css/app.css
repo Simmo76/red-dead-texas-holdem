@@ -5304,9 +5304,9 @@ html.notch-right .overlay.win-celebration {
 
 /* Height follows the screen; width follows the art so the gold
    banners are not squashed into strips. */
-.win-plaque .win-banner-img { height: 6.4cqh; }
+.win-plaque .win-banner-img { height: 9.6cqh; }
 .win-plaque .win-divider-img { height: 2.8cqh; }
-.win-plaque .win-rides-img { height: 6cqh; }
+.win-plaque .win-rides-img { height: 9cqh; }
 
 .win-plaque .overlay-title {
     font-family: "Rye", Georgia, "Times New Roman", serif;
@@ -5389,7 +5389,7 @@ html.notch-right .overlay.win-celebration {
 }
 
 .v-pill-winnings {
-    --pill-h: 15cqh;
+    --pill-h: 22.5cqh;
     width: 100%;
     height: var(--pill-h);
     min-height: 0;
