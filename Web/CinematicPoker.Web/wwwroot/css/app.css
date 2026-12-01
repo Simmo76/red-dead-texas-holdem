@@ -3396,12 +3396,13 @@ button.act.plaque.slider-act.confirm {
 .overlay.win-celebration {
     /* safe center: sit in the middle of a landscape phone, and fall back
        to the top if a future build is taller than the screen. */
+    container-type: size;
     align-items: safe center;
     justify-content: center;
     padding:
-        max(6px, env(safe-area-inset-top, 0px))
+        max(4px, env(safe-area-inset-top, 0px))
         max(10px, env(safe-area-inset-right, 0px))
-        max(6px, env(safe-area-inset-bottom, 0px))
+        max(4px, env(safe-area-inset-bottom, 0px))
         max(10px, env(safe-area-inset-left, 0px));
     overflow-x: clip;
     overflow-y: auto;
@@ -5137,10 +5138,10 @@ html.notch-right .overlay.win-celebration {
     box-shadow: none;
     padding: 0;
     gap: 8px;
-    /* The empty panel art is 1377×1053. Size the whole stack from the
-       leftover height so a landscape phone gets that shape, not a
-       stretched banner. */
-    width: min(100%, 760px, calc((100dvh - 108px) * 1377 / 1053));
+    /* The empty panel art is 1377×1053. Fill the safe height (100cqh is
+       the overlay inside the notch and home indicator) and let the width
+       follow. 62px is the button row plus the gap under the plaque. */
+    width: min(100%, 760px, calc((100cqh - 62px) * 1377 / 1053));
     max-width: min(100%, 760px);
     max-height: 100%;
     overflow: visible;
