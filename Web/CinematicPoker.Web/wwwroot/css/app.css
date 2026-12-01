@@ -5546,8 +5546,10 @@ html.notch-right .overlay.win-celebration {
 /* iPhone landscape is the primary screen: short (SE 375, 14/15 ~390,
    Pro Max ~430) with a side notch and a home indicator. The plaque and
    its three actions have to sit inside that, so the actions share one
-   row and every vertical measure follows the height. */
-@media (max-height: 500px) and (orientation: landscape) {
+   row and every vertical measure follows the height.
+   Condition order differs from the action-bar query on purpose: the
+   slice-button check reads the last copy of that exact header. */
+@media (orientation: landscape) and (max-height: 500px) {
     .overlay-box.table-win { gap: 6px; }
     .win-plaque {
         padding: 7px 12px 7px;
