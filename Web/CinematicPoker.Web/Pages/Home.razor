@@ -698,15 +698,19 @@
                             <span class="win-corner win-corner-br" aria-hidden="true"></span>
                         }
                         <div class="win-plaque-content">
-                            @if (_victoryCards.Count > 0)
-                            {
-                                <div class="win-cards" aria-label="@VictoryCardsLabel">
-                                    @foreach (var card in _victoryCards)
-                                    {
-                                        <img class="win-card" src="@VictoryCardSrc(card)" alt="" />
-                                    }
-                                </div>
-                            }
+                            <div class="win-hand">
+                                <img class="win-trophy" src="img/victory/ui/trophy.png" alt="" />
+                                @if (_victoryCards.Count > 0)
+                                {
+                                    <div class="win-cards" aria-label="@VictoryCardsLabel">
+                                        @foreach (var card in _victoryCards)
+                                        {
+                                            <img class="win-card" src="@VictoryCardSrc(card)" alt="" />
+                                        }
+                                    </div>
+                                }
+                                <img class="win-trophy" src="img/victory/ui/trophy.png" alt="" />
+                            </div>
                             @if (_victoryBanner)
                             {
                                 <img class="win-banner-img" src="img/victory/ui/winner_takes_all.png" alt="" />

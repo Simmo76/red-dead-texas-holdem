@@ -5234,15 +5234,33 @@ html.notch-right .overlay.win-celebration {
 .win-corner-bl::after { bottom: -6px; left: -6px; }
 .win-corner-br::after { bottom: -6px; right: -6px; }
 
+.win-hand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 0.4cqh;
+}
+
+.win-trophy {
+    width: 15cqh;
+    height: auto;
+    flex: 0 0 auto;
+    object-fit: contain;
+    pointer-events: none;
+}
+
 .win-plaque .win-cards {
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 0;
     margin: 0;
-    padding: 1cqh 0 0;
+    padding: 1.2cqh 0 0;
     align-items: flex-end;
 }
 
 .win-plaque .win-card {
-    width: 16cqh;
+    width: 13.5cqh;
     height: auto;
     aspect-ratio: auto;
     object-fit: contain;
