@@ -2869,14 +2869,15 @@ button.act.plaque.ff-next:hover {
     color: var(--text-dim);
 }
 
-/* "What would AI do?" — Maximilian's advisor, at the left end of the row
-   above the FOLD button on the player's turn. Rests as a small title-bar
-   button; tapping it reveals the advice, tapping again collapses it back
-   to the button. */
+/* "What would AI do?" — coach advisor at the left end of the row above
+   FOLD. Same glass chrome as the other HUD windows (.actor-card,
+   .table-chat): warm translucent fill, gold-dim hairline, 12px radius,
+   Georgia type with a gold header — not the embossed Settings plaque. */
 .ai-advice {
     display: flex;
     align-items: flex-start;
     color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
     cursor: pointer;
     animation: fadein-plain 0.3s ease-out;
 }
@@ -2897,7 +2898,7 @@ button.act.plaque.ff-next:hover {
     width: 302px;
     margin-left: -29px;
     padding: 12px 17px 11px 42px;
-    background: rgba(12, 10, 8, 0.9);
+    background: rgba(12, 10, 8, 0.86);
     border: 1px solid var(--gold-dim);
     border-radius: 12px;
 }
@@ -2913,10 +2914,13 @@ button.act.plaque.ff-next:hover {
 /* Open, the coin centers on the title line at the top of the card. */
 .ai-advice:not(.collapsed) .ai-advice-icon { margin-top: -9px; }
 
+/* Match .table-chat-heading / other HUD window titles. */
 .ai-advice-title {
+    font-family: Georgia, "Times New Roman", serif;
     font-size: 13px;
+    font-weight: bold;
     letter-spacing: 2px;
-    color: var(--text-dim);
+    color: var(--gold);
     white-space: nowrap;
 }
 
@@ -4535,7 +4539,8 @@ html.notch-right .settings-overlay {
     .actor-card { min-width: 120px; padding: 8px 12px; }
     .actor-name { font-size: 15px; }
     .actor-stack { font-size: 16px; }
-    .ai-advice { width: 235px; padding: 10px 12px 8px; }
+    .ai-advice-plate { width: 235px; padding: 10px 14px 8px 40px; }
+    .ai-advice.collapsed .ai-advice-plate { width: auto; padding: 8px 14px 8px 40px; }
     .ai-advice-action { font-size: 19px; }
     .ai-advice-why { font-size: 12.5px; }
     .table-chat { width: min(220px, 70vw); max-height: none; }
@@ -4687,7 +4692,8 @@ html.notch-right .settings-overlay {
     .actor-card { min-width: 120px; padding: 6px 12px; }
     .actor-name { font-size: 14px; }
     .actor-stack { font-size: 16px; }
-    .ai-advice { width: 254px; padding: 10px 12px 8px; }
+    .ai-advice-plate { width: 254px; padding: 10px 14px 8px 40px; }
+    .ai-advice.collapsed .ai-advice-plate { width: auto; padding: 8px 14px 8px 40px; }
     .ai-advice-action { font-size: 19px; }
     .ai-advice-why { font-size: 12.5px; }
     .ai-advice-sig { display: none; }
@@ -4705,7 +4711,8 @@ html.notch-right .settings-overlay {
         max-width: min(240px, 46vw);
         max-height: none;
     }
-    .hud-bottom-row.chat-open .ai-advice { width: min(210px, 34vw); }
+    .hud-bottom-row.chat-open .ai-advice-plate { width: min(210px, 34vw); }
+    .hud-bottom-row.chat-open .ai-advice.collapsed .ai-advice-plate { width: auto; }
 
     /* Four slice buttons plus the stack plaque do not fit an iPhone
        landscape width at the desktop height. Scale the row to the screen.
