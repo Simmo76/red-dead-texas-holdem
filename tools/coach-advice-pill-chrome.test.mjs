@@ -1,8 +1,8 @@
-// Poker coach advice pill shares HUD glass chrome with actor-card /
-// table-chat — warm fill, gold-dim hairline, 12px radius, Georgia + gold
-// header. Not the embossed Settings / victory plaque treatment.
+// Poker coach advice pill uses Dead Man's Hand plaque chrome:
+// pot stadium plaque (collapsed), victory background (open),
+// stat_pill slices for the action, victory title divider.
 // Run: node tools/coach-advice-pill-chrome.test.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -13,6 +13,7 @@ function assert(cond, msg) {
 
 const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
 const razor = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
+const www = join(root, 'Web/CinematicPoker.Web/wwwroot');
 
 function ruleBlockContaining(selector, needle) {
   const re = new RegExp(
@@ -26,62 +27,60 @@ function ruleBlockContaining(selector, needle) {
   throw new Error(`missing ${selector} rule containing ${needle}`);
 }
 
-const plate = ruleBlockContaining('.ai-advice-plate', 'background:');
-const title = ruleBlockContaining('.ai-advice-title', 'letter-spacing');
-const actor = ruleBlockContaining('.actor-card', 'background:');
-const chat = ruleBlockContaining('.table-chat', 'background:');
+const collapsedPlate = ruleBlockContaining(
+  '.ai-advice.collapsed .ai-advice-plate',
+  'border-image',
+);
+const openPlate = ruleBlockContaining(
+  '.ai-advice:not(.collapsed) .ai-advice-plate',
+  'border-radius',
+);
 
 assert(
-  /background:\s*rgba\(12,\s*10,\s*8,\s*0\.86\)/.test(plate),
-  '.ai-advice-plate fill matches .actor-card glass chrome',
+  /pot-plaque\.png/.test(collapsedPlate),
+  'collapsed advice title uses pot-plaque border-image',
 );
 assert(
-  /background:\s*rgba\(12,\s*10,\s*8,\s*0\.86\)/.test(actor),
-  '.actor-card still uses the shared glass fill (reference)',
+  /border:\s*none/.test(openPlate),
+  'open advice plate drops the CSS hairline (bitmap carries the frame)',
 );
 assert(
-  /border:\s*1px solid var\(--gold-dim\)/.test(plate),
-  '.ai-advice-plate keeps the gold-dim hairline border',
+  css.includes('ai-advice-plate-bg') || razor.includes('ai-advice-plate-bg'),
+  'open advice plate hosts a background image slot',
 );
 assert(
-  /border:\s*1px solid var\(--gold-dim\)/.test(actor),
-  '.actor-card still uses gold-dim hairline (reference)',
+  razor.includes('img/victory/ui/background.png'),
+  'open advice reuses victory/settings plaque background.png',
 );
 assert(
-  /border:\s*1px solid var\(--gold-dim\)/.test(chat),
-  '.table-chat still uses gold-dim hairline (reference)',
+  razor.includes('img/victory/ui/stat_pill_slices/left.png')
+    && razor.includes('img/victory/ui/stat_pill_slices/middle.png')
+    && razor.includes('img/victory/ui/stat_pill_slices/right.png'),
+  'action row uses victory stat_pill slices',
 );
 assert(
-  /border-radius:\s*12px/.test(plate),
-  '.ai-advice-plate uses the 12px HUD window radius',
+  razor.includes('img/victory/ui/title_divider.png'),
+  'open advice uses the victory title divider',
 );
 assert(
-  /border-radius:\s*12px/.test(actor) && /border-radius:\s*12px/.test(chat),
-  'actor-card and table-chat still use 12px radius',
+  razor.includes('ai-advice-plate-body') && razor.includes('POKER <span>COACH</span> ADVICE'),
+  'advice pill markup still uses the plate body + title',
 );
 assert(
-  !/background(?:-image)?:\s*url\(/.test(plate),
-  '.ai-advice-plate must not use a plaque background image',
-);
-assert(
-  /font-family:\s*Georgia/.test(title),
-  '.ai-advice-title uses Georgia like other HUD windows',
-);
-assert(
-  /font-weight:\s*bold/.test(title),
-  '.ai-advice-title is bold like .table-chat-heading',
-);
-assert(
-  /color:\s*var\(--gold\)/.test(title),
-  '.ai-advice-title uses gold like other window headers',
-);
-assert(
-  css.includes('Same glass chrome as the other HUD windows'),
+  css.includes('Ornate Dead Man\'s Hand plaque chrome')
+    || css.includes('Ornate Dead Man'),
   'advice-pill chrome design note is present',
 );
-assert(
-  razor.includes('ai-advice-plate') && razor.includes('POKER <span>COACH</span> ADVICE'),
-  'advice pill markup still uses the plate + title',
-);
+
+for (const rel of [
+  'img/ui/pot-plaque.png',
+  'img/victory/ui/background.png',
+  'img/victory/ui/title_divider.png',
+  'img/victory/ui/stat_pill_slices/left.png',
+  'img/victory/ui/stat_pill_slices/middle.png',
+  'img/victory/ui/stat_pill_slices/right.png',
+]) {
+  assert(existsSync(join(www, rel)), `missing asset ${rel}`);
+}
 
 console.log('coach-advice-pill-chrome: OK');
