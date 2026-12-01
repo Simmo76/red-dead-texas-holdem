@@ -3480,6 +3480,80 @@ html.notch-right .overlay.win-celebration {
     align-items: center;
 }
 
+/* Busted solo/host: the plaque art is the whole panel, including the
+   painted Restart and Export Stats controls. Hit targets sit on those
+   pills (measured on panel.png, 1535×1024). Guests keep the text box
+   because their actions are Keep Watching / Leave Table. */
+.overlay.game-over-overlay {
+    container-type: size;
+    padding:
+        max(10px, env(safe-area-inset-top, 0px))
+        max(12px, env(safe-area-inset-right, 0px))
+        max(10px, env(safe-area-inset-bottom, 0px))
+        max(12px, env(safe-area-inset-left, 0px));
+}
+
+.game-over-panel {
+    position: relative;
+    flex: 0 0 auto;
+    width: min(920px, calc(100vw - 28px), calc((100dvh - 28px) * 1535 / 1024));
+    width: min(920px, 100cqw, calc(100cqh * 1535 / 1024));
+    aspect-ratio: 1535 / 1024;
+    filter: drop-shadow(0 22px 48px rgba(0, 0, 0, 0.72));
+}
+
+.game-over-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.game-over-hit {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.game-over-hit:hover {
+    box-shadow:
+        inset 0 0 0 2px rgba(255, 236, 180, 0.55),
+        0 0 16px rgba(255, 210, 120, 0.35);
+}
+
+.game-over-hit:active {
+    filter: brightness(0.92);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.28);
+}
+
+.game-over-hit:focus-visible {
+    outline: 2px solid #f3d48a;
+    outline-offset: 3px;
+}
+
+.game-over-restart {
+    left: 24.8%;
+    top: 53.6%;
+    width: 50.2%;
+    height: 17.6%;
+}
+
+.game-over-export {
+    left: 29.8%;
+    top: 72.4%;
+    width: 40.6%;
+    height: 14.2%;
+}
+
 /* ------------------------------------------- table-win celebration */
 
 /* Winner-takes-all overlay: gold-rimmed plaque that pops in over a

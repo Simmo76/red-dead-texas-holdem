@@ -665,7 +665,7 @@
 
     @if (_sessionOver)
     {
-        <div class="overlay @(_humanWon ? "win-celebration" : "")" role="dialog" aria-label="@_sessionOverMessage">
+        <div class="overlay @(_humanWon ? "win-celebration" : _humanLost && !_isGuest ? "game-over-overlay" : "")" role="dialog" aria-label="@_sessionOverMessage">
             @if (_humanWon)
             {
                 @* Gold confetti and card suits rain for the full-table win.
@@ -684,6 +684,17 @@
                     }
                 </div>
             }
+            @if (_humanLost && !_isGuest)
+            {
+                <div class="game-over-panel">
+                    <img class="game-over-art" src="img/game-over/panel.png" alt="" draggable="false" />
+                    <span class="visually-hidden">@_sessionOverMessage</span>
+                    <button type="button" class="game-over-hit game-over-restart" aria-label="Restart" @onclick="StartSession"></button>
+                    <button type="button" class="game-over-hit game-over-export" aria-label="Export stats" @onclick="OpenExportPanel"></button>
+                </div>
+            }
+            else
+            {
             <div class="overlay-box @(_humanLost ? "game-over" : _humanWon ? "table-win" : "")">
                 @if (_humanWon)
                 {
@@ -818,37 +829,20 @@
                         <button class="act call big" @onclick="DismissGuestOverlay">KEEP WATCHING</button>
                         <button class="act allin big restart-btn" @onclick="LeaveTable">LEAVE TABLE</button>
                     }
-                    else if (_humanLost || _humanWon)
+                    else if (_humanWon)
                     {
-                        @if (_humanWon)
-                        {
-                            <button type="button" class="act plaque win-action victory-shot" disabled="@_shotBusy"
-                                    aria-label="Export Certificate"
-                                    @onclick="TakeVictoryScreenshot" @onclick:stopPropagation="true">
-                                <img src="img/victory/ui/btn-export-certificate.png" alt="" />
-                            </button>
-                        }
-                        @if (_humanWon)
-                        {
-                            <button type="button" class="act plaque win-action" aria-label="Sit new table" @onclick="ContinueGame">
-                                <img src="img/victory/ui/btn-sit-new-table.png" alt="" />
-                            </button>
-                        }
-                        else
-                        {
-                            <button class="act allin big restart-btn" @onclick="StartSession">RESTART</button>
-                        }
-                        @if (_humanWon)
-                        {
-                            <button type="button" class="act plaque win-action" aria-label="Export stats" @onclick="OpenExportPanel">
-                                <img src="img/victory/ui/btn-export-stats.png" alt="" />
-                            </button>
-                        }
-                        else
-                        {
-                            <button class="act small" @onclick="OpenExportPanel">EXPORT STATS</button>
-                        }
-                        @if (_humanWon && !string.IsNullOrEmpty(_shotStatus))
+                        <button type="button" class="act plaque win-action victory-shot" disabled="@_shotBusy"
+                                aria-label="Export Certificate"
+                                @onclick="TakeVictoryScreenshot" @onclick:stopPropagation="true">
+                            <img src="img/victory/ui/btn-export-certificate.png" alt="" />
+                        </button>
+                        <button type="button" class="act plaque win-action" aria-label="Sit new table" @onclick="ContinueGame">
+                            <img src="img/victory/ui/btn-sit-new-table.png" alt="" />
+                        </button>
+                        <button type="button" class="act plaque win-action" aria-label="Export stats" @onclick="OpenExportPanel">
+                            <img src="img/victory/ui/btn-export-stats.png" alt="" />
+                        </button>
+                        @if (!string.IsNullOrEmpty(_shotStatus))
                         {
                             <div class="victory-shot-status">@_shotStatus</div>
                         }
@@ -860,6 +854,7 @@
                     }
                 </div>
             </div>
+            }
         </div>
     }
 
@@ -1917,6 +1912,7 @@
         ReadInviteRoomFromUrl();
         NoteCoachPreviewFromUrl();
         NoteWinPreviewFromUrl();
+        NoteOverPreviewFromUrl();
         NoteVictoryGalleryPreviewFromUrl();
     }
 
@@ -1955,6 +1951,15 @@
                     _playerName = "Jt";
                 // Open the mock Winner Takes All plaque before the 3D scene
                 // finishes loading so Export Certificate is testable at once.
+                if (_game == null)
+                    StartSessionCore(run: false);
+                StateHasChanged();
+            }
+            else if (_overPreview)
+            {
+                _settingsLoaded = true;
+                if (string.IsNullOrEmpty(_playerName))
+                    _playerName = "Jt";
                 if (_game == null)
                     StartSessionCore(run: false);
                 StateHasChanged();
@@ -2471,6 +2476,11 @@
             ShowWinPreview();
             // Leave the fresh table idle so SIT NEW TABLE can reseat it.
             // A hand already in progress would reject that button.
+            run = false;
+        }
+        else if (_overPreview)
+        {
+            ShowOverPreview();
             run = false;
         }
         _tableCastLocked = false;
@@ -5797,6 +5807,7 @@
     // idea as ?coachpreview=1 for the coach panel. One-shot: RESTART
     // behaves normally afterwards.
     private bool _winPreview;
+    private bool _overPreview;
 
     private void NoteWinPreviewFromUrl()
     {
@@ -5860,6 +5871,27 @@
         // The live table win still counts up. This hook shows the finished
         // figure so the plaque can be checked without waiting out the roll.
         _haulShown = 126000;
+    }
+
+    // ?overpreview=1 opens the busted-player plaque without playing a
+    // session down. One-shot, same idea as ?winpreview=1: RESTART deals
+    // a real table afterwards.
+    private void NoteOverPreviewFromUrl()
+    {
+        _overPreview = Nav.Uri.Contains("overpreview=1", StringComparison.OrdinalIgnoreCase);
+        if (!_overPreview) return;
+        _introStarted = true;
+        if (string.IsNullOrEmpty(_playerName))
+            _playerName = "Jt";
+    }
+
+    private void ShowOverPreview()
+    {
+        _overPreview = false;
+        _sessionOver = true;
+        _humanLost = true;
+        _humanWon = false;
+        _sessionOverMessage = "GAME OVER";
     }
 
     private const int ConfettiCount = 27;
