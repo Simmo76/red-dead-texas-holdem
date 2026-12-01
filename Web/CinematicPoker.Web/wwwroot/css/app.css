@@ -5502,14 +5502,15 @@ html.notch-right .overlay.win-celebration {
 }
 
 .v-pill-stat.v-pill-sliced .v-pill-text {
-    padding: 2px calc(var(--pill-h) * 285 / 255 + 2px);
+    /* Leave the rounded gold ends clear, and give the number the rest. */
+    padding: 1px calc(var(--pill-h) * 285 / 255 * 0.46);
 }
 
 .v-pill-stat .v-pill-text {
     flex-direction: column;
-    gap: 2px;
-    padding-top: 4px;
-    padding-bottom: 4px;
+    gap: 1px;
+    padding-top: 1px;
+    padding-bottom: 1px;
 }
 
 .v-pill .win-amount {
@@ -5533,8 +5534,8 @@ html.notch-right .overlay.win-celebration {
 
 .v-pill .win-stat-label {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 2.3cqh;
-    letter-spacing: 0.12cqh;
+    font-size: 3.5cqh;
+    letter-spacing: 0.08cqh;
     color: #e6d3a4;
     white-space: nowrap;
 }
@@ -5580,7 +5581,7 @@ html.notch-right .overlay.win-celebration {
 }
 
 .v-pill-stat .vg-fit {
-    height: calc(var(--pill-h) * 0.42);
+    height: calc(var(--pill-h) * 0.58);
     width: 100%;
 }
 
