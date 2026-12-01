@@ -3599,7 +3599,7 @@ html.notch-right .overlay.win-celebration {
 .win-card:nth-child(5) { --r: 26deg; --y: 16px; animation-delay: 0.4s; }
 
 @keyframes win-card-deal {
-    from { opacity: 0; transform: translateY(30px) rotate(0deg) scale(0.6); }
+    from { opacity: 0; transform: translateY(calc(var(--y, 0px) + 18px)) rotate(var(--r, 0deg)) scale(0.86); }
     to { opacity: 1; transform: translateY(var(--y, 0px)) rotate(var(--r, 0deg)) scale(1); }
 }
 
@@ -5243,7 +5243,7 @@ html.notch-right .overlay.win-celebration {
     height: auto;
     aspect-ratio: auto;
     object-fit: contain;
-    margin: 0 clamp(-14px, -1.2vw, -6px);
+    margin: 0 -2.4cqh;
     padding: 0;
     display: block;
     background: transparent;
@@ -5251,10 +5251,18 @@ html.notch-right .overlay.win-celebration {
     border-radius: 5px;
     color: transparent;
     font-size: 0;
+    transform-origin: 50% 100%;
+    transform: translateY(var(--y, 0px)) rotate(var(--r, 0deg));
     box-shadow:
         0 8px 16px rgba(0, 0, 0, 0.5),
         0 0 12px rgba(255, 214, 130, 0.28);
 }
+
+.win-plaque .win-card:nth-child(1) { --r: -18deg; --y: 8px; z-index: 1; }
+.win-plaque .win-card:nth-child(2) { --r: -9deg; --y: 3px; z-index: 2; }
+.win-plaque .win-card:nth-child(3) { --r: 0deg; --y: 0px; z-index: 5; }
+.win-plaque .win-card:nth-child(4) { --r: 9deg; --y: 3px; z-index: 3; }
+.win-plaque .win-card:nth-child(5) { --r: 18deg; --y: 8px; z-index: 2; }
 
 .win-plaque .win-card:nth-child(3) {
     box-shadow:
@@ -5620,8 +5628,6 @@ html.notch-right .overlay.win-celebration {
     .win-corner::after { width: 6px; height: 6px; }
     .win-plaque-content { gap: 2px; }
     .win-plaque .win-cards { padding: 2px 2px 0; }
-    .win-plaque .win-card:nth-child(1),
-    .win-plaque .win-card:nth-child(5) { --y: 3px; }
     .win-stat-label { font-size: 8px; letter-spacing: 0.4px; }
     .win-haul { gap: 2px; }
     .win-stats { gap: 6px; }
