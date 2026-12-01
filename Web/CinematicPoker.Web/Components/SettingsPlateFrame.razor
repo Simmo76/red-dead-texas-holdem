@@ -1,0 +1,12 @@
+@* Decorative left / center / right slices for one settings control.
+   Caps keep their aspect; only the center stretches. *@
+<span class="set-frame" aria-hidden="true">
+    <img class="set-cap set-cap-l" src="img/settings/slices/@(Kind)_left.png" alt="" draggable="false" />
+    <img class="set-mid" src="img/settings/slices/@(Kind)_center.png" alt="" draggable="false" />
+    <img class="set-cap set-cap-r" src="img/settings/slices/@(Kind)_right.png" alt="" draggable="false" />
+</span>
+
+@code {
+    /// <summary>name_input, selector, selected, save, restart, or utility.</summary>
+    [Parameter, EditorRequired] public string Kind { get; set; } = "";
+}
