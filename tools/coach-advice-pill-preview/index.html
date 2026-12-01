@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coach advice pill chrome preview</title>
+  <link rel="stylesheet" href="../../Web/CinematicPoker.Web/wwwroot/css/app.css" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 30% 40%, #5a1e1a 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 60%, #3a2818 0%, transparent 45%),
+        #1a100c;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      gap: 22px;
+      padding: 40px 24px 48px;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--text);
+    }
+    .note {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      max-width: 560px;
+    }
+  </style>
+</head>
+<body>
+  <p class="note">
+    Collapsed title uses pot-plaque stadium chrome; open card reuses the
+    victory plaque background, stat_pill action frame, and title divider.
+  </p>
+  <div class="ai-advice collapsed">
+    <img class="ai-advice-icon"
+         src="../../Web/CinematicPoker.Web/wwwroot/img/ui/coach-octagon-damon-128.png"
+         alt="" />
+    <div class="ai-advice-plate">
+      <div class="ai-advice-plate-body">
+        <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
+      </div>
+    </div>
+  </div>
+  <div class="ai-advice">
+    <img class="ai-advice-icon"
+         src="../../Web/CinematicPoker.Web/wwwroot/img/ui/coach-saloon-marcus-128.png"
+         alt="" />
+    <div class="ai-advice-plate">
+      <img class="ai-advice-plate-bg"
+           src="../../Web/CinematicPoker.Web/wwwroot/img/victory/ui/background.png"
+           alt="" draggable="false" />
+      <div class="ai-advice-plate-body">
+        <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
+        <div class="ai-advice-action v-pill v-pill-stat v-pill-sliced">
+          <span class="v-pill-frame" aria-hidden="true">
+            <img class="v-pill-cap v-pill-cap-l"
+                 src="../../Web/CinematicPoker.Web/wwwroot/img/victory/ui/stat_pill_slices/left.png" alt="" />
+            <img class="v-pill-mid"
+                 src="../../Web/CinematicPoker.Web/wwwroot/img/victory/ui/stat_pill_slices/middle.png" alt="" />
+            <img class="v-pill-cap v-pill-cap-r"
+                 src="../../Web/CinematicPoker.Web/wwwroot/img/victory/ui/stat_pill_slices/right.png" alt="" />
+          </span>
+          <span class="v-pill-text ai-advice-action-text">CALL $22</span>
+        </div>
+        <div class="ai-advice-stats">
+          <span class="ai-stat">EST. EQUITY <b>33%</b></span>
+          <span class="ai-stat">POT ODDS <b>30%</b></span>
+          <span class="ai-stat">VS <b>1 PLAYER</b></span>
+        </div>
+        <img class="ai-advice-divider"
+             src="../../Web/CinematicPoker.Web/wwwroot/img/victory/ui/title_divider.png"
+             alt="" draggable="false" />
+        <div class="ai-advice-why">33% to win beats the 30% pot odds — the price is right.</div>
+        <div class="ai-advice-sig">— Marcus, card counter</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

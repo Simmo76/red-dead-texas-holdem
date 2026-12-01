@@ -2869,14 +2869,15 @@ button.act.plaque.ff-next:hover {
     color: var(--text-dim);
 }
 
-/* "What would AI do?" — Maximilian's advisor, at the left end of the row
-   above the FOLD button on the player's turn. Rests as a small title-bar
-   button; tapping it reveals the advice, tapping again collapses it back
-   to the button. */
+/* "What would AI do?" — coach advisor above FOLD. Ornate Dead Man's Hand
+   plaque chrome: collapsed title uses the pot stadium plaque; the open
+   card reuses the victory/settings background, stat_pill slices for the
+   action, and the victory title divider. */
 .ai-advice {
     display: flex;
     align-items: flex-start;
-    color: var(--text);
+    color: #f6e7c1;
+    font-family: Georgia, "Times New Roman", serif;
     cursor: pointer;
     animation: fadein-plain 0.3s ease-out;
 }
@@ -2887,78 +2888,195 @@ button.act.plaque.ff-next:hover {
 .ai-advice-icon {
     flex: 0 0 auto;
     position: relative;
-    z-index: 1;
+    z-index: 2;
     width: 58px;
     height: 58px;
     filter: drop-shadow(0 2px 7px rgba(0, 0, 0, 0.65));
 }
 
 .ai-advice-plate {
+    position: relative;
     width: 302px;
     margin-left: -29px;
-    padding: 12px 17px 11px 42px;
-    background: rgba(12, 10, 8, 0.9);
-    border: 1px solid var(--gold-dim);
-    border-radius: 12px;
+    overflow: hidden;
 }
 
-/* Collapsed, the plate is a one-line nameplate centered on the coin. */
+.ai-advice-plate-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+}
+
+.ai-advice-plate-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+}
+
+/* Open card: victory plaque bitmap carries the gold frame + burgundy fill. */
+.ai-advice:not(.collapsed) .ai-advice-plate {
+    border: none;
+    border-radius: 18px;
+    background: none;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    padding: 0;
+}
+
+.ai-advice:not(.collapsed) .ai-advice-plate-body {
+    padding: 14px 18px 14px 44px;
+    gap: 6px;
+}
+
+/* Collapsed title bar: same stadium plaque art as the pot chip. */
 .ai-advice.collapsed { align-items: center; }
 
 .ai-advice.collapsed .ai-advice-plate {
     width: auto;
-    padding: 10px 17px 10px 42px;
+    min-height: 44px;
+    padding: 0;
+    border-style: solid;
+    border-color: transparent;
+    border-width: 7px 18px;
+    border-radius: 0;
+    border-image: url("../img/ui/pot-plaque.png?v=1") 36 83 32 85 fill / 7px 18px / 0 stretch;
+    background-color: #120c09;
+    background-clip: padding-box;
+    box-shadow: none;
+    overflow: visible;
+}
+
+.ai-advice.collapsed .ai-advice-plate-body {
+    padding: 4px 10px 4px 34px;
+    justify-content: center;
 }
 
 /* Open, the coin centers on the title line at the top of the card. */
-.ai-advice:not(.collapsed) .ai-advice-icon { margin-top: -9px; }
+.ai-advice:not(.collapsed) .ai-advice-icon { margin-top: -6px; }
 
 .ai-advice-title {
+    font-family: Georgia, "Times New Roman", serif;
     font-size: 13px;
-    letter-spacing: 2px;
-    color: var(--text-dim);
+    font-weight: 800;
+    letter-spacing: 2.2px;
+    line-height: 1.15;
+    color: #f0e2c8;
+    text-align: center;
     white-space: nowrap;
+    text-shadow:
+        0 1px 0 rgba(74, 48, 12, 0.9),
+        0 1px 2px rgba(0, 0, 0, 0.75);
 }
 
-.ai-advice-title span { color: var(--gold); }
+.ai-advice-title span {
+    color: #f0c850;
+    background-image: linear-gradient(
+        180deg,
+        #fff8d8 0%,
+        #f4de9a 22%,
+        #f2cc55 42%,
+        #fff6d0 50%,
+        #e8b830 58%,
+        #d09020 82%,
+        #a06014 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0.4px #5a3810;
+    paint-order: stroke fill;
+    filter:
+        drop-shadow(0 -1px 0 rgba(255, 250, 230, 0.85))
+        drop-shadow(0 1px 0 #6a4010);
+}
 
-.ai-advice-action {
-    margin-top: 5px;
-    font-size: 24px;
-    font-weight: bold;
-    letter-spacing: 2px;
-    color: var(--gold);
+.ai-advice-action.v-pill {
+    --pill-h: 40px;
+    margin: 4px 0 2px;
+    width: 100%;
+    align-self: center;
+}
+
+.ai-advice-action-text {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    line-height: 1;
+    white-space: nowrap;
+    color: #f0c850;
+    background-image: linear-gradient(
+        180deg,
+        #fff8d8 0%,
+        #f4de9a 22%,
+        #f2cc55 42%,
+        #fff6d0 50%,
+        #e8b830 58%,
+        #d09020 82%,
+        #a06014 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0.45px #5a3810;
+    paint-order: stroke fill;
+    filter:
+        drop-shadow(0 -1px 0 rgba(255, 250, 230, 0.9))
+        drop-shadow(0 1px 0 #6a4010)
+        drop-shadow(0 2px 2px rgba(0, 0, 0, 0.75));
 }
 
 .ai-advice-stats {
-    margin-top: 5px;
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 10px;
+    justify-content: center;
+    gap: 4px 12px;
 }
 
 .ai-stat {
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 1px;
-    color: var(--text-dim);
+    color: #d8c9a8;
     white-space: nowrap;
 }
 
-.ai-stat b { color: var(--text); }
+.ai-stat b {
+    color: #f6e7c1;
+    font-weight: 700;
+}
+
+.ai-advice-divider {
+    display: block;
+    width: min(100%, 220px);
+    height: auto;
+    max-height: 18px;
+    margin: 2px auto 0;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+}
 
 .ai-advice-why {
-    margin-top: 7px;
-    font-size: 14px;
-    line-height: 1.45;
-    color: var(--text);
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #f0e2c8;
+    text-align: center;
 }
 
 .ai-advice-sig {
-    margin-top: 6px;
+    margin: 2px 0 0;
     font-size: 12px;
     font-style: italic;
     letter-spacing: 0.5px;
-    color: var(--text-dim);
+    color: #cbb892;
     text-align: right;
 }
 
@@ -4609,8 +4727,11 @@ html.notch-right .settings-overlay {
     .actor-card { min-width: 120px; padding: 8px 12px; }
     .actor-name { font-size: 15px; }
     .actor-stack { font-size: 16px; }
-    .ai-advice { width: 235px; padding: 10px 12px 8px; }
-    .ai-advice-action { font-size: 19px; }
+    .ai-advice-plate { width: 235px; }
+    .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 12px 14px 12px 40px; }
+    .ai-advice.collapsed .ai-advice-plate { width: auto; }
+    .ai-advice-action.v-pill { --pill-h: 36px; }
+    .ai-advice-action-text { font-size: 16px; }
     .ai-advice-why { font-size: 12.5px; }
     .table-chat { width: min(220px, 70vw); max-height: none; }
     .table-chat.collapsed { width: auto; max-height: none; }
@@ -4761,8 +4882,11 @@ html.notch-right .settings-overlay {
     .actor-card { min-width: 120px; padding: 6px 12px; }
     .actor-name { font-size: 14px; }
     .actor-stack { font-size: 16px; }
-    .ai-advice { width: 254px; padding: 10px 12px 8px; }
-    .ai-advice-action { font-size: 19px; }
+    .ai-advice-plate { width: 254px; }
+    .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 12px 14px 12px 40px; }
+    .ai-advice.collapsed .ai-advice-plate { width: auto; }
+    .ai-advice-action.v-pill { --pill-h: 36px; }
+    .ai-advice-action-text { font-size: 16px; }
     .ai-advice-why { font-size: 12.5px; }
     .ai-advice-sig { display: none; }
     /* Phone landscape stays narrow. The open log keeps its four lines and
@@ -4779,7 +4903,8 @@ html.notch-right .settings-overlay {
         max-width: min(240px, 46vw);
         max-height: none;
     }
-    .hud-bottom-row.chat-open .ai-advice { width: min(210px, 34vw); }
+    .hud-bottom-row.chat-open .ai-advice-plate { width: min(210px, 34vw); }
+    .hud-bottom-row.chat-open .ai-advice.collapsed .ai-advice-plate { width: auto; }
 
     /* Four slice buttons plus the stack plaque do not fit an iPhone
        landscape width at the desktop height. Scale the row to the screen.

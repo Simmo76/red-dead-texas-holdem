@@ -499,21 +499,39 @@
             <img class="ai-advice-icon" @key="@($"{_tableScene}:{ActiveCoachPortrait.Id}")"
                  src="@CoachAdviceIcon" alt="" aria-hidden="true" />
             <div class="ai-advice-plate">
-                <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
-                @if (!_adviceCollapsed && _advice != null)
+                @* Open card reuses the victory/settings plaque art; collapsed
+                   title bar uses the pot stadium plaque via CSS border-image. *@
+                @if (!_adviceCollapsed)
                 {
-                    <div class="ai-advice-action">@_advice.ActionLabel</div>
-                    <div class="ai-advice-stats">
-                        <span class="ai-stat">EST. EQUITY <b>@_advice.WinPercent%</b></span>
-                        @if (_advice.PotOddsPercent.HasValue)
-                        {
-                            <span class="ai-stat">POT ODDS <b>@_advice.PotOddsPercent%</b></span>
-                        }
-                        <span class="ai-stat">VS <b>@_advice.Opponents</b></span>
-                    </div>
-                    <div class="ai-advice-why">@_advice.Rationale</div>
-                    <div class="ai-advice-sig">— @CoachDisplayName, card counter</div>
+                    <img class="ai-advice-plate-bg" src="img/victory/ui/background.png" alt=""
+                         draggable="false" aria-hidden="true" />
                 }
+                <div class="ai-advice-plate-body">
+                    <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
+                    @if (!_adviceCollapsed && _advice != null)
+                    {
+                        <div class="ai-advice-action v-pill v-pill-stat v-pill-sliced">
+                            <span class="v-pill-frame" aria-hidden="true">
+                                <img class="v-pill-cap v-pill-cap-l" src="img/victory/ui/stat_pill_slices/left.png" alt="" />
+                                <img class="v-pill-mid" src="img/victory/ui/stat_pill_slices/middle.png" alt="" />
+                                <img class="v-pill-cap v-pill-cap-r" src="img/victory/ui/stat_pill_slices/right.png" alt="" />
+                            </span>
+                            <span class="v-pill-text ai-advice-action-text">@_advice.ActionLabel</span>
+                        </div>
+                        <div class="ai-advice-stats">
+                            <span class="ai-stat">EST. EQUITY <b>@_advice.WinPercent%</b></span>
+                            @if (_advice.PotOddsPercent.HasValue)
+                            {
+                                <span class="ai-stat">POT ODDS <b>@_advice.PotOddsPercent%</b></span>
+                            }
+                            <span class="ai-stat">VS <b>@_advice.Opponents</b></span>
+                        </div>
+                        <img class="ai-advice-divider" src="img/victory/ui/title_divider.png" alt=""
+                             draggable="false" aria-hidden="true" />
+                        <div class="ai-advice-why">@_advice.Rationale</div>
+                        <div class="ai-advice-sig">— @CoachDisplayName, card counter</div>
+                    }
+                </div>
             </div>
         </div>
     }
