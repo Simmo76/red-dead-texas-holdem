@@ -1,14 +1,15 @@
 What to test in this build:
 
-New — Stack plaque sits nearer the left edge on landscape
-• On a phone in landscape, start a hand so Fold / Call / Raise / All-in show beside the green stack plate.
-• The stack plaque (name + $) should sit close to the left screen edge — only a thin hairline of felt, not a wide empty gutter.
-• Use a 6-letter name (Settings → name). All four action buttons, especially All-in, must stay fully on screen with no clipping on the right.
-• Rotate so the notch/sensor is on the left, then on the right. Left: stack stays near the edge. Right: All-in still clears the housing.
-• Build includes PR #396.
+New — Poker coach Hand Review uses the burgundy plaque
+• Finish a hand so the table coach opens (or tap Poker Coach). The Hand Review card on the right should match Settings / Winner Takes All: embossed multi-ring gold border and burgundy leather fill — not the old flat dark glass panel.
+• Coach name uses the western display face; section labels (HAND REVIEW, WHY THEY WON / ONE THING TO TRY) are gold serif; body copy is cream on the plaque.
+• Marks beside the tips are gold medallions. SEE KEY DECISION / HIGHLIGHT pills sit on the plaque with gold rims.
+• Coach character still fills the left half of the screen; the tall panel must not cover them. On landscape phones the plaque still fits above Back to Table / Next Hand.
+• Build includes PR #397.
 
 Also verify
 • Settings panel still uses the Dead Man's Hand gold artwork (burgundy panel, gold capsules).
+• On a phone in landscape, the stack plaque sits close to the left edge with only a thin hairline of felt; All-in stays fully on screen (PR #396).
 • Start a hand and open Bet or Raise so Amount / Confirm / Back show beside the bottom-left stack plate. The stack plaque must match that pill height, and the Fold / Call / Check / Raise / All-in row too.
 • When you take the table, the victory plaque uses the Dead Man's Hand panel. The five winning cards fan from the bottom, with a trophy on each side. Export Certificate, Sit New Table, and Export Stats are the gold icon buttons under the plaque.
 • Take the table, tap Export Certificate, then complete or dismiss share — Sit New Table and Export Stats must still be visible (landscape phones).
