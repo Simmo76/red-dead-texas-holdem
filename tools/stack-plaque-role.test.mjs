@@ -49,8 +49,34 @@ const stackRule = css.match(/\.actionbar\s*>\s*\.hud-stack\s*\{([^}]+)\}/);
 assert(stackRule, 'css: actionbar hud-stack rule');
 assert(/flex:\s*0\s+0\s+max-content/.test(stackRule[1]), 'css: plate flex-basis is max-content so the name widens it');
 assert(/width:\s*max-content/.test(stackRule[1]), 'css: plate width follows name and $');
+assert(
+  /--stack-h:\s*var\(--action-btn-h\)/.test(stackRule[1]),
+  'css: stack height tracks action button height (Fold/Call row)',
+);
+assert(/height:\s*var\(--stack-h\)/.test(stackRule[1]), 'css: plate height uses --stack-h');
 assert(/font-size:\s*calc\(var\(--stack-h\)\s*\*\s*0\.72\)/.test(stackRule[1]), 'css: name/$ scale with plaque height');
 assert(/font-weight:\s*700/.test(stackRule[1]), 'css: stack plate type is bold');
+
+assert(
+  /--slider-plaque-h:\s*var\(--action-btn-h\)/.test(css),
+  'css: slider plaques share the action-button height token by default',
+);
+assert(
+  /\.actionbar:has\(\.slider-panel\)\s*>\s*\.hud-stack\s*\{[^}]*--stack-h:\s*var\(--slider-plaque-h\)/.test(css),
+  'css: bet-slider row makes the stack match Amount/Confirm/Back',
+);
+assert(
+  /\.slider-amount\.plaque\s*\{[^}]*height:\s*var\(--slider-plaque-h\)/.test(css),
+  'css: amount plaque uses --slider-plaque-h',
+);
+assert(
+  /button\.act\.plaque\.slider-act\s*\{[^}]*height:\s*var\(--slider-plaque-h\)/.test(css),
+  'css: Confirm/Back use --slider-plaque-h',
+);
+assert(
+  !/\.actionbar\s*>\s*\.hud-stack\s*\{[^}]*--stack-h:\s*\d+px/.test(css),
+  'css: stack height is never a hard-coded px that can drift from the buttons',
+);
 
 assert(css.includes('.actionbar > .hud-stack .hud-stack-frame'), 'css: 3-slice frame rule');
 assert(css.includes('stack-plaque-left.png'), 'css: left cap art');

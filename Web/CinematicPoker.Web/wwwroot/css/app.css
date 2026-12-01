@@ -47,6 +47,9 @@
     --actionbar-bottom-pad: 26px;
     /* Shared height for plaque art and the 3-slice action buttons. */
     --action-btn-h: 76px;
+    /* Bet-slider amount / Confirm / Back. Tracks the action row by
+       default so the stack plaque can match either sibling set. */
+    --slider-plaque-h: var(--action-btn-h);
 }
 
 * { box-sizing: border-box; }
@@ -2288,10 +2291,11 @@ html.resume-play .boot-screen .intro-tap-mark {
     /* Rounded green plate as a 3-slice frame (left cap + stretch mid +
        right cap), same idea as the Fold/Call buttons. The plate's flex
        basis is the name+$ max-content so a long name widens the mid
-       strip; the circular ends never stretch. Height matches the action
-       plaques so stack + Fold + Call share one baseline. */
+       strip; the circular ends never stretch. Height tracks the action
+       plaques (--action-btn-h) so stack + Fold + Call share one baseline;
+       the slider-panel rule below swaps in --slider-plaque-h. */
     position: relative;
-    --stack-h: 76px;
+    --stack-h: var(--action-btn-h);
     /* Source slices: left 560px (medallion), mid 8px strip, right 290px. */
     --stack-cap-l: calc(var(--stack-h) * 560 / 580);
     --stack-cap-r: calc(var(--stack-h) * 290 / 580);
@@ -2301,6 +2305,7 @@ html.resume-play .boot-screen .intro-tap-mark {
     min-width: var(--stack-min-w);
     max-width: none;
     height: var(--stack-h);
+    min-height: 0;
     /* Content clears the fixed caps; extra right pad covers text-stroke. */
     padding: 0 calc(var(--stack-cap-r) + var(--stack-h) * 0.16) 0 calc(var(--stack-cap-l) + var(--stack-h) * 0.04);
     gap: 10px;
@@ -2418,6 +2423,12 @@ html.resume-play .boot-screen .intro-tap-mark {
 
 .actionbar > .hud-stack b {
     font-size: 1.08em;
+}
+
+/* Bet-size row: stack matches Amount / Confirm / Back, not Fold/Call. */
+.actionbar:has(.slider-panel) > .hud-stack {
+    --stack-h: var(--slider-plaque-h);
+    height: var(--stack-h);
 }
 
 .actionbar-right {
@@ -3327,8 +3338,9 @@ button.act.plaque.ff-next:hover {
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    /* 1.5× the prior plaque footprint. */
-    height: 78px;
+    /* Same height token as the stack plaque beside this row. */
+    height: var(--slider-plaque-h);
+    min-height: 0;
     min-width: 177px;
     padding: 0 51px 6px;
     border: none;
@@ -3352,7 +3364,8 @@ button.act.plaque.slider-act {
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    height: 78px;
+    height: var(--slider-plaque-h);
+    min-height: 0;
     min-width: 177px;
     padding: 0 51px 6px;
     border: none;
@@ -4171,7 +4184,6 @@ html.notch-right .overlay.win-celebration {
     .act { padding: 13px 18px; font-size: 14px; }
     button.act.plaque img { height: 70px; }
     button.act.plaque.slider-act {
-        height: 69px;
         min-width: 156px;
         padding: 0 42px 5px;
         font-size: 30px;
@@ -4181,7 +4193,7 @@ html.notch-right .overlay.win-celebration {
         min-width: 177px;
         padding: 0 42px 5px;
     }
-    .slider-amount.plaque { height: 69px; min-width: 156px; padding: 0 42px 5px; font-size: 33px; }
+    .slider-amount.plaque { min-width: 156px; padding: 0 42px 5px; font-size: 33px; }
     button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -16px; right: -2px; padding: 0 7px; }
     .coach-back img,
     .coach-next img { height: 64px; }
@@ -4264,7 +4276,6 @@ html.notch-right .overlay.win-celebration {
         font-size: 15px;
     }
     .hud-stack { font-size: 20px; padding: 7px 14px; }
-    .actionbar > .hud-stack { --stack-h: 62px; }
     .hud-stack-icon { width: 20px; height: 20px; flex-basis: 20px; }
     .hud-hand-rail { top: calc(89px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); gap: 6px; }
     .hud-board { gap: 4px; padding: 4px 5px; }
@@ -4323,13 +4334,11 @@ html.notch-right .overlay.win-celebration {
     button.act.plaque img { height: 68px; }
     .coach-back img,
     .coach-next img { height: 56px; }
-    .actionbar > .hud-stack { --stack-h: 64px; }
     .actionbar { gap: 8px; }
     .actionbar-left, .actionbar-right { gap: 8px; }
     .name-entry-row { gap: 8px; }
     .name-entry-row .act.big { padding: 12px 14px; font-size: 13px; }
     button.act.plaque.slider-act {
-        height: 63px;
         min-width: 144px;
         padding: 0 36px 3px;
         font-size: 27px;
@@ -4339,7 +4348,7 @@ html.notch-right .overlay.win-celebration {
         min-width: 162px;
         padding: 0 36px 3px;
     }
-    .slider-amount.plaque { height: 63px; min-width: 144px; padding: 0 36px 3px; font-size: 30px; }
+    .slider-amount.plaque { min-width: 144px; padding: 0 36px 3px; font-size: 30px; }
     .slider-row { gap: 9px; }
     .slider-row-actions { gap: 9px; }
 }
@@ -4398,14 +4407,14 @@ html.notch-right .overlay.win-celebration {
     .hud-stack { font-size: 22px; padding: 7px 16px; }
     .actionbar > .hud-stack {
         /* Sideways phones shrink the plate with the action row. Caps stay
-           round via the 3-slice frame; the mid still grows with the name. */
-        --stack-h: var(--action-btn-h);
+           round via the 3-slice frame; the mid still grows with the name.
+           --stack-h already tracks --action-btn-h (or --slider-plaque-h). */
         flex: 0 0 max-content;
         width: max-content;
         min-width: clamp(96px, 15vw, 148px);
         max-width: none;
-        height: var(--action-btn-h);
-        font-size: calc(var(--action-btn-h) * 0.48);
+        height: var(--stack-h);
+        font-size: calc(var(--stack-h) * 0.48);
     }
     .hud-stack-icon { width: 22px; height: 22px; flex-basis: 22px; }
     /* Clear the first chip row (6px pad + 32px button + gap). SETTINGS lives
@@ -4530,10 +4539,10 @@ html.notch-right .overlay.win-celebration {
     }
     .actionbar-left, .actionbar-right { gap: 6px; }
     .slider-panel { gap: 4px; }
-    /* Keep 1.5× height on phones, but let width follow the label so
-       Confirm/Back still clear the right edge beside the stack. */
+    /* Keep a readable bet-size row on phones (taller than the clamped
+       Fold/Call height), and let the stack track the same token. */
+    :root { --slider-plaque-h: 60px; }
     button.act.plaque.slider-act {
-        height: 60px;
         min-width: 0;
         padding: 0 28px 3px;
         font-size: 22px;
@@ -4544,7 +4553,6 @@ html.notch-right .overlay.win-celebration {
         padding: 0 28px 3px;
     }
     .slider-amount.plaque {
-        height: 60px;
         min-width: 0;
         padding: 0 28px 3px;
         font-size: 24px;
@@ -4553,7 +4561,6 @@ html.notch-right .overlay.win-celebration {
     .slider-row-actions { gap: 8px; }
     /* Free horizontal room for the right-pinned Confirm/Back pair. */
     .actionbar:has(.slider-panel) > .hud-stack {
-        --stack-h: 58px;
         flex: 0 0 max-content;
         width: max-content;
         min-width: 0;
