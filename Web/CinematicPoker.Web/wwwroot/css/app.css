@@ -3507,8 +3507,11 @@ html.notch-right .overlay.win-celebration {
 }
 
 .overlay-box.table-win .overlay-actions {
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
+    width: 100%;
+    gap: 8px;
 }
 
 @keyframes win-pop {
@@ -5655,4 +5658,38 @@ html.notch-right .overlay.win-celebration {
         line-height: 1.1;
         white-space: nowrap;
     }
+}
+
+/* The three table-win actions are the supplied gold plaques. The words
+   are in the art; the button stays a real control. */
+.overlay-box.table-win .overlay-actions .act.win-action {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    background-image: none;
+    box-shadow: none;
+    line-height: 0;
+    font-size: 0;
+    color: transparent;
+}
+
+.overlay-box.table-win .overlay-actions .act.win-action img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    pointer-events: none;
+}
+
+.overlay-box.table-win .victory-shot-status {
+    flex: 1 0 100%;
+    margin: 0;
+    text-align: center;
 }
