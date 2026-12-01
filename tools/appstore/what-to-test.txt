@@ -1,12 +1,15 @@
 What to test in this build:
 
-New — Player stack matches action / bet-slider pill height
-• Start a hand and open Bet or Raise so Amount / Confirm / Back show beside the bottom-left stack plate.
-• The stack plaque (name + $ + BB/SB/dealer puck) must be the same height as Amount, Confirm, and Back — not a shorter flat pill.
-• Fold / Call / Check / Raise / All-in row: stack plate stays the same height as those buttons too.
-• Build includes PR #393.
+New — Settings panel uses the Dead Man's Hand gold artwork
+• Open Settings from the top bar. Burgundy panel, gold header. Name, Save, Sound, Pace, Post-hand coach, Difficulty, and Scene sit on the sliced gold capsules. Sound on and Quick Play use the amber plate.
+• Change the name and tap Save. Open Sound and toggle Music and Background. Cycle Pace, Post-hand coach, and Difficulty, and switch Scene between Saloon and Octagon. Each still applies as before.
+• Copy Log, Export Stats, Restart, and Close stay on the gold utility buttons; Restart is the red capsule.
+• The panel blocks taps on the table behind it. Close with Close, or by tapping the dimmed table.
+• On a phone in landscape the panel fits: name, rows, and the bottom buttons stay inside the frame.
+• Build includes PR #394.
 
 Also verify
+• Start a hand and open Bet or Raise so Amount / Confirm / Back show beside the bottom-left stack plate. The stack plaque must match that pill height, and the Fold / Call / Check / Raise / All-in row too.
 • When you take the table, the victory plaque uses the Dead Man's Hand panel. The five winning cards fan from the bottom, with a trophy on each side. Export Certificate, Sit New Table, and Export Stats are the gold icon buttons under the plaque.
 • Take the table, tap Export Certificate, then complete or dismiss share — Sit New Table and Export Stats must still be visible (landscape phones).
 • Bottom icons on Check, Bet, Fold, Call, Raise, and All-in sit alone on the gold rail — no side "wings".
