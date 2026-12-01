@@ -685,42 +685,122 @@
             <div class="overlay-box @(_humanLost ? "game-over" : _humanWon ? "table-win" : "")">
                 @if (_humanWon)
                 {
-                    <div class="win-rays" aria-hidden="true"></div>
-                    @* Dead man's hand — aces and eights, fanned like the pot
-                       was just dragged. Pure flourish, hidden from readers. *@
-                    <div class="win-cards" aria-hidden="true">
-                        <span class="win-card"><b>A</b><i>♠</i></span>
-                        <span class="win-card"><b>A</b><i>♣</i></span>
-                        <span class="win-card red"><b>Q</b><i>♥</i></span>
-                        <span class="win-card"><b>8</b><i>♠</i></span>
-                        <span class="win-card"><b>8</b><i>♣</i></span>
-                    </div>
-                    <div class="win-eyebrow" aria-hidden="true"><span class="win-eyebrow-text">★ WINNER TAKES ALL ★</span></div>
-                    <div class="overlay-title">@_sessionOverMessage</div>
-                    <div class="win-haul">
-                        <div class="win-haul-label">RIDES OFF WITH</div>
-                        <div class="win-amount">$@_haulShown.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</div>
-                    </div>
-                    @if (_game != null)
-                    {
-                        <div class="win-stats">
-                            <div class="win-stat">
-                                <span class="win-stat-num">@_game.HandNumber</span>
-                                <span class="win-stat-label">@(_game.HandNumber == 1 ? "HAND" : "HANDS")</span>
-                            </div>
-                            <div class="win-stat">
-                                <span class="win-stat-num">@(_game.Players.Count - 1)</span>
-                                <span class="win-stat-label">@(_game.Players.Count == 2 ? "RIVAL BUSTED" : "RIVALS BUSTED")</span>
-                            </div>
-                            @if (_biggestPotWon > 0)
+                    <div class="win-plaque">
+                        @if (_victoryBackground)
+                        {
+                            <img class="win-plaque-bg" src="img/victory/ui/background.png" alt="" />
+                        }
+                        else
+                        {
+                            <span class="win-corner win-corner-tl" aria-hidden="true"></span>
+                            <span class="win-corner win-corner-tr" aria-hidden="true"></span>
+                            <span class="win-corner win-corner-bl" aria-hidden="true"></span>
+                            <span class="win-corner win-corner-br" aria-hidden="true"></span>
+                        }
+                        <div class="win-plaque-content">
+                            @if (_victoryCards.Count > 0)
                             {
-                                <div class="win-stat">
-                                    <span class="win-stat-num">$@_biggestPotWon.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
-                                    <span class="win-stat-label">BIGGEST POT</span>
+                                <div class="win-cards" aria-label="@VictoryCardsLabel">
+                                    @foreach (var card in _victoryCards)
+                                    {
+                                        <img class="win-card" src="@VictoryCardSrc(card)" alt="" />
+                                    }
+                                </div>
+                            }
+                            @if (_victoryBanner)
+                            {
+                                <img class="win-banner-img" src="img/victory/ui/winner_takes_all.png" alt="" />
+                                <span class="visually-hidden">Winner takes all</span>
+                            }
+                            else
+                            {
+                                <div class="win-banner" aria-hidden="true"><span class="win-banner-text">★ WINNER TAKES ALL ★</span></div>
+                            }
+                            @GlyphOrText(_sessionOverMessage, _titleGlyphs, "overlay-title", false)
+                            @if (_victoryDivider)
+                            {
+                                <img class="win-divider-img" src="img/victory/ui/title_divider.png" alt="" />
+                            }
+                            else
+                            {
+                                <div class="win-divider" aria-hidden="true"><span></span><i>★</i><span></span></div>
+                            }
+                            <div class="win-haul">
+                                @if (_victoryRides)
+                                {
+                                    <img class="win-rides-img" src="img/victory/ui/rides_off_with.png" alt="" />
+                                    <span class="visually-hidden">Rides off with</span>
+                                }
+                                else
+                                {
+                                    <div class="win-rides">RIDES OFF WITH</div>
+                                }
+                                <div class="v-pill v-pill-winnings @(_winningsSlice.IsReady ? "v-pill-sliced" : "")" style="@WinningsPillStyle">
+                                    @if (_winningsSlice.IsReady)
+                                    {
+                                        <div class="v-pill-frame" aria-hidden="true">
+                                            <div class="v-pill-cap v-pill-cap-l" style="background-image:url('img/victory/ui/winnings_pill_slices/left.png')"></div>
+                                            <div class="v-pill-mid" style="background-image:url('img/victory/ui/winnings_pill_slices/middle.png')"></div>
+                                            <div class="v-pill-cap v-pill-cap-r" style="background-image:url('img/victory/ui/winnings_pill_slices/right.png')"></div>
+                                        </div>
+                                    }
+                                    <div class="v-pill-text">
+                                        @GlyphOrText(VictoryScreen.FormatMoney(_haulShown), _moneyGlyphs, "win-amount", true)
+                                    </div>
+                                </div>
+                            </div>
+                            @if (_game != null)
+                            {
+                                <div class="win-stats">
+                                    <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")" style="@StatPillStyle">
+                                        @if (_statSlice.IsReady)
+                                        {
+                                            <div class="v-pill-frame" aria-hidden="true">
+                                                <div class="v-pill-cap v-pill-cap-l" style="background-image:url('img/victory/ui/stat_pill_slices/left.png')"></div>
+                                                <div class="v-pill-mid" style="background-image:url('img/victory/ui/stat_pill_slices/middle.png')"></div>
+                                                <div class="v-pill-cap v-pill-cap-r" style="background-image:url('img/victory/ui/stat_pill_slices/right.png')"></div>
+                                            </div>
+                                        }
+                                        <div class="v-pill-text">
+                                            @GlyphOrText(VictoryScreen.FormatGrouped(VictoryHandCount), _moneyGlyphs, "win-stat-num", true)
+                                            <span class="win-stat-label">@VictoryHandsLabel</span>
+                                        </div>
+                                    </div>
+                                    <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")" style="@StatPillStyle">
+                                        @if (_statSlice.IsReady)
+                                        {
+                                            <div class="v-pill-frame" aria-hidden="true">
+                                                <div class="v-pill-cap v-pill-cap-l" style="background-image:url('img/victory/ui/stat_pill_slices/left.png')"></div>
+                                                <div class="v-pill-mid" style="background-image:url('img/victory/ui/stat_pill_slices/middle.png')"></div>
+                                                <div class="v-pill-cap v-pill-cap-r" style="background-image:url('img/victory/ui/stat_pill_slices/right.png')"></div>
+                                            </div>
+                                        }
+                                        <div class="v-pill-text">
+                                            @GlyphOrText(VictoryScreen.FormatGrouped(VictoryRivalCount), _moneyGlyphs, "win-stat-num", true)
+                                            <span class="win-stat-label">@VictoryRivalsLabel</span>
+                                        </div>
+                                    </div>
+                                    @if (ShowBiggestPot)
+                                    {
+                                        <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")" style="@StatPillStyle">
+                                            @if (_statSlice.IsReady)
+                                            {
+                                                <div class="v-pill-frame" aria-hidden="true">
+                                                    <div class="v-pill-cap v-pill-cap-l" style="background-image:url('img/victory/ui/stat_pill_slices/left.png')"></div>
+                                                    <div class="v-pill-mid" style="background-image:url('img/victory/ui/stat_pill_slices/middle.png')"></div>
+                                                    <div class="v-pill-cap v-pill-cap-r" style="background-image:url('img/victory/ui/stat_pill_slices/right.png')"></div>
+                                                </div>
+                                            }
+                                            <div class="v-pill-text">
+                                                @GlyphOrText(VictoryScreen.FormatMoney(_biggestPotWon), _moneyGlyphs, "win-stat-num", true)
+                                                <span class="win-stat-label">BIGGEST POT</span>
+                                            </div>
+                                        </div>
+                                    }
                                 </div>
                             }
                         </div>
-                    }
+                    </div>
                 }
                 else
                 {
@@ -1905,6 +1985,8 @@
                 StartSessionCore(run: !_isGuest);
         }
         if (_sceneReady && !_coachOpen) await PushSceneState();
+        if (_sessionOver && _humanWon && !_victoryAssetsProbed)
+            _ = EnsureVictoryAssetsAsync();
         await FocusCoachPanel();
         if (_handRankingsOpen && !_handsZoomBound)
             await AttachHandsZoomAsync();
@@ -2268,6 +2350,8 @@
         _haulAnimToken++;
         _haulShown = 0;
         _biggestPotWon = 0;
+        _victorySample = false;
+        ClearVictoryCards();
         _pendingFocusSeat = -1;
         _sessionOver = false;
         _humanLost = false;
@@ -2294,7 +2378,13 @@
         catch (JSException) { }
         catch (InvalidOperationException) { }
 
-        if (_winPreview) ShowWinPreview();
+        if (_winPreview)
+        {
+            ShowWinPreview();
+            // Leave the fresh table idle so SIT NEW TABLE can reseat it.
+            // A hand already in progress would reject that button.
+            run = false;
+        }
         _tableCastLocked = false;
         if (run) _ = RunLoop(token);
         // Solo (and host-table restarts) never emit a hub "started" line on
@@ -2366,6 +2456,8 @@
         _haulAnimToken++;
         _haulShown = 0;
         _biggestPotWon = 0;
+        _victorySample = false;
+        ClearVictoryCards();
         _pendingFocusSeat = -1;
         _showdownView.Clear();
         _statusLine = "Dealing…";
@@ -2406,6 +2498,7 @@
         else if (_humanWon)
         {
             _sessionOverMessage = $"{PlayerName} takes the table!";
+            SnapshotVictoryCards();
             _ = AnimateHaulAsync(_game.Human?.Stack ?? 0);
         }
         else
@@ -4207,6 +4300,8 @@
         _haulAnimToken++;
         _haulShown = 0;
         _biggestPotWon = 0;
+        _victorySample = false;
+        ClearVictoryCards();
         _pendingFocusSeat = -1;
         _sessionOver = false;
         _humanLost = false;
@@ -5645,12 +5740,26 @@
 
     private void ShowWinPreview()
     {
+        // Sample figures for the ?winpreview=1 hook only. They match the
+        // design sheet so the plaque can be checked without a full session.
+        // A real table win overwrites this in FinishSession.
         _winPreview = false;
         _sessionOver = true;
         _humanWon = true;
-        _biggestPotWon = 1480;
+        _victorySample = true;
+        _victorySampleHands = 1594;
+        _victorySampleRivals = 5;
+        _biggestPotWon = 5160;
+        _victoryCards.Clear();
+        _victoryCards.Add(Card.Parse("As"));
+        _victoryCards.Add(Card.Parse("Ac"));
+        _victoryCards.Add(Card.Parse("Qh"));
+        _victoryCards.Add(Card.Parse("8s"));
+        _victoryCards.Add(Card.Parse("8c"));
         _sessionOverMessage = $"{PlayerName} takes the table!";
-        _ = AnimateHaulAsync(6000);
+        // The live table win still counts up. This hook shows the finished
+        // figure so the plaque can be checked without waiting out the roll.
+        _haulShown = 126000;
     }
 
     private const int ConfettiCount = 27;
