@@ -4731,7 +4731,10 @@ html.notch-right .settings-overlay {
     }
     .actionbar {
         gap: 6px;
-        padding-left: 10px;
+        /* Pin the stack plaque near the left edge so a 6-letter name still
+           leaves room for Fold/Call/Raise/All-in. 4px clears the plaque
+           glow without the empty gutter that used to shove All-in off-screen. */
+        padding-left: 4px;
         padding-right: 10px;
         /* Installed app: the chips hang about a third of the button, and
            the home indicator is already taller than that. Use the larger
@@ -4741,10 +4744,12 @@ html.notch-right .settings-overlay {
         --actionbar-bottom-pad: 16px;
         padding-bottom: max(var(--actionbar-bottom-pad), env(safe-area-inset-bottom, 0px));
     }
-    /* iOS reports the landscape notch on both sides. Only the real housing
-       edge should push the row in, so All-in or the stack is not under it. */
+    /* iOS reports the landscape notch on both sides. A left housing must
+       not re-introduce the old ~47px stack gutter (the coach chip above
+       already sits near that edge). Only a right housing should inset,
+       so All-in stays clear of the sensor strip. */
     html.notch-left .actionbar {
-        padding-left: max(10px, env(safe-area-inset-left, 0px));
+        padding-left: 4px;
     }
     html.notch-right .actionbar {
         padding-right: max(10px, env(safe-area-inset-right, 0px));

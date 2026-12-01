@@ -264,11 +264,16 @@ assert(
   'css: the website does not add the home-indicator inset under the buttons',
 );
 assert(
-  /html\.notch-left \.actionbar\s*\{[^}]*safe-area-inset-left/.test(phone)
+  /html\.notch-left \.actionbar\s*\{[^}]*padding-left:\s*4px/.test(phone)
     && /html\.notch-right \.actionbar\s*\{[^}]*safe-area-inset-right/.test(phone),
-  'css: only the real notch side insets the action row',
+  'css: left notch keeps the stack near the edge; right notch clears All-in',
 );
-// iPhone 13 mini / X is 812px wide and the housing eats about 47px on one side.
+assert(
+  num(bar, /padding-left:\s*([\d.]+)px/, 'landscape actionbar padding-left') === 4,
+  'css: landscape stack sits 4px from the left edge',
+);
+// iPhone 13 mini / X is 812px wide and a right-side housing eats ~47px.
+// Left notch no longer adds that gutter (stack stays at 4px).
 const notched = rowWidth(812, '$26', null, '$1,000') - 10 + 47;
 assert(
   notched <= 812,
