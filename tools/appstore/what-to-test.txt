@@ -1,13 +1,14 @@
 What to test in this build:
 
-New — Winner Takes All export buttons stay after share
-• Take the table (or use a winpreview build) and tap Export Certificate.
-• Complete or dismiss the share sheet and come back — Sit New Table and Export Stats must still be visible and tappable (they used to vanish on landscape phones).
-• “Certificate shared” / “Certificate downloaded” can sit under the three gold buttons; it must not crush or hide them.
-• Build includes PR #392.
+New — Player stack matches action / bet-slider pill height
+• Start a hand and open Bet or Raise so Amount / Confirm / Back show beside the bottom-left stack plate.
+• The stack plaque (name + $ + BB/SB/dealer puck) must be the same height as Amount, Confirm, and Back — not a shorter flat pill.
+• Fold / Call / Check / Raise / All-in row: stack plate stays the same height as those buttons too.
+• Build includes PR #393.
 
 Also verify
 • When you take the table, the victory plaque uses the Dead Man's Hand panel. The five winning cards fan from the bottom, with a trophy on each side. Export Certificate, Sit New Table, and Export Stats are the gold icon buttons under the plaque.
+• Take the table, tap Export Certificate, then complete or dismiss share — Sit New Table and Export Stats must still be visible (landscape phones).
 • Bottom icons on Check, Bet, Fold, Call, Raise, and All-in sit alone on the gold rail — no side "wings".
 • Call and All-in $ amounts are larger and bold inside their gold-outline pills.
 • Bottom-left player stack plate is fully rounded. Long names widen the mid felt; round gold end caps stay undistorted.
