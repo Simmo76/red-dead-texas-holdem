@@ -1,16 +1,19 @@
 What to test in this build:
 
-New — action-button polish
-• Bottom icons on Check, Bet, Fold, Call, Raise, and All-in sit alone on the gold rail — no side "wings" / flourishes flanking the medallion or chip stack.
-• Call and All-in $ amounts are larger and bold inside their gold-outline pills; the pill grows with the amount and stays inside the button's gold frame (does not cross the outer border).
-• Build includes PR #391 (wingless bottom ornaments) and #386 (larger Call / All-in amounts).
+New — Winner Takes All export buttons stay after share
+• Take the table (or use a winpreview build) and tap Export Certificate.
+• Complete or dismiss the share sheet and come back — Sit New Table and Export Stats must still be visible and tappable (they used to vanish on landscape phones).
+• “Certificate shared” / “Certificate downloaded” can sit under the three gold buttons; it must not crush or hide them.
+• Build includes PR #392.
 
 Also verify
 • When you take the table, the victory plaque uses the Dead Man's Hand panel. The five winning cards fan from the bottom, with a trophy on each side. Export Certificate, Sit New Table, and Export Stats are the gold icon buttons under the plaque.
-• Bottom-left player stack plate is fully rounded (no chamfered corners). Long names widen the mid felt; the round gold end caps stay undistorted.
-• Player name and $ stack use the shiny chrome-gold lettering. The stack-plaque dealer / blind puck stays on the left medallion and does not drift when the plate grows.
-• Check, Bet, Fold, Call, Raise, and All-in share one height and one letter size; only width grows for longer $ amounts. Bet and Raise are the word only (no baked $).
-• Parchment + gold-border 3D table card faces (hole cards, board, opponent reveals). HUD / advice 2D cards and the card back are unchanged.
+• Bottom icons on Check, Bet, Fold, Call, Raise, and All-in sit alone on the gold rail — no side "wings".
+• Call and All-in $ amounts are larger and bold inside their gold-outline pills.
+• Bottom-left player stack plate is fully rounded. Long names widen the mid felt; round gold end caps stay undistorted.
+• Player name and $ stack use chrome-gold lettering. Stack-plaque dealer / blind puck stays on the left medallion.
+• Check, Bet, Fold, Call, Raise, and All-in share one height and letter size. Bet and Raise are the word only (no baked $).
+• Parchment + gold-border 3D table card faces. HUD / advice 2D cards and the card back are unchanged.
 • Top-left pot and overhead seat plates still use the gold stadium button frames.
 • Folded / out overhead labels stay greyscale and readable.
 • Ornate bet-slider plaques (amount / Confirm / Back); Confirm is green; Confirm + Back pin right.
