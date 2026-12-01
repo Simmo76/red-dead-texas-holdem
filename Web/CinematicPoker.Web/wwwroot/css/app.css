@@ -4035,96 +4035,301 @@ html.notch-right .overlay.win-celebration {
 
 .chip-gear { font-size: 16px; line-height: 1; }
 
-.settings-box {
-    max-width: min(440px, calc(100vw - 32px));
-    max-height: calc(100vh - 24px);
-    max-height: calc(100dvh - 24px);
-    overflow-y: auto;
-    padding: 28px 36px;
-    gap: 20px;
+/* Above the portrait rotate lock so an open panel stays usable. */
+.settings-overlay {
+    z-index: 10001;
+    container-type: size;
+    align-items: safe center;
+    justify-content: center;
+    overflow: auto;
+    padding:
+        max(8px, env(safe-area-inset-top, 0px))
+        max(12px, env(safe-area-inset-right, 0px))
+        max(8px, env(safe-area-inset-bottom, 0px))
+        max(12px, env(safe-area-inset-left, 0px));
 }
 
-.settings-name {
+html.notch-left .settings-overlay {
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: 12px;
+}
+html.notch-right .settings-overlay {
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+    padding-left: 12px;
+}
+
+.settings-panel {
+    container-type: size;
+    position: relative;
+    flex: 0 0 auto;
+    width: min(760px, 100cqi, calc((100cqh - 4px) * 1377 / 1053));
+    aspect-ratio: 1377 / 1053;
+    margin: auto;
+    color: #f6e7c1;
+}
+
+.settings-panel-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+    user-select: none;
+}
+
+.settings-panel-body {
+    position: absolute;
+    inset: 5.5% 6.2% 5%;
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
+    min-height: 0;
+    overflow: auto;
+    gap: 0.35cqh;
+    -webkit-overflow-scrolling: touch;
 }
 
-.settings-name-controls {
+.settings-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.settings-header {
+    display: block;
+    width: auto;
+    max-width: 86%;
+    height: clamp(28px, 9cqh, 64px);
+    margin: -0.6cqh auto 0;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+}
+
+.settings-name,
+.settings-rows,
+.settings-actions {
     display: flex;
+    flex-direction: column;
+    gap: 0.35cqh;
+}
+
+.settings-name-controls,
+.settings-action-row {
+    display: flex;
+    align-items: stretch;
     gap: 10px;
 }
 
-.settings-name-input {
-    flex: 1;
-    width: auto;
-    min-width: 0;
-    text-align: left;
+.settings-name-controls .set-name { flex: 1 1 auto; min-width: 0; }
+.settings-name-controls .set-save { flex: 0 0 30%; }
+
+.settings-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(46%, max-content);
+    align-items: center;
+    column-gap: 12px;
 }
 
-.settings-save { padding: 12px 22px; font-size: 14px; }
+.settings-control { min-width: 0; }
+
+.settings-label {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(12px, 2.7cqh, 18px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #e6d3a4;
+    text-align: left;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+
+.settings-divider {
+    display: block;
+    width: 100%;
+    height: clamp(8px, 1.6cqh, 16px);
+    object-fit: fill;
+    pointer-events: none;
+    user-select: none;
+}
 
 .settings-note {
     margin: 0;
-    color: var(--gold);
-    font-size: 13px;
-    letter-spacing: 0.4px;
+    color: #e6d3a4;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(12px, 2.2cqh, 15px);
+    letter-spacing: 0.03em;
+    text-align: left;
 }
 
-.settings-rows {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
+.settings-actions { margin-top: auto; }
+.settings-action-row .set-plate { flex: 1 1 0; min-width: 0; }
 
-.settings-row {
+.set-plate {
+    --plate-h: clamp(32px, 6.8cqh, 50px);
+    --cap: 98;
+    --src-h: 173;
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 18px;
+    justify-content: center;
+    width: 100%;
+    height: var(--plate-h);
+    min-width: calc(var(--plate-h) * var(--cap) / var(--src-h) * 2 + 12px);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #f6e7c1;
+    font-family: Georgia, "Times New Roman", serif;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.settings-row .chip-btn { min-width: 150px; }
+.set-name { --cap: 68; --src-h: 237; --plate-h: clamp(36px, 7.8cqh, 58px); }
+.set-selector { --cap: 98; --src-h: 173; }
+.set-selected { --cap: 101; --src-h: 178; }
+.set-save { --cap: 74; --src-h: 189; }
+.set-restart { --cap: 74; --src-h: 180; }
+.set-utility { --cap: 72; --src-h: 178; }
 
-/* SOUND combo: the button summarises the enabled channels; tapping it folds
-   out a checklist where any mix of channels can be selected. */
-.sound-combo-btn { justify-content: space-between; }
-
-.sound-caret {
-    color: var(--gold-dim);
-    font-size: 10px;
-    margin-left: 6px;
+.set-frame {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    pointer-events: none;
+    user-select: none;
 }
+
+.set-cap,
+.set-mid {
+    height: 100%;
+    display: block;
+    object-fit: fill;
+}
+
+.set-cap { flex: 0 0 auto; width: calc(var(--plate-h) * var(--cap) / var(--src-h)); }
+.set-mid { flex: 1 1 auto; width: 0; min-width: 1px; }
+
+.set-face,
+.set-field {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    width: 100%;
+    min-width: 0;
+    padding: 0 calc(var(--plate-h) * var(--cap) / var(--src-h) + 6px);
+    color: #f6e7c1;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(13px, 2.7cqh, 18px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
+    white-space: nowrap;
+}
+
+.set-field {
+    height: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    justify-content: flex-start;
+    font-size: max(16px, clamp(16px, 3.1cqh, 22px));
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    outline: none;
+}
+
+.set-field::placeholder { color: rgba(230, 211, 164, 0.55); }
+
+.set-select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    text-align: center;
+    text-align-last: center;
+    font-size: max(16px, clamp(16px, 2.7cqh, 18px));
+}
+
+.set-select:disabled { cursor: not-allowed; }
+
+.set-arrow {
+    position: absolute;
+    z-index: 2;
+    right: calc(var(--plate-h) * var(--cap) / var(--src-h) * 0.42);
+    top: 50%;
+    height: 22%;
+    width: auto;
+    transform: translateY(-50%);
+    pointer-events: none;
+    user-select: none;
+}
+
+.set-plate.is-open .set-arrow { transform: translateY(-50%) rotate(180deg); }
+
+.set-ico {
+    width: 1.25em;
+    height: 1.25em;
+    flex: 0 0 auto;
+}
+
+.set-plate:focus-visible,
+.set-field:focus-visible,
+.set-select:focus-visible {
+    outline: none;
+}
+
+.set-plate:focus-visible,
+.set-plate:focus-within {
+    filter: brightness(1.08);
+}
+
+.set-plate:active:not(:disabled) { filter: brightness(1.12); }
+.set-plate:disabled,
+.set-plate.is-disabled { filter: saturate(0.7) brightness(0.72); cursor: not-allowed; }
 
 .sound-menu {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin: -4px 0 2px;
-    padding: 10px 12px;
-    border: 1px solid var(--line);
+    gap: 4px;
+    margin-top: 6px;
+    padding: 8px 10px;
+    border: 1px solid #c6a15a;
     border-radius: 12px;
-    background: rgba(12, 9, 5, 0.75);
+    background: rgba(32, 10, 10, 0.94);
 }
 
 .sound-option {
     display: flex;
     align-items: center;
     gap: 10px;
+    min-height: 44px;
     background: none;
     border: none;
     padding: 6px 4px;
-    color: var(--text-dim);
-    font-family: inherit;
-    font-size: 12px;
-    letter-spacing: 2px;
+    color: #cbb992;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
     cursor: pointer;
     text-align: left;
     touch-action: manipulation;
 }
 
-.sound-option.on { color: var(--gold); }
+.sound-option.on { color: #f6e7c1; }
 
 .sound-check {
     flex: 0 0 auto;
@@ -4132,32 +4337,39 @@ html.notch-right .overlay.win-celebration {
     height: 18px;
     line-height: 16px;
     text-align: center;
-    border: 1px solid var(--gold-dim);
-    border-radius: 5px;
-    color: var(--gold);
+    border: 1px solid #c6a15a;
+    border-radius: 4px;
+    color: #f3d48a;
     font-size: 12px;
 }
 
-.settings-select {
-    min-width: 168px;
-    color: var(--gold);
-    text-align: center;
-    text-align-last: center;
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: linear-gradient(45deg, transparent 50%, var(--gold-dim) 50%),
-        linear-gradient(135deg, var(--gold-dim) 50%, transparent 50%);
-    background-position: calc(100% - 16px) 55%, calc(100% - 11px) 55%;
-    background-size: 5px 5px, 5px 5px;
-    background-repeat: no-repeat;
-    padding-right: 28px;
+@container (max-height: 400px) {
+    .settings-header { height: 22px; margin: 0 auto; }
+    .settings-panel-body { gap: 1px; inset: 4% 5.2% 3.2%; }
+    .settings-name,
+    .settings-rows,
+    .settings-actions { gap: 2px; }
+    .settings-label { font-size: 11px; letter-spacing: 0.08em; }
+    .set-plate { --plate-h: 28px; }
+    .set-plate.set-name { --plate-h: 32px; }
+    .set-face { font-size: 11px; letter-spacing: 0.06em; }
+    .settings-divider { height: 6px; }
 }
 
-.settings-label {
-    font-size: 12px;
-    letter-spacing: 2px;
-    color: var(--text-dim);
-    text-align: left;
+@container (max-width: 360px) {
+    .settings-row { grid-template-columns: 1fr; row-gap: 4px; }
+    .settings-name-controls { flex-direction: column; }
+    .settings-name-controls .set-save { flex-basis: auto; width: 100%; }
+}
+
+@container (min-height: 560px) {
+    .set-plate { --plate-h: 42px; }
+    .set-plate.set-name { --plate-h: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .settings-overlay { animation: none; }
+    .set-plate { transition: none; }
 }
 
 /* ------------------------------------------------------------- error ui */
@@ -4567,7 +4779,6 @@ html.notch-right .overlay.win-celebration {
         max-width: 40vw;
     }
     .overlay-box { padding: 22px 30px; gap: 14px; }
-    .settings-box { padding: 16px 24px; gap: 10px; }
     .invite-box { padding: 14px 22px; gap: 10px; }
     .invite-blurb { font-size: 12px; }
     .invite-room { padding: 9px 12px; }
@@ -4576,8 +4787,6 @@ html.notch-right .overlay.win-celebration {
         padding: 0;
         gap: 0;
     }
-    .settings-rows { gap: 6px; }
-    .settings-save { padding: 9px 16px; font-size: 12px; }
     .overlay-box.game-over { padding: 28px 36px; gap: 18px; }
     .overlay-box.game-over .overlay-title { font-size: 32px; letter-spacing: 8px; }
     .overlay-box.table-win { padding: 24px 28px 22px; gap: 14px; }

@@ -865,88 +865,135 @@
 
     @if (_settingsOpen)
     {
-        <div class="overlay" @onclick="CloseSettings">
-            <div class="overlay-box settings-box" @onclick:stopPropagation="true">
-                <div class="overlay-title">SETTINGS</div>
+        <div class="overlay settings-overlay" @onclick="CloseSettings">
+            <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" @onclick:stopPropagation="true">
+                <img class="settings-panel-bg" src="img/settings/background.png" alt="" draggable="false" />
+                <div class="settings-panel-body">
+                    <h2 id="settings-title" class="settings-sr">Settings</h2>
+                    <img class="settings-header" src="img/settings/settings_header.png" alt="" draggable="false" />
 
-                <div class="settings-name">
-                    <label class="settings-label" for="settings-name-input">YOUR NAME</label>
-                    <div class="settings-name-controls">
-                        <input id="settings-name-input" class="name-input settings-name-input" type="text" maxlength="@PlayerNameMaxLength"
-                               autocapitalize="words" autocomplete="nickname" autocorrect="off" spellcheck="false"
-                               placeholder="Your name" @bind="_settingsNameDraft" @bind:event="oninput"
-                               @onkeydown="OnSettingsNameKeyDown" />
-                        <button class="act call settings-save" disabled="@(!CanSaveSettingsName)" @onclick="SaveSettingsName">SAVE</button>
-                    </div>
-                    @if (!string.IsNullOrEmpty(_settingsNameNote))
-                    {
-                        <p class="settings-note">@_settingsNameNote</p>
-                    }
-                </div>
-
-                <div class="settings-rows">
-                    <div class="settings-row">
-                        <span class="settings-label">SOUND</span>
-                        <button class="chip-btn sound-combo-btn @(AnyChannelOn ? "active" : "")" @onclick="ToggleSoundMenu">
-                            @SoundSummary<span class="sound-caret">@(_soundMenuOpen ? "\u25b4" : "\u25be")</span>
-                        </button>
-                    </div>
-                    @if (_soundMenuOpen)
-                    {
-                        <div class="sound-menu">
-                            <button class="sound-option @(_musicOn ? "on" : "")" @onclick="@(() => ToggleChannel("music"))">
-                                <span class="sound-check">@(_musicOn ? "\u2713" : "")</span>MUSIC
-                            </button>
-                            <button class="sound-option @(_backgroundOn ? "on" : "")" @onclick="@(() => ToggleChannel("background"))">
-                                <span class="sound-check">@(_backgroundOn ? "\u2713" : "")</span>BACKGROUND
+                    <div class="settings-name">
+                        <label class="settings-label" for="settings-name-input">YOUR NAME</label>
+                        <div class="settings-name-controls">
+                            <div class="set-plate set-name">
+                                <SettingsPlateFrame Kind="name_input" />
+                                <input id="settings-name-input" @ref="_settingsNameInput" class="set-field" type="text" maxlength="@PlayerNameMaxLength"
+                                       autocapitalize="words" autocomplete="nickname" autocorrect="off" spellcheck="false"
+                                       placeholder="Your name" @bind="_settingsNameDraft" @bind:event="oninput"
+                                       @onkeydown="OnSettingsNameKeyDown" />
+                            </div>
+                            <button type="button" class="set-plate set-save" disabled="@(!CanSaveSettingsName)" @onclick="SaveSettingsName">
+                                <SettingsPlateFrame Kind="save" />
+                                <span class="set-face">SAVE</span>
                             </button>
                         </div>
-                    }
-                    <div class="settings-row">
-                        <span class="settings-label">PACE</span>
-                        <button class="chip-btn @(_quickMode ? "active" : "")" @onclick="ToggleMode">
-                            @(_quickMode ? "QUICK PLAY" : "CINEMATIC")
-                        </button>
+                        @if (!string.IsNullOrEmpty(_settingsNameNote))
+                        {
+                            <p class="settings-note" role="status">@_settingsNameNote</p>
+                        }
                     </div>
-                    @if (!_isGuest)
-                    {
-                        <div class="settings-row">
-                            <span class="settings-label">POST-HAND COACH</span>
-                            <button class="chip-btn" @onclick="CycleCoachMode">@CoachModeLabel</button>
-                        </div>
-                    }
-                    @if (!_isGuest)
-                    {
-                        <div class="settings-row">
-                            <span class="settings-label">DIFFICULTY</span>
-                            <button class="chip-btn" @onclick="CycleDifficulty">@DifficultyNames[_difficulty]</button>
-                        </div>
-                    }
-                    <div class="settings-row">
-                        <label class="settings-label" for="settings-scene">SCENE</label>
-                        <select id="settings-scene" class="chip-btn settings-select" disabled="@_isGuest" @onchange="OnTableSceneChanged">
-                            <option value="saloon" selected="@(_tableScene == "saloon")">SALOON</option>
-                            <option value="street" selected="@(_tableScene == "street")">OCTAGON</option>
-                        </select>
-                    </div>
-                </div>
 
-                @if (!string.IsNullOrEmpty(_logNote))
-                {
-                    <p class="settings-note">@_logNote</p>
-                }
-                <div class="overlay-actions">
-                    <button class="act small" @onclick="CopyDebugLog" title="Copy the debug log to the clipboard to paste into Cursor or a bug report">COPY LOG</button>
-                    <button class="act small" @onclick="ExportFromSettings">EXPORT STATS</button>
-                    @if (_isGuest)
+                    <div class="settings-rows">
+                        <div class="settings-row">
+                            <span class="settings-label" id="settings-sound-label">SOUND</span>
+                            <div class="settings-control">
+                                <button type="button" class="set-plate @(AnyChannelOn ? "set-selected" : "set-selector") @(_soundMenuOpen ? "is-open" : null)"
+                                        aria-labelledby="settings-sound-label" aria-expanded="@_soundMenuOpen" aria-controls="settings-sound-menu"
+                                        @onclick="ToggleSoundMenu">
+                                    <SettingsPlateFrame Kind="@(AnyChannelOn ? "selected" : "selector")" />
+                                    <span class="set-face">@SoundSummary</span>
+                                    <img class="set-arrow" src="img/settings/dropdown_arrow.png" alt="" draggable="false" />
+                                </button>
+                                @if (_soundMenuOpen)
+                                {
+                                    <div class="sound-menu" id="settings-sound-menu">
+                                        <button type="button" class="sound-option @(_musicOn ? "on" : "")" @onclick="@(() => ToggleChannel("music"))">
+                                            <span class="sound-check">@(_musicOn ? "\u2713" : "")</span>MUSIC
+                                        </button>
+                                        <button type="button" class="sound-option @(_backgroundOn ? "on" : "")" @onclick="@(() => ToggleChannel("background"))">
+                                            <span class="sound-check">@(_backgroundOn ? "\u2713" : "")</span>BACKGROUND
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <img class="settings-divider" src="img/settings/row_divider.png" alt="" draggable="false" />
+                        <div class="settings-row">
+                            <span class="settings-label" id="settings-pace-label">PACE</span>
+                            <button type="button" class="set-plate @(_quickMode ? "set-selected" : "set-selector")" aria-labelledby="settings-pace-label" @onclick="ToggleMode">
+                                <SettingsPlateFrame Kind="@(_quickMode ? "selected" : "selector")" />
+                                <span class="set-face">@(_quickMode ? "QUICK PLAY" : "CINEMATIC")</span>
+                            </button>
+                        </div>
+                        @if (!_isGuest)
+                        {
+                            <img class="settings-divider" src="img/settings/row_divider.png" alt="" draggable="false" />
+                            <div class="settings-row">
+                                <span class="settings-label" id="settings-coach-label">POST-HAND COACH</span>
+                                <button type="button" class="set-plate set-selector" aria-labelledby="settings-coach-label" @onclick="CycleCoachMode">
+                                    <SettingsPlateFrame Kind="selector" />
+                                    <span class="set-face">@CoachModeLabel</span>
+                                </button>
+                            </div>
+                            <img class="settings-divider" src="img/settings/row_divider.png" alt="" draggable="false" />
+                            <div class="settings-row">
+                                <span class="settings-label" id="settings-difficulty-label">DIFFICULTY</span>
+                                <button type="button" class="set-plate set-selector" aria-labelledby="settings-difficulty-label" @onclick="CycleDifficulty">
+                                    <SettingsPlateFrame Kind="selector" />
+                                    <span class="set-face">@DifficultyNames[_difficulty]</span>
+                                </button>
+                            </div>
+                        }
+                        <img class="settings-divider" src="img/settings/row_divider.png" alt="" draggable="false" />
+                        <div class="settings-row">
+                            <label class="settings-label" for="settings-scene">SCENE</label>
+                            <div class="set-plate set-selector @(_isGuest ? "is-disabled" : null)">
+                                <SettingsPlateFrame Kind="selector" />
+                                <select id="settings-scene" class="set-face set-select" disabled="@_isGuest" @onchange="OnTableSceneChanged">
+                                    <option value="saloon" selected="@(_tableScene == "saloon")">SALOON</option>
+                                    <option value="street" selected="@(_tableScene == "street")">OCTAGON</option>
+                                </select>
+                                <img class="set-arrow" src="img/settings/dropdown_arrow.png" alt="" draggable="false" />
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(_logNote))
                     {
-                        <button class="act allin settings-restart" @onclick="LeaveTable">LEAVE TABLE</button>
+                        <p class="settings-note" role="status">@_logNote</p>
                     }
-                    else
-                    {
-                        <button class="act allin settings-restart" @onclick="RestartFromSettings">RESTART</button>
-                    }
-                    <button class="act small" @onclick="CloseSettings">CLOSE</button>
+                    <div class="settings-actions">
+                        <div class="settings-action-row">
+                            <button type="button" class="set-plate set-utility" @onclick="CopyDebugLog" title="Copy the debug log to the clipboard to paste into Cursor or a bug report">
+                                <SettingsPlateFrame Kind="utility" />
+                                <span class="set-face"><svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 16V5.5A1.5 1.5 0 0 1 7.5 4H16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>COPY LOG</span>
+                            </button>
+                            <button type="button" class="set-plate set-utility" @onclick="ExportFromSettings">
+                                <SettingsPlateFrame Kind="utility" />
+                                <span class="set-face"><svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>EXPORT STATS</span>
+                            </button>
+                        </div>
+                        <div class="settings-action-row">
+                            @if (_isGuest)
+                            {
+                                <button type="button" class="set-plate set-restart" @onclick="LeaveTable">
+                                    <SettingsPlateFrame Kind="restart" />
+                                    <span class="set-face"><svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>LEAVE TABLE</span>
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="set-plate set-restart" @onclick="RestartFromSettings">
+                                    <SettingsPlateFrame Kind="restart" />
+                                    <span class="set-face"><svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>RESTART</span>
+                                </button>
+                            }
+                            <button type="button" class="set-plate set-utility" @onclick="CloseSettings">
+                                <SettingsPlateFrame Kind="utility" />
+                                <span class="set-face"><svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>CLOSE</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1875,6 +1922,12 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_settingsFocusName && _settingsOpen)
+        {
+            _settingsFocusName = false;
+            try { await _settingsNameInput.FocusAsync(); }
+            catch (Exception) { }
+        }
         if (_chatPendingScroll)
         {
             _chatPendingScroll = false;
@@ -2005,6 +2058,19 @@
             else if (_resumePlay) await FinishDirectEntry();
             if (!_coachPreview && _game == null && !string.IsNullOrEmpty(_playerName) && _introStarted)
                 StartSessionCore(run: !_isGuest);
+            // The boot path above closes overlays when it deals a table.
+            // Re-open afterwards so the panel can be checked on its own.
+            if (Nav.Uri.Contains("settingspreview=1", StringComparison.OrdinalIgnoreCase))
+            {
+                if (string.IsNullOrEmpty(_playerName))
+                    _playerName = "Ace";
+                _settingsNameDraft = _playerName;
+                _settingsNameNote = "";
+                _soundMenuOpen = false;
+                _settingsOpen = true;
+                _settingsFocusName = true;
+                StateHasChanged();
+            }
         }
         if (_sceneReady && !_coachOpen) await PushSceneState();
         if (_sessionOver && _humanWon && !_victoryAssetsProbed)
@@ -4589,6 +4655,9 @@
 
     private bool CanSaveSettingsName => SanitizeName(_settingsNameDraft, allowEmpty: true).Length > 0;
 
+    private ElementReference _settingsNameInput;
+    private bool _settingsFocusName;
+
     private void OpenSettings()
     {
         _settingsNameDraft = PlayerName;
@@ -4600,6 +4669,7 @@
         ReleaseHandsZoom();
         _handRankingsOpen = false;
         _settingsOpen = true;
+        _settingsFocusName = true;
         GameLog.Info("ui", "settings opened");
     }
 
