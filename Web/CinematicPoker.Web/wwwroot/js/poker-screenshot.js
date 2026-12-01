@@ -372,3 +372,20 @@ window.pokerShot = (function () {
 
   return { save: save, fitVictoryBanner: fitVictoryBanner };
 })();
+
+// Victory plaque chrome and the glyphs for the line on screen. The page
+// passes only the files it is about to draw — not the whole 52-card pack.
+window.pokerVictoryPreload = (function () {
+  var seen = Object.create(null);
+  return function (urls) {
+    if (!urls || !urls.length) return;
+    for (var i = 0; i < urls.length; i++) {
+      var url = urls[i];
+      if (!url || seen[url]) continue;
+      seen[url] = true;
+      var img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+    }
+  };
+})();

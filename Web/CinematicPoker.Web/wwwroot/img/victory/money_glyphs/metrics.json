@@ -1,0 +1,140 @@
+{
+  "0": {
+    "file": "U+0030.png",
+    "width": 236,
+    "height": 261,
+    "top": 28,
+    "rowHeight": 293,
+    "advance": 248,
+    "baseline": 272,
+    "offsetY": 11
+  },
+  "1": {
+    "file": "U+0031.png",
+    "width": 170,
+    "height": 253,
+    "top": 29,
+    "rowHeight": 293,
+    "advance": 182,
+    "baseline": 272,
+    "offsetY": 19
+  },
+  "2": {
+    "file": "U+0032.png",
+    "width": 225,
+    "height": 261,
+    "top": 24,
+    "rowHeight": 293,
+    "advance": 237,
+    "baseline": 272,
+    "offsetY": 11
+  },
+  "3": {
+    "file": "U+0033.png",
+    "width": 224,
+    "height": 266,
+    "top": 24,
+    "rowHeight": 293,
+    "advance": 236,
+    "baseline": 272,
+    "offsetY": 6
+  },
+  "4": {
+    "file": "U+0034.png",
+    "width": 228,
+    "height": 254,
+    "top": 29,
+    "rowHeight": 293,
+    "advance": 240,
+    "baseline": 272,
+    "offsetY": 18
+  },
+  "5": {
+    "file": "U+0035.png",
+    "width": 210,
+    "height": 276,
+    "top": 14,
+    "rowHeight": 293,
+    "advance": 222,
+    "baseline": 272,
+    "offsetY": -4
+  },
+  "6": {
+    "file": "U+0036.png",
+    "width": 222,
+    "height": 265,
+    "top": 25,
+    "rowHeight": 313,
+    "advance": 234,
+    "baseline": 272,
+    "offsetY": 7
+  },
+  "7": {
+    "file": "U+0037.png",
+    "width": 213,
+    "height": 257,
+    "top": 29,
+    "rowHeight": 313,
+    "advance": 225,
+    "baseline": 272,
+    "offsetY": 15
+  },
+  "8": {
+    "file": "U+0038.png",
+    "width": 224,
+    "height": 265,
+    "top": 25,
+    "rowHeight": 313,
+    "advance": 236,
+    "baseline": 272,
+    "offsetY": 7
+  },
+  "9": {
+    "file": "U+0039.png",
+    "width": 219,
+    "height": 264,
+    "top": 25,
+    "rowHeight": 313,
+    "advance": 231,
+    "baseline": 272,
+    "offsetY": 8
+  },
+  "$": {
+    "file": "U+0024.png",
+    "width": 199,
+    "height": 300,
+    "top": 6,
+    "rowHeight": 313,
+    "advance": 211,
+    "baseline": 272,
+    "offsetY": -28
+  },
+  ",": {
+    "file": "U+002C.png",
+    "width": 105,
+    "height": 148,
+    "top": 141,
+    "rowHeight": 313,
+    "advance": 117,
+    "baseline": 272,
+    "offsetY": 181
+  },
+  ".": {
+    "file": "U+002E.png",
+    "width": 101,
+    "height": 95,
+    "top": 171,
+    "rowHeight": 313,
+    "advance": 113,
+    "baseline": 272,
+    "offsetY": 177
+  },
+  " ": {
+    "file": null,
+    "width": 0,
+    "height": 0,
+    "advance": 86,
+    "offsetY": 0,
+    "baseline": 272
+  }
+}

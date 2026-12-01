@@ -1,9 +1,10 @@
 What to test in this build:
 
-New — dealer and blind pucks
-• Overhead name plates show a larger DEALER, SB, or BB puck on the right of the name. The name and the stack / bet line stay fully readable to the left of the puck.
-• The puck faces read BB, SB, and DEALER on one line. The gold rim, club, and rules are unchanged. The same faces sit on the felt buttons.
-• Build includes PR #389 (BB / SB / DEALER pucks, larger and right-aligned on the overhead plates).
+New — table-win plaque
+• When you take the table, the victory plaque uses the Dead Man's Hand panel. The five winning cards fan from the bottom, with a trophy on each side.
+• Winner Takes All, Rides Off With, and the money pill are the gold lettering on the burgundy plaque. The three stats (hands, rivals busted, biggest pot) are larger inside their capsules.
+• Export Certificate, Sit New Table, and Export Stats are the gold icon buttons under the plaque. The plaque keeps the artwork shape and fills a landscape phone inside the notch and the home indicator.
+• Build includes PR #390 (table-win plaque for iPhone landscape).
 
 Also verify
 • Bottom-left player stack plate is fully rounded (no chamfered corners). Long names widen the mid felt; the round gold end caps stay undistorted.

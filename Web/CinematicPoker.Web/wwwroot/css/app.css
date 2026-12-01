@@ -3394,11 +3394,30 @@ button.act.plaque.slider-act.confirm {
 /* Table-win plaques are tall; top-align and scroll the backdrop so the
    fanned cards and footer actions are never vertically cropped. */
 .overlay.win-celebration {
-    align-items: flex-start;
-    padding: max(12px, env(safe-area-inset-top, 0px)) 12px
-        max(12px, env(safe-area-inset-bottom, 0px));
+    /* safe center: sit in the middle of a landscape phone, and fall back
+       to the top if a future build is taller than the screen. */
+    container-type: size;
+    align-items: safe center;
+    justify-content: center;
+    padding:
+        max(4px, env(safe-area-inset-top, 0px))
+        max(10px, env(safe-area-inset-right, 0px))
+        max(4px, env(safe-area-inset-bottom, 0px))
+        max(10px, env(safe-area-inset-left, 0px));
+    overflow-x: clip;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+}
+
+/* iOS reports the landscape notch on both edges. Only the real side
+   should eat width, or the plaque is squeezed for nothing. */
+html.notch-left .overlay.win-celebration {
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: 10px;
+}
+html.notch-right .overlay.win-celebration {
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+    padding-left: 10px;
 }
 
 .win-celebration .overlay-box.table-win {
@@ -3489,8 +3508,11 @@ button.act.plaque.slider-act.confirm {
 }
 
 .overlay-box.table-win .overlay-actions {
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
+    width: 100%;
+    gap: 8px;
 }
 
 @keyframes win-pop {
@@ -3581,7 +3603,7 @@ button.act.plaque.slider-act.confirm {
 .win-card:nth-child(5) { --r: 26deg; --y: 16px; animation-delay: 0.4s; }
 
 @keyframes win-card-deal {
-    from { opacity: 0; transform: translateY(30px) rotate(0deg) scale(0.6); }
+    from { opacity: 0; transform: translateY(calc(var(--y, 0px) + 18px)) rotate(var(--r, 0deg)) scale(0.86); }
     to { opacity: 1; transform: translateY(var(--y, 0px)) rotate(var(--r, 0deg)) scale(1); }
 }
 
@@ -5102,4 +5124,592 @@ button.act.plaque.slider-act.confirm {
     .coach-layer, .coach-panel, .coach-key-panel, .coach-back, .coach-next,
     .actionbar .review-hand,
     .banner .cert-coach { animation: none !important; transition: none !important; }
+}
+
+/* ------------------------------------------- table-win plaque (v3) */
+/* Burgundy leather and embossed gold. Bitmap art, when shipped under
+   img/victory/, replaces the CSS stand-ins. Interactive controls stay
+   outside the plaque. */
+
+.overlay-box.table-win {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    gap: 8px;
+    /* The empty panel art is 1377×1053. Fill the safe height (100cqh is
+       the overlay inside the notch and home indicator) and let the width
+       follow. 62px is the button row plus the gap under the plaque. */
+    width: min(100%, 760px, calc((100cqh - 62px) * 1377 / 1053));
+    max-width: min(100%, 760px);
+    max-height: 100%;
+    overflow: visible;
+    align-items: stretch;
+}
+
+.win-plaque {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(8px, 1.8dvh, 28px) clamp(12px, 3vw, 36px) clamp(8px, 1.5dvh, 22px);
+    border-radius: 22px;
+    border: 3px solid #e6c36a;
+    background-color: #4a1219;
+    background-image:
+        radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255, 214, 150, 0.18), transparent 58%),
+        radial-gradient(ellipse 70% 45% at 50% 100%, rgba(0, 0, 0, 0.38), transparent 72%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 6px),
+        linear-gradient(180deg, #7a242c 0%, #5a1520 40%, #3c0c13 100%);
+    box-shadow:
+        0 0 0 1px #6e4e22,
+        0 0 0 7px #2a100e,
+        0 0 0 9px #c6a15a,
+        0 22px 60px rgba(0, 0, 0, 0.72),
+        inset 0 0 70px rgba(0, 0, 0, 0.28);
+}
+
+.win-plaque-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    border-radius: inherit;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* The pack panel already has the gold frame. The CSS double border
+   was the stand-in and would sit on top of that art. */
+.win-plaque:has(.win-plaque-bg) {
+    container-type: size;
+    width: 100%;
+    aspect-ratio: 1377 / 1053;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+}
+
+.win-plaque:has(.win-plaque-bg) .win-plaque-content {
+    padding: 5cqh 7.5cqh 4cqh;
+    gap: 0.8cqh;
+}
+
+.win-plaque-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(3px, 1dvh, 14px);
+    min-width: 0;
+}
+
+.win-corner {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    z-index: 2;
+    pointer-events: none;
+    border: 3px solid #f0d78c;
+}
+
+.win-corner::after {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff6d2, #e6c36a 46%, #8a5a18);
+    box-shadow: 0 0 8px rgba(255, 220, 140, 0.85);
+}
+
+.win-corner-tl { top: 8px; left: 8px; border-right: 0; border-bottom: 0; border-radius: 12px 0 0 0; }
+.win-corner-tr { top: 8px; right: 8px; border-left: 0; border-bottom: 0; border-radius: 0 12px 0 0; }
+.win-corner-bl { bottom: 8px; left: 8px; border-right: 0; border-top: 0; border-radius: 0 0 0 12px; }
+.win-corner-br { bottom: 8px; right: 8px; border-left: 0; border-top: 0; border-radius: 0 0 12px 0; }
+.win-corner-tl::after { top: -6px; left: -6px; }
+.win-corner-tr::after { top: -6px; right: -6px; }
+.win-corner-bl::after { bottom: -6px; left: -6px; }
+.win-corner-br::after { bottom: -6px; right: -6px; }
+
+.win-hand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 0.4cqh;
+}
+
+.win-trophy {
+    width: 15cqh;
+    height: auto;
+    flex: 0 0 auto;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.win-plaque .win-cards {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 1.2cqh 0 0;
+    align-items: flex-end;
+}
+
+.win-plaque .win-card {
+    width: 13.5cqh;
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+    margin: 0 -2.4cqh;
+    padding: 0;
+    display: block;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    color: transparent;
+    font-size: 0;
+    transform-origin: 50% 100%;
+    transform: translateY(var(--y, 0px)) rotate(var(--r, 0deg));
+    box-shadow:
+        0 8px 16px rgba(0, 0, 0, 0.5),
+        0 0 12px rgba(255, 214, 130, 0.28);
+}
+
+.win-plaque .win-card:nth-child(1) { --r: -18deg; --y: 8px; z-index: 1; }
+.win-plaque .win-card:nth-child(2) { --r: -9deg; --y: 3px; z-index: 2; }
+.win-plaque .win-card:nth-child(3) { --r: 0deg; --y: 0px; z-index: 5; }
+.win-plaque .win-card:nth-child(4) { --r: 9deg; --y: 3px; z-index: 3; }
+.win-plaque .win-card:nth-child(5) { --r: 18deg; --y: 8px; z-index: 2; }
+
+.win-plaque .win-card:nth-child(3) {
+    box-shadow:
+        0 10px 18px rgba(0, 0, 0, 0.55),
+        0 0 16px rgba(255, 220, 150, 0.45);
+}
+
+.win-banner,
+.win-haul,
+.win-divider,
+.win-stats {
+    width: 100%;
+}
+
+.win-banner {
+    display: flex;
+    justify-content: center;
+}
+
+.win-banner-text {
+    display: inline-block;
+    padding: 6px 18px 5px;
+    border-radius: 999px;
+    border: 2px solid #e6c36a;
+    background-color: #1a0c08;
+    background-image: linear-gradient(180deg, #4a3018, #1a0c08 55%, #2a160e);
+    color: #f0d48a;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(11px, 2.2vw, 14px);
+    letter-spacing: clamp(1px, 0.4vw, 3.5px);
+    white-space: nowrap;
+    box-shadow:
+        0 0 16px rgba(230, 195, 106, 0.35),
+        inset 0 0 8px rgba(0, 0, 0, 0.55);
+}
+
+.win-banner-img,
+.win-divider-img,
+.win-rides-img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 96%;
+    margin: 0 auto;
+    object-fit: contain;
+}
+
+/* Height follows the screen; width follows the art so the gold
+   banners are not squashed into strips. */
+.win-plaque .win-banner-img { height: 9.6cqh; }
+.win-plaque .win-divider-img { height: 2.8cqh; }
+.win-plaque .win-rides-img { height: 9cqh; }
+
+.win-plaque .overlay-title {
+    font-family: "Rye", Georgia, "Times New Roman", serif;
+    font-size: clamp(17px, 6.4dvh, 46px);
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    line-height: 1.05;
+    color: #f3d48a;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-shadow:
+        0 1px 0 #fff1c4,
+        0 2px 0 #a6793a,
+        0 4px 0 #5c3a16,
+        0 8px 16px rgba(0, 0, 0, 0.55);
+}
+
+.win-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: min(320px, 78%);
+    margin: 0 auto;
+    color: #e6c36a;
+}
+
+.win-divider span {
+    flex: 1 1 auto;
+    height: 2px;
+    background-color: #e6c36a;
+    background-image: linear-gradient(90deg, transparent, #e6c36a, transparent);
+}
+
+.win-divider i {
+    font-style: normal;
+    font-size: 14px;
+    text-shadow: 0 0 8px rgba(255, 214, 120, 0.7);
+}
+
+.win-haul {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.win-rides {
+    display: inline-block;
+    margin: 0 auto;
+    padding: 4px 16px 3px;
+    border-radius: 8px;
+    border: 1px solid #c6a15a;
+    background-color: #1c0e0a;
+    background-image: linear-gradient(180deg, #3a2414, #1c0e0a);
+    color: #f0e2c0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+}
+
+.v-pill {
+    --pill-h: 11cqh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: var(--pill-h);
+    min-width: 0;
+    border-radius: 999px;
+    border: 2px solid #e6c36a;
+    background-color: #1a0e08;
+    background-image: linear-gradient(180deg, #4a3018, #1a0e08 42%, #2c160e);
+    box-shadow:
+        0 0 16px rgba(230, 195, 106, 0.28),
+        inset 0 0 12px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+}
+
+.v-pill-winnings {
+    --pill-h: 22.5cqh;
+    width: 100%;
+    height: var(--pill-h);
+    min-height: 0;
+    overflow: visible;
+}
+
+.v-pill-sliced {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+}
+
+.v-pill-frame {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.v-pill-cap,
+.v-pill-mid {
+    height: 100%;
+    display: block;
+    object-fit: fill;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+}
+
+.v-pill-cap {
+    flex: 0 0 auto;
+    flex-shrink: 0;
+}
+
+.v-pill-cap-l { width: var(--cap-l, 0px); }
+.v-pill-cap-r { width: var(--cap-r, 0px); }
+
+/* Cap width is sourceCap * height / sourceHeight. Tie it to the live
+   --pill-h so a shorter phone does not squash the leaves. */
+.v-pill-winnings.v-pill-sliced .v-pill-cap-l,
+.v-pill-winnings.v-pill-sliced .v-pill-cap-r {
+    width: calc(var(--pill-h) * 591 / 544);
+}
+
+.v-pill-stat.v-pill-sliced .v-pill-cap-l,
+.v-pill-stat.v-pill-sliced .v-pill-cap-r {
+    width: calc(var(--pill-h) * 285 / 255);
+}
+
+.v-pill-mid {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+}
+
+.v-pill-text {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+}
+
+.v-pill-winnings:not(.v-pill-sliced) .v-pill-text { padding: 0 22px; }
+
+.v-pill-sliced .v-pill-text {
+    padding: 0 calc(var(--cap-l, 0px) + 10px) 0 calc(var(--cap-r, 0px) + 10px);
+}
+
+.v-pill-winnings.v-pill-sliced .v-pill-text {
+    padding: 0 calc(var(--pill-h) * 591 / 544 + 8px);
+}
+
+.v-pill-stat.v-pill-sliced .v-pill-text {
+    /* Leave the rounded gold ends clear, and give the number the rest. */
+    padding: 1px calc(var(--pill-h) * 285 / 255 * 0.46);
+}
+
+.v-pill-stat .v-pill-text {
+    flex-direction: column;
+    gap: 1px;
+    padding-top: 1px;
+    padding-bottom: 1px;
+}
+
+.v-pill .win-amount {
+    font-family: "Rye", Georgia, "Times New Roman", serif;
+    font-size: clamp(18px, 6dvh, 46px);
+    font-weight: 400;
+    line-height: 1.05;
+    color: #ffe7a6;
+    letter-spacing: 1px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.v-pill .win-stat-num {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(13px, 3.6dvh, 22px);
+    font-weight: 700;
+    line-height: 1;
+    color: #f3d48a;
+}
+
+.v-pill .win-stat-label {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 3.5cqh;
+    letter-spacing: 0.08cqh;
+    color: #e6d3a4;
+    white-space: nowrap;
+}
+
+.win-stats {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 10px;
+    margin: 0;
+}
+
+.v-pill-stat {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+}
+
+.win-copy {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.vg-fit {
+    container-type: size;
+    position: relative;
+    width: 100%;
+    height: min(calc(var(--src-h) * 1px), 84px);
+}
+
+.win-plaque .vg-fit.overlay-title {
+    height: 11cqh;
+    width: 96%;
+}
+
+.v-pill-winnings .vg-fit {
+    height: calc(var(--pill-h) * 0.58);
+    width: 100%;
+}
+
+.v-pill-stat .vg-fit {
+    height: calc(var(--pill-h) * 0.58);
+    width: 100%;
+}
+
+.vg-line {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--src-w) * 1px);
+    height: calc(var(--src-h) * 1px);
+    transform: translate(-50%, -50%) scale(min(
+        1,
+        100cqi / (var(--src-w) * 1px),
+        100cqb / (var(--src-h) * 1px)
+    ));
+    transform-origin: center center;
+}
+
+.vg-line img,
+.vg-fallback {
+    position: absolute;
+    display: block;
+}
+
+.vg-fallback {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #f3d48a;
+    line-height: 1;
+    font-size: calc(var(--fallback-size, 1) * 1px);
+    white-space: pre;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 560px) {
+    .win-stats { flex-direction: column; align-items: stretch; flex-wrap: wrap; }
+    .v-pill-stat { flex: 1 1 auto; }
+}
+
+/* iPhone landscape is the primary screen: short (SE 375, 14/15 ~390,
+   Pro Max ~430) with a side notch and a home indicator. The plaque and
+   its three actions have to sit inside that, so the actions share one
+   row and every vertical measure follows the height.
+   Condition order differs from the action-bar query on purpose: the
+   slice-button check reads the last copy of that exact header. */
+@media (orientation: landscape) and (max-height: 500px) {
+    .overlay-box.table-win { gap: 6px; }
+    .win-plaque {
+        padding: 7px 12px 7px;
+        border-width: 2px;
+        box-shadow:
+            0 0 0 1px #6e4e22,
+            0 0 0 4px #2a100e,
+            0 0 0 5px #c6a15a,
+            0 10px 28px rgba(0, 0, 0, 0.7);
+    }
+    .win-corner { width: 22px; height: 22px; border-width: 2px; }
+    .win-corner::after { width: 6px; height: 6px; }
+    .win-plaque-content { gap: 2px; }
+    .win-plaque .win-cards { padding: 2px 2px 0; }
+    .win-stat-label { font-size: 8px; letter-spacing: 0.4px; }
+    .win-haul { gap: 2px; }
+    .win-stats { gap: 6px; }
+    .overlay-box.table-win .overlay-actions {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 6px;
+        width: 100%;
+    }
+    /* .act.big / .act.small / .victory-shot set their own padding and a
+       10px top margin. Name every variant so the three actions share one
+       44px row a thumb can hit, and "Export Certificate" stays one line. */
+    .overlay-box.table-win .overlay-actions .act.big,
+    .overlay-box.table-win .overlay-actions .act.small,
+    .overlay-box.table-win .overlay-actions .act.victory-shot {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 44px;
+        min-height: 44px;
+        margin: 0;
+        padding: 0 8px;
+        font-size: 12px;
+        letter-spacing: 0.3px;
+        line-height: 1.1;
+        white-space: nowrap;
+    }
+}
+
+/* The three table-win actions are the supplied gold plaques. The words
+   are in the art; the button stays a real control. */
+.overlay-box.table-win .overlay-actions .act.win-action {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    background-image: none;
+    box-shadow: none;
+    line-height: 0;
+    font-size: 0;
+    color: transparent;
+}
+
+.overlay-box.table-win .overlay-actions .act.win-action img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    pointer-events: none;
+}
+
+.overlay-box.table-win .victory-shot-status {
+    flex: 1 0 100%;
+    margin: 0;
+    text-align: center;
 }
