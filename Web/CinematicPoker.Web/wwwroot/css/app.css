@@ -3522,22 +3522,45 @@ button.act.plaque.slider-act.confirm {
     animation: overlayfade 0.4s ease-out;
 }
 
-/* Table-win plaques are tall; top-align and scroll the backdrop so the
-   fanned cards and footer actions are never vertically cropped. */
+/* Table-win plaques are tall; the plaque scrolls in .win-celebration-scroll
+   while the three footer actions stay pinned under it (not scrollable /
+   pinch-zoomable). */
 .overlay.win-celebration {
-    /* safe center: sit in the middle of a landscape phone, and fall back
-       to the top if a future build is taller than the screen. */
+    /* cqh for the plaque is the full overlay (actions reserved below). */
     container-type: size;
-    align-items: safe center;
-    justify-content: center;
+    flex-direction: column;
+    align-items: stretch;
+    /* Short screens: keep plaque + actions as one centered stack. Tall
+       plaques: safe center falls back to the top so the pinned bar stays
+       on screen while the plaque scrolls above it. */
+    justify-content: safe center;
+    /* Unscaled row ≈ 44px → 66px at 1.5×, plus status/safe-area slack. */
+    --win-actions-reserve: calc(74px + env(safe-area-inset-bottom, 0px));
     padding:
         max(4px, env(safe-area-inset-top, 0px))
         max(10px, env(safe-area-inset-right, 0px))
         max(4px, env(safe-area-inset-bottom, 0px))
         max(10px, env(safe-area-inset-left, 0px));
+    overflow: hidden;
+    /* Scene pinch must not treat the celebration as a zoom target. */
+    touch-action: pan-y;
+}
+
+.win-celebration-scroll {
+    /* Size to the plaque when short; cap so the pinned 1.5× bar always
+       fits. Do NOT set container-type here — size containment + flex
+       auto basis collapses the plaque to 0 height. */
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: calc(100cqh - var(--win-actions-reserve));
+    width: 100%;
+    display: flex;
+    align-items: safe center;
+    justify-content: center;
     overflow-x: clip;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
 }
 
 /* iOS reports the landscape notch on both edges. Only the real side
@@ -3551,7 +3574,7 @@ html.notch-right .overlay.win-celebration {
     padding-left: 10px;
 }
 
-.win-celebration .overlay-box.table-win {
+.win-celebration-scroll .overlay-box.table-win {
     flex-shrink: 0;
     margin: 0 auto;
 }
@@ -3712,12 +3735,40 @@ html.notch-right .overlay.win-celebration {
     animation: win-title-glow 2.2s ease-in-out infinite;
 }
 
-.overlay-box.table-win .overlay-actions {
+/* Layout slot reserves the post-scale height so the 1.5× bar sits flush
+   under the plaque without overlapping it or leaving a huge empty gap. */
+.overlay.win-celebration > .win-actions-slot {
+    flex: 0 0 auto;
+    z-index: 60;
+    align-self: center;
+    box-sizing: border-box;
+    width: min(calc(100vw - 24px), 630px);
+    /* Unscaled row ≈ 44px; ×1.5 plus a little wrap room for status text. */
+    height: calc(66px + env(safe-area-inset-bottom, 0px));
+    margin-top: 8px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+}
+
+/* Pinned under the scroll region: same screen position while the plaque
+   scrolls, and outside any zoom/transform so pinch cannot scale them. */
+.overlay.win-celebration > .win-actions-slot > .win-actions-bar {
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    width: 100%;
+    justify-content: center;
     gap: 8px;
+    /* Pre-scale width so transform: scale(1.5) still fits the slot. */
+    width: min(calc((100vw - 24px) / 1.5), 420px);
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: scale(1.5);
+    transform-origin: bottom center;
+    touch-action: manipulation;
+    pointer-events: auto;
 }
 
 @keyframes win-pop {
@@ -3942,7 +3993,7 @@ html.notch-right .overlay.win-celebration {
     .win-stat { gap: 2px; padding: 0 12px; }
     .win-stat-num { font-size: 15px; }
     .win-stat-label { font-size: 9px; }
-    .overlay-box.table-win .overlay-actions { gap: 8px; }
+    .overlay.win-celebration > .win-actions-slot > .win-actions-bar { gap: 8px; }
     .overlay-box.table-win .overlay-blurb { margin: -6px 0 0; font-size: 11px; }
 }
 
@@ -5622,10 +5673,10 @@ html.notch-right .settings-overlay {
     box-shadow: none;
     padding: 0;
     gap: 8px;
-    /* The empty panel art is 1377×1053. Fill the safe height (100cqh is
-       the overlay inside the notch and home indicator) and let the width
-       follow. 62px is the button row plus the gap under the plaque. */
-    width: min(100%, 760px, calc((100cqh - 62px) * 1377 / 1053));
+    /* The empty panel art is 1377×1053. Fill the safe height above the
+       pinned action bar (100cqh is the win-celebration overlay) and let
+       the width follow. */
+    width: min(100%, 760px, calc((100cqh - var(--win-actions-reserve, 74px)) * 1377 / 1053));
     max-width: min(100%, 760px);
     max-height: 100%;
     overflow: visible;
@@ -6141,19 +6192,18 @@ html.notch-right .settings-overlay {
     /* Keep wrap: victory-shot-status uses flex-basis 100% so it drops to a
        second row after Export Certificate. nowrap crushed the three painted
        buttons to zero width once that status appeared. */
-    .overlay-box.table-win .overlay-actions {
+    .overlay.win-celebration > .win-actions-slot > .win-actions-bar {
         flex-direction: row;
         flex-wrap: wrap;
         align-items: stretch;
         gap: 6px;
-        width: 100%;
     }
     /* .act.big / .act.small / .victory-shot set their own padding and a
        10px top margin. Name every variant so the three actions share one
        44px row a thumb can hit, and "Export Certificate" stays one line. */
-    .overlay-box.table-win .overlay-actions .act.big,
-    .overlay-box.table-win .overlay-actions .act.small,
-    .overlay-box.table-win .overlay-actions .act.victory-shot {
+    .overlay.win-celebration > .win-actions-slot > .win-actions-bar .act.big,
+    .overlay.win-celebration > .win-actions-slot > .win-actions-bar .act.small,
+    .overlay.win-celebration > .win-actions-slot > .win-actions-bar .act.victory-shot {
         flex: 1 1 0;
         min-width: 72px;
         height: 44px;
@@ -6169,7 +6219,7 @@ html.notch-right .settings-overlay {
 
 /* The three table-win actions are the supplied gold plaques. The words
    are in the art; the button stays a real control. */
-.overlay-box.table-win .overlay-actions .act.win-action {
+.overlay.win-celebration > .win-actions-slot > .win-actions-bar .act.win-action {
     flex: 1 1 0;
     /* Keep a real floor so a full-width status sibling cannot crush the
        painted plaques to an untappable 0px strip. */
@@ -6189,7 +6239,7 @@ html.notch-right .settings-overlay {
     color: transparent;
 }
 
-.overlay-box.table-win .overlay-actions .act.win-action img {
+.overlay.win-celebration > .win-actions-slot > .win-actions-bar .act.win-action img {
     display: block;
     width: 100%;
     height: auto;
@@ -6197,7 +6247,7 @@ html.notch-right .settings-overlay {
     pointer-events: none;
 }
 
-.overlay-box.table-win .victory-shot-status {
+.overlay.win-celebration > .win-actions-slot > .win-actions-bar .victory-shot-status {
     flex: 1 0 100%;
     order: 1;
     margin: 0;

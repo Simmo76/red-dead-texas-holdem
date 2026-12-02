@@ -240,7 +240,8 @@ window.pokerShot = (function () {
   // 'downloaded' — saved as a PNG file (desktop, or share unavailable).
   // 'aborted' — the player closed the share sheet.
   // 'failed' — nothing was written.
-  // Session "winner takes all" sits in .overlay-box.table-win while the
+  // Session "winner takes all" sits in .overlay-box.table-win (plaque only;
+  // the three actions are pinned outside in .win-actions-bar) while the
   // last hand's gallery cert can still be in the DOM behind the dimmer.
   // Prefer the table-win plaque whenever that celebration is on screen.
   function exportRoot() {
@@ -260,6 +261,8 @@ window.pokerShot = (function () {
       void root.offsetHeight;
       const rootRect = root.getBoundingClientRect();
       const gap = 4 * cumulativeScale(root);
+      // Gallery certs still nest their share row inside the banner; the
+      // table-win plaque no longer does, so full height is the certificate.
       const actions = root.querySelector('.victory-cert-actions') ||
         root.querySelector('.overlay-actions');
       const captureHeight = actions
