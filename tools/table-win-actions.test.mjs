@@ -91,5 +91,17 @@ assert(
   /else if \(_winPreview\)[\s\S]*?StartSessionCore\(run: false\)/.test(home),
   'Home.razor: winpreview opens mock WTA before scene wait',
 );
+assert(
+  home.includes('SnapshotVictoryRoster()'),
+  'Home.razor: table-win freezes seated names onto the plaque',
+);
+assert(
+  home.includes('class="win-roster"'),
+  'Home.razor: Winner Takes All shows the table roster',
+);
+assert(
+  /\.win-roster-names\s*\{[^}]*flex-wrap:\s*wrap/s.test(css),
+  'css: roster names wrap so long outlaw handles stay on the plaque',
+);
 
 console.log('table-win-actions: OK');

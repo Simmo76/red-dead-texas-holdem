@@ -19,6 +19,35 @@ namespace CinematicPoker.Engine.Coaching
         }
 
         /// <summary>
+        /// Seat-ordered handles for the plaque roster. Empty entries are
+        /// dropped so a missing overlay never leaves a blank chip.
+        /// </summary>
+        public static IReadOnlyList<string> RosterNames(IEnumerable<string> names)
+        {
+            if (names == null)
+                return Array.Empty<string>();
+            var cleaned = new List<string>();
+            foreach (string name in names)
+            {
+                if (string.IsNullOrWhiteSpace(name))
+                    continue;
+                cleaned.Add(name.Trim());
+            }
+            return cleaned;
+        }
+
+        /// <summary>
+        /// Spoken roster for aria-label. Null when nobody is named.
+        /// </summary>
+        public static string RosterLabel(IEnumerable<string> names)
+        {
+            IReadOnlyList<string> cleaned = RosterNames(names);
+            if (cleaned.Count == 0)
+                return null;
+            return "Players at the table: " + string.Join(", ", cleaned);
+        }
+
+        /// <summary>
         /// File stem used by the victory card pack: AS, 10H, QD, 8C.
         /// Ten is "10", not the engine's "T".
         /// </summary>

@@ -5841,7 +5841,8 @@ html.notch-right .settings-overlay {
 .win-banner,
 .win-haul,
 .win-divider,
-.win-stats {
+.win-stats,
+.win-roster {
     width: 100%;
 }
 
@@ -6095,6 +6096,61 @@ html.notch-right .settings-overlay {
     margin: 0;
 }
 
+.win-roster {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 0.4cqh;
+    margin: 0.6cqh 0 0.8cqh;
+    min-width: 0;
+}
+
+.win-roster-heading {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.4cqh;
+    letter-spacing: 0.28cqh;
+    color: #c9b07a;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.win-roster-names {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 0;
+    row-gap: 0.35cqh;
+    margin: 0;
+    padding: 0 0 0.4cqh;
+    max-width: 96%;
+}
+
+.win-roster-name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.8cqh;
+    line-height: 1.15;
+    color: #e8d5a4;
+    letter-spacing: 0.04cqh;
+    white-space: nowrap;
+}
+
+/* Middots keep "Sam Six-Shot Frankie Fast-Hand" from reading as one name. */
+.win-roster-name + .win-roster-name::before {
+    content: "·";
+    display: inline-block;
+    margin: 0 0.55cqh;
+    color: #b89a62;
+    font-weight: 400;
+}
+
+.win-roster-name.win-roster-winner {
+    color: #ffe7a6;
+    font-weight: 700;
+}
+
 .v-pill-stat {
     flex: 1 1 0;
     width: auto;
@@ -6200,6 +6256,11 @@ html.notch-right .settings-overlay {
     .win-stat-label { font-size: 8px; letter-spacing: 0.4px; }
     .win-haul { gap: 2px; }
     .win-stats { gap: 6px; }
+    .win-roster { gap: 1px; margin: 2px 0 4px; }
+    .win-roster-heading { font-size: 8px; letter-spacing: 1.2px; }
+    .win-roster-names { row-gap: 1px; padding-bottom: 2px; }
+    .win-roster-name { font-size: 10px; }
+    .win-roster-name + .win-roster-name::before { margin: 0 5px; }
     /* Keep wrap: victory-shot-status uses flex-basis 100% so it drops to a
        second row after Export Certificate. nowrap crushed the three painted
        buttons to zero width once that status appeared. */

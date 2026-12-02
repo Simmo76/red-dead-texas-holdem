@@ -786,7 +786,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    @if (_game != null)
+                                    @if (_game != null || _victorySample || ShowVictoryRoster)
                                     {
                                         <div class="win-stats">
                                             <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")">
@@ -835,6 +835,18 @@
                                                 </div>
                                             }
                                         </div>
+                                        @if (ShowVictoryRoster)
+                                        {
+                                            <div class="win-roster" aria-label="@VictoryRosterLabel">
+                                                <span class="win-roster-heading" aria-hidden="true">THE TABLE</span>
+                                                <ul class="win-roster-names">
+                                                    @foreach (var seat in _victoryRoster)
+                                                    {
+                                                        <li class="win-roster-name @(seat.IsWinner ? "win-roster-winner" : "")">@seat.Name</li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        }
                                     }
                                 </div>
                             </div>
@@ -2621,6 +2633,7 @@
         {
             _sessionOverMessage = $"{PlayerName} takes the table!";
             SnapshotVictoryCards();
+            SnapshotVictoryRoster();
             _ = AnimateHaulAsync(_game.Human?.Stack ?? 0);
         }
         else
@@ -5895,6 +5908,17 @@
         // The live table win still counts up. This hook shows the finished
         // figure so the plaque can be checked without waiting out the roll.
         _haulShown = 126000;
+        // Name the seated cast so the roster can be checked without a full
+        // session. Prefer the live table; fall back to design-sheet handles.
+        if (_game != null)
+            SnapshotVictoryRoster();
+        else
+        {
+            _victoryRoster.Clear();
+            _victoryRoster.Add(new VictoryRosterEntry { Name = PlayerName, IsWinner = true });
+            foreach (string rival in new[] { "Sam", "Billie", "Jesse", "Charlie", "Frankie" })
+                _victoryRoster.Add(new VictoryRosterEntry { Name = rival, IsWinner = false });
+        }
     }
 
     // ?overpreview=1 opens the busted-player plaque without playing a

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CinematicPoker.Engine.Coaching;
@@ -127,6 +128,22 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual(
                 "A Very Long Outlaw Name takes the table!",
                 VictoryScreen.Title("  A Very Long Outlaw Name  "));
+        }
+
+        [Test]
+        public void RosterNamesDropBlanksAndKeepOrder()
+        {
+            IReadOnlyList<string> names = VictoryScreen.RosterNames(
+                new[] { "  Jt ", "", null, "Sam Six-Shot", "  ", "Billie" });
+            CollectionAssert.AreEqual(
+                new[] { "Jt", "Sam Six-Shot", "Billie" },
+                names.ToArray());
+            Assert.IsEmpty(VictoryScreen.RosterNames(null));
+            Assert.IsEmpty(VictoryScreen.RosterNames(Array.Empty<string>()));
+            Assert.IsNull(VictoryScreen.RosterLabel(null));
+            Assert.AreEqual(
+                "Players at the table: Jt, Sam Six-Shot, Billie",
+                VictoryScreen.RosterLabel(new[] { "Jt", "Sam Six-Shot", "Billie" }));
         }
 
         [Test]
