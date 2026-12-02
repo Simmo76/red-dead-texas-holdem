@@ -2505,6 +2505,9 @@ button.act.plaque.ff.ff-next {
     --ff-img-h: 366;
     --ff-body-top: 30;
     --ff-body-h: 305;
+    /* Sit a little closer to the right edge so the long plaque clears the
+       victory certificate instead of kissing its corner. */
+    margin-right: -16px;
 }
 
 button.act.plaque.ff img {
