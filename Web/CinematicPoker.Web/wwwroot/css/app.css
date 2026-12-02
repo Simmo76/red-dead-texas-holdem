@@ -3534,8 +3534,8 @@ button.act.plaque.slider-act.confirm {
        plaques: safe center falls back to the top so the pinned bar stays
        on screen while the plaque scrolls above it. */
     justify-content: safe center;
-    /* Unscaled row ≈ 44px → 66px at 1.5×, plus status/safe-area slack. */
-    --win-actions-reserve: calc(74px + env(safe-area-inset-bottom, 0px));
+    /* Chunky equal buttons (~3:1) spanning the plaque width, plus status. */
+    --win-actions-reserve: calc(clamp(52px, 11cqw, 88px) + 16px + env(safe-area-inset-bottom, 0px));
     padding:
         max(4px, env(safe-area-inset-top, 0px))
         max(10px, env(safe-area-inset-right, 0px))
@@ -3735,20 +3735,19 @@ html.notch-right .overlay.win-celebration {
     animation: win-title-glow 2.2s ease-in-out infinite;
 }
 
-/* Layout slot reserves the post-scale height so the 1.5× bar sits flush
-   under the plaque without overlapping it or leaving a huge empty gap. */
+/* Slot matches the plaque width so the three buttons share its left/right
+   edges (same alignment as the mock). Height follows the equal 3:1 tiles. */
 .overlay.win-celebration > .win-actions-slot {
     flex: 0 0 auto;
     z-index: 60;
     align-self: center;
     box-sizing: border-box;
-    width: min(calc(100vw - 24px), 630px);
-    /* Unscaled row ≈ 44px; ×1.5 plus a little wrap room for status text. */
-    height: calc(66px + env(safe-area-inset-bottom, 0px));
-    margin-top: 8px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
+    width: min(100%, 760px, calc((100cqh - var(--win-actions-reserve)) * 1377 / 1053));
+    max-width: min(100%, 760px);
+    margin-top: 4px;
+    /* Slight inset so the row tracks the plaque's inner gold rails. */
+    padding: 0 clamp(4px, 1.2%, 12px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     pointer-events: none;
 }
 
@@ -3758,15 +3757,11 @@ html.notch-right .overlay.win-celebration {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
-    gap: 8px;
-    /* Pre-scale width so transform: scale(1.5) still fits the slot. */
-    width: min(calc((100vw - 24px) / 1.5), 420px);
+    gap: clamp(6px, 1.1vw, 12px);
+    width: 100%;
     margin: 0;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    transform: scale(1.5);
-    transform-origin: bottom center;
     touch-action: manipulation;
     pointer-events: auto;
 }
@@ -6198,12 +6193,10 @@ html.notch-right .settings-overlay {
         align-items: stretch;
         gap: 6px;
     }
-    /* .act.big / .act.small / .victory-shot set their own padding and a
-       10px top margin. Name every variant so the three actions share one
-       44px row a thumb can hit, and "Export Certificate" stays one line. */
+    /* Text fallbacks (guest / lose paths don't use these). Painted
+       win-action tiles keep the shared 3:1 aspect from the base rule. */
     .overlay.win-celebration > .win-actions-slot > .win-actions-bar .act.big,
-    .overlay.win-celebration > .win-actions-slot > .win-actions-bar .act.small,
-    .overlay.win-celebration > .win-actions-slot > .win-actions-bar .act.victory-shot {
+    .overlay.win-celebration > .win-actions-slot > .win-actions-bar .act.small {
         flex: 1 1 0;
         min-width: 72px;
         height: 44px;
@@ -6217,16 +6210,16 @@ html.notch-right .settings-overlay {
     }
 }
 
-/* The three table-win actions are the supplied gold plaques. The words
-   are in the art; the button stays a real control. */
+/* The three table-win actions are the supplied gold plaques. Equal flex
+   tiles + a shared aspect ratio keep dimensions aligned like the mock
+   (middle art is a different pixel size and must not look taller). */
 .overlay.win-celebration > .win-actions-slot > .win-actions-bar .act.win-action {
     flex: 1 1 0;
-    /* Keep a real floor so a full-width status sibling cannot crush the
-       painted plaques to an untappable 0px strip. */
-    min-width: 72px;
+    min-width: 0;
     width: auto;
+    aspect-ratio: 3 / 1;
     height: auto;
-    min-height: 44px;
+    min-height: 0;
     margin: 0;
     padding: 0;
     border: none;
@@ -6242,8 +6235,8 @@ html.notch-right .settings-overlay {
 .overlay.win-celebration > .win-actions-slot > .win-actions-bar .act.win-action img {
     display: block;
     width: 100%;
-    height: auto;
-    max-width: 100%;
+    height: 100%;
+    object-fit: fill;
     pointer-events: none;
 }
 

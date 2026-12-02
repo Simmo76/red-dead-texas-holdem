@@ -1,6 +1,7 @@
 // Guards the Winner Takes All action footer: pinned under the plaque scroll
-// region at 1.5× so Export Certificate's status line cannot crush Sit New
-// Table / Export Stats, and plaque scroll / pinch cannot move the buttons.
+// region, matched to the plaque width with equal 3:1 tiles, so Export
+// Certificate's status line cannot crush Sit New Table / Export Stats and
+// plaque scroll / pinch cannot move the buttons.
 // Run: node tools/table-win-actions.test.mjs
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,8 +28,16 @@ assert(
 );
 
 assert(
-  /\.overlay\.win-celebration > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*min-width:\s*72px/s.test(css),
-  'css: win-action buttons keep a non-zero min-width',
+  /\.overlay\.win-celebration > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*aspect-ratio:\s*3\s*\/\s*1/s.test(css),
+  'css: win-action buttons share an equal 3:1 aspect',
+);
+assert(
+  /\.overlay\.win-celebration > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*flex:\s*1 1 0/s.test(css),
+  'css: win-action buttons share equal flex width',
+);
+assert(
+  /\.overlay\.win-celebration > \.win-actions-slot > \.win-actions-bar \.act\.win-action img\s*\{[^}]*object-fit:\s*fill/s.test(css),
+  'css: win-action art fills the equal tile (no taller middle button)',
 );
 assert(
   /\.overlay\.win-celebration > \.win-actions-slot > \.win-actions-bar \.victory-shot-status\s*\{[^}]*flex:\s*1 0 100%/s.test(css),
@@ -44,8 +53,8 @@ assert(
   'css: win-celebration itself does not scroll (actions stay put)',
 );
 assert(
-  /\.overlay\.win-celebration > \.win-actions-slot > \.win-actions-bar\s*\{[^}]*transform:\s*scale\(1\.5\)/s.test(css),
-  'css: win-actions-bar is 1.5× including contents',
+  !/\.overlay\.win-celebration > \.win-actions-slot > \.win-actions-bar\s*\{[^}]*transform:\s*scale\(/s.test(css),
+  'css: win-actions-bar must not use transform scale (breaks plaque alignment)',
 );
 assert(
   /\.overlay\.win-celebration > \.win-actions-slot > \.win-actions-bar\s*\{[^}]*touch-action:\s*manipulation/s.test(css),
@@ -54,6 +63,10 @@ assert(
 assert(
   /\.overlay\.win-celebration > \.win-actions-slot\s*\{[^}]*flex:\s*0 0 auto/s.test(css),
   'css: win-actions-slot is pinned outside the scroll region',
+);
+assert(
+  /\.overlay\.win-celebration > \.win-actions-slot\s*\{[^}]*760px/s.test(css),
+  'css: win-actions-slot matches the plaque max width',
 );
 
 assert(
