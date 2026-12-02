@@ -2896,7 +2896,7 @@ button.act.plaque.ff-next:hover {
 
 .ai-advice-plate {
     position: relative;
-    width: 302px;
+    width: 328px;
     margin-left: -29px;
     overflow: hidden;
 }
@@ -2963,7 +2963,7 @@ button.act.plaque.ff-next:hover {
 
 .ai-advice-title {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
     letter-spacing: 2.2px;
     line-height: 1.15;
@@ -3041,7 +3041,7 @@ button.act.plaque.ff-next:hover {
 }
 
 .ai-stat {
-    font-size: 11px;
+    font-size: 14px;
     letter-spacing: 1px;
     color: #d8c9a8;
     white-space: nowrap;
@@ -3065,7 +3065,7 @@ button.act.plaque.ff-next:hover {
 
 .ai-advice-why {
     margin: 0;
-    font-size: 13px;
+    font-size: 16px;
     line-height: 1.4;
     color: #f0e2c8;
     text-align: center;
@@ -3073,7 +3073,7 @@ button.act.plaque.ff-next:hover {
 
 .ai-advice-sig {
     margin: 2px 0 0;
-    font-size: 12px;
+    font-size: 13px;
     font-style: italic;
     letter-spacing: 0.5px;
     color: #cbb892;
@@ -4727,12 +4727,14 @@ html.notch-right .settings-overlay {
     .actor-card { min-width: 120px; padding: 8px 12px; }
     .actor-name { font-size: 15px; }
     .actor-stack { font-size: 16px; }
-    .ai-advice-plate { width: 235px; }
+    .ai-advice-plate { width: 268px; }
     .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 12px 14px 12px 40px; }
     .ai-advice.collapsed .ai-advice-plate { width: auto; }
     .ai-advice-action.v-pill { --pill-h: 36px; }
     .ai-advice-action-text { font-size: 16px; }
-    .ai-advice-why { font-size: 12.5px; }
+    .ai-advice-title { font-size: 14px; }
+    .ai-stat { font-size: 13px; }
+    .ai-advice-why { font-size: 15px; }
     .table-chat { width: min(220px, 70vw); max-height: none; }
     .table-chat.collapsed { width: auto; max-height: none; }
 
@@ -4882,12 +4884,14 @@ html.notch-right .settings-overlay {
     .actor-card { min-width: 120px; padding: 6px 12px; }
     .actor-name { font-size: 14px; }
     .actor-stack { font-size: 16px; }
-    .ai-advice-plate { width: 254px; }
+    .ai-advice-plate { width: 280px; }
     .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 12px 14px 12px 40px; }
     .ai-advice.collapsed .ai-advice-plate { width: auto; }
     .ai-advice-action.v-pill { --pill-h: 36px; }
     .ai-advice-action-text { font-size: 16px; }
-    .ai-advice-why { font-size: 12.5px; }
+    .ai-advice-title { font-size: 14px; }
+    .ai-stat { font-size: 13px; }
+    .ai-advice-why { font-size: 15px; }
     .ai-advice-sig { display: none; }
     /* Phone landscape stays narrow. The open log keeps its four lines and
        may cover whatever sits behind it; the collapsed chip does not grow.
@@ -4903,7 +4907,7 @@ html.notch-right .settings-overlay {
         max-width: min(240px, 46vw);
         max-height: none;
     }
-    .hud-bottom-row.chat-open .ai-advice-plate { width: min(210px, 34vw); }
+    .hud-bottom-row.chat-open .ai-advice-plate { width: min(248px, 40vw); }
     .hud-bottom-row.chat-open .ai-advice.collapsed .ai-advice-plate { width: auto; }
 
     /* Four slice buttons plus the stack plaque do not fit an iPhone
