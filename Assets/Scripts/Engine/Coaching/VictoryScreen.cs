@@ -19,6 +19,58 @@ namespace CinematicPoker.Engine.Coaching
         }
 
         /// <summary>
+        /// Seat-ordered handles for the plaque roster. Empty entries are
+        /// dropped so a missing overlay never leaves a blank chip.
+        /// </summary>
+        public static IReadOnlyList<string> RosterNames(IEnumerable<string> names)
+        {
+            if (names == null)
+                return Array.Empty<string>();
+            var cleaned = new List<string>();
+            foreach (string name in names)
+            {
+                if (string.IsNullOrWhiteSpace(name))
+                    continue;
+                cleaned.Add(name.Trim());
+            }
+            return cleaned;
+        }
+
+        /// <summary>
+        /// Spoken roster for aria-label. Null when nobody is named.
+        /// </summary>
+        public static string RosterLabel(IEnumerable<string> names)
+        {
+            IReadOnlyList<string> cleaned = RosterNames(names);
+            if (cleaned.Count == 0)
+                return null;
+            return "Rivals at the table: " + string.Join(", ", cleaned);
+        }
+
+        /// <summary>
+        /// Design-sheet rows for THE TABLE. Five rivals read as 3+2; four
+        /// as 2+2; six as 3+3; three or fewer stay on one line.
+        /// </summary>
+        public static IReadOnlyList<IReadOnlyList<string>> RosterRows(IEnumerable<string> names)
+        {
+            IReadOnlyList<string> cleaned = RosterNames(names);
+            if (cleaned.Count == 0)
+                return Array.Empty<IReadOnlyList<string>>();
+            if (cleaned.Count <= 3)
+                return new IReadOnlyList<string>[] { cleaned };
+
+            int first = cleaned.Count == 4 ? 2 : 3;
+            var top = new List<string>(first);
+            var bottom = new List<string>(cleaned.Count - first);
+            for (int i = 0; i < cleaned.Count; i++)
+            {
+                if (i < first) top.Add(cleaned[i]);
+                else bottom.Add(cleaned[i]);
+            }
+            return new IReadOnlyList<string>[] { top, bottom };
+        }
+
+        /// <summary>
         /// File stem used by the victory card pack: AS, 10H, QD, 8C.
         /// Ten is "10", not the engine's "T".
         /// </summary>

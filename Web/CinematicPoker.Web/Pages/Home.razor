@@ -713,8 +713,8 @@
             }
             else if (_humanWon)
             {
-                @* Buttons live inside the plaque frame under the stats (mock
-                   layout) but stay pinned while the upper content scrolls. *@
+                @* Plaque holds the celebration + THE TABLE. Export / Sit New /
+                   Export Stats sit under the gold frame like the design sheet. *@
                 <div class="overlay-box table-win">
                     <div class="win-plaque">
                         @if (_victoryBackground)
@@ -786,7 +786,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    @if (_game != null)
+                                    @if (_game != null || _victorySample)
                                     {
                                         <div class="win-stats">
                                             <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")">
@@ -836,27 +836,42 @@
                                             }
                                         </div>
                                     }
-                                </div>
-                            </div>
-                            <div class="win-actions-slot">
-                                <div class="overlay-actions win-actions-bar">
-                                    <button type="button" class="act plaque win-action victory-shot" disabled="@_shotBusy"
-                                            aria-label="Export Certificate"
-                                            @onclick="TakeVictoryScreenshot" @onclick:stopPropagation="true">
-                                        <img src="img/victory/ui/btn-export-certificate.png" alt="" />
-                                    </button>
-                                    <button type="button" class="act plaque win-action" aria-label="Sit new table" @onclick="ContinueGame">
-                                        <img src="img/victory/ui/btn-sit-new-table.png" alt="" />
-                                    </button>
-                                    <button type="button" class="act plaque win-action" aria-label="Export stats" @onclick="OpenExportPanel">
-                                        <img src="img/victory/ui/btn-export-stats.png" alt="" />
-                                    </button>
-                                    @if (!string.IsNullOrEmpty(_shotStatus))
+                                    @* THE TABLE scrolls with the rest of the plaque content. *@
+                                    @if (ShowVictoryRoster)
                                     {
-                                        <div class="victory-shot-status">@_shotStatus</div>
+                                        <div class="win-roster" aria-label="@VictoryRosterLabel">
+                                            <div class="win-roster-frame">
+                                                <span class="win-roster-heading" aria-hidden="true">THE TABLE</span>
+                                                <div class="win-roster-names">
+                                                    @foreach (var row in VictoryRosterRows)
+                                                    {
+                                                        <div class="win-roster-row">@string.Join(" · ", row)</div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
                                     }
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                    <div class="win-actions-slot">
+                        <div class="overlay-actions win-actions-bar">
+                            <button type="button" class="act plaque win-action victory-shot" disabled="@_shotBusy"
+                                    aria-label="Export Certificate"
+                                    @onclick="TakeVictoryScreenshot" @onclick:stopPropagation="true">
+                                <img src="img/victory/ui/btn-export-certificate.png" alt="" />
+                            </button>
+                            <button type="button" class="act plaque win-action" aria-label="Sit new table" @onclick="ContinueGame">
+                                <img src="img/victory/ui/btn-sit-new-table.png" alt="" />
+                            </button>
+                            <button type="button" class="act plaque win-action" aria-label="Export stats" @onclick="OpenExportPanel">
+                                <img src="img/victory/ui/btn-export-stats.png" alt="" />
+                            </button>
+                            @if (!string.IsNullOrEmpty(_shotStatus))
+                            {
+                                <div class="victory-shot-status">@_shotStatus</div>
+                            }
                         </div>
                     </div>
                 </div>
@@ -2621,6 +2636,7 @@
         {
             _sessionOverMessage = $"{PlayerName} takes the table!";
             SnapshotVictoryCards();
+            SnapshotVictoryRoster();
             _ = AnimateHaulAsync(_game.Human?.Stack ?? 0);
         }
         else
@@ -5895,6 +5911,22 @@
         // The live table win still counts up. This hook shows the finished
         // figure so the plaque can be checked without waiting out the roll.
         _haulShown = 126000;
+        // Name the rivals so THE TABLE can be checked without a full
+        // session. Prefer the live table; fall back to design-sheet handles.
+        if (_game != null)
+            SnapshotVictoryRoster();
+        else
+        {
+            _victoryRoster.Clear();
+            _victoryRoster.AddRange(new[]
+            {
+                "Casey Trigger",
+                "Billie Quickdraw",
+                "Frankie Fast-Hand",
+                "Charlie Cold-Iron",
+                "Jesse Deadeye"
+            });
+        }
     }
 
     // ?overpreview=1 opens the busted-player plaque without playing a

@@ -3524,8 +3524,8 @@ button.act.plaque.slider-act.confirm {
     animation: overlayfade 0.4s ease-out;
 }
 
-/* Winner plaque: upper content may scroll/pan inside the frame; the three
-   action buttons stay pinned at the bottom of the plaque (mock layout). */
+/* Winner plaque: content (including THE TABLE) scrolls inside the frame;
+   the three action buttons sit under the gold border (mock layout). */
 .overlay.win-celebration {
     container-type: size;
     align-items: safe center;
@@ -3746,18 +3746,17 @@ html.notch-right .overlay.win-celebration {
     animation: win-title-glow 2.2s ease-in-out infinite;
 }
 
-/* Pinned under the scrollable content, still inside the plaque frame so
-   the mock's stats→buttons column alignment is preserved. */
-.win-plaque-body > .win-actions-slot {
+/* Action plaques sit under the gold frame (design sheet), not inside it. */
+.overlay-box.table-win > .win-actions-slot {
     flex: 0 0 auto;
     z-index: 2;
     width: 100%;
-    margin: 0;
+    margin: 8px 0 0;
     padding: 0;
     pointer-events: none;
 }
 
-.win-plaque-body > .win-actions-slot > .win-actions-bar {
+.overlay-box.table-win > .win-actions-slot > .win-actions-bar {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -3993,7 +3992,7 @@ html.notch-right .overlay.win-celebration {
     .win-stat { gap: 2px; padding: 0 12px; }
     .win-stat-num { font-size: 15px; }
     .win-stat-label { font-size: 9px; }
-    .win-plaque-body > .win-actions-slot > .win-actions-bar { gap: 8px; }
+    .overlay-box.table-win > .win-actions-slot > .win-actions-bar { gap: 8px; }
     .overlay-box.table-win .overlay-blurb { margin: -6px 0 0; font-size: 11px; }
 }
 
@@ -5671,19 +5670,30 @@ html.notch-right .settings-overlay {
    outside the plaque. */
 
 .overlay-box.table-win {
+    /* Sit New Table art is 656×225. Action height follows column width so
+       the three plaques keep that ratio instead of a short, stretched strip. */
+    --win-action-ratio: 656 / 225;
+    --win-actions-h: clamp(72px, 9.5vw, 128px);
     background-color: transparent;
     background-image: none;
     border: none;
     box-shadow: none;
     padding: 0;
     gap: 0;
-    /* Empty panel art is 1377×1053. Buttons sit inside the frame now, so
-       use the full safe overlay height. */
-    width: min(100%, 760px, calc(100cqh * 1377 / 1053));
-    max-width: min(100%, 760px);
+    /* Keep the painted 1377×1053 frame. Width is driven by available height
+       so landscape phones cannot flatten the plaque (and stretch the
+       winnings / stat pill art) into a wide strip. */
+    width: min(100%, 960px, calc((100cqh - var(--win-actions-h)) * 1377 / 1053));
+    max-width: min(100%, 960px);
     max-height: 100%;
     overflow: visible;
     align-items: stretch;
+}
+
+.overlay-box.table-win:has(.win-roster) {
+    /* Same native frame ratio; roster scrolls inside rather than forcing a
+       flatter panel that stretches the background and pill slices. */
+    width: min(100%, 960px, calc((100cqh - var(--win-actions-h)) * 1377 / 1053));
 }
 
 .win-plaque {
@@ -5731,6 +5741,16 @@ html.notch-right .settings-overlay {
     background: none;
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
 }
+
+/* Roster lives inside the native-ratio frame; tighten upper chrome so more
+   of THE TABLE shows before scrolling. Do not change aspect-ratio — a
+   flatter box + object-fit:fill stretches the painted panel and pills. */
+.win-plaque:has(.win-roster) .win-trophy { width: 11cqh; }
+.win-plaque:has(.win-roster) .win-banner-img { height: 7.2cqh; }
+.win-plaque:has(.win-roster) .win-rides-img { height: 6.6cqh; }
+.win-plaque:has(.win-roster) .vg-fit.overlay-title { height: 8.6cqh; }
+.win-plaque:has(.win-roster) .v-pill-winnings { --pill-h: 16cqh; }
+.win-plaque:has(.win-roster) .win-plaque-content { gap: 0.55cqh; }
 
 .win-plaque:has(.win-plaque-bg) .win-plaque-content {
     padding: 0;
@@ -5841,7 +5861,8 @@ html.notch-right .settings-overlay {
 .win-banner,
 .win-haul,
 .win-divider,
-.win-stats {
+.win-stats,
+.win-roster {
     width: 100%;
 }
 
@@ -6095,6 +6116,108 @@ html.notch-right .settings-overlay {
     margin: 0;
 }
 
+.win-roster {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    margin: 0.8cqh 0 0.6cqh;
+    padding: 0;
+}
+
+/* Gold-rimmed plaque matching the winnings/stat capsules, with THE TABLE
+   badge sitting on the top edge like the design sheet. */
+.win-roster-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 11cqh;
+    margin: 1.6cqh 0 0;
+    padding: 2.8cqh 3.2cqh 2.2cqh;
+    box-sizing: border-box;
+    border-radius: 18px;
+    border: 2.5px solid #e6c36a;
+    background-color: #1a0e08;
+    background-image:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 214, 150, 0.12), transparent 60%),
+        linear-gradient(180deg, #3a2414 0%, #1a0e08 55%, #2c160e 100%);
+    box-shadow:
+        0 0 14px rgba(230, 195, 106, 0.28),
+        inset 0 0 14px rgba(0, 0, 0, 0.55);
+}
+
+.win-roster-frame::before,
+.win-roster-frame::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    transform: translateX(-50%) rotate(45deg);
+    border: 1.5px solid #e6c36a;
+    background: radial-gradient(circle at 35% 35%, #fff6d2, #e6c36a 55%, #8a5a18);
+    box-shadow: 0 0 6px rgba(255, 220, 140, 0.55);
+    pointer-events: none;
+}
+
+.win-roster-frame::before { top: -6px; }
+.win-roster-frame::after { bottom: -6px; }
+
+.win-roster-heading {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 1;
+    transform: translate(-50%, -55%);
+    padding: 0.35cqh 1.8cqh 0.3cqh;
+    border-radius: 8px;
+    border: 1.5px solid #e6c36a;
+    background-color: #1c0e0a;
+    background-image: linear-gradient(180deg, #4a3018, #1c0e0a 60%, #2a160e);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(11px, 2.6cqh, 15px);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: #f0d48a;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow:
+        0 0 10px rgba(230, 195, 106, 0.3),
+        inset 0 0 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Same Georgia / cream label style as HANDS · RIVALS BUSTED · BIGGEST POT.
+   Rows are fixed 3+2 (or 2+2 / 3+3) so wraps never orphan a middot. */
+.win-roster-names {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(4px, 0.7cqh, 8px);
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+}
+
+.win-roster-row {
+    margin: 0;
+    padding: 0 0.4cqh;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(13px, 3.5cqh, 18px);
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: 0.08cqh;
+    color: #e6d3a4;
+    white-space: nowrap;
+}
+
 .v-pill-stat {
     flex: 1 1 0;
     width: auto;
@@ -6200,30 +6323,52 @@ html.notch-right .settings-overlay {
     .win-stat-label { font-size: 8px; letter-spacing: 0.4px; }
     .win-haul { gap: 2px; }
     .win-stats { gap: 6px; }
+    .win-roster { margin: 4px 0 3px; }
+    .win-roster-frame {
+        min-height: 0;
+        margin-top: 10px;
+        padding: 14px 12px 10px;
+        border-radius: 12px;
+        border-width: 2px;
+    }
+    .win-roster-heading {
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        padding: 2px 10px 1px;
+    }
+    .win-roster-row { font-size: 13px; letter-spacing: 0.4px; }
+    .win-plaque:has(.win-roster) .win-trophy { width: 10cqh; }
+    .win-plaque:has(.win-roster) .v-pill-winnings { --pill-h: 15cqh; }
+    .overlay-box.table-win {
+        --win-actions-h: clamp(56px, 16cqh, 96px);
+        gap: 6px;
+    }
     /* Keep wrap: victory-shot-status uses flex-basis 100% so it drops to a
        second row after Export Certificate. nowrap crushed the three painted
        buttons to zero width once that status appeared. */
-    .win-plaque-body > .win-actions-slot > .win-actions-bar {
+    .overlay-box.table-win > .win-actions-slot > .win-actions-bar {
         flex-direction: row;
         flex-wrap: wrap;
         align-items: stretch;
         gap: 6px;
     }
+    .overlay-box.table-win > .win-actions-slot { margin-top: 6px; }
     .win-plaque-body {
         padding: 3.5cqh 5.5cqh 3cqh;
         gap: 0.8cqh;
     }
 }
 
-/* Three equal action tiles under the stats. Slightly taller than the
-   11cqh stat pills (mock: buttons are the bigger bottom row) and locked
-   to the same 3-column flex as .win-stats. */
-.win-plaque-body > .win-actions-slot > .win-actions-bar .act.win-action {
+/* Three equal action tiles under the plaque frame. Width comes from the
+   three-column flex; height follows the painted Sit New ratio (656×225)
+   so the art fills each tile without looking horizontally squashed. */
+.overlay-box.table-win > .win-actions-slot > .win-actions-bar .act.win-action {
     flex: 1 1 0;
     min-width: 0;
     width: auto;
-    height: 13.5cqh;
+    height: auto;
     min-height: 0;
+    aspect-ratio: var(--win-action-ratio);
     margin: 0;
     padding: 0;
     border: none;
@@ -6236,7 +6381,7 @@ html.notch-right .settings-overlay {
     color: transparent;
 }
 
-.win-plaque-body > .win-actions-slot > .win-actions-bar .act.win-action img {
+.overlay-box.table-win > .win-actions-slot > .win-actions-bar .act.win-action img {
     display: block;
     width: 100%;
     height: 100%;
@@ -6244,7 +6389,7 @@ html.notch-right .settings-overlay {
     pointer-events: none;
 }
 
-.win-plaque-body > .win-actions-slot > .win-actions-bar .victory-shot-status {
+.overlay-box.table-win > .win-actions-slot > .win-actions-bar .victory-shot-status {
     flex: 1 0 100%;
     order: 1;
     margin: 0;

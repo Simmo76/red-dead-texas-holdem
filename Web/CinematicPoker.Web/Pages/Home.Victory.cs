@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
 using CinematicPoker.Engine.Coaching;
+using CinematicPoker.Engine.Players;
 using CinematicPoker.Engine.Poker;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -34,6 +35,7 @@ namespace CinematicPoker.Web.Pages
         private int _victorySampleHands;
         private int _victorySampleRivals;
         private readonly List<Card> _victoryCards = new List<Card>();
+        private readonly List<string> _victoryRoster = new List<string>();
         private readonly Dictionary<char, VictoryGlyphMetric> _titleGlyphs = new Dictionary<char, VictoryGlyphMetric>();
         private readonly Dictionary<char, VictoryGlyphMetric> _moneyGlyphs = new Dictionary<char, VictoryGlyphMetric>();
         private VictoryPillSlice _winningsSlice;
@@ -63,6 +65,20 @@ namespace CinematicPoker.Web.Pages
             }
         }
 
+        private bool ShowVictoryRoster => _victoryRoster.Count > 0;
+
+        private string VictoryRosterLabel
+        {
+            get
+            {
+                if (_victoryRoster.Count == 0) return null;
+                return VictoryScreen.RosterLabel(_victoryRoster);
+            }
+        }
+
+        private IReadOnlyList<IReadOnlyList<string>> VictoryRosterRows =>
+            VictoryScreen.RosterRows(_victoryRoster);
+
         private bool ShowBiggestPot => _biggestPotWon > 0;
 
         private string VictoryCardSrc(Card card) =>
@@ -86,7 +102,34 @@ namespace CinematicPoker.Web.Pages
                 _victoryCards.AddRange(five);
         }
 
-        private void ClearVictoryCards() => _victoryCards.Clear();
+        /// <summary>
+        /// Freeze rival handles onto the plaque. The winner is already in
+        /// the title; THE TABLE names who got cleaned out. Live DisplayName
+        /// can still change if a friend renames mid-overlay.
+        /// </summary>
+        private void SnapshotVictoryRoster()
+        {
+            _victoryRoster.Clear();
+            if (_game == null) return;
+            int winnerSeat = -1;
+            if (_humanWon && _game.Human != null)
+                winnerSeat = _game.Human.Seat;
+            else if (_game.AlivePlayers.Count == 1)
+                winnerSeat = _game.AlivePlayers[0].Seat;
+            foreach (PokerPlayer player in _game.Players)
+            {
+                if (player.Seat == winnerSeat || player.IsHuman) continue;
+                string name = DisplayName(player);
+                if (string.IsNullOrWhiteSpace(name)) continue;
+                _victoryRoster.Add(name.Trim());
+            }
+        }
+
+        private void ClearVictoryCards()
+        {
+            _victoryCards.Clear();
+            _victoryRoster.Clear();
+        }
 
         private bool UseGlyphs(IReadOnlyDictionary<char, VictoryGlyphMetric> metrics, string text)
         {

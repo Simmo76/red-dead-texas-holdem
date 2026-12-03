@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CinematicPoker.Engine.Coaching;
@@ -127,6 +128,43 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual(
                 "A Very Long Outlaw Name takes the table!",
                 VictoryScreen.Title("  A Very Long Outlaw Name  "));
+        }
+
+        [Test]
+        public void RosterNamesDropBlanksAndKeepOrder()
+        {
+            IReadOnlyList<string> names = VictoryScreen.RosterNames(
+                new[] { "  Jt ", "", null, "Sam Six-Shot", "  ", "Billie" });
+            CollectionAssert.AreEqual(
+                new[] { "Jt", "Sam Six-Shot", "Billie" },
+                names.ToArray());
+            Assert.IsEmpty(VictoryScreen.RosterNames(null));
+            Assert.IsEmpty(VictoryScreen.RosterNames(Array.Empty<string>()));
+            Assert.IsNull(VictoryScreen.RosterLabel(null));
+            Assert.AreEqual(
+                "Rivals at the table: Sam Six-Shot, Billie",
+                VictoryScreen.RosterLabel(new[] { "Sam Six-Shot", "Billie" }));
+        }
+
+        [Test]
+        public void RosterRowsFollowTheDesignSheetSplit()
+        {
+            IReadOnlyList<IReadOnlyList<string>> five = VictoryScreen.RosterRows(
+                new[] { "A", "B", "C", "D", "E" });
+            Assert.AreEqual(2, five.Count);
+            CollectionAssert.AreEqual(new[] { "A", "B", "C" }, five[0]);
+            CollectionAssert.AreEqual(new[] { "D", "E" }, five[1]);
+
+            IReadOnlyList<IReadOnlyList<string>> four = VictoryScreen.RosterRows(
+                new[] { "A", "B", "C", "D" });
+            Assert.AreEqual(2, four.Count);
+            CollectionAssert.AreEqual(new[] { "A", "B" }, four[0]);
+            CollectionAssert.AreEqual(new[] { "C", "D" }, four[1]);
+
+            IReadOnlyList<IReadOnlyList<string>> three = VictoryScreen.RosterRows(
+                new[] { "A", "B", "C" });
+            Assert.AreEqual(1, three.Count);
+            CollectionAssert.AreEqual(new[] { "A", "B", "C" }, three[0]);
         }
 
         [Test]
