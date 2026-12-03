@@ -51,7 +51,7 @@ namespace CinematicPoker.Web.Pages
 
         private string VictoryHandsLabel => VictoryHandCount == 1 ? "HAND" : "HANDS";
 
-        private string VictoryRivalsLabel => VictoryRivalCount == 1 ? "RIVAL BUSTED" : "RIVALS BUSTED";
+        private string VictoryRivalsLabel => VictoryRivalCount == 1 ? "RIVAL" : "RIVALS";
 
         private string VictoryCardsLabel
         {
