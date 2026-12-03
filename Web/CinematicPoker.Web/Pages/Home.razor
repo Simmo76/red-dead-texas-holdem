@@ -896,7 +896,7 @@
                         <div class="settings-name-controls">
                             <div class="set-plate set-name">
                                 <SettingsPlateFrame Kind="name_input" />
-                                <input id="settings-name-input" @ref="_settingsNameInput" class="set-field" type="text" maxlength="@PlayerNameMaxLength"
+                                <input id="settings-name-input" class="set-field" type="text" maxlength="@PlayerNameMaxLength"
                                        autocapitalize="words" autocomplete="nickname" autocorrect="off" spellcheck="false"
                                        placeholder="Your name" @bind="_settingsNameDraft" @bind:event="oninput"
                                        @onkeydown="OnSettingsNameKeyDown" />
@@ -1942,12 +1942,6 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_settingsFocusName && _settingsOpen)
-        {
-            _settingsFocusName = false;
-            try { await _settingsNameInput.FocusAsync(); }
-            catch (Exception) { }
-        }
         if (_chatPendingScroll)
         {
             _chatPendingScroll = false;
@@ -2097,7 +2091,6 @@
                 _settingsNameNote = "";
                 _soundMenuOpen = false;
                 _settingsOpen = true;
-                _settingsFocusName = true;
                 StateHasChanged();
             }
         }
@@ -4689,9 +4682,6 @@
 
     private bool CanSaveSettingsName => SanitizeName(_settingsNameDraft, allowEmpty: true).Length > 0;
 
-    private ElementReference _settingsNameInput;
-    private bool _settingsFocusName;
-
     private void OpenSettings()
     {
         _settingsNameDraft = PlayerName;
@@ -4703,7 +4693,6 @@
         ReleaseHandsZoom();
         _handRankingsOpen = false;
         _settingsOpen = true;
-        _settingsFocusName = true;
         GameLog.Info("ui", "settings opened");
     }
 
