@@ -6188,39 +6188,22 @@ html.notch-right .settings-overlay {
         inset 0 0 6px rgba(0, 0, 0, 0.45);
 }
 
+/* One text block so middots wrap with the names (no orphan leading ·). */
 .win-roster-names {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    column-gap: 0;
-    row-gap: clamp(4px, 0.8cqh, 10px);
     margin: 0;
     padding: 0;
     width: 100%;
     max-width: 100%;
-}
-
-.win-roster-name {
+    text-align: center;
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(14px, 3.8cqh, 22px);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.35;
     color: #f4efe2;
     letter-spacing: 0.02em;
-    white-space: nowrap;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
     text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
-}
-
-/* Middots keep "Sam Six-Shot Frankie Fast-Hand" from reading as one name. */
-.win-roster-name + .win-roster-name::before {
-    content: "·";
-    display: inline-block;
-    margin: 0 0.7cqh;
-    color: #e6c36a;
-    font-weight: 700;
-    text-shadow: 0 0 6px rgba(255, 214, 120, 0.55);
 }
 
 .v-pill-stat {
@@ -6341,9 +6324,7 @@ html.notch-right .settings-overlay {
         letter-spacing: 0.18em;
         padding: 2px 10px 1px;
     }
-    .win-roster-names { row-gap: 4px; }
-    .win-roster-name { font-size: 14px; }
-    .win-roster-name + .win-roster-name::before { margin: 0 6px; }
+    .win-roster-names { font-size: 14px; line-height: 1.3; }
     .win-plaque:has(.win-roster) .win-trophy { width: 10cqh; }
     .win-plaque:has(.win-roster) .v-pill-winnings { --pill-h: 15cqh; }
     .win-plaque:has(.win-roster) .win-plaque-body > .win-actions-slot > .win-actions-bar .act.win-action {

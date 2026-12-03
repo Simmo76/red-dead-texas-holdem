@@ -106,16 +106,21 @@ assert(
   'Home.Victory.cs: THE TABLE omits the winning / human seat',
 );
 assert(
-  /\.win-roster-names\s*\{[^}]*flex-wrap:\s*wrap/s.test(css),
-  'css: roster names wrap so long outlaw handles stay on the plaque',
+  home.includes('VictoryRosterText'),
+  'Home.razor: roster renders joined rival names as one text block',
 );
 assert(
-  /\.win-roster-name \+ \.win-roster-name::before\s*\{[^}]*content:\s*"·"/s.test(css),
-  'css: roster names are separated by middots',
+  readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.Victory.cs'), 'utf8')
+    .includes('string.Join(" · ", _victoryRoster)'),
+  'Home.Victory.cs: roster joins rival names with middots',
 );
 assert(
-  /\.win-roster-name\s*\{[^}]*font-size:\s*clamp\(14px/s.test(css),
+  /\.win-roster-names\s*\{[^}]*font-size:\s*clamp\(14px/s.test(css),
   'css: roster names keep a phone-readable 14px floor',
+);
+assert(
+  /\.win-roster-names\s*\{[^}]*text-align:\s*center/s.test(css),
+  'css: roster names wrap as centered text (no orphan leading middot)',
 );
 assert(
   /\.win-roster-frame\s*\{[^}]*border:\s*2\.5px solid #e6c36a/s.test(css),

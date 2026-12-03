@@ -72,10 +72,16 @@ namespace CinematicPoker.Web.Pages
             get
             {
                 if (_victoryRoster.Count == 0) return null;
-                var names = new string[_victoryRoster.Count];
-                for (int i = 0; i < _victoryRoster.Count; i++)
-                    names[i] = _victoryRoster[i];
-                return VictoryScreen.RosterLabel(names);
+                return VictoryScreen.RosterLabel(_victoryRoster);
+            }
+        }
+
+        private string VictoryRosterText
+        {
+            get
+            {
+                if (_victoryRoster.Count == 0) return null;
+                return string.Join(" · ", _victoryRoster);
             }
         }
 
