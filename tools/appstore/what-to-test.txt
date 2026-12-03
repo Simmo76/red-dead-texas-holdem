@@ -1,11 +1,11 @@
 What to test in this build:
 
-New — Settings should not pop the keyboard on open
-• At the table, tap Settings (gear). The YOUR NAME field must not be focused and the iOS keyboard must stay hidden.
-• Tap YOUR NAME — keyboard should appear so you can edit and SAVE as before.
-• Build includes PR #410.
+New — Settings no longer steals focus (PR #410)
+• Tap the gear at the table. Settings should open with the YOUR NAME field unfocused and the keyboard still down.
+• Tap YOUR NAME when you want to change it — keyboard comes up, SAVE still works.
+• Sound, Pace, and Post-hand Coach should stay easy to reach without dismissing a keyboard first.
 
-Also new — Clearer coach tip when someone is all-in for less
+Also in this build — Clearer coach tip when someone is all-in for less (PR #407)
 • Finish a hand where a shorter stack goes all-in, then open Poker Coach / Hand Review.
 • Under ONE THING TO TRY, the tip should use plain language about the main pot vs a second pot — not "split the price" and not "0 of your call goes to the main pot".
 • When your whole call is only for the second pot: it should say someone already put all their chips in, the main pot was already set, and to judge that call by the second pot alone (with an "about X% to make that call worth it" line).
