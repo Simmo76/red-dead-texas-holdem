@@ -5771,6 +5771,24 @@ html.notch-right .settings-overlay {
     padding: 7cqh 7.5cqh 2.2cqh;
 }
 
+/* Export pass: one tall column, no clipped scroll slice. */
+.win-plaque.win-plaque-exporting {
+    aspect-ratio: auto;
+    height: auto;
+    max-height: none;
+}
+
+.win-plaque.win-plaque-exporting .win-plaque-body {
+    height: auto;
+    min-height: 0;
+}
+
+.win-plaque.win-plaque-exporting .win-celebration-scroll {
+    overflow: visible;
+    max-height: none;
+    flex: 0 0 auto;
+}
+
 .win-plaque-content {
     position: relative;
     z-index: 1;

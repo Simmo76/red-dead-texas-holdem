@@ -186,21 +186,73 @@ window.pokerShot = (function () {
     return true;
   }
 
-  // Victory gallery certs scroll inside .victory-cert-body. Expand that pane
-  // for one layout pass so export paints every line, not only the viewport.
+  function stashStyle(el, keys) {
+    const bag = { el: el, keys: keys, values: {} };
+    keys.forEach(function (k) { bag.values[k] = el.style[k]; });
+    return bag;
+  }
+
+  function restoreStyle(bag) {
+    if (!bag || !bag.el) return;
+    bag.keys.forEach(function (k) { bag.el.style[k] = bag.values[k]; });
+  }
+
+  // Table-win plaque: expand the scroll pane so scrolled-off stats and
+  // THE TABLE ride inside one tall layout. Gallery certs use .victory-cert-body.
   function beginFullCertLayout(root) {
+    const scroll = root.querySelector('.win-celebration-scroll');
+    if (scroll) {
+      const body = scroll.closest('.win-plaque-body');
+      const state = {
+        mode: 'plaque',
+        scrollTop: scroll.scrollTop,
+        bags: [],
+      };
+      if (body) {
+        state.bags.push(stashStyle(body, [
+          'flex', 'height', 'minHeight', 'overflow', 'display',
+        ]));
+      }
+      state.bags.push(stashStyle(scroll, [
+        'flex', 'height', 'minHeight', 'maxHeight', 'overflow',
+      ]));
+      state.bags.push(stashStyle(root, [
+        'height', 'minHeight', 'maxHeight', 'aspectRatio', 'overflow',
+      ]));
+      scroll.scrollTop = 0;
+      scroll.style.flex = '0 0 auto';
+      scroll.style.height = 'auto';
+      scroll.style.minHeight = '0';
+      scroll.style.maxHeight = 'none';
+      scroll.style.overflow = 'visible';
+      if (body) {
+        body.style.display = 'flex';
+        body.style.flexDirection = 'column';
+        body.style.height = 'auto';
+        body.style.minHeight = '0';
+        body.style.flex = '0 0 auto';
+        body.style.overflow = 'visible';
+      }
+      root.style.aspectRatio = 'auto';
+      root.style.height = 'auto';
+      root.style.minHeight = '0';
+      root.style.maxHeight = 'none';
+      root.style.overflow = 'visible';
+      root.classList.add('win-plaque-exporting');
+      state.root = root;
+      state.scroll = scroll;
+      return state;
+    }
+
     const body = root.querySelector('.victory-cert-body');
     if (!body) return null;
     const state = {
-      body: body,
+      mode: 'gallery',
       scrollTop: body.scrollTop,
-      rootHeight: root.style.height,
-      rootMinHeight: root.style.minHeight,
-      rootOverflow: root.style.overflow,
-      bodyFlex: body.style.flex,
-      bodyHeight: body.style.height,
-      bodyMinHeight: body.style.minHeight,
-      bodyOverflow: body.style.overflow,
+      bags: [
+        stashStyle(root, ['height', 'minHeight', 'overflow']),
+        stashStyle(body, ['flex', 'height', 'minHeight', 'overflow']),
+      ],
     };
     body.scrollTop = 0;
     root.style.height = 'auto';
@@ -215,17 +267,17 @@ window.pokerShot = (function () {
 
   function endFullCertLayout(state) {
     if (!state) return;
-    const root = state.body.parentElement;
-    if (root) {
-      root.style.height = state.rootHeight;
-      root.style.minHeight = state.rootMinHeight;
-      root.style.overflow = state.rootOverflow;
+    if (state.mode === 'plaque') {
+      state.bags.forEach(restoreStyle);
+      if (state.root) state.root.classList.remove('win-plaque-exporting');
+      if (state.scroll) state.scroll.scrollTop = state.scrollTop;
+      return;
     }
-    state.body.style.flex = state.bodyFlex;
-    state.body.style.height = state.bodyHeight;
-    state.body.style.minHeight = state.bodyMinHeight;
-    state.body.style.overflow = state.bodyOverflow;
-    state.body.scrollTop = state.scrollTop;
+    if (state.mode === 'gallery') {
+      state.bags.forEach(restoreStyle);
+      const body = state.bags[1] && state.bags[1].el;
+      if (body) body.scrollTop = state.scrollTop;
+    }
   }
 
   function downloadBlob(blob, fileName) {
@@ -257,6 +309,14 @@ window.pokerShot = (function () {
       document.querySelector('.banner-win');
   }
 
+  function afterLayoutPaint() {
+    return new Promise(function (resolve) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(resolve);
+      });
+    });
+  }
+
   async function save() {
     const root = exportRoot();
     if (!root) return 'failed';
@@ -264,17 +324,28 @@ window.pokerShot = (function () {
     const layout = beginFullCertLayout(root);
     let canvas;
     try {
+      await afterLayoutPaint();
       void root.offsetHeight;
+      void root.getBoundingClientRect();
       const rootRect = root.getBoundingClientRect();
       const gap = 4 * cumulativeScale(root);
-      // Gallery certs still nest their share row inside the banner; the
-      // table-win plaque no longer does, so full height is the certificate.
       const actions = root.querySelector('.win-actions-slot') ||
         root.querySelector('.victory-cert-actions') ||
         root.querySelector('.overlay-actions');
-      const captureHeight = actions
+      let captureHeight = actions
         ? Math.max(1, Math.floor(actions.getBoundingClientRect().top - rootRect.top - gap))
         : Math.max(1, Math.floor(rootRect.height));
+      if (layout && layout.mode === 'plaque' && layout.scroll) {
+        const scrollBottom =
+          layout.scroll.getBoundingClientRect().bottom - rootRect.top + gap;
+        captureHeight = Math.max(captureHeight, Math.ceil(scrollBottom));
+        if (actions) {
+          const actionCap = Math.floor(
+            actions.getBoundingClientRect().top - rootRect.top - gap
+          );
+          captureHeight = Math.min(captureHeight, Math.max(1, actionCap));
+        }
+      }
       canvas = capture(root, captureHeight);
     } catch (e) {
       return 'failed';
