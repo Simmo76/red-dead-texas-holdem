@@ -6151,7 +6151,7 @@ html.notch-right .settings-overlay {
 .win-table-panel {
     width: 100%;
     margin-top: 0.55cqh;
-    padding: 0.65cqh 1.2cqh 0.75cqh;
+    padding: 0.85cqh 1.4cqh 0.95cqh;
     border: 2px solid #e6c36a;
     border-radius: 14px;
     background-color: #140a08;
@@ -6163,22 +6163,22 @@ html.notch-right .settings-overlay {
 }
 
 .win-table-heading {
-    margin: 0 0 0.35cqh;
+    margin: 0 0 0.45cqh;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 2.65cqh;
+    font-size: 5.3cqh;
     font-weight: 700;
-    letter-spacing: 0.22cqh;
+    letter-spacing: 0.35cqh;
     text-align: center;
     color: #f0d48a;
 }
 
 .win-table-line {
     margin: 0;
-    padding: 0.08cqh 0;
+    padding: 0.12cqh 0;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 2.35cqh;
-    line-height: 1.32;
-    letter-spacing: 0.02cqh;
+    font-size: 4.7cqh;
+    line-height: 1.28;
+    letter-spacing: 0.04cqh;
     text-align: center;
     color: #e6d3a4;
 }
