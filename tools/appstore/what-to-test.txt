@@ -1,7 +1,7 @@
 What to test in this build:
 
 New — Settings no longer steals focus (PR #410)
-• Tap the gear at the table. Settings should open with the YOUR NAME field unfocused and the keyboard still down.
+• Tap the gear at the table. Settings should open with YOUR NAME unfocused and the keyboard still down.
 • Tap YOUR NAME when you want to change it — keyboard comes up, SAVE still works.
 • Sound, Pace, and Post-hand Coach should stay easy to reach without dismissing a keyboard first.
 
