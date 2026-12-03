@@ -31,8 +31,12 @@ assert(
 );
 
 assert(
-  /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*height:\s*var\(--win-actions-h\)/s.test(css),
-  'css: win-action buttons size from --win-actions-h (not a fixed squash height)',
+  /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*aspect-ratio:\s*var\(--win-action-ratio\)/s.test(css),
+  'css: win-action tiles lock height to Sit New Table ratio from column width',
+);
+assert(
+  /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*height:\s*auto/s.test(css),
+  'css: win-action buttons use height:auto (ratio-driven, not a fixed squash height)',
 );
 assert(
   !/\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*height:\s*56px/s.test(css),
@@ -47,16 +51,8 @@ assert(
   'css: win-actions-bar gap matches .win-stats',
 );
 assert(
-  /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action img\s*\{[^}]*object-fit:\s*contain/s.test(css),
-  'css: win-action art keeps painted proportions (object-fit: contain)',
-);
-assert(
-  !/\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action img\s*\{[^}]*object-fit:\s*fill/s.test(css),
-  'css: win-action art must not use object-fit: fill (squashes horizontally)',
-);
-assert(
-  /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action img\s*\{[^}]*aspect-ratio:\s*var\(--win-action-ratio\)/s.test(css),
-  'css: win-action art locks to Sit New Table ratio',
+  /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action img\s*\{[^}]*object-fit:\s*fill/s.test(css),
+  'css: win-action art fills the ratio-matched tile',
 );
 assert(
   /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.victory-shot-status\s*\{[^}]*flex:\s*1 0 100%/s.test(css),

@@ -5670,18 +5670,19 @@ html.notch-right .settings-overlay {
    outside the plaque. */
 
 .overlay-box.table-win {
-    /* Sit New Table art is 656×225; keep the under-frame row to that ratio. */
+    /* Sit New Table art is 656×225. Action height follows column width so
+       the three plaques keep that ratio instead of a short, stretched strip. */
     --win-action-ratio: 656 / 225;
-    --win-actions-h: clamp(48px, 14cqh, 78px);
+    --win-actions-h: clamp(72px, 9.5vw, 128px);
     background-color: transparent;
     background-image: none;
     border: none;
     box-shadow: none;
     padding: 0;
     gap: 0;
-    /* Wider panel so 3 long outlaw names fit on one THE TABLE row. Reserve
-       the under-frame action row from the available overlay height. */
-    width: min(100%, 1180px, calc((100cqh - var(--win-actions-h)) * 1377 / 1053));
+    /* Prefer a wide panel so THE TABLE names stay readable. Height-based
+       shrink only applies when the viewport is too short for that width. */
+    width: min(100%, 1180px);
     max-width: min(100%, 1180px);
     max-height: 100%;
     overflow: visible;
@@ -5689,7 +5690,7 @@ html.notch-right .settings-overlay {
 }
 
 .overlay-box.table-win:has(.win-roster) {
-    width: min(100%, 1180px, calc((100cqh - var(--win-actions-h)) * 1377 / 1180));
+    width: min(100%, 1180px);
 }
 
 .win-plaque {
@@ -5738,16 +5739,19 @@ html.notch-right .settings-overlay {
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
 }
 
-/* Room for the framed rival roster without covering the action row. */
+/* Taller frame so THE TABLE fits with the stats inside the gold border
+   without sitting half-clipped behind the bottom edge. */
 .win-plaque:has(.win-plaque-bg):has(.win-roster) {
-    aspect-ratio: 1377 / 1180;
+    aspect-ratio: 1377 / 1280;
+    max-height: calc(100cqh - var(--win-actions-h) - 12px);
 }
 
-.win-plaque:has(.win-roster) .win-trophy { width: 12.5cqh; }
-.win-plaque:has(.win-roster) .win-banner-img { height: 8.2cqh; }
-.win-plaque:has(.win-roster) .win-rides-img { height: 7.5cqh; }
-.win-plaque:has(.win-roster) .vg-fit.overlay-title { height: 9.5cqh; }
-.win-plaque:has(.win-roster) .v-pill-winnings { --pill-h: 18cqh; }
+.win-plaque:has(.win-roster) .win-trophy { width: 11cqh; }
+.win-plaque:has(.win-roster) .win-banner-img { height: 7.2cqh; }
+.win-plaque:has(.win-roster) .win-rides-img { height: 6.6cqh; }
+.win-plaque:has(.win-roster) .vg-fit.overlay-title { height: 8.6cqh; }
+.win-plaque:has(.win-roster) .v-pill-winnings { --pill-h: 16cqh; }
+.win-plaque:has(.win-roster) .win-plaque-content { gap: 0.55cqh; }
 
 .win-plaque:has(.win-plaque-bg) .win-plaque-content {
     padding: 0;
@@ -6337,7 +6341,7 @@ html.notch-right .settings-overlay {
     .win-plaque:has(.win-roster) .win-trophy { width: 10cqh; }
     .win-plaque:has(.win-roster) .v-pill-winnings { --pill-h: 15cqh; }
     .overlay-box.table-win {
-        --win-actions-h: clamp(40px, 18cqh, 64px);
+        --win-actions-h: clamp(56px, 16cqh, 96px);
         gap: 6px;
     }
     /* Keep wrap: victory-shot-status uses flex-basis 100% so it drops to a
@@ -6356,18 +6360,16 @@ html.notch-right .settings-overlay {
     }
 }
 
-/* Three equal action tiles under the plaque frame. Tile height is capped
-   (~Sit New 656×225); the PNG keeps that painted ratio and never stretches. */
+/* Three equal action tiles under the plaque frame. Width comes from the
+   three-column flex; height follows the painted Sit New ratio (656×225)
+   so the art fills each tile without looking horizontally squashed. */
 .overlay-box.table-win > .win-actions-slot > .win-actions-bar .act.win-action {
     flex: 1 1 0;
     min-width: 0;
     width: auto;
-    height: var(--win-actions-h);
+    height: auto;
     min-height: 0;
-    max-height: var(--win-actions-h);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    aspect-ratio: var(--win-action-ratio);
     margin: 0;
     padding: 0;
     border: none;
@@ -6382,12 +6384,9 @@ html.notch-right .settings-overlay {
 
 .overlay-box.table-win > .win-actions-slot > .win-actions-bar .act.win-action img {
     display: block;
-    width: auto;
+    width: 100%;
     height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    aspect-ratio: var(--win-action-ratio);
-    object-fit: contain;
+    object-fit: fill;
     pointer-events: none;
 }
 
