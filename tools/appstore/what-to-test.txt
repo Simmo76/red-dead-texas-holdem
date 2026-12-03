@@ -1,16 +1,18 @@
 What to test in this build:
 
-New — Poker coach Hand Review uses the burgundy plaque
-• Finish a hand so the table coach opens (or tap Poker Coach). The Hand Review card on the right should match Settings / Winner Takes All: embossed multi-ring gold border and burgundy leather fill — not the old flat dark glass panel.
-• Coach name uses the western display face; section labels (HAND REVIEW, WHY THEY WON / ONE THING TO TRY) are gold serif; body copy is cream on the plaque.
-• Marks beside the tips are gold medallions. SEE KEY DECISION / HIGHLIGHT pills sit on the plaque with gold rims.
-• Coach character still fills the left half of the screen; the tall panel must not cover them. On landscape phones the plaque still fits above Back to Table / Next Hand.
-• Build includes PR #397.
+New — Clearer coach tip when someone is all-in for less
+• Finish a hand where a shorter stack goes all-in, then open Poker Coach / Hand Review.
+• Under ONE THING TO TRY, the tip should use plain language about the main pot vs a second pot — not "split the price" and not "0 of your call goes to the main pot".
+• When your whole call is only for the second pot: it should say someone already put all their chips in, the main pot was already set, and to judge that call by the second pot alone (with an "about X% to make that call worth it" line).
+• WHY YOU WON / WHY THEY WON stay about the cards; the tip is separate advice for next time.
+• Build includes PR #407.
 
 Also verify
+• Hand Review still uses the burgundy plaque: embossed multi-ring gold border, gold serif section labels, cream body copy, gold medallion marks.
+• Coach character still fills the left half; the tall panel must not cover them. On landscape phones the plaque still fits above Back to Table / Next Hand.
 • Settings panel still uses the Dead Man's Hand gold artwork (burgundy panel, gold capsules).
-• On a phone in landscape, the stack plaque sits close to the left edge with only a thin hairline of felt; All-in stays fully on screen (PR #396).
-• On your turn, the POKER COACH ADVICE pill uses Dead Man's Hand plaque chrome: collapsed title sits in the pot stadium plaque; open card uses the victory plaque background, a gold stat_pill around the action (e.g. CALL $22), and the victory title divider above the reason.
+• On a phone in landscape, the stack plaque sits close to the left edge with only a thin hairline of felt; All-in stays fully on screen.
+• On your turn, the POKER COACH ADVICE pill uses Dead Man's Hand plaque chrome: collapsed title in the pot stadium plaque; open card uses the victory plaque background, a gold stat_pill around the action (e.g. CALL $22), and the victory title divider above the reason.
 • Start a hand and open Bet or Raise so Amount / Confirm / Back show beside the bottom-left stack plate. The stack plaque must match that pill height, and the Fold / Call / Check / Raise / All-in row too.
 • When you take the table, the victory plaque uses the Dead Man's Hand panel. The five winning cards fan from the bottom, with a trophy on each side. Export Certificate, Sit New Table, and Export Stats are the gold icon buttons under the plaque.
 • Take the table, tap Export Certificate, then complete or dismiss share — Sit New Table and Export Stats must still be visible (landscape phones).
