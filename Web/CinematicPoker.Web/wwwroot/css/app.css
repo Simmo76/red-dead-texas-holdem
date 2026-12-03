@@ -5812,10 +5812,11 @@ html.notch-right .settings-overlay {
 
 .win-hand {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
     width: 100%;
     gap: 0.4cqh;
+    overflow: visible;
 }
 
 .win-trophy {
@@ -5831,8 +5832,11 @@ html.notch-right .settings-overlay {
     min-width: 0;
     min-height: 0;
     margin: 0;
-    padding: 1.2cqh 0 0;
+    /* Cards fan with transform-origin at the bottom; headroom keeps the
+       rotated tops inside the plaque (and inside the export canvas). */
+    padding: 3.8cqh 0 0.4cqh;
     align-items: flex-end;
+    overflow: visible;
 }
 
 .win-plaque .win-card {
@@ -6077,15 +6081,19 @@ html.notch-right .settings-overlay {
 }
 
 .v-pill-stat.v-pill-sliced .v-pill-text {
-    /* Leave the rounded gold ends clear, and give the number the rest. */
-    padding: 1px calc(var(--pill-h) * 285 / 255 * 0.46);
+    /* Leave the rounded gold ends clear; vertical pad matches unsliced. */
+    padding-left: calc(var(--pill-h) * 285 / 255 * 0.46);
+    padding-right: calc(var(--pill-h) * 285 / 255 * 0.46);
 }
 
 .v-pill-stat .v-pill-text {
     flex-direction: column;
-    gap: 1px;
-    padding-top: 1px;
-    padding-bottom: 1px;
+    justify-content: center;
+    align-items: center;
+    gap: 0.12cqh;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0.55cqh 10px 0.6cqh;
 }
 
 .v-pill .win-amount {
@@ -6109,8 +6117,9 @@ html.notch-right .settings-overlay {
 
 .v-pill .win-stat-label {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 3.5cqh;
-    letter-spacing: 0.08cqh;
+    font-size: 2.55cqh;
+    line-height: 1.05;
+    letter-spacing: 0.06cqh;
     color: #e6d3a4;
     white-space: nowrap;
 }
@@ -6128,6 +6137,7 @@ html.notch-right .settings-overlay {
     flex: 1 1 0;
     width: auto;
     min-width: 0;
+    --pill-h: 12.8cqh;
 }
 
 .win-copy {
@@ -6156,8 +6166,9 @@ html.notch-right .settings-overlay {
 }
 
 .v-pill-stat .vg-fit {
-    height: calc(var(--pill-h) * 0.58);
+    height: calc(var(--pill-h) * 0.46);
     width: 100%;
+    flex: 0 0 auto;
 }
 
 .vg-line {

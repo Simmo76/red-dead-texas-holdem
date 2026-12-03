@@ -97,10 +97,29 @@ window.pokerShot = (function () {
     });
   }
 
+  // Transformed cards can extend above the plaque root box; include that
+  // ink so the certificate PNG matches what is visible on screen.
+  function captureTopOverflow(root) {
+    const rootRect = root.getBoundingClientRect();
+    let minY = 0;
+    for (const el of root.querySelectorAll('*')) {
+      if (hiddenBranch(el, root)) continue;
+      const style = getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) continue;
+      const y = rect.top - rootRect.top;
+      if (y < minY) minY = y;
+    }
+    return minY < 0 ? Math.ceil(-minY) : 0;
+  }
+
   function capture(root, captureHeight) {
     const rootRect = root.getBoundingClientRect();
     const w = Math.max(1, rootRect.width || root.clientWidth || window.innerWidth);
-    const h = Math.max(1, captureHeight || rootRect.height || root.clientHeight || window.innerHeight);
+    const baseH = Math.max(1, captureHeight || rootRect.height || root.clientHeight || window.innerHeight);
+    const topPad = captureTopOverflow(root);
+    const h = baseH + topPad;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(w * dpr);
@@ -122,7 +141,7 @@ window.pokerShot = (function () {
       const rect = el.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) continue;
       const x = rect.left - rootRect.left;
-      const y = rect.top - rootRect.top;
+      const y = rect.top - rootRect.top + topPad;
       if (y >= h) continue;
       const scale = cumulativeScale(el);
       const alpha = parseFloat(style.opacity);
@@ -131,7 +150,7 @@ window.pokerShot = (function () {
 
       const bg = style.backgroundColor;
       const radius = (parseFloat(style.borderRadius) || 0) * scale;
-      const elementHeight = el === root ? h : Math.min(rect.height, h - y);
+      const elementHeight = el === root ? baseH : Math.min(rect.height, h - y);
       if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
         ctx.fillStyle = bg;
         roundRect(ctx, x, y, rect.width, elementHeight, radius);
