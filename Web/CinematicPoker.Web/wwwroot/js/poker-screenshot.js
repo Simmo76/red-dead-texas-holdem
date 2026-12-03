@@ -255,6 +255,12 @@ window.pokerShot = (function () {
     const root = exportRoot();
     if (!root) return 'failed';
 
+    // Certificate should be the un-zoomed plaque, even if the player
+    // pinched in to read the stats.
+    if (window.pokerHandsZoom && typeof window.pokerHandsZoom.reset === 'function') {
+      try { window.pokerHandsZoom.reset(); } catch (e) { /* ignore */ }
+    }
+
     const layout = beginFullCertLayout(root);
     let canvas;
     try {

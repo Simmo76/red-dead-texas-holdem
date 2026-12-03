@@ -3563,10 +3563,26 @@ button.act.plaque.slider-act.confirm {
     overflow-x: clip;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
+    /* Custom pinch/pan (pokerHandsZoom) owns gestures here — same as
+       Hands / How to Play. The pinned action bar stays manipulation-only. */
+    touch-action: none;
+    cursor: grab;
+    overscroll-behavior: contain;
+    -webkit-user-select: none;
+    user-select: none;
     /* Overlay/hidden scrollbars keep the stats columns the same width as
        the pinned buttons (a classic gutter would shift only the stats). */
     scrollbar-width: none;
+}
+
+.win-celebration-scroll.zoomed,
+.win-celebration-scroll:active {
+    cursor: grabbing;
+}
+
+.win-celebration-scroll .win-plaque-content {
+    transform-origin: center center;
+    will-change: transform;
 }
 
 .win-celebration-scroll::-webkit-scrollbar {
@@ -6048,15 +6064,19 @@ html.notch-right .settings-overlay {
 }
 
 .v-pill-stat.v-pill-sliced .v-pill-text {
-    /* Leave the rounded gold ends clear, and give the number the rest. */
-    padding: 1px calc(var(--pill-h) * 285 / 255 * 0.46);
+    /* Cap inset clears the round gold ends (source caps 285×255). */
+    padding-left: calc(var(--pill-h) * 285 / 255 * 0.58);
+    padding-right: calc(var(--pill-h) * 285 / 255 * 0.58);
 }
 
 .v-pill-stat .v-pill-text {
     flex-direction: column;
-    gap: 1px;
-    padding-top: 1px;
-    padding-bottom: 1px;
+    justify-content: center;
+    gap: 0.3cqh;
+    /* Middle slice gold rim is ~8% top / ~13% bottom of the art —
+       pad past that so numbers and labels no longer kiss the border. */
+    padding-top: calc(var(--pill-h) * 0.10);
+    padding-bottom: calc(var(--pill-h) * 0.14);
 }
 
 .v-pill .win-amount {
@@ -6072,7 +6092,7 @@ html.notch-right .settings-overlay {
 
 .v-pill .win-stat-num {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(13px, 3.6dvh, 22px);
+    font-size: clamp(17px, 5.0dvh, 29px);
     font-weight: 700;
     line-height: 1;
     color: #f3d48a;
@@ -6080,8 +6100,11 @@ html.notch-right .settings-overlay {
 
 .v-pill .win-stat-label {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 3.5cqh;
-    letter-spacing: 0.08cqh;
+    /* Bigger than the old 3.5cqh, but tight tracking so longer labels
+       (RIVALS BUSTED / BIGGEST POT) still clear the curved gold ends. */
+    font-size: 4.25cqh;
+    letter-spacing: -0.04cqh;
+    line-height: 1;
     color: #e6d3a4;
     white-space: nowrap;
 }
@@ -6091,11 +6114,15 @@ html.notch-right .settings-overlay {
     flex-wrap: nowrap;
     justify-content: center;
     align-items: stretch;
-    gap: 10px;
+    gap: 4px;
     margin: 0;
 }
 
 .v-pill-stat {
+    /* Taller than the shared 11cqh capsule so the bigger type and
+       rim padding still fit inside the painted frame. Keep height
+       modest — taller caps steal width from long labels. */
+    --pill-h: 17cqh;
     flex: 1 1 0;
     width: auto;
     min-width: 0;
@@ -6127,7 +6154,9 @@ html.notch-right .settings-overlay {
 }
 
 .v-pill-stat .vg-fit {
-    height: calc(var(--pill-h) * 0.58);
+    /* Absolute glyph size rises with the taller 17cqh pill; keep a
+       smaller share of height so rim padding still clears. */
+    height: calc(var(--pill-h) * 0.50);
     width: 100%;
 }
 
@@ -6198,8 +6227,11 @@ html.notch-right .settings-overlay {
     .win-plaque-content { gap: 2px; }
     .win-plaque .win-cards { padding: 2px 2px 0; }
     .win-stat-label { font-size: 8px; letter-spacing: 0.4px; }
+    /* Keep victory stat pills readable on short landscape phones —
+       the bare .win-stat-label 8px rule above is for the legacy layout. */
+    .v-pill .win-stat-label { font-size: 4.25cqh; letter-spacing: -0.04cqh; }
     .win-haul { gap: 2px; }
-    .win-stats { gap: 6px; }
+    .win-stats { gap: 4px; }
     /* Keep wrap: victory-shot-status uses flex-basis 100% so it drops to a
        second row after Export Certificate. nowrap crushed the three painted
        buttons to zero width once that status appeared. */
