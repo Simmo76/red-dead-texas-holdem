@@ -843,13 +843,15 @@
                             @if (ShowVictoryRoster)
                             {
                                 <div class="win-roster" aria-label="@VictoryRosterLabel">
-                                    <span class="win-roster-heading" aria-hidden="true">THE TABLE</span>
-                                    <ul class="win-roster-names">
-                                        @foreach (var seat in _victoryRoster)
-                                        {
-                                            <li class="win-roster-name @(seat.IsWinner ? "win-roster-winner" : "")">@seat.Name</li>
-                                        }
-                                    </ul>
+                                    <div class="win-roster-frame">
+                                        <span class="win-roster-heading" aria-hidden="true">THE TABLE</span>
+                                        <ul class="win-roster-names">
+                                            @foreach (var name in _victoryRoster)
+                                            {
+                                                <li class="win-roster-name">@name</li>
+                                            }
+                                        </ul>
+                                    </div>
                                 </div>
                             }
                             <div class="win-actions-slot">
@@ -5910,16 +5912,21 @@
         // The live table win still counts up. This hook shows the finished
         // figure so the plaque can be checked without waiting out the roll.
         _haulShown = 126000;
-        // Name the seated cast so the roster can be checked without a full
+        // Name the rivals so THE TABLE can be checked without a full
         // session. Prefer the live table; fall back to design-sheet handles.
         if (_game != null)
             SnapshotVictoryRoster();
         else
         {
             _victoryRoster.Clear();
-            _victoryRoster.Add(new VictoryRosterEntry { Name = PlayerName, IsWinner = true });
-            foreach (string rival in new[] { "Sam", "Billie", "Jesse", "Charlie", "Frankie" })
-                _victoryRoster.Add(new VictoryRosterEntry { Name = rival, IsWinner = false });
+            _victoryRoster.AddRange(new[]
+            {
+                "Casey Trigger",
+                "Billie Quickdraw",
+                "Frankie Fast-Hand",
+                "Charlie Cold-Iron",
+                "Jesse Deadeye"
+            });
         }
     }
 

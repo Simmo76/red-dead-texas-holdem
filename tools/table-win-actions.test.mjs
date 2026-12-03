@@ -96,8 +96,14 @@ assert(
   'Home.razor: table-win freezes seated names onto the plaque',
 );
 assert(
-  home.includes('class="win-roster"'),
-  'Home.razor: Winner Takes All shows the table roster',
+  home.includes('class="win-roster"') && home.includes('win-roster-frame'),
+  'Home.razor: Winner Takes All shows the framed table roster',
+);
+assert(
+  /player\.Seat == winnerSeat \|\| player\.IsHuman/.test(
+    readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.Victory.cs'), 'utf8'),
+  ),
+  'Home.Victory.cs: THE TABLE omits the winning / human seat',
 );
 assert(
   /\.win-roster-names\s*\{[^}]*flex-wrap:\s*wrap/s.test(css),
@@ -108,8 +114,20 @@ assert(
   'css: roster names are separated by middots',
 );
 assert(
+  /\.win-roster-name\s*\{[^}]*font-size:\s*clamp\(14px/s.test(css),
+  'css: roster names keep a phone-readable 14px floor',
+);
+assert(
+  /\.win-roster-frame\s*\{[^}]*border:\s*2\.5px solid #e6c36a/s.test(css),
+  'css: roster uses a gold-framed plaque matching the panel',
+);
+assert(
   /win-celebration-scroll[\s\S]*?win-roster[\s\S]*?win-actions-slot/.test(home),
   'Home.razor: roster is pinned between scroll content and action buttons',
+);
+assert(
+  /\.overlay-box\.table-win:has\(\.win-roster\)\s*\{[^}]*920px/s.test(css),
+  'css: plaque widens when THE TABLE is present',
 );
 
 console.log('table-win-actions: OK');

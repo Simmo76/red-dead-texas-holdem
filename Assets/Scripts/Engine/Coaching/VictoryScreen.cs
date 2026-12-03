@@ -44,7 +44,7 @@ namespace CinematicPoker.Engine.Coaching
             IReadOnlyList<string> cleaned = RosterNames(names);
             if (cleaned.Count == 0)
                 return null;
-            return "Players at the table: " + string.Join(", ", cleaned);
+            return "Rivals at the table: " + string.Join(", ", cleaned);
         }
 
         /// <summary>

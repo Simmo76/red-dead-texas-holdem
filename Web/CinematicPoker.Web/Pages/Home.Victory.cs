@@ -35,7 +35,7 @@ namespace CinematicPoker.Web.Pages
         private int _victorySampleHands;
         private int _victorySampleRivals;
         private readonly List<Card> _victoryCards = new List<Card>();
-        private readonly List<VictoryRosterEntry> _victoryRoster = new List<VictoryRosterEntry>();
+        private readonly List<string> _victoryRoster = new List<string>();
         private readonly Dictionary<char, VictoryGlyphMetric> _titleGlyphs = new Dictionary<char, VictoryGlyphMetric>();
         private readonly Dictionary<char, VictoryGlyphMetric> _moneyGlyphs = new Dictionary<char, VictoryGlyphMetric>();
         private VictoryPillSlice _winningsSlice;
@@ -74,7 +74,7 @@ namespace CinematicPoker.Web.Pages
                 if (_victoryRoster.Count == 0) return null;
                 var names = new string[_victoryRoster.Count];
                 for (int i = 0; i < _victoryRoster.Count; i++)
-                    names[i] = _victoryRoster[i].Name;
+                    names[i] = _victoryRoster[i];
                 return VictoryScreen.RosterLabel(names);
             }
         }
@@ -103,9 +103,9 @@ namespace CinematicPoker.Web.Pages
         }
 
         /// <summary>
-        /// Freeze the seated handles onto the plaque. Live DisplayName can
-        /// still change if a friend renames mid-overlay; the roster should
-        /// name the table that was cleaned out.
+        /// Freeze rival handles onto the plaque. The winner is already in
+        /// the title; THE TABLE names who got cleaned out. Live DisplayName
+        /// can still change if a friend renames mid-overlay.
         /// </summary>
         private void SnapshotVictoryRoster()
         {
@@ -118,13 +118,10 @@ namespace CinematicPoker.Web.Pages
                 winnerSeat = _game.AlivePlayers[0].Seat;
             foreach (PokerPlayer player in _game.Players)
             {
+                if (player.Seat == winnerSeat || player.IsHuman) continue;
                 string name = DisplayName(player);
                 if (string.IsNullOrWhiteSpace(name)) continue;
-                _victoryRoster.Add(new VictoryRosterEntry
-                {
-                    Name = name.Trim(),
-                    IsWinner = player.Seat == winnerSeat
-                });
+                _victoryRoster.Add(name.Trim());
             }
         }
 
@@ -132,12 +129,6 @@ namespace CinematicPoker.Web.Pages
         {
             _victoryCards.Clear();
             _victoryRoster.Clear();
-        }
-
-        private sealed class VictoryRosterEntry
-        {
-            public string Name { get; set; }
-            public bool IsWinner { get; set; }
         }
 
         private bool UseGlyphs(IReadOnlyDictionary<char, VictoryGlyphMetric> metrics, string text)

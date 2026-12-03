@@ -142,8 +142,8 @@ namespace CinematicPoker.Engine.Tests
             Assert.IsEmpty(VictoryScreen.RosterNames(Array.Empty<string>()));
             Assert.IsNull(VictoryScreen.RosterLabel(null));
             Assert.AreEqual(
-                "Players at the table: Jt, Sam Six-Shot, Billie",
-                VictoryScreen.RosterLabel(new[] { "Jt", "Sam Six-Shot", "Billie" }));
+                "Rivals at the table: Sam Six-Shot, Billie",
+                VictoryScreen.RosterLabel(new[] { "Sam Six-Shot", "Billie" }));
         }
 
         [Test]

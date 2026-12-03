@@ -5677,13 +5677,17 @@ html.notch-right .settings-overlay {
     box-shadow: none;
     padding: 0;
     gap: 0;
-    /* Empty panel art is 1377×1053. Buttons sit inside the frame now, so
-       use the full safe overlay height. */
-    width: min(100%, 760px, calc(100cqh * 1377 / 1053));
-    max-width: min(100%, 760px);
+    /* Wider than the bare art so THE TABLE names stay readable. When the
+       roster is present the plaque also runs a touch taller. */
+    width: min(100%, 920px, calc(100cqh * 1377 / 1053));
+    max-width: min(100%, 920px);
     max-height: 100%;
     overflow: visible;
     align-items: stretch;
+}
+
+.overlay-box.table-win:has(.win-roster) {
+    width: min(100%, 920px, calc(100cqh * 1377 / 1180));
 }
 
 .win-plaque {
@@ -5730,6 +5734,20 @@ html.notch-right .settings-overlay {
     border: none;
     background: none;
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+}
+
+/* Room for the framed rival roster without covering the action row. */
+.win-plaque:has(.win-plaque-bg):has(.win-roster) {
+    aspect-ratio: 1377 / 1180;
+}
+
+.win-plaque:has(.win-roster) .win-trophy { width: 12.5cqh; }
+.win-plaque:has(.win-roster) .win-banner-img { height: 8.2cqh; }
+.win-plaque:has(.win-roster) .win-rides-img { height: 7.5cqh; }
+.win-plaque:has(.win-roster) .vg-fit.overlay-title { height: 9.5cqh; }
+.win-plaque:has(.win-roster) .v-pill-winnings { --pill-h: 18cqh; }
+.win-plaque:has(.win-roster) .win-plaque-body > .win-actions-slot > .win-actions-bar .act.win-action {
+    height: 12cqh;
 }
 
 .win-plaque:has(.win-plaque-bg) .win-plaque-content {
@@ -6099,20 +6117,75 @@ html.notch-right .settings-overlay {
 .win-roster {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     flex: 0 0 auto;
-    gap: 0.4cqh;
-    margin: 0.6cqh 0 0.8cqh;
+    width: 100%;
     min-width: 0;
+    margin: 0.8cqh 0 0.6cqh;
+    padding: 0;
 }
 
+/* Gold-rimmed plaque matching the winnings/stat capsules, with THE TABLE
+   badge sitting on the top edge like the design sheet. */
+.win-roster-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 11cqh;
+    margin: 1.6cqh 0 0;
+    padding: 2.8cqh 3.2cqh 2.2cqh;
+    box-sizing: border-box;
+    border-radius: 18px;
+    border: 2.5px solid #e6c36a;
+    background-color: #1a0e08;
+    background-image:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 214, 150, 0.12), transparent 60%),
+        linear-gradient(180deg, #3a2414 0%, #1a0e08 55%, #2c160e 100%);
+    box-shadow:
+        0 0 14px rgba(230, 195, 106, 0.28),
+        inset 0 0 14px rgba(0, 0, 0, 0.55);
+}
+
+.win-roster-frame::before,
+.win-roster-frame::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    transform: translateX(-50%) rotate(45deg);
+    border: 1.5px solid #e6c36a;
+    background: radial-gradient(circle at 35% 35%, #fff6d2, #e6c36a 55%, #8a5a18);
+    box-shadow: 0 0 6px rgba(255, 220, 140, 0.55);
+    pointer-events: none;
+}
+
+.win-roster-frame::before { top: -6px; }
+.win-roster-frame::after { bottom: -6px; }
+
 .win-roster-heading {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 1;
+    transform: translate(-50%, -55%);
+    padding: 0.35cqh 1.8cqh 0.3cqh;
+    border-radius: 8px;
+    border: 1.5px solid #e6c36a;
+    background-color: #1c0e0a;
+    background-image: linear-gradient(180deg, #4a3018, #1c0e0a 60%, #2a160e);
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 2.4cqh;
-    letter-spacing: 0.28cqh;
-    color: #c9b07a;
+    font-size: clamp(11px, 2.6cqh, 15px);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: #f0d48a;
     text-transform: uppercase;
     white-space: nowrap;
+    box-shadow:
+        0 0 10px rgba(230, 195, 106, 0.3),
+        inset 0 0 6px rgba(0, 0, 0, 0.45);
 }
 
 .win-roster-names {
@@ -6122,33 +6195,32 @@ html.notch-right .settings-overlay {
     justify-content: center;
     align-items: center;
     column-gap: 0;
-    row-gap: 0.35cqh;
+    row-gap: clamp(4px, 0.8cqh, 10px);
     margin: 0;
-    padding: 0 0 0.4cqh;
-    max-width: 96%;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
 }
 
 .win-roster-name {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 2.8cqh;
-    line-height: 1.15;
-    color: #e8d5a4;
-    letter-spacing: 0.04cqh;
+    font-size: clamp(14px, 3.8cqh, 22px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: #f4efe2;
+    letter-spacing: 0.02em;
     white-space: nowrap;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
 }
 
 /* Middots keep "Sam Six-Shot Frankie Fast-Hand" from reading as one name. */
 .win-roster-name + .win-roster-name::before {
     content: "·";
     display: inline-block;
-    margin: 0 0.55cqh;
-    color: #b89a62;
-    font-weight: 400;
-}
-
-.win-roster-name.win-roster-winner {
-    color: #ffe7a6;
+    margin: 0 0.7cqh;
+    color: #e6c36a;
     font-weight: 700;
+    text-shadow: 0 0 6px rgba(255, 214, 120, 0.55);
 }
 
 .v-pill-stat {
@@ -6256,11 +6328,27 @@ html.notch-right .settings-overlay {
     .win-stat-label { font-size: 8px; letter-spacing: 0.4px; }
     .win-haul { gap: 2px; }
     .win-stats { gap: 6px; }
-    .win-roster { gap: 1px; margin: 2px 0 4px; }
-    .win-roster-heading { font-size: 8px; letter-spacing: 1.2px; }
-    .win-roster-names { row-gap: 1px; padding-bottom: 2px; }
-    .win-roster-name { font-size: 10px; }
-    .win-roster-name + .win-roster-name::before { margin: 0 5px; }
+    .win-roster { margin: 4px 0 3px; }
+    .win-roster-frame {
+        min-height: 0;
+        margin-top: 10px;
+        padding: 14px 12px 10px;
+        border-radius: 12px;
+        border-width: 2px;
+    }
+    .win-roster-heading {
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        padding: 2px 10px 1px;
+    }
+    .win-roster-names { row-gap: 4px; }
+    .win-roster-name { font-size: 14px; }
+    .win-roster-name + .win-roster-name::before { margin: 0 6px; }
+    .win-plaque:has(.win-roster) .win-trophy { width: 10cqh; }
+    .win-plaque:has(.win-roster) .v-pill-winnings { --pill-h: 15cqh; }
+    .win-plaque:has(.win-roster) .win-plaque-body > .win-actions-slot > .win-actions-bar .act.win-action {
+        height: 11cqh;
+    }
     /* Keep wrap: victory-shot-status uses flex-basis 100% so it drops to a
        second row after Export Certificate. nowrap crushed the three painted
        buttons to zero width once that status appeared. */
