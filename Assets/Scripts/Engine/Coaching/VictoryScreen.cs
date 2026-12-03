@@ -48,6 +48,29 @@ namespace CinematicPoker.Engine.Coaching
         }
 
         /// <summary>
+        /// Design-sheet rows for THE TABLE. Five rivals read as 3+2; four
+        /// as 2+2; six as 3+3; three or fewer stay on one line.
+        /// </summary>
+        public static IReadOnlyList<IReadOnlyList<string>> RosterRows(IEnumerable<string> names)
+        {
+            IReadOnlyList<string> cleaned = RosterNames(names);
+            if (cleaned.Count == 0)
+                return Array.Empty<IReadOnlyList<string>>();
+            if (cleaned.Count <= 3)
+                return new IReadOnlyList<string>[] { cleaned };
+
+            int first = cleaned.Count == 4 ? 2 : 3;
+            var top = new List<string>(first);
+            var bottom = new List<string>(cleaned.Count - first);
+            for (int i = 0; i < cleaned.Count; i++)
+            {
+                if (i < first) top.Add(cleaned[i]);
+                else bottom.Add(cleaned[i]);
+            }
+            return new IReadOnlyList<string>[] { top, bottom };
+        }
+
+        /// <summary>
         /// File stem used by the victory card pack: AS, 10H, QD, 8C.
         /// Ten is "10", not the engine's "T".
         /// </summary>

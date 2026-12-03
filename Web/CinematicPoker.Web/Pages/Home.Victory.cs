@@ -76,14 +76,8 @@ namespace CinematicPoker.Web.Pages
             }
         }
 
-        private string VictoryRosterText
-        {
-            get
-            {
-                if (_victoryRoster.Count == 0) return null;
-                return string.Join(" · ", _victoryRoster);
-            }
-        }
+        private IReadOnlyList<IReadOnlyList<string>> VictoryRosterRows =>
+            VictoryScreen.RosterRows(_victoryRoster);
 
         private bool ShowBiggestPot => _biggestPotWon > 0;
 

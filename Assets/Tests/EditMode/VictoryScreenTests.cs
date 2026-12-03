@@ -147,6 +147,27 @@ namespace CinematicPoker.Engine.Tests
         }
 
         [Test]
+        public void RosterRowsFollowTheDesignSheetSplit()
+        {
+            IReadOnlyList<IReadOnlyList<string>> five = VictoryScreen.RosterRows(
+                new[] { "A", "B", "C", "D", "E" });
+            Assert.AreEqual(2, five.Count);
+            CollectionAssert.AreEqual(new[] { "A", "B", "C" }, five[0]);
+            CollectionAssert.AreEqual(new[] { "D", "E" }, five[1]);
+
+            IReadOnlyList<IReadOnlyList<string>> four = VictoryScreen.RosterRows(
+                new[] { "A", "B", "C", "D" });
+            Assert.AreEqual(2, four.Count);
+            CollectionAssert.AreEqual(new[] { "A", "B" }, four[0]);
+            CollectionAssert.AreEqual(new[] { "C", "D" }, four[1]);
+
+            IReadOnlyList<IReadOnlyList<string>> three = VictoryScreen.RosterRows(
+                new[] { "A", "B", "C" });
+            Assert.AreEqual(1, three.Count);
+            CollectionAssert.AreEqual(new[] { "A", "B", "C" }, three[0]);
+        }
+
+        [Test]
         public void GlyphsShareABaselineAndDoNotDrawSpace()
         {
             var metrics = SampleMetrics();

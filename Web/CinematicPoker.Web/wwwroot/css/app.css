@@ -3746,18 +3746,17 @@ html.notch-right .overlay.win-celebration {
     animation: win-title-glow 2.2s ease-in-out infinite;
 }
 
-/* Pinned under the scrollable content, still inside the plaque frame so
-   the mock's stats→buttons column alignment is preserved. */
-.win-plaque-body > .win-actions-slot {
+/* Action plaques sit under the gold frame (design sheet), not inside it. */
+.overlay-box.table-win > .win-actions-slot {
     flex: 0 0 auto;
     z-index: 2;
     width: 100%;
-    margin: 0;
+    margin: 8px 0 0;
     padding: 0;
     pointer-events: none;
 }
 
-.win-plaque-body > .win-actions-slot > .win-actions-bar {
+.overlay-box.table-win > .win-actions-slot > .win-actions-bar {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -3993,7 +3992,7 @@ html.notch-right .overlay.win-celebration {
     .win-stat { gap: 2px; padding: 0 12px; }
     .win-stat-num { font-size: 15px; }
     .win-stat-label { font-size: 9px; }
-    .win-plaque-body > .win-actions-slot > .win-actions-bar { gap: 8px; }
+    .overlay-box.table-win > .win-actions-slot > .win-actions-bar { gap: 8px; }
     .overlay-box.table-win .overlay-blurb { margin: -6px 0 0; font-size: 11px; }
 }
 
@@ -5671,15 +5670,16 @@ html.notch-right .settings-overlay {
    outside the plaque. */
 
 .overlay-box.table-win {
+    --win-actions-h: 72px;
     background-color: transparent;
     background-image: none;
     border: none;
     box-shadow: none;
     padding: 0;
     gap: 0;
-    /* Wider than the bare art so THE TABLE names stay readable. When the
-       roster is present the plaque also runs a touch taller. */
-    width: min(100%, 920px, calc(100cqh * 1377 / 1053));
+    /* Reserve the under-frame action row. Wider than the bare art so THE
+       TABLE names stay readable; taller when the roster is present. */
+    width: min(100%, 920px, calc((100cqh - var(--win-actions-h)) * 1377 / 1053));
     max-width: min(100%, 920px);
     max-height: 100%;
     overflow: visible;
@@ -5687,7 +5687,7 @@ html.notch-right .settings-overlay {
 }
 
 .overlay-box.table-win:has(.win-roster) {
-    width: min(100%, 920px, calc(100cqh * 1377 / 1180));
+    width: min(100%, 920px, calc((100cqh - var(--win-actions-h)) * 1377 / 1180));
 }
 
 .win-plaque {
@@ -5746,9 +5746,6 @@ html.notch-right .settings-overlay {
 .win-plaque:has(.win-roster) .win-rides-img { height: 7.5cqh; }
 .win-plaque:has(.win-roster) .vg-fit.overlay-title { height: 9.5cqh; }
 .win-plaque:has(.win-roster) .v-pill-winnings { --pill-h: 18cqh; }
-.win-plaque:has(.win-roster) .win-plaque-body > .win-actions-slot > .win-actions-bar .act.win-action {
-    height: 12cqh;
-}
 
 .win-plaque:has(.win-plaque-bg) .win-plaque-content {
     padding: 0;
@@ -6188,22 +6185,33 @@ html.notch-right .settings-overlay {
         inset 0 0 6px rgba(0, 0, 0, 0.45);
 }
 
-/* One text block so middots wrap with the names (no orphan leading ·). */
+/* Same Georgia / cream label style as HANDS · RIVALS BUSTED · BIGGEST POT.
+   Rows are fixed 3+2 (or 2+2 / 3+3) so wraps never orphan a middot. */
 .win-roster-names {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(4px, 0.7cqh, 8px);
     margin: 0;
     padding: 0;
     width: 100%;
     max-width: 100%;
+}
+
+.win-roster-row {
+    margin: 0;
+    padding: 0;
+    width: 100%;
     text-align: center;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(14px, 3.8cqh, 22px);
-    font-weight: 700;
-    line-height: 1.35;
-    color: #f4efe2;
-    letter-spacing: 0.02em;
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+    font-size: clamp(13px, 3.5cqh, 18px);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.08cqh;
+    color: #e6d3a4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .v-pill-stat {
@@ -6324,36 +6332,34 @@ html.notch-right .settings-overlay {
         letter-spacing: 0.18em;
         padding: 2px 10px 1px;
     }
-    .win-roster-names { font-size: 14px; line-height: 1.3; }
+    .win-roster-row { font-size: 13px; letter-spacing: 0.4px; }
     .win-plaque:has(.win-roster) .win-trophy { width: 10cqh; }
     .win-plaque:has(.win-roster) .v-pill-winnings { --pill-h: 15cqh; }
-    .win-plaque:has(.win-roster) .win-plaque-body > .win-actions-slot > .win-actions-bar .act.win-action {
-        height: 11cqh;
-    }
+    .overlay-box.table-win { --win-actions-h: 56px; gap: 6px; }
     /* Keep wrap: victory-shot-status uses flex-basis 100% so it drops to a
        second row after Export Certificate. nowrap crushed the three painted
        buttons to zero width once that status appeared. */
-    .win-plaque-body > .win-actions-slot > .win-actions-bar {
+    .overlay-box.table-win > .win-actions-slot > .win-actions-bar {
         flex-direction: row;
         flex-wrap: wrap;
         align-items: stretch;
         gap: 6px;
     }
+    .overlay-box.table-win > .win-actions-slot { margin-top: 6px; }
     .win-plaque-body {
         padding: 3.5cqh 5.5cqh 3cqh;
         gap: 0.8cqh;
     }
 }
 
-/* Three equal action tiles under the stats. Slightly taller than the
-   11cqh stat pills (mock: buttons are the bigger bottom row) and locked
-   to the same 3-column flex as .win-stats. */
-.win-plaque-body > .win-actions-slot > .win-actions-bar .act.win-action {
+/* Three equal action tiles under the plaque frame. Locked to the same
+   3-column flex as .win-stats. */
+.overlay-box.table-win > .win-actions-slot > .win-actions-bar .act.win-action {
     flex: 1 1 0;
     min-width: 0;
     width: auto;
-    height: 13.5cqh;
-    min-height: 0;
+    height: 56px;
+    min-height: 44px;
     margin: 0;
     padding: 0;
     border: none;
@@ -6366,7 +6372,7 @@ html.notch-right .settings-overlay {
     color: transparent;
 }
 
-.win-plaque-body > .win-actions-slot > .win-actions-bar .act.win-action img {
+.overlay-box.table-win > .win-actions-slot > .win-actions-bar .act.win-action img {
     display: block;
     width: 100%;
     height: 100%;
@@ -6374,7 +6380,7 @@ html.notch-right .settings-overlay {
     pointer-events: none;
 }
 
-.win-plaque-body > .win-actions-slot > .win-actions-bar .victory-shot-status {
+.overlay-box.table-win > .win-actions-slot > .win-actions-bar .victory-shot-status {
     flex: 1 0 100%;
     order: 1;
     margin: 0;
