@@ -1,5 +1,12 @@
 What to test in this build:
 
+New — Coach copy highlights with winning cards (PR #414)
+• Finish a showdown hand (or Settings → tap through to a saved review) and open Poker Coach / Hand Review.
+• Tap SEE KEY DECISION, then HIGHLIGHT ON. Winning cards should glow gold on the card row and in the 3D coach scene when available.
+• Matching words in the review (left) and key-decision column (right) should glow too — e.g. pair ranks, kickers, flush / two-pair language tied to the lit cards.
+• On a washed-even hand, the closing note may name who showed which hand class so copy still ties to the highlights.
+• QA shortcut on web preview: ?coachpreview=1&coachkey=1&coachhighlight=1 opens the kicker fixture with panels already on.
+
 New — Gallery of Wins NEXT HAND pill (PR #409)
 • Win a pot (or use your saved victory gallery) until the certificate carousel appears.
 • NEXT HAND should sit in the bottom-right corner, clear of the certificate panel and the side arrows — not overlapping the plaque.
