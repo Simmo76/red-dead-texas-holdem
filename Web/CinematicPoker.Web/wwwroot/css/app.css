@@ -5680,17 +5680,20 @@ html.notch-right .settings-overlay {
     box-shadow: none;
     padding: 0;
     gap: 0;
-    /* Prefer a wide panel so THE TABLE names stay readable. Height-based
-       shrink only applies when the viewport is too short for that width. */
-    width: min(100%, 1180px);
-    max-width: min(100%, 1180px);
+    /* Keep the painted 1377×1053 frame. Width is driven by available height
+       so landscape phones cannot flatten the plaque (and stretch the
+       winnings / stat pill art) into a wide strip. */
+    width: min(100%, 960px, calc((100cqh - var(--win-actions-h)) * 1377 / 1053));
+    max-width: min(100%, 960px);
     max-height: 100%;
     overflow: visible;
     align-items: stretch;
 }
 
 .overlay-box.table-win:has(.win-roster) {
-    width: min(100%, 1180px);
+    /* Same native frame ratio; roster scrolls inside rather than forcing a
+       flatter panel that stretches the background and pill slices. */
+    width: min(100%, 960px, calc((100cqh - var(--win-actions-h)) * 1377 / 1053));
 }
 
 .win-plaque {
@@ -5739,13 +5742,9 @@ html.notch-right .settings-overlay {
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
 }
 
-/* Taller frame so THE TABLE fits with the stats inside the gold border
-   without sitting half-clipped behind the bottom edge. */
-.win-plaque:has(.win-plaque-bg):has(.win-roster) {
-    aspect-ratio: 1377 / 1280;
-    max-height: calc(100cqh - var(--win-actions-h) - 12px);
-}
-
+/* Roster lives inside the native-ratio frame; tighten upper chrome so more
+   of THE TABLE shows before scrolling. Do not change aspect-ratio — a
+   flatter box + object-fit:fill stretches the painted panel and pills. */
 .win-plaque:has(.win-roster) .win-trophy { width: 11cqh; }
 .win-plaque:has(.win-roster) .win-banner-img { height: 7.2cqh; }
 .win-plaque:has(.win-roster) .win-rides-img { height: 6.6cqh; }

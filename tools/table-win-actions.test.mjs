@@ -141,8 +141,12 @@ assert(
   'css: roster uses a gold-framed plaque matching the panel',
 );
 assert(
-  /\.overlay-box\.table-win:has\(\.win-roster\)\s*\{[^}]*1180px/s.test(css),
-  'css: plaque widens when THE TABLE is present',
+  /\.overlay-box\.table-win:has\(\.win-roster\)\s*\{[^}]*960px[^}]*1377 \/ 1053/s.test(css),
+  'css: roster plaque keeps native 1377×1053 width-from-height sizing',
+);
+assert(
+  !/\.win-plaque:has\(\.win-plaque-bg\):has\(\.win-roster\)\s*\{[^}]*aspect-ratio:\s*1377 \/ 1280/s.test(css),
+  'css: roster must not flatten the painted frame aspect (stretches pills)',
 );
 
 console.log('table-win-actions: OK');
