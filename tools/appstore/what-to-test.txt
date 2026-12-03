@@ -1,5 +1,12 @@
 What to test in this build:
 
+New — 3D table cards: deeper ink, overhead framing, no overlap (PR #411)
+• Toolbar View (overhead): community cards and your hole pair sit in the middle of the frame, clear of the Fold / Check / Bet row — not hidden behind the action bar.
+• Overhead view: your two cards lay flat north of the board; community cards do not overlap each other or your pair.
+• Seat view: red and black suits on 3D table card faces read darker and clearer on the parchment.
+• Tap the community board for a close-up — your pair lays flat south of the board with a visible gap; rows must not stack.
+• Leave overhead — your cards return to the HoldCards fan in your hands.
+
 New — No tap-to-zoom on opponent hole cards (PR #415)
 • Tap your hole cards or the community board: camera still zooms; gold glow on those cards.
 • Tap opponent backs or showdown cards on the felt: no zoom, no glow on their cards.

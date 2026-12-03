@@ -50,6 +50,12 @@ import {
   advanceFrameAccum,
 } from './frame-governor.js';
 import { computeCappedPixelRatio } from './pixel-budget.js';
+import {
+  BOARD_W,
+  tableCardRowSpacing,
+  holeFlatRowZ,
+  BOARD_FELT_Z,
+} from './felt-card-layout.js';
 
 // ---------------------------------------------------------- graphics safe mode
 //
@@ -596,7 +602,6 @@ function makeCard(path, w = 0.18, unlit = false) {
 // Seat reveal cards are twice real size (63mm -> 128mm wide); the community
 // cards in the middle are bigger again (x1.6) so the board reads from the seat.
 const CARD_W = 0.128;
-const BOARD_W = 0.205;
 
 // ---- tap-to-zoom glow frames ----
 // Every card group a tap can fly the camera to (the community board and the
@@ -2821,14 +2826,14 @@ async function buildScene(canvas) {
       // overhead poker layout.
       const vfov = THREE.MathUtils.degToRad(camera.fov);
       const dist = OVERHEAD_FIT_RADIUS / Math.tan(vfov / 2);
-      // Framed a touch north of the pot so the far seat's plate clears the
-      // translucent toolbar; the bottom gives up space the action bar
-      // covers anyway (the player's own seat has no plate).
-      _lookTarget.set(state.pivot.x, state.pivot.y, state.pivot.z - 0.22);
+      // Bias north of the pot so community and hole rows sit in the middle
+      // band of the frame, clear of the bottom action bar (the player's seat
+      // has no overhead plate, so reclaim that lower margin for the cards).
+      _lookTarget.set(state.pivot.x, state.pivot.y, state.pivot.z - 0.40);
       _desiredPos.set(
         _lookTarget.x,
         _lookTarget.y + dist,
-        _lookTarget.z + dist * 0.22);
+        _lookTarget.z + dist * 0.08);
     } else if (state.zoom.active) {
       _desiredPos.copy(state.zoom.pos);
       _lookTarget.copy(state.zoom.look);
@@ -3705,16 +3710,30 @@ function playerCardAnchor(out) {
   return out.copy(HOLE_ANCHOR);
 }
 
+function layoutFlatHoleOnFelt(southOfBoard) {
+  if (!state.holeCards.length) return;
+  const spacing = tableCardRowSpacing(BOARD_W);
+  const rowZ = holeFlatRowZ(southOfBoard);
+  for (let i = 0; i < state.holeCards.length; i++) {
+    const card = state.holeCards[i];
+    if (card.parent !== state.scene) {
+      state.scene.add(card); // detach from the palm for the flat board layout
+      card.scale.setScalar(BOARD_W / 0.145); // match the community card size
+    }
+    placeTableCard(card, (i - (state.holeCards.length - 1) / 2) * spacing, rowZ, 0, 0);
+  }
+}
+
 function updateBoard(paths) {
   state.cardHold = null; // the held mesh is being replaced
   clearGroupChildren(state.boardCards, state.scene);
   const n = paths.length;
-  const spacing = BOARD_W + 0.014;
+  const spacing = tableCardRowSpacing(BOARD_W);
   for (let i = 0; i < n; i++) {
     // Unlit: the board must stay readable under every backdrop's lighting.
     const card = makeCard(paths[i], BOARD_W, true);
     // Flat on the felt, upright when read from the player's seat.
-    placeTableCard(card, (i - (n - 1) / 2) * spacing, 0.34, 0, 0);
+    placeTableCard(card, (i - (n - 1) / 2) * spacing, BOARD_FELT_Z, 0, 0);
     addZoomGlow(card);
     state.boardCards.push(card);
     state.scene.add(card);
@@ -3886,16 +3905,13 @@ function positionHandCards() {
   const handZoom = state.zoom.active && state.zoom.kind === 'hand';
   const boardZoom = state.zoom.active && state.zoom.kind === 'board';
   const betZoom = state.zoom.active && state.zoom.kind === 'bet';
-  if (boardZoom && !state.holeFlat) {
-    state.holeFlat = true;
-    const spacing = BOARD_W + 0.014;
-    for (let i = 0; i < state.holeCards.length; i++) {
-      const card = state.holeCards[i];
-      state.scene.add(card); // detach from the palm for the flat board layout
-      card.scale.setScalar(BOARD_W / 0.145); // match the community card size
-      placeTableCard(card, (i - (state.holeCards.length - 1) / 2) * spacing, 0.64, 0, 0);
-    }
-  } else if (!boardZoom && state.holeFlat) {
+  const overheadFlat = state.overhead && !handZoom && !betZoom && !boardZoom;
+  const wantFlat = boardZoom || overheadFlat;
+  const flatSouth = boardZoom;
+  if (wantFlat) {
+    if (!state.holeFlat) state.holeFlat = true;
+    layoutFlatHoleOnFelt(flatSouth);
+  } else if (!wantFlat && state.holeFlat) {
     layoutHoleCards(); // back into the character's hands (also resets scale)
   } else if (!state.holeFlat) {
     playerCardAnchor(state.holeAnchor);
