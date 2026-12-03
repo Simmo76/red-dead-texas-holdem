@@ -45,6 +45,20 @@ def card_alpha_from_bg(bg_full: Image.Image) -> np.ndarray:
     return np.array(card.resize((W, H), Image.Resampling.LANCZOS), dtype=np.float32) / 255.0
 
 
+def deepen_ink(out: np.ndarray, use_ink: np.ndarray) -> None:
+    """Push rank/suit ink darker so red and black read clearly on felt."""
+    if not np.any(use_ink):
+        return
+    r, g, b = out[..., 0], out[..., 1], out[..., 2]
+    red = use_ink & (r > g + 12.0) & (r > b + 12.0)
+    black = use_ink & ~red
+    for c in range(3):
+        out[black, c] *= 0.68
+    out[red, 0] = np.clip(out[red, 0] * 1.06 + 8.0, 0, 255)
+    out[red, 1] *= 0.42
+    out[red, 2] *= 0.42
+
+
 def composite(face_rgba: np.ndarray, bg: np.ndarray, card_a: np.ndarray) -> np.ndarray:
     r, g, b, a = face_rgba[..., 0], face_rgba[..., 1], face_rgba[..., 2], face_rgba[..., 3]
     out = np.zeros_like(face_rgba, dtype=np.float32)
@@ -73,6 +87,8 @@ def composite(face_rgba: np.ndarray, bg: np.ndarray, card_a: np.ndarray) -> np.n
             face_rgba[use_ink, c] * ink_a[use_ink] + bg[use_ink, c] * (1.0 - ink_a[use_ink])
         )
     out[use_ink, 3] = a[use_ink]
+
+    deepen_ink(out, use_ink)
 
     out[..., 3] = out[..., 3] * card_a
     gone = out[..., 3] < 12
