@@ -506,8 +506,9 @@ namespace CinematicPoker.Engine.Coaching
             if (split == null)
             {
                 advice.Lesson =
-                    "One thing to try: a shorter stack is all-in — name the main-pot price and any side-pot price before you call.";
-                advice.Detail = advice.Lesson + " Full pot odds mix those slices when stacks differ.";
+                    "One thing to try: someone is all-in for less — ask what the main pot costs and what any second pot costs before you call.";
+                advice.Detail = advice.Lesson
+                    + " When stacks differ, those are two separate deals, not one big pot odds number.";
             }
             else
             {
@@ -516,7 +517,7 @@ namespace CinematicPoker.Engine.Coaching
                 advice.Detail = SidePotDetail(split);
             }
 
-            advice.Caveat = "Side-pot spots price each slice of your call, not one blended pot odds number.";
+            advice.Caveat = "When someone is all-in for less, ask about each pot on its own — not one blended number.";
             advice.EquityShare = null;
             advice.BreakEvenEquity = null;
             advice.CallEv = null;
@@ -528,10 +529,12 @@ namespace CinematicPoker.Engine.Coaching
             if (split.CallToSidePot <= 0)
             {
                 int mainPct = split.MainBreakEven.HasValue ? (int)System.Math.Round(split.MainBreakEven.Value * 100) : 0;
-                return "One thing to try: a shorter stack is all-in. Your " + call + "-chip call only contests the "
-                    + split.MainPotAmount + "-chip main pot"
-                    + (split.MainBreakEven.HasValue ? " — about " + mainPct + "% equity to break even there" : "")
-                    + ", with no new chips in a side pot.";
+                return "One thing to try: someone is all-in for less. Your " + call
+                    + "-chip call only plays for the main pot (" + split.MainPotAmount + " chips)"
+                    + (split.MainBreakEven.HasValue
+                        ? " — about " + mainPct + "% to make that call worth it"
+                        : "")
+                    + ". There is no second pot here.";
             }
 
             // Already matched the short stack: every chip in this call is side-pot
@@ -542,29 +545,31 @@ namespace CinematicPoker.Engine.Coaching
                 int sideOnly = split.SideBreakEven.HasValue
                     ? (int)System.Math.Round(split.SideBreakEven.Value * 100)
                     : 0;
-                var sideOnlyLesson = "One thing to try: a shorter stack was already all-in, so this whole "
-                    + call + "-chip call only fights for the side pot";
+                var sideOnlyLesson = "One thing to try: someone already put all their chips in. Your whole "
+                    + call + "-chip call was only racing for a second pot";
                 if (split.SidePotAmount > 0)
                     sideOnlyLesson += " (" + split.SidePotAmount + " chips)";
+                sideOnlyLesson += " against the bigger stacks";
                 if (split.SideBreakEven.HasValue)
-                    sideOnlyLesson += " — about " + sideOnly + "% needed there";
+                    sideOnlyLesson += " — about " + sideOnly + "% to make that call worth it";
                 sideOnlyLesson += ". The main pot (" + split.MainPotAmount
-                    + " chips) was already filled; price only the side pot.";
+                    + " chips) was already set; judge this call by the second pot alone.";
                 return sideOnlyLesson;
             }
 
             int main = split.MainBreakEven.HasValue ? (int)System.Math.Round(split.MainBreakEven.Value * 100) : 0;
             int side = split.SideBreakEven.HasValue ? (int)System.Math.Round(split.SideBreakEven.Value * 100) : 0;
-            var lesson = "One thing to try: split the price. " + split.CallToMainPot + " of your " + call
-                + "-chip call goes to the main pot (" + split.MainPotAmount + " chips)";
+            var lesson = "One thing to try: someone is all-in for less, so your call buys two pots. "
+                + split.CallToMainPot + " of your " + call + " chips play for the main pot ("
+                + split.MainPotAmount + " chips)";
             if (split.MainBreakEven.HasValue)
-                lesson += " — about " + main + "% equity to break even on that slice";
-            lesson += ". The other " + split.CallToSidePot + " chips join a side pot";
+                lesson += " — about " + main + "% to make that part worth it";
+            lesson += ". The other " + split.CallToSidePot + " chips play for a second pot only bigger stacks can win";
             if (split.SidePotAmount > 0)
                 lesson += " (" + split.SidePotAmount + " chips)";
             if (split.SideBreakEven.HasValue)
-                lesson += " — about " + side + "% needed on that part";
-            lesson += ". Decide each slice on its own.";
+                lesson += " — about " + side + "% for that part";
+            lesson += ". Ask about each pot separately.";
             return lesson;
         }
 
@@ -574,10 +579,11 @@ namespace CinematicPoker.Engine.Coaching
                 return "Main pot: " + split.MainPotAmount + " chips. Your call adds " + split.CallToMainPot
                     + " chips there.";
             if (split.CallToMainPot <= 0)
-                return "Main pot already filled (" + split.MainPotAmount + " chips). This call adds "
-                    + split.CallToSidePot + " chips to the side pot (" + split.SidePotAmount + " chips).";
-            return "Main pot: " + split.MainPotAmount + " chips (" + split.CallToMainPot + " from this call). Side pot: "
-                + split.SidePotAmount + " chips (" + split.CallToSidePot + " from this call).";
+                return "Main pot already set (" + split.MainPotAmount + " chips). This call puts "
+                    + split.CallToSidePot + " chips into a second pot (" + split.SidePotAmount + " chips).";
+            return "Main pot: " + split.MainPotAmount + " chips (" + split.CallToMainPot
+                + " from this call). Second pot: " + split.SidePotAmount + " chips ("
+                + split.CallToSidePot + " from this call).";
         }
 
         private static string SidePotDetail(SidePotCallPrice.Split split)
@@ -585,27 +591,28 @@ namespace CinematicPoker.Engine.Coaching
             if (split.CallToSidePot <= 0)
             {
                 string mainOnly = split.MainBreakEven.HasValue
-                    ? "Main slice break-even: " + (int)System.Math.Round(split.MainBreakEven.Value * 100) + "%."
-                    : "Main slice break-even was not computed.";
-                return mainOnly + " No side-pot chips are added by this call.";
+                    ? "You need about " + (int)System.Math.Round(split.MainBreakEven.Value * 100)
+                        + "% on the main pot to make this call worth it."
+                    : "The main-pot break-even was not computed.";
+                return mainOnly + " There is no second pot on this call.";
             }
 
             if (split.CallToMainPot <= 0)
             {
                 string sideOnly = split.SideBreakEven.HasValue
-                    ? "Side slice break-even: " + (int)System.Math.Round(split.SideBreakEven.Value * 100) + "%."
-                    : "Side slice break-even was not computed.";
-                return "This call adds no chips to the main pot. " + sideOnly
-                    + " Price only the side pot.";
+                    ? "You need about " + (int)System.Math.Round(split.SideBreakEven.Value * 100)
+                        + "% on the second pot alone."
+                    : "The second-pot break-even was not computed.";
+                return "This call does not add to the main pot. " + sideOnly;
             }
 
             string main = split.MainBreakEven.HasValue
-                ? "Main slice break-even: " + (int)System.Math.Round(split.MainBreakEven.Value * 100) + "%."
-                : "Main slice break-even was not computed.";
+                ? "Main pot: about " + (int)System.Math.Round(split.MainBreakEven.Value * 100) + "% needed."
+                : "Main-pot break-even was not computed.";
             string side = split.SideBreakEven.HasValue
-                ? " Side slice break-even: " + (int)System.Math.Round(split.SideBreakEven.Value * 100) + "%."
+                ? " Second pot: about " + (int)System.Math.Round(split.SideBreakEven.Value * 100) + "% needed."
                 : "";
-            return main + side + " Showdown equity is not blended across pots.";
+            return main + side + " Treat them as two separate deals.";
         }
 
         private static DecisionAdvice Cancelled(HeroDecisionSnapshot spot, AcceptedHeroAction action)

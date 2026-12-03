@@ -232,7 +232,7 @@ namespace CinematicPoker.Engine.Coaching
 
             if (code == "side_pot")
             {
-                return "Side pots price each slice of your call on its own. One thing to try: name the main-pot break-even and the side-pot break-even before the chips go in.";
+                return "Someone was all-in for less, so your call can buy more than one pot. One thing to try: ask whether each pot is a fair deal on its own before the chips go in.";
             }
 
             if (code == "favourable_call" && hand.HeroNet < 0)
