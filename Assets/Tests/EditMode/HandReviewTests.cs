@@ -688,6 +688,81 @@ namespace CinematicPoker.Engine.Tests
         }
 
         [Test]
+        public async Task SidePotCallWithZeroMainChipsDoesNotSaySplitZero()
+        {
+            // Short stack already capped the main pot; hero's whole call is side-pot chips.
+            // The old copy said "split the price. 0 of your N-chip call goes to the main pot…"
+            var source = new FixedEquitySource(0.9);
+            HeroDecisionSnapshot spot = new HeroDecisionSnapshot
+            {
+                HeroSeat = 2,
+                HeroCommittedTotal = 100,
+                IncrementalCall = 100,
+                PotBefore = 400,
+                SidePotSpot = true,
+                ActiveOpponents = 1,
+                Street = CoachStreet.Turn,
+                BigBlind = 10,
+                Seats = new List<SeatPublicState>
+                {
+                    new SeatPublicState { Seat = 0, TotalCommitted = 100, Folded = false, AllIn = true },
+                    new SeatPublicState { Seat = 1, TotalCommitted = 200, Folded = false },
+                    new SeatPublicState { Seat = 2, TotalCommitted = 100, Folded = false }
+                }
+            };
+            var action = new AcceptedHeroAction { DecisionId = 1, Action = "call", AddedAmount = 100 };
+            DecisionAdvice advice = await new DecisionCoach(source)
+                .AnalyseAsync(spot, action, LessonKind.PricedCall, 1, CancellationToken.None);
+
+            Assert.AreEqual("side_pot", advice.ReasonCode);
+            Assert.That(advice.Lesson, Does.Contain("One thing to try").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Contain("second pot").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Contain("already set").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Contain("make that call worth it").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Not.Contain("split the price").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Not.Contain("0 of your"));
+            Assert.That(advice.Lesson, Does.Not.Contain("The other"));
+            Assert.That(advice.Lesson, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Not.Contain("break-even").IgnoreCase);
+            Assert.That(advice.PriceLine, Does.Contain("already set").IgnoreCase);
+            Assert.That(advice.PriceLine, Does.Contain("second pot").IgnoreCase);
+            Assert.That(advice.Detail, Does.Contain("does not add to the main pot").IgnoreCase);
+            Assert.AreEqual(0, source.Calls);
+        }
+
+        [Test]
+        public async Task SidePotMainOnlyLessonUsesBeginnerWording()
+        {
+            var source = new FixedEquitySource(0.9);
+            HeroDecisionSnapshot spot = new HeroDecisionSnapshot
+            {
+                HeroSeat = 1,
+                HeroCommittedTotal = 50,
+                IncrementalCall = 50,
+                PotBefore = 150,
+                SidePotSpot = true,
+                ActiveOpponents = 1,
+                Street = CoachStreet.Flop,
+                BigBlind = 10,
+                Seats = new List<SeatPublicState>
+                {
+                    new SeatPublicState { Seat = 0, TotalCommitted = 100, Folded = false, AllIn = true },
+                    new SeatPublicState { Seat = 1, TotalCommitted = 50, Folded = false }
+                }
+            };
+            var action = new AcceptedHeroAction { DecisionId = 1, Action = "call", AddedAmount = 50 };
+            DecisionAdvice advice = await new DecisionCoach(source)
+                .AnalyseAsync(spot, action, LessonKind.PricedCall, 1, CancellationToken.None);
+
+            Assert.That(advice.Lesson, Does.Contain("all-in for less").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Contain("main pot").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Contain("no second pot").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Contain("make that call worth it").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Not.Contain("contests").IgnoreCase);
+        }
+
+        [Test]
         public async Task FreeCheckIsNotToldToFold()
         {
             var source = new FixedEquitySource(0.1);
