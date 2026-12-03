@@ -97,29 +97,10 @@ window.pokerShot = (function () {
     });
   }
 
-  // Transformed cards can extend above the plaque root box; include that
-  // ink so the certificate PNG matches what is visible on screen.
-  function captureTopOverflow(root) {
-    const rootRect = root.getBoundingClientRect();
-    let minY = 0;
-    for (const el of root.querySelectorAll('*')) {
-      if (hiddenBranch(el, root)) continue;
-      const style = getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') continue;
-      const rect = el.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1) continue;
-      const y = rect.top - rootRect.top;
-      if (y < minY) minY = y;
-    }
-    return minY < 0 ? Math.ceil(-minY) : 0;
-  }
-
   function capture(root, captureHeight) {
     const rootRect = root.getBoundingClientRect();
     const w = Math.max(1, rootRect.width || root.clientWidth || window.innerWidth);
-    const baseH = Math.max(1, captureHeight || rootRect.height || root.clientHeight || window.innerHeight);
-    const topPad = captureTopOverflow(root);
-    const h = baseH + topPad;
+    const h = Math.max(1, captureHeight || rootRect.height || root.clientHeight || window.innerHeight);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(w * dpr);
@@ -128,6 +109,10 @@ window.pokerShot = (function () {
     ctx.scale(dpr, dpr);
     ctx.fillStyle = '#0e0906';
     ctx.fillRect(0, 0, w, h);
+    // Keep certificate ink inside the plaque — no letterboxing above the frame.
+    ctx.beginPath();
+    ctx.rect(0, 0, w, h);
+    ctx.clip();
 
     const nodes = [root, ...root.querySelectorAll('*')];
     const order = nodes.map((el, i) => ({ el, i, z: stackZ(el, root) }));
@@ -141,8 +126,8 @@ window.pokerShot = (function () {
       const rect = el.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) continue;
       const x = rect.left - rootRect.left;
-      const y = rect.top - rootRect.top + topPad;
-      if (y >= h) continue;
+      const y = rect.top - rootRect.top;
+      if (y < 0 || y >= h) continue;
       const scale = cumulativeScale(el);
       const alpha = parseFloat(style.opacity);
       ctx.save();
@@ -150,7 +135,7 @@ window.pokerShot = (function () {
 
       const bg = style.backgroundColor;
       const radius = (parseFloat(style.borderRadius) || 0) * scale;
-      const elementHeight = el === root ? baseH : Math.min(rect.height, h - y);
+      const elementHeight = el === root ? h : Math.min(rect.height, h - y);
       if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
         ctx.fillStyle = bg;
         roundRect(ctx, x, y, rect.width, elementHeight, radius);
@@ -259,13 +244,15 @@ window.pokerShot = (function () {
   // 'downloaded' — saved as a PNG file (desktop, or share unavailable).
   // 'aborted' — the player closed the share sheet.
   // 'failed' — nothing was written.
-  // Session "winner takes all" sits in .overlay-box.table-win (plaque only;
-  // the three actions are pinned outside in .win-actions-bar) while the
-  // last hand's gallery cert can still be in the DOM behind the dimmer.
-  // Prefer the table-win plaque whenever that celebration is on screen.
+  // Session "winner takes all" lives in .win-plaque (bitmap frame + content).
+  // Capture that node so the PNG matches the gold border on screen.
   function exportRoot() {
     const tableWin = document.querySelector('.win-celebration .overlay-box.table-win');
-    if (tableWin) return tableWin;
+    if (tableWin) {
+      const plaque = tableWin.querySelector('.win-plaque');
+      if (plaque) return plaque;
+      return tableWin;
+    }
     return document.querySelector('.victory-carousel-slide-active .banner-win') ||
       document.querySelector('.banner-win');
   }
@@ -282,7 +269,8 @@ window.pokerShot = (function () {
       const gap = 4 * cumulativeScale(root);
       // Gallery certs still nest their share row inside the banner; the
       // table-win plaque no longer does, so full height is the certificate.
-      const actions = root.querySelector('.victory-cert-actions') ||
+      const actions = root.querySelector('.win-actions-slot') ||
+        root.querySelector('.victory-cert-actions') ||
         root.querySelector('.overlay-actions');
       const captureHeight = actions
         ? Math.max(1, Math.floor(actions.getBoundingClientRect().top - rootRect.top - gap))

@@ -5766,6 +5766,11 @@ html.notch-right .settings-overlay {
     gap: 0.8cqh;
 }
 
+.win-plaque:has(.win-plaque-bg) .win-plaque-body {
+    /* Inset below the top gold rail so cards and title stay inside the frame. */
+    padding: 7cqh 7.5cqh 2.2cqh;
+}
+
 .win-plaque-content {
     position: relative;
     z-index: 1;
@@ -5834,9 +5839,9 @@ html.notch-right .settings-overlay {
     margin: 0;
     /* Cards fan with transform-origin at the bottom; headroom keeps the
        rotated tops inside the plaque (and inside the export canvas). */
-    padding: 3.8cqh 0 0.4cqh;
+    padding: 1.5cqh 0 0.4cqh;
     align-items: flex-end;
-    overflow: visible;
+    overflow: hidden;
 }
 
 .win-plaque .win-card {
