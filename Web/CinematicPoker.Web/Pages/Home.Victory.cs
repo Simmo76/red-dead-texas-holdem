@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
@@ -33,6 +34,7 @@ namespace CinematicPoker.Web.Pages
         private bool _victorySample;
         private int _victorySampleHands;
         private int _victorySampleRivals;
+        private string[] _victorySampleTableNames;
         private readonly List<Card> _victoryCards = new List<Card>();
         private readonly Dictionary<char, VictoryGlyphMetric> _titleGlyphs = new Dictionary<char, VictoryGlyphMetric>();
         private readonly Dictionary<char, VictoryGlyphMetric> _moneyGlyphs = new Dictionary<char, VictoryGlyphMetric>();
@@ -64,6 +66,35 @@ namespace CinematicPoker.Web.Pages
         }
 
         private bool ShowBiggestPot => _biggestPotWon > 0;
+
+        private IReadOnlyList<string> VictoryTableNameLines => FormatVictoryTableLines(VictoryTableRoster());
+
+        private IReadOnlyList<string> VictoryTableRoster()
+        {
+            if (_victorySample && _victorySampleTableNames is { Length: > 0 })
+                return _victorySampleTableNames;
+            if (_game == null)
+                return Array.Empty<string>();
+            var names = new List<string>(Roster.Length);
+            for (int seat = 1; seat <= Roster.Length; seat++)
+                names.Add(NameOf(seat));
+            return names;
+        }
+
+        /// <summary>Two centered lines with middle dots, matching the plaque mock.</summary>
+        private static IReadOnlyList<string> FormatVictoryTableLines(IReadOnlyList<string> names)
+        {
+            if (names == null || names.Count == 0)
+                return Array.Empty<string>();
+            if (names.Count <= 3)
+                return new[] { string.Join(" \u00b7 ", names) };
+            int firstLine = (names.Count + 1) / 2;
+            return new[]
+            {
+                string.Join(" \u00b7 ", names.Take(firstLine)),
+                string.Join(" \u00b7 ", names.Skip(firstLine)),
+            };
+        }
 
         private string VictoryCardSrc(Card card) =>
             _victoryPackCards

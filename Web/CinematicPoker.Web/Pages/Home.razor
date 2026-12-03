@@ -786,7 +786,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    @if (_game != null)
+                                    @if (_game != null || _victorySample)
                                     {
                                         <div class="win-stats">
                                             <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")">
@@ -835,6 +835,16 @@
                                                 </div>
                                             }
                                         </div>
+                                        @if (VictoryTableNameLines.Count > 0)
+                                        {
+                                            <div class="win-table-panel" aria-label="Table roster">
+                                                <div class="win-table-heading">THE TABLE</div>
+                                                @foreach (string line in VictoryTableNameLines)
+                                                {
+                                                    <p class="win-table-line">@line</p>
+                                                }
+                                            </div>
+                                        }
                                     }
                                 </div>
                             </div>
@@ -5872,6 +5882,14 @@
         _victorySampleHands = 1594;
         _victorySampleRivals = 5;
         _biggestPotWon = 5160;
+        _victorySampleTableNames = new[]
+        {
+            "Casey Trigger",
+            "Jesse Deadeye",
+            "Riley Black-Hat",
+            "Charlie Cold-Iron",
+            "Frankie Fast-Hand"
+        };
         _victoryCards.Clear();
         _victoryCards.Add(Card.Parse("As"));
         _victoryCards.Add(Card.Parse("Ac"));

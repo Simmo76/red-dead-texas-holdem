@@ -83,6 +83,11 @@ assert(
   'Home.razor: Sit new table plaque wired',
 );
 assert(home.includes('winpreview=1'), 'Home.razor: ?winpreview=1 hook present');
+assert(home.includes('win-table-panel'), 'Home.razor: THE TABLE roster panel on plaque');
+assert(
+  /win-table-panel[\s\S]*?THE TABLE/.test(home),
+  'Home.razor: THE TABLE heading in roster panel',
+);
 assert(
   /NoteWinPreviewFromUrl\(\)[\s\S]*?_introStarted = true/.test(home),
   'Home.razor: winpreview skips splash on first paint',
