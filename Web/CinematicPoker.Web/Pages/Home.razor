@@ -642,7 +642,7 @@
                         <button class="act plaque ff ff-next" @onclick="SkipToNextHand"
                                 title="Fast-forward to the next hand"
                                 aria-label="Next hand">
-                            <img src="img/ui/action-nexthand.png?v=2" alt="Next hand" />
+                            <img src="img/ui/action-nexthand.png?v=3" alt="Next hand" />
                         </button>
                     </div>
                 }
@@ -670,7 +670,7 @@
                             <button class="act plaque ff ff-next" @onclick="FastForward"
                                     title="@NextHandButtonTitle"
                                     aria-label="Next hand">
-                                <img src="img/ui/action-nexthand.png?v=2" alt="Next hand" />
+                                <img src="img/ui/action-nexthand.png?v=3" alt="Next hand" />
                             </button>
                         }
                     </div>
@@ -1128,14 +1128,14 @@
         <div class="coach-layer @(_coachKeyOpen ? "key-open" : null)" role="dialog" aria-modal="@(_coachUseScene ? "true" : "false")" aria-label="Hand review with @CoachDisplayName">
             <button type="button" class="coach-back plaque" @onclick="() => CloseCoach(false)" @onclick:stopPropagation="true" @onkeydown="OnCoachKey"
                     aria-label="Back to table">
-                <img src="img/ui/action-backtotable.png?v=2" alt="Back to table" />
+                <img src="img/ui/action-backtotable.png?v=3" alt="Back to table" />
             </button>
             @if (CoachCanAdvance)
             {
                 <button type="button" class="coach-next plaque" @onclick="() => CloseCoach(true)" @onclick:stopPropagation="true" @onkeydown="OnCoachKey"
                         title="Go to the next hand"
                         aria-label="@CoachAdvanceLabel">
-                    <img src="img/ui/action-nexthand.png?v=2" alt="@CoachAdvanceLabel" />
+                    <img src="img/ui/action-nexthand.png?v=3" alt="@CoachAdvanceLabel" />
                 </button>
             }
             @if (_coach3dOk != true)
