@@ -1,5 +1,5 @@
 // Guards the Winner Takes All footer: Export / Sit New / Export Stats sit
-// under the plaque gold frame, with THE TABLE rivals pinned above them.
+// under the plaque gold frame; THE TABLE scrolls with the plaque content.
 // Run: node tools/table-win-actions.test.mjs
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -31,8 +31,12 @@ assert(
 );
 
 assert(
-  /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*height:\s*56px/s.test(css),
-  'css: win-action buttons keep a fixed under-frame height',
+  /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*height:\s*var\(--win-actions-h\)/s.test(css),
+  'css: win-action buttons size from --win-actions-h (not a fixed squash height)',
+);
+assert(
+  !/\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*height:\s*56px/s.test(css),
+  'css: win-action buttons must not use a fixed 56px height',
 );
 assert(
   /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*flex:\s*1 1 0/s.test(css),
@@ -43,8 +47,16 @@ assert(
   'css: win-actions-bar gap matches .win-stats',
 );
 assert(
-  /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action img\s*\{[^}]*object-fit:\s*fill/s.test(css),
-  'css: win-action art fills the equal tile (no taller middle button)',
+  /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action img\s*\{[^}]*object-fit:\s*contain/s.test(css),
+  'css: win-action art keeps painted proportions (object-fit: contain)',
+);
+assert(
+  !/\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action img\s*\{[^}]*object-fit:\s*fill/s.test(css),
+  'css: win-action art must not use object-fit: fill (squashes horizontally)',
+);
+assert(
+  /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.act\.win-action img\s*\{[^}]*aspect-ratio:\s*var\(--win-action-ratio\)/s.test(css),
+  'css: win-action art locks to Sit New Table ratio',
 );
 assert(
   /\.overlay-box\.table-win > \.win-actions-slot > \.win-actions-bar \.victory-shot-status\s*\{[^}]*flex:\s*1 0 100%/s.test(css),
@@ -60,7 +72,7 @@ assert(
   'css: win-actions-slot is pinned under the plaque frame',
 );
 assert(
-  /\.overlay-box\.table-win\s*\{[^}]*--win-actions-h:\s*72px/s.test(css),
+  /\.overlay-box\.table-win\s*\{[^}]*--win-actions-h:\s*clamp\(/s.test(css),
   'css: table-win reserves height for the under-frame action row',
 );
 assert(
@@ -79,8 +91,8 @@ assert(
   'Home.razor: plaque body with scroll region and under-frame actions wired',
 );
 assert(
-  /win-plaque[\s\S]*?win-plaque-body[\s\S]*?win-roster[\s\S]*?<\/div>\s*<\/div>\s*<div class="win-actions-slot"/.test(home),
-  'Home.razor: actions sit below the plaque border, after THE TABLE',
+  /win-celebration-scroll[\s\S]*?win-plaque-content[\s\S]*?win-roster[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/div>\s*<div class="win-actions-slot"/.test(home),
+  'Home.razor: THE TABLE scrolls inside the plaque; actions sit below the border',
 );
 assert(
   home.includes('_banner != null && !_sessionOver'),
@@ -125,11 +137,15 @@ assert(
   'css: roster names match the HANDS / RIVALS / BIGGEST POT label style',
 );
 assert(
+  !/\.win-roster-row\s*\{[^}]*text-overflow:\s*ellipsis/s.test(css),
+  'css: roster names must not ellipsize when the plaque is wide enough',
+);
+assert(
   /\.win-roster-frame\s*\{[^}]*border:\s*2\.5px solid #e6c36a/s.test(css),
   'css: roster uses a gold-framed plaque matching the panel',
 );
 assert(
-  /\.overlay-box\.table-win:has\(\.win-roster\)\s*\{[^}]*920px/s.test(css),
+  /\.overlay-box\.table-win:has\(\.win-roster\)\s*\{[^}]*1180px/s.test(css),
   'css: plaque widens when THE TABLE is present',
 );
 

@@ -3524,8 +3524,8 @@ button.act.plaque.slider-act.confirm {
     animation: overlayfade 0.4s ease-out;
 }
 
-/* Winner plaque: upper content may scroll/pan inside the frame; the three
-   action buttons stay pinned at the bottom of the plaque (mock layout). */
+/* Winner plaque: content (including THE TABLE) scrolls inside the frame;
+   the three action buttons sit under the gold border (mock layout). */
 .overlay.win-celebration {
     container-type: size;
     align-items: safe center;
@@ -5670,24 +5670,26 @@ html.notch-right .settings-overlay {
    outside the plaque. */
 
 .overlay-box.table-win {
-    --win-actions-h: 72px;
+    /* Sit New Table art is 656×225; keep the under-frame row to that ratio. */
+    --win-action-ratio: 656 / 225;
+    --win-actions-h: clamp(48px, 14cqh, 78px);
     background-color: transparent;
     background-image: none;
     border: none;
     box-shadow: none;
     padding: 0;
     gap: 0;
-    /* Reserve the under-frame action row. Wider than the bare art so THE
-       TABLE names stay readable; taller when the roster is present. */
-    width: min(100%, 920px, calc((100cqh - var(--win-actions-h)) * 1377 / 1053));
-    max-width: min(100%, 920px);
+    /* Wider panel so 3 long outlaw names fit on one THE TABLE row. Reserve
+       the under-frame action row from the available overlay height. */
+    width: min(100%, 1180px, calc((100cqh - var(--win-actions-h)) * 1377 / 1053));
+    max-width: min(100%, 1180px);
     max-height: 100%;
     overflow: visible;
     align-items: stretch;
 }
 
 .overlay-box.table-win:has(.win-roster) {
-    width: min(100%, 920px, calc((100cqh - var(--win-actions-h)) * 1377 / 1180));
+    width: min(100%, 1180px, calc((100cqh - var(--win-actions-h)) * 1377 / 1180));
 }
 
 .win-plaque {
@@ -6200,18 +6202,17 @@ html.notch-right .settings-overlay {
 
 .win-roster-row {
     margin: 0;
-    padding: 0;
+    padding: 0 0.4cqh;
     width: 100%;
+    box-sizing: border-box;
     text-align: center;
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(13px, 3.5cqh, 18px);
     font-weight: 400;
-    line-height: 1.2;
+    line-height: 1.25;
     letter-spacing: 0.08cqh;
     color: #e6d3a4;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .v-pill-stat {
@@ -6335,7 +6336,10 @@ html.notch-right .settings-overlay {
     .win-roster-row { font-size: 13px; letter-spacing: 0.4px; }
     .win-plaque:has(.win-roster) .win-trophy { width: 10cqh; }
     .win-plaque:has(.win-roster) .v-pill-winnings { --pill-h: 15cqh; }
-    .overlay-box.table-win { --win-actions-h: 56px; gap: 6px; }
+    .overlay-box.table-win {
+        --win-actions-h: clamp(40px, 18cqh, 64px);
+        gap: 6px;
+    }
     /* Keep wrap: victory-shot-status uses flex-basis 100% so it drops to a
        second row after Export Certificate. nowrap crushed the three painted
        buttons to zero width once that status appeared. */
@@ -6352,14 +6356,18 @@ html.notch-right .settings-overlay {
     }
 }
 
-/* Three equal action tiles under the plaque frame. Locked to the same
-   3-column flex as .win-stats. */
+/* Three equal action tiles under the plaque frame. Tile height is capped
+   (~Sit New 656×225); the PNG keeps that painted ratio and never stretches. */
 .overlay-box.table-win > .win-actions-slot > .win-actions-bar .act.win-action {
     flex: 1 1 0;
     min-width: 0;
     width: auto;
-    height: 56px;
-    min-height: 44px;
+    height: var(--win-actions-h);
+    min-height: 0;
+    max-height: var(--win-actions-h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     margin: 0;
     padding: 0;
     border: none;
@@ -6374,9 +6382,12 @@ html.notch-right .settings-overlay {
 
 .overlay-box.table-win > .win-actions-slot > .win-actions-bar .act.win-action img {
     display: block;
-    width: 100%;
+    width: auto;
     height: 100%;
-    object-fit: fill;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: var(--win-action-ratio);
+    object-fit: contain;
     pointer-events: none;
 }
 

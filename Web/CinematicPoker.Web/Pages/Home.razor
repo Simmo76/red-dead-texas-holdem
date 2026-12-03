@@ -836,22 +836,23 @@
                                             }
                                         </div>
                                     }
+                                    @* THE TABLE scrolls with the rest of the plaque content. *@
+                                    @if (ShowVictoryRoster)
+                                    {
+                                        <div class="win-roster" aria-label="@VictoryRosterLabel">
+                                            <div class="win-roster-frame">
+                                                <span class="win-roster-heading" aria-hidden="true">THE TABLE</span>
+                                                <div class="win-roster-names">
+                                                    @foreach (var row in VictoryRosterRows)
+                                                    {
+                                                        <div class="win-roster-row">@string.Join(" · ", row)</div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
                                 </div>
                             </div>
-                            @if (ShowVictoryRoster)
-                            {
-                                <div class="win-roster" aria-label="@VictoryRosterLabel">
-                                    <div class="win-roster-frame">
-                                        <span class="win-roster-heading" aria-hidden="true">THE TABLE</span>
-                                        <div class="win-roster-names">
-                                            @foreach (var row in VictoryRosterRows)
-                                            {
-                                                <div class="win-roster-row">@string.Join(" · ", row)</div>
-                                            }
-                                        </div>
-                                    </div>
-                                </div>
-                            }
                         </div>
                     </div>
                     <div class="win-actions-slot">
