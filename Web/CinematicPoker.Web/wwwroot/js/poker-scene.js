@@ -594,16 +594,15 @@ function makeCard(path, w = 0.18, unlit = false) {
 }
 
 // Seat reveal cards are twice real size (63mm -> 128mm wide); the community
-// cards in the middle are bigger again (x1.6) so the board reads from the
-// seat, and tap-to-zoom still gives a full close-up.
+// cards in the middle are bigger again (x1.6) so the board reads from the seat.
 const CARD_W = 0.128;
 const BOARD_W = 0.205;
 
 // ---- tap-to-zoom glow frames ----
-// Every card group a tap can fly the camera to (the community board, the
-// player's held pair, an opponent's cards on the felt) wears a thin gold
-// frame that throbs with the same pulse as the actor outline, so "glowing
-// outline = you can zoom in on this" reads everywhere. One shared frame
+// Every card group a tap can fly the camera to (the community board and the
+// player's held pair) wears a thin gold frame that throbs with the same pulse
+// as the actor outline, so "glowing outline = you can zoom in on this" reads on
+// those cards. One shared frame
 // geometry per card width and one shared material: clearGroupChildren only
 // disposes the card's own material, so removing a card (frame riding along
 // as its child) never leaks GPU resources.
@@ -3140,6 +3139,10 @@ function setupLookControls(canvas, view) {
       return;
     }
 
+    // Opponent hole cards are not tap-to-zoom targets; swallow the tap so
+    // a miss on the felt doesn't toggle overhead or reset the view.
+    if (tapOnOpponentSeatCard(canvas, e.clientX, e.clientY)) return;
+
     // From the normal seated view, a tap that lands on the green baize
     // itself (cards already had their chance above; HUD buttons and panels
     // are DOM overlays whose taps never reach the canvas) lifts the camera
@@ -3194,6 +3197,16 @@ function tapOnCard(card, canvas, x, y) {
       && y >= r.minY - CARD_TAP_PAD && y <= r.maxY + CARD_TAP_PAD;
 }
 
+// Opponent backs / showdown reveals on the felt (not board or player hole).
+function tapOnOpponentSeatCard(canvas, x, y) {
+  for (const seat of state.seats) {
+    for (const c of seat.cards) {
+      if (tapOnCard(c, canvas, x, y)) return true;
+    }
+  }
+  return false;
+}
+
 function pickCardZoomTarget(canvas, x, y) {
   if (!state.camera) return null;
 
@@ -3207,17 +3220,9 @@ function pickCardZoomTarget(canvas, x, y) {
     return { pos: state.camera.position.clone(), look, kind: 'hand' };
   }
 
-  // Hover over the whole group the tapped card belongs to (all five community
-  // cards, or an opponent's pair) so every card in it is readable at once.
-  let group = null;
-  if (state.boardCards.some((c) => tapOnCard(c, canvas, x, y))) {
-    group = state.boardCards;
-  } else {
-    for (const seat of state.seats) {
-      if (seat.cards.some((c) => tapOnCard(c, canvas, x, y))) { group = seat.cards; break; }
-    }
-  }
-  if (!group || !group.length) return null;
+  // Community board only — frame the full row so every card is readable.
+  if (!state.boardCards.some((c) => tapOnCard(c, canvas, x, y))) return null;
+  const group = state.boardCards;
   const centre = new THREE.Vector3();
   const tmp = new THREE.Vector3();
   for (const c of group) centre.add(c.getWorldPosition(tmp));
@@ -3225,11 +3230,10 @@ function pickCardZoomTarget(canvas, x, y) {
   // Keep the community cards large enough to read in the top-down view.
   // Aim at the group's exact centre so the cards stay centred as the board
   // grows from the flop to the full five-card layout.
-  const height = group === state.boardCards ? 0.78 : 0.52;
   return {
-    pos: new THREE.Vector3(centre.x, TABLE_TOP + height, centre.z),
+    pos: new THREE.Vector3(centre.x, TABLE_TOP + 0.78, centre.z),
     look: new THREE.Vector3(centre.x, TABLE_TOP, centre.z),
-    kind: group === state.boardCards ? 'board' : 'table'
+    kind: 'board'
   };
 }
 
@@ -3871,8 +3875,8 @@ function layoutHoleCards() {
 
 // Handles the hand-zoom camera target, plus how the pair behaves during the
 // other zooms: laid flat under the community row while the board close-up is
-// active (so you can read your hand against the board), hidden during an
-// opponent-pair close-up. Also keeps held cards glued to the animated palm.
+// active (so you can read your hand against the board). Also keeps held cards
+// glued to the animated palm.
 const _handZoomDir = new THREE.Vector3();
 const _betFocus = new THREE.Vector3();
 function positionHandCards() {
@@ -3965,7 +3969,6 @@ function updateSeatCards(seat, i, data) {
       card.rotateZ(dir * 0.1);
       card.translateX(dir * 0.075);
       card.translateZ(0.006 * (c + 1));
-      addZoomGlow(card);
       seat.cards.push(card);
       state.scene.add(card);
     }
@@ -3987,7 +3990,6 @@ function updateSeatCards(seat, i, data) {
     const card = makeCard('img/cards/back.png', cardW);
     const offset = (c === 0 ? -1 : 1) * (cardW / 2 + 0.006);
     placeTableCard(card, basePos.x + tx * offset, basePos.z + tz * offset, 0, yaw);
-    addZoomGlow(card);
     seat.cards.push(card);
     state.scene.add(card);
   }
@@ -4341,8 +4343,8 @@ window.pokerScene = {
 
   overheadActive() { return !!state.overhead; },
 
-  // Fly the seated camera onto an opponent's revealed hole cards so a
-  // win (including a fold-win) is readable without hunting the rail.
+  // Scripted close-up on an opponent's revealed hole cards (showdown wins).
+  // Player taps no longer zoom here; only the game UI triggers this flight.
   focusReveal(seatIndex) {
     if (!state.ready) return;
     const target = seatCardZoom(seatIndex);
