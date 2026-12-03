@@ -1,5 +1,9 @@
 What to test in this build:
 
+New — Gallery of Wins NEXT HAND pill (PR #409)
+• Win a pot (or use your saved victory gallery) until the certificate carousel appears.
+• NEXT HAND should sit in the bottom-right corner, clear of the certificate panel and the side arrows — not overlapping the plaque.
+
 New — Settings no longer steals focus (PR #410)
 • Tap the gear at the table. Settings should open with YOUR NAME unfocused and the keyboard still down.
 • Tap YOUR NAME when you want to change it — keyboard comes up, SAVE still works.
