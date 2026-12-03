@@ -72,6 +72,24 @@ assert(
   'advice-pill chrome design note is present',
 );
 
+// Readable type + room for it: keep the open plaque wide enough and
+// the body / stats / rationale sizes above the pre-bump HUD values.
+const basePlate = ruleBlockContaining('.ai-advice-plate', 'width:');
+const plateWidth = Number((basePlate.match(/width:\s*(\d+)px/) || [])[1] || 0);
+assert(plateWidth >= 360, 'open advice plate stays wide enough for larger type');
+
+function fontSizeOf(selector) {
+  const block = ruleBlockContaining(selector, 'font-size:');
+  return Number((block.match(/font-size:\s*([\d.]+)px/) || [])[1] || 0);
+}
+assert(fontSizeOf('.ai-advice-title') >= 18, 'advice title stays at least 18px on desktop');
+assert(fontSizeOf('.ai-stat') >= 17, 'advice stats stay at least 17px on desktop');
+assert(fontSizeOf('.ai-advice-why') >= 19, 'advice rationale stays at least 19px on desktop');
+assert(
+  /\.ai-advice-stats\s*\{[^}]*flex-direction:\s*column/.test(css),
+  'advice stats stack so larger type does not collide',
+);
+
 for (const rel of [
   'img/ui/pot-plaque.png',
   'img/victory/ui/background.png',
