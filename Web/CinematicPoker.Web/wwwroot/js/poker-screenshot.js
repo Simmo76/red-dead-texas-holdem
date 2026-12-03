@@ -324,14 +324,17 @@ window.pokerShot = (function () {
 
   function growPlaqueForExport(root, layout) {
     if (!layout || layout.mode !== 'plaque' || !layout.scroll) return;
+    void layout.scroll.offsetHeight;
+    const contentH = Math.ceil(layout.scroll.scrollHeight);
+    if (contentH > 0) {
+      layout.scroll.style.height = contentH + 'px';
+    }
+    void root.offsetHeight;
     const rr = root.getBoundingClientRect();
     let h = layout.baseHeight || rr.height;
-    if (layout.scroll) {
-      const scrollBottom =
-        layout.scroll.getBoundingClientRect().bottom - rr.top;
-      h = Math.max(h, scrollBottom);
-      h = Math.max(h, layout.scroll.scrollHeight);
-    }
+    const scrollBottom =
+      layout.scroll.getBoundingClientRect().bottom - rr.top;
+    h = Math.max(h, scrollBottom, contentH);
     const actions = root.querySelector('.win-actions-slot');
     if (actions) {
       h = Math.max(h, actions.getBoundingClientRect().bottom - rr.top);
