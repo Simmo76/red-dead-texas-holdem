@@ -2500,10 +2500,9 @@ button.act.plaque img {
     user-select: none;
 }
 
-/* Skip and Next Hand bake the bottom star into the file, so a 1:1 image
-   height draws a shorter capsule than Fold / Call / All-in. Scale the art
-   so the capsule is 1.2× --action-btn-h at every breakpoint, and let the
-   star hang below the row the way the slice ornaments do. */
+/* Skip still bakes the bottom star into the file. Next Hand is a plain
+   capsule now, so ff-next uses 1:1 framing. Scale Skip / Next Hand so the
+   capsule is 1.2× --action-btn-h at every breakpoint. */
 button.act.plaque.ff {
     --ff-scale: 1.2;
     --ff-h: calc(var(--action-btn-h) * var(--ff-scale));
@@ -2520,9 +2519,9 @@ button.act.plaque.ff {
 
 button.act.plaque.ff.ff-next {
     --ff-img-w: 1021;
-    --ff-img-h: 366;
-    --ff-body-top: 30;
-    --ff-body-h: 305;
+    --ff-img-h: 306;
+    --ff-body-top: 0;
+    --ff-body-h: 306;
 }
 
 button.act.plaque.ff img {
