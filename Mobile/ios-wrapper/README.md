@@ -123,6 +123,13 @@ macOS runner — trigger it from the repo's **Actions** tab. One-time setup:
    TestFlight. After Apple's processing (minutes to an hour), add testers
    in App Store Connect → TestFlight and install via the TestFlight app.
 
+**What to Test** text for each upload lives in
+[`tools/appstore/what-to-test.txt`](../../tools/appstore/what-to-test.txt).
+Update that file before (or with) the change you want testers to notice —
+the workflow posts it onto the build after upload. Coach-engine-only
+changes under `Assets/Scripts/Engine/Coaching/` also trigger a TestFlight
+rebuild on `main`.
+
 ## Updating after game changes
 
 Whenever the web game changes, re-stage and re-sync:

@@ -24,12 +24,15 @@ on:
         description: Post tools/appstore/what-to-test.txt on the latest build instead of uploading
         type: boolean
         default: false
-  # Auto-build whenever the iOS wrapper (or this pipeline) changes on main.
+  # Auto-build whenever the iOS wrapper, web bundle, or coach engine
+  # (packaged into the Blazor publish) changes on main — or this pipeline.
   push:
     branches: [main]
     paths:
       - 'Web/CinematicPoker.Web/**'
       - 'Mobile/ios-wrapper/**'
+      - 'Assets/Scripts/Engine/Coaching/**'
+      - 'DotNet/CinematicPoker.Engine/**'
       - '.github/workflows/ios-testflight.yml'
       - 'tools/appstore/what-to-test.txt'
       - 'tools/appstore/testflight_notes.py'
@@ -64,8 +67,9 @@ jobs:
           notes=false
           app=false
           printf '%s\n' "$files" | grep -Eq '^(tools/appstore/what-to-test.txt|tools/appstore/testflight_notes.py)$' && notes=true || true
-          printf '%s\n' "$files" | grep -Eq '^(Web/CinematicPoker.Web/|Mobile/ios-wrapper/)' && app=true || true
-          if [ "$notes" != true ] && printf '%s\n' "$files" | grep -qx '.github/workflows/ios-testflight.yml'; then
+          printf '%s\n' "$files" | grep -Eq '^(Web/CinematicPoker.Web/|Mobile/ios-wrapper/|Assets/Scripts/Engine/Coaching/|DotNet/CinematicPoker.Engine/)' && app=true || true
+          # Workflow edits always mean a new binary (even when notes also changed).
+          if printf '%s\n' "$files" | grep -qx '.github/workflows/ios-testflight.yml'; then
             app=true
           fi
           echo "notes=$notes" >> "$GITHUB_OUTPUT"
