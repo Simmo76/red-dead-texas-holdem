@@ -283,7 +283,36 @@ namespace CinematicPoker.Engine.Coaching
                 return "You booked a win on this one. One thing to try: replay the street where most of the chips went in and name the price you faced there.";
             if (hand.HeroNet < 0)
                 return "This one cost chips. One thing to try: find the street where the pot grew fastest and ask whether the price was still right.";
+            string clause = WinnerHandClause(hand, review);
+            if (!string.IsNullOrEmpty(clause))
+            {
+                return "The hand washed even. " + clause
+                    + " One thing to try: chopped or quiet pots are still worth a quick price check for next time.";
+            }
+
             return "The hand washed even. One thing to try: chopped or quiet pots are still worth a quick price check for next time.";
+        }
+
+        private static string WinnerHandClause(CompletedHandRecord hand, HandReview review)
+        {
+            if (review?.HighlightCodes == null || review.HighlightCodes.Count < 5) return null;
+            var cards = new List<Card>(5);
+            foreach (string code in review.HighlightCodes)
+            {
+                if (string.IsNullOrWhiteSpace(code)) return null;
+                try { cards.Add(Card.Parse(code)); }
+                catch (FormatException) { return null; }
+            }
+
+            if (cards.Count != 5) return null;
+            HandValue value = HandEvaluator.Evaluate(cards);
+            int seat = MainWinnerSeat(hand);
+            if (seat < 0) return null;
+            string name = HandOutcomeExplainer.SeatName(hand, seat);
+            string handName = HandOutcomeExplainer.CategoryPhrase(value);
+            if (seat == hand.HeroSeat)
+                return "You showed " + WithArticle(handName) + " at showdown.";
+            return name + " showed " + WithArticle(handName) + " at showdown.";
         }
 
         private static string Soften(CompletedHandRecord hand, HandReview review, DecisionAdvice advice)

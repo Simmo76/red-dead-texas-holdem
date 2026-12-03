@@ -1,4 +1,4 @@
 # Bump the line below to force a TestFlight build when a change lives
 # outside Mobile/ios-wrapper (the iOS workflow auto-runs only when files
 # under this folder, or the workflow itself, change on main).
-build: 2026-12-03 TestFlight after PR #409 Gallery of Wins NEXT HAND bottom-right
+build: 2026-12-03 TestFlight after PR #414 coach highlight copy + rings

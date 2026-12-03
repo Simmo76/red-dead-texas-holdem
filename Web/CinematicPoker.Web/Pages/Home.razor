@@ -1125,7 +1125,7 @@
 
     @if (_coachOpen && _coachReview != null)
     {
-        <div class="coach-layer @(_coachKeyOpen ? "key-open" : null)" role="dialog" aria-modal="@(_coachUseScene ? "true" : "false")" aria-label="Hand review with @CoachDisplayName">
+        <div class="coach-layer @(_coachKeyOpen ? "key-open" : null) @(_coachHighlight ? "highlight-on" : null)" role="dialog" aria-modal="@(_coachUseScene ? "true" : "false")" aria-label="Hand review with @CoachDisplayName">
             <button type="button" class="coach-back plaque" @onclick="() => CloseCoach(false)" @onclick:stopPropagation="true" @onkeydown="OnCoachKey"
                     aria-label="Back to table">
                 <img src="img/ui/action-backtotable.png?v=2" alt="Back to table" />
@@ -1170,7 +1170,7 @@
                             {
                                 <span class="coach-sr">At showdown. </span>
                             }
-                            @_coachReview.WhyWon
+                            @CoachHighlighted(_coachReview.WhyWon)
                         </p>
                     </div>
                 </div>
@@ -1180,7 +1180,7 @@
                         <p class="coach-kicker">ONE THING TO TRY</p>
                         <p class="coach-copy" aria-live="polite">
                             <span class="coach-sr">With the information you had then. </span>
-                            @(string.IsNullOrEmpty(_coachReview.Lesson) ? "No lesson for this hand." : _coachReview.Lesson)
+                            @CoachHighlighted(string.IsNullOrEmpty(_coachReview.Lesson) ? "No lesson for this hand." : _coachReview.Lesson)
                         </p>
                     </div>
                 </div>
@@ -1251,49 +1251,49 @@
                 <aside id="coach-key-decision" class="coach-key-panel" @onclick:stopPropagation="true" @onkeydown="OnCoachKey">
                     @if (_coachReview.KeyDecision == null)
                     {
-                        <p>No single priced decision was selected — the note below is about the finished hand.</p>
+                        <p>@CoachHighlighted("No single priced decision was selected — the note below is about the finished hand.")</p>
                     }
                     else
                     {
                         @if (!string.IsNullOrEmpty(_coachReview.KeyDecision.Caveat))
                         {
-                            <p>@_coachReview.KeyDecision.Caveat</p>
+                            <p>@CoachHighlighted(_coachReview.KeyDecision.Caveat)</p>
                         }
-                        <p>Street: @_coachReview.KeyDecision.Street</p>
-                        <p>Board: @_coachReview.KeyDecision.BoardText</p>
-                        <p>Action: @_coachReview.KeyDecision.ActionTaken</p>
+                        <p>@CoachHighlighted("Street: " + _coachReview.KeyDecision.Street)</p>
+                        <p>@CoachHighlighted("Board: " + _coachReview.KeyDecision.BoardText)</p>
+                        <p>@CoachHighlighted("Action: " + _coachReview.KeyDecision.ActionTaken)</p>
                         @if (!string.IsNullOrEmpty(_coachReview.KeyDecision.RecordedAction))
                         {
-                            <p>@_coachReview.KeyDecision.RecordedAction</p>
+                            <p>@CoachHighlighted(_coachReview.KeyDecision.RecordedAction)</p>
                         }
                         @if (!string.IsNullOrEmpty(_coachReview.KeyDecision.PriceLine))
                         {
-                            <p>@_coachReview.KeyDecision.PriceLine</p>
+                            <p>@CoachHighlighted(_coachReview.KeyDecision.PriceLine)</p>
                         }
                         @if (_coachReview.KeyDecision.EquityShare.HasValue || _coachReview.KeyDecision.ReasonCode == "equity_unavailable" || _coachReview.KeyDecision.ReasonCode == "cancelled")
                         {
-                            <p>Estimated share: @CoachPct(_coachReview.KeyDecision.EquityShare)</p>
+                            <p>@CoachHighlighted("Estimated share: " + CoachPct(_coachReview.KeyDecision.EquityShare))</p>
                         }
                         @if (_coachReview.KeyDecision.BreakEvenEquity.HasValue)
                         {
-                            <p>Break-even: @CoachPct(_coachReview.KeyDecision.BreakEvenEquity)</p>
+                            <p>@CoachHighlighted("Break-even: " + CoachPct(_coachReview.KeyDecision.BreakEvenEquity))</p>
                         }
                         @if (_coachReview.KeyDecision.CallEv.HasValue)
                         {
-                            <p>Call value: @CoachChips(_coachReview.KeyDecision.CallEv)</p>
+                            <p>@CoachHighlighted("Call value: " + CoachChips(_coachReview.KeyDecision.CallEv))</p>
                         }
                         @if (!string.IsNullOrEmpty(_coachReview.KeyDecision.Detail))
                         {
-                            <p>@_coachReview.KeyDecision.Detail</p>
+                            <p>@CoachHighlighted(_coachReview.KeyDecision.Detail)</p>
                         }
                         @if (!string.IsNullOrEmpty(_coachReview.KeyDecision.Method))
                         {
-                            <p>Method: @_coachReview.KeyDecision.Method</p>
+                            <p>@CoachHighlighted("Method: " + _coachReview.KeyDecision.Method)</p>
                         }
                     }
                     @if (!string.IsNullOrEmpty(_coachReview.Assumptions))
                     {
-                        <p>@_coachReview.Assumptions</p>
+                        <p>@CoachHighlighted(_coachReview.Assumptions)</p>
                     }
                 </aside>
             }
@@ -5817,7 +5817,9 @@
 
     // ?winpreview=1 shows the table-win overlay as soon as the first session
     // starts, with sample numbers — a test hook for the victory screen, same
-    // idea as ?coachpreview=1 for the coach panel. One-shot: RESTART
+    // idea as ?coachpreview=1 for the coach panel. Add coachkey=1 and
+    // coachhighlight=1 to open the key-decision column with rings and copy
+    // glow already on (kicker fixture when coachhighlight=1). RESTART
     // behaves normally afterwards.
     private bool _winPreview;
     private bool _overPreview;

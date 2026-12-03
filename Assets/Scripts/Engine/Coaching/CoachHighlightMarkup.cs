@@ -1,0 +1,187 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CinematicPoker.Engine.Poker;
+
+namespace CinematicPoker.Engine.Coaching
+{
+    /// <summary>
+    /// Maps highlighted card codes to phrases in coach copy so the key-decision
+    /// panel can ring the same ranks and hand classes as the lit cards.
+    /// </summary>
+    public static class CoachHighlightMarkup
+    {
+        public readonly struct TextSegment
+        {
+            public TextSegment(string text, bool highlight)
+            {
+                Text = text ?? string.Empty;
+                Highlight = highlight;
+            }
+
+            public string Text { get; }
+            public bool Highlight { get; }
+        }
+
+        public static IReadOnlyList<string> Phrases(IReadOnlyList<string> codes)
+        {
+            if (codes == null || codes.Count == 0) return Array.Empty<string>();
+
+            var cards = new List<Card>();
+            foreach (string code in codes)
+            {
+                if (string.IsNullOrWhiteSpace(code)) continue;
+                try { cards.Add(Card.Parse(code)); }
+                catch (FormatException) { }
+            }
+
+            if (cards.Count == 0) return Array.Empty<string>();
+
+            var phrases = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (Card card in cards)
+            {
+                AddRankPhrases(phrases, card.Rank);
+            }
+
+            foreach (IGrouping<Rank, Card> group in cards.GroupBy(c => c.Rank))
+            {
+                int n = group.Count();
+                if (n >= 2)
+                    phrases.Add("pair of " + HandOutcomeExplainer.Plural(group.Key));
+                if (n >= 3)
+                {
+                    phrases.Add("three of a kind");
+                    phrases.Add(HandOutcomeExplainer.Plural(group.Key));
+                }
+                if (n >= 4)
+                    phrases.Add("four of a kind");
+            }
+
+            if (cards.Count >= 5)
+            {
+                HandValue value = HandEvaluator.Evaluate(cards);
+                phrases.Add(HandOutcomeExplainer.CategoryPhrase(value));
+                phrases.Add(HandOutcomeExplainer.ShortCategory(value.Category));
+
+                Rank[] breaks = BestFiveCards.TieBreaks(value);
+                if (value.Category == HandCategory.Pair
+                    && breaks.Length > 1
+                    && breaks[1] != 0)
+                {
+                    phrases.Add(HandOutcomeExplainer.Word(breaks[1]) + " kicker");
+                }
+
+                if (value.Category == HandCategory.TwoPair && breaks.Length >= 2)
+                {
+                    phrases.Add("pair of " + HandOutcomeExplainer.Plural(breaks[0]));
+                    phrases.Add("pair of " + HandOutcomeExplainer.Plural(breaks[1]));
+                }
+
+                if (value.Category == HandCategory.Straight || value.Category == HandCategory.StraightFlush)
+                {
+                    Rank high = breaks[0];
+                    phrases.Add(high == Rank.Five
+                        ? "five-high straight"
+                        : HandOutcomeExplainer.Word(high) + "-high straight");
+                }
+            }
+
+            foreach (IGrouping<Suit, Card> group in cards.GroupBy(c => c.Suit))
+            {
+                if (group.Count() < 3) continue;
+                string suit = SuitWord(group.Key);
+                if (!string.IsNullOrEmpty(suit))
+                {
+                    phrases.Add(suit);
+                    phrases.Add("three of a suit");
+                }
+            }
+
+            return phrases
+                .Where(p => !string.IsNullOrWhiteSpace(p) && p.Length >= 2)
+                .OrderByDescending(p => p.Length)
+                .ToList();
+        }
+
+        public static IReadOnlyList<TextSegment> Segment(string text, IReadOnlyList<string> codes)
+        {
+            if (string.IsNullOrEmpty(text))
+                return Array.Empty<TextSegment>();
+
+            IReadOnlyList<string> phrases = Phrases(codes);
+            if (phrases.Count == 0)
+                return new[] { new TextSegment(text, false) };
+
+            var spans = new List<(int start, int end)>();
+            string lower = text.ToLowerInvariant();
+            foreach (string phrase in phrases)
+            {
+                string needle = phrase.ToLowerInvariant();
+                int from = 0;
+                while (from < lower.Length)
+                {
+                    int hit = lower.IndexOf(needle, from, StringComparison.Ordinal);
+                    if (hit < 0) break;
+                    spans.Add((hit, hit + needle.Length));
+                    from = hit + needle.Length;
+                }
+            }
+
+            if (spans.Count == 0)
+                return new[] { new TextSegment(text, false) };
+
+            spans.Sort((a, b) => a.start != b.start ? a.start.CompareTo(b.start) : b.end.CompareTo(a.end));
+            var merged = new List<(int start, int end)>();
+            foreach ((int start, int end) span in spans)
+            {
+                if (merged.Count == 0)
+                {
+                    merged.Add(span);
+                    continue;
+                }
+
+                (int lastStart, int lastEnd) = merged[merged.Count - 1];
+                if (span.start <= lastEnd)
+                {
+                    merged[merged.Count - 1] = (lastStart, Math.Max(lastEnd, span.end));
+                    continue;
+                }
+
+                merged.Add(span);
+            }
+
+            var segments = new List<TextSegment>();
+            int cursor = 0;
+            foreach ((int start, int end) in merged)
+            {
+                if (start > cursor)
+                    segments.Add(new TextSegment(text.Substring(cursor, start - cursor), false));
+                segments.Add(new TextSegment(text.Substring(start, end - start), true));
+                cursor = end;
+            }
+
+            if (cursor < text.Length)
+                segments.Add(new TextSegment(text.Substring(cursor), false));
+            return segments;
+        }
+
+        private static void AddRankPhrases(HashSet<string> phrases, Rank rank)
+        {
+            string word = HandOutcomeExplainer.Word(rank);
+            string plural = HandOutcomeExplainer.Plural(rank);
+            phrases.Add(word);
+            phrases.Add(plural);
+            phrases.Add(word + " kicker");
+            phrases.Add(plural + " kicker");
+        }
+
+        private static string SuitWord(Suit suit) => suit switch
+        {
+            Suit.Hearts => "hearts",
+            Suit.Diamonds => "diamonds",
+            Suit.Clubs => "clubs",
+            Suit.Spades => "spades",
+            _ => null
+        };
+    }
+}
