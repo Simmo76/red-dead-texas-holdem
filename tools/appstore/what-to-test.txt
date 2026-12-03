@@ -1,5 +1,10 @@
 What to test in this build:
 
+New — No tap-to-zoom on opponent hole cards (PR #415)
+• At the 3D table, tap your own hole cards or the community board — the camera should still fly in for a close-up (gold glow frames on those cards).
+• Tap an opponent's face-down backs or a showdown reveal on the felt — nothing should happen: no camera zoom, no gold tap-to-zoom frame on their cards.
+• Bet/raise slider still zooms over your cards with the live chip preview; scripted showdown focus on a winner (if shown) is unchanged.
+
 New — Coach copy highlights with winning cards (PR #414)
 • Finish a showdown hand (or Settings → tap through to a saved review) and open Poker Coach / Hand Review.
 • Tap SEE KEY DECISION, then HIGHLIGHT ON. Winning cards should glow gold on the card row and in the 3D coach scene when available.
