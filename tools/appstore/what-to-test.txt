@@ -1,5 +1,10 @@
 What to test in this build:
 
+New — Victory certificate export (PR #406)
+• Win the table (or add ?winpreview=1 on first load in landscape) and scroll the plaque so THE TABLE or the stat pills are off-screen.
+• Tap Export Certificate — the PNG should include the full gold-framed plaque through THE TABLE, not just the visible viewport.
+• Stat labels: HANDS, RIVALS, BIG POT (no “busted” / “biggest”).
+
 New — 3D table cards: deeper ink, overhead framing, no overlap (PR #411)
 • Toolbar View (overhead): community cards and your hole pair sit in the middle of the frame, clear of the Fold / Check / Bet row — not hidden behind the action bar.
 • Overhead view: your two cards lay flat north of the board; community cards do not overlap each other or your pair.

@@ -5766,6 +5766,28 @@ html.notch-right .settings-overlay {
     gap: 0.8cqh;
 }
 
+.win-plaque:has(.win-plaque-bg) .win-plaque-body {
+    /* Inset below the top gold rail so cards and title stay inside the frame. */
+    padding: 7cqh 7.5cqh 2.2cqh;
+}
+
+/* Export pass: one tall column, no clipped scroll slice. */
+.win-plaque.win-plaque-exporting {
+    aspect-ratio: auto;
+    max-height: none;
+}
+
+.win-plaque.win-plaque-exporting .win-plaque-body {
+    height: auto;
+    min-height: 0;
+}
+
+.win-plaque.win-plaque-exporting .win-celebration-scroll {
+    overflow: visible;
+    max-height: none;
+    flex: 0 0 auto;
+}
+
 .win-plaque-content {
     position: relative;
     z-index: 1;
@@ -5812,10 +5834,11 @@ html.notch-right .settings-overlay {
 
 .win-hand {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
     width: 100%;
     gap: 0.4cqh;
+    overflow: visible;
 }
 
 .win-trophy {
@@ -5831,8 +5854,11 @@ html.notch-right .settings-overlay {
     min-width: 0;
     min-height: 0;
     margin: 0;
-    padding: 1.2cqh 0 0;
+    /* Cards fan with transform-origin at the bottom; headroom keeps the
+       rotated tops inside the plaque (and inside the export canvas). */
+    padding: 1.5cqh 0 0.4cqh;
     align-items: flex-end;
+    overflow: hidden;
 }
 
 .win-plaque .win-card {
@@ -6077,15 +6103,19 @@ html.notch-right .settings-overlay {
 }
 
 .v-pill-stat.v-pill-sliced .v-pill-text {
-    /* Leave the rounded gold ends clear, and give the number the rest. */
-    padding: 1px calc(var(--pill-h) * 285 / 255 * 0.46);
+    /* Leave the rounded gold ends clear; vertical pad matches unsliced. */
+    padding-left: calc(var(--pill-h) * 285 / 255 * 0.46);
+    padding-right: calc(var(--pill-h) * 285 / 255 * 0.46);
 }
 
 .v-pill-stat .v-pill-text {
     flex-direction: column;
-    gap: 1px;
-    padding-top: 1px;
-    padding-bottom: 1px;
+    justify-content: center;
+    align-items: center;
+    gap: 0.12cqh;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0.55cqh 10px 0.6cqh;
 }
 
 .v-pill .win-amount {
@@ -6109,8 +6139,9 @@ html.notch-right .settings-overlay {
 
 .v-pill .win-stat-label {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 3.5cqh;
-    letter-spacing: 0.08cqh;
+    font-size: 5.1cqh;
+    line-height: 1.05;
+    letter-spacing: 0.12cqh;
     color: #e6d3a4;
     white-space: nowrap;
 }
@@ -6128,6 +6159,8 @@ html.notch-right .settings-overlay {
     flex: 1 1 0;
     width: auto;
     min-width: 0;
+    /* Taller pill so doubled stat labels stay inside the gold frame. */
+    --pill-h: 16cqh;
 }
 
 .win-copy {
@@ -6136,6 +6169,41 @@ html.notch-right .settings-overlay {
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+
+.win-table-panel {
+    width: 100%;
+    margin-top: 0.55cqh;
+    padding: 0.85cqh 1.4cqh 0.95cqh;
+    border: 2px solid #e6c36a;
+    border-radius: 14px;
+    background-color: #140a08;
+    background-image: linear-gradient(180deg, #2e1a14 0%, #140a08 45%, #1a0e0c 100%);
+    box-shadow:
+        inset 0 0 18px rgba(0, 0, 0, 0.55),
+        0 0 12px rgba(230, 195, 106, 0.15);
+    box-sizing: border-box;
+}
+
+.win-table-heading {
+    margin: 0 0 0.45cqh;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 5.3cqh;
+    font-weight: 700;
+    letter-spacing: 0.35cqh;
+    text-align: center;
+    color: #f0d48a;
+}
+
+.win-table-line {
+    margin: 0;
+    padding: 0.12cqh 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 4.7cqh;
+    line-height: 1.28;
+    letter-spacing: 0.04cqh;
+    text-align: center;
+    color: #e6d3a4;
 }
 
 .vg-fit {
@@ -6156,8 +6224,9 @@ html.notch-right .settings-overlay {
 }
 
 .v-pill-stat .vg-fit {
-    height: calc(var(--pill-h) * 0.58);
+    height: calc(var(--pill-h) * 0.4);
     width: 100%;
+    flex: 0 0 auto;
 }
 
 .vg-line {

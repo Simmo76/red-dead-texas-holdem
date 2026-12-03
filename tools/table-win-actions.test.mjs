@@ -8,6 +8,10 @@ import { join } from 'node:path';
 const root = new URL('..', import.meta.url).pathname;
 const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
 const home = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
+const shot = readFileSync(
+  join(root, 'Web/CinematicPoker.Web/wwwroot/js/poker-screenshot.js'),
+  'utf8',
+);
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
@@ -83,6 +87,11 @@ assert(
   'Home.razor: Sit new table plaque wired',
 );
 assert(home.includes('winpreview=1'), 'Home.razor: ?winpreview=1 hook present');
+assert(home.includes('win-table-panel'), 'Home.razor: THE TABLE roster panel on plaque');
+assert(
+  /win-table-panel[\s\S]*?THE TABLE/.test(home),
+  'Home.razor: THE TABLE heading in roster panel',
+);
 assert(
   /NoteWinPreviewFromUrl\(\)[\s\S]*?_introStarted = true/.test(home),
   'Home.razor: winpreview skips splash on first paint',
@@ -90,6 +99,16 @@ assert(
 assert(
   /else if \(_winPreview\)[\s\S]*?StartSessionCore\(run: false\)/.test(home),
   'Home.razor: winpreview opens mock WTA before scene wait',
+);
+
+assert(
+  /\.win-plaque\.win-plaque-exporting/.test(css),
+  'css: export pass unscrolls plaque content',
+);
+assert(
+  shot.includes("root.querySelector('.win-celebration-scroll')") &&
+    shot.includes('growPlaqueForExport'),
+  'poker-screenshot: export expands scroll and grows plaque height',
 );
 
 console.log('table-win-actions: OK');
