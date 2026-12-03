@@ -2896,7 +2896,7 @@ button.act.plaque.ff-next:hover {
 
 .ai-advice-plate {
     position: relative;
-    width: 328px;
+    width: 392px;
     margin-left: -29px;
     overflow: hidden;
 }
@@ -2931,8 +2931,8 @@ button.act.plaque.ff-next:hover {
 }
 
 .ai-advice:not(.collapsed) .ai-advice-plate-body {
-    padding: 14px 18px 14px 44px;
-    gap: 6px;
+    padding: 16px 22px 18px 52px;
+    gap: 8px;
 }
 
 /* Collapsed title bar: same stadium plaque art as the pot chip. */
@@ -2963,10 +2963,10 @@ button.act.plaque.ff-next:hover {
 
 .ai-advice-title {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 15px;
+    font-size: 18px;
     font-weight: 800;
-    letter-spacing: 2.2px;
-    line-height: 1.15;
+    letter-spacing: 2.4px;
+    line-height: 1.2;
     color: #f0e2c8;
     text-align: center;
     white-space: nowrap;
@@ -2998,17 +2998,17 @@ button.act.plaque.ff-next:hover {
 }
 
 .ai-advice-action.v-pill {
-    --pill-h: 40px;
-    margin: 4px 0 2px;
+    --pill-h: 46px;
+    margin: 6px 0 2px;
     width: 100%;
     align-self: center;
 }
 
 .ai-advice-action-text {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 18px;
+    font-size: 22px;
     font-weight: 800;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.6px;
     line-height: 1;
     white-space: nowrap;
     color: #f0c850;
@@ -3035,14 +3035,15 @@ button.act.plaque.ff-next:hover {
 
 .ai-advice-stats {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 4px 12px;
+    gap: 3px;
 }
 
 .ai-stat {
-    font-size: 14px;
-    letter-spacing: 1px;
+    font-size: 17px;
+    letter-spacing: 1.1px;
     color: #d8c9a8;
     white-space: nowrap;
 }
@@ -3050,14 +3051,15 @@ button.act.plaque.ff-next:hover {
 .ai-stat b {
     color: #f6e7c1;
     font-weight: 700;
+    font-size: 1.08em;
 }
 
 .ai-advice-divider {
     display: block;
-    width: min(100%, 220px);
+    width: min(100%, 260px);
     height: auto;
-    max-height: 18px;
-    margin: 2px auto 0;
+    max-height: 20px;
+    margin: 4px auto 2px;
     object-fit: contain;
     pointer-events: none;
     user-select: none;
@@ -3065,15 +3067,15 @@ button.act.plaque.ff-next:hover {
 
 .ai-advice-why {
     margin: 0;
-    font-size: 16px;
-    line-height: 1.4;
+    font-size: 19px;
+    line-height: 1.45;
     color: #f0e2c8;
     text-align: center;
 }
 
 .ai-advice-sig {
-    margin: 2px 0 0;
-    font-size: 13px;
+    margin: 4px 0 0;
+    font-size: 14px;
     font-style: italic;
     letter-spacing: 0.5px;
     color: #cbb892;
@@ -4776,14 +4778,14 @@ html.notch-right .settings-overlay {
     .actor-card { min-width: 120px; padding: 8px 12px; }
     .actor-name { font-size: 15px; }
     .actor-stack { font-size: 16px; }
-    .ai-advice-plate { width: 268px; }
-    .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 12px 14px 12px 40px; }
+    .ai-advice-plate { width: 318px; }
+    .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 14px 16px 16px 46px; gap: 7px; }
     .ai-advice.collapsed .ai-advice-plate { width: auto; }
-    .ai-advice-action.v-pill { --pill-h: 36px; }
-    .ai-advice-action-text { font-size: 16px; }
-    .ai-advice-title { font-size: 14px; }
-    .ai-stat { font-size: 13px; }
-    .ai-advice-why { font-size: 15px; }
+    .ai-advice-action.v-pill { --pill-h: 42px; }
+    .ai-advice-action-text { font-size: 19px; }
+    .ai-advice-title { font-size: 16px; letter-spacing: 1.8px; }
+    .ai-stat { font-size: 15px; }
+    .ai-advice-why { font-size: 17px; }
     .table-chat { width: min(220px, 70vw); max-height: none; }
     .table-chat.collapsed { width: auto; max-height: none; }
 
@@ -4933,14 +4935,14 @@ html.notch-right .settings-overlay {
     .actor-card { min-width: 120px; padding: 6px 12px; }
     .actor-name { font-size: 14px; }
     .actor-stack { font-size: 16px; }
-    .ai-advice-plate { width: 280px; }
-    .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 12px 14px 12px 40px; }
+    .ai-advice-plate { width: 330px; }
+    .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 14px 16px 16px 46px; gap: 7px; }
     .ai-advice.collapsed .ai-advice-plate { width: auto; }
-    .ai-advice-action.v-pill { --pill-h: 36px; }
-    .ai-advice-action-text { font-size: 16px; }
-    .ai-advice-title { font-size: 14px; }
-    .ai-stat { font-size: 13px; }
-    .ai-advice-why { font-size: 15px; }
+    .ai-advice-action.v-pill { --pill-h: 42px; }
+    .ai-advice-action-text { font-size: 19px; }
+    .ai-advice-title { font-size: 16px; letter-spacing: 1.8px; }
+    .ai-stat { font-size: 15px; }
+    .ai-advice-why { font-size: 17px; }
     .ai-advice-sig { display: none; }
     /* Phone landscape stays narrow. The open log keeps its four lines and
        may cover whatever sits behind it; the collapsed chip does not grow.
@@ -4956,7 +4958,7 @@ html.notch-right .settings-overlay {
         max-width: min(240px, 46vw);
         max-height: none;
     }
-    .hud-bottom-row.chat-open .ai-advice-plate { width: min(248px, 40vw); }
+    .hud-bottom-row.chat-open .ai-advice-plate { width: min(290px, 44vw); }
     .hud-bottom-row.chat-open .ai-advice.collapsed .ai-advice-plate { width: auto; }
 
     /* Four slice buttons plus the stack plaque do not fit an iPhone
