@@ -1,50 +1,25 @@
 What to test in this build:
 
 New — No tap-to-zoom on opponent hole cards (PR #415)
-• At the 3D table, tap your own hole cards or the community board — the camera should still fly in for a close-up (gold glow frames on those cards).
-• Tap an opponent's face-down backs or a showdown reveal on the felt — nothing should happen: no camera zoom, no gold tap-to-zoom frame on their cards.
-• Bet/raise slider still zooms over your cards with the live chip preview; scripted showdown focus on a winner (if shown) is unchanged.
+• Tap your hole cards or the community board: camera still zooms; gold glow on those cards.
+• Tap opponent backs or showdown cards on the felt: no zoom, no glow on their cards.
+• Bet/raise slider zoom and chip preview unchanged.
 
-New — Coach copy highlights with winning cards (PR #414)
-• Finish a showdown hand (or Settings → tap through to a saved review) and open Poker Coach / Hand Review.
-• Tap SEE KEY DECISION, then HIGHLIGHT ON. Winning cards should glow gold on the card row and in the 3D coach scene when available.
-• Matching words in the review (left) and key-decision column (right) should glow too — e.g. pair ranks, kickers, flush / two-pair language tied to the lit cards.
-• On a washed-even hand, the closing note may name who showed which hand class so copy still ties to the highlights.
-• QA shortcut on web preview: ?coachpreview=1&coachkey=1&coachhighlight=1 opens the kicker fixture with panels already on.
+New — Coach copy highlights (PR #414)
+• Finish a hand, open Poker Coach / Hand Review, SEE KEY DECISION + HIGHLIGHT ON.
+• Winning cards glow gold; matching rank / kicker / flush words in copy glow when tied to lit cards.
+• Web QA: ?coachpreview=1&coachkey=1&coachhighlight=1
 
-New — Gallery of Wins NEXT HAND pill (PR #409)
-• Win a pot (or use your saved victory gallery) until the certificate carousel appears.
-• NEXT HAND should sit in the bottom-right corner, clear of the certificate panel and the side arrows — not overlapping the plaque.
+New — Gallery NEXT HAND (PR #409), Settings focus (PR #410)
+• Victory gallery: NEXT HAND bottom-right, clear of certificate and arrows.
+• Settings gear: YOUR NAME not auto-focused; keyboard only when you tap the field.
 
-New — Settings no longer steals focus (PR #410)
-• Tap the gear at the table. Settings should open with YOUR NAME unfocused and the keyboard still down.
-• Tap YOUR NAME when you want to change it — keyboard comes up, SAVE still works.
-• Sound, Pace, and Post-hand Coach should stay easy to reach without dismissing a keyboard first.
+Coach — all-in for less tip (PR #407)
+• After a short-stack all-in hand, ONE THING TO TRY uses plain main vs side pot language (no "split the price").
 
-Also in this build — Clearer coach tip when someone is all-in for less (PR #407)
-• Finish a hand where a shorter stack goes all-in, then open Poker Coach / Hand Review.
-• Under ONE THING TO TRY, the tip should use plain language about the main pot vs a second pot — not "split the price" and not "0 of your call goes to the main pot".
-• When your whole call is only for the second pot: it should say someone already put all their chips in, the main pot was already set, and to judge that call by the second pot alone (with an "about X% to make that call worth it" line).
-• WHY YOU WON / WHY THEY WON stay about the cards; the tip is separate advice for next time.
-• Build includes PR #407.
-
-Also verify
-• Hand Review still uses the burgundy plaque: embossed multi-ring gold border, gold serif section labels, cream body copy, gold medallion marks.
-• Coach character still fills the left half; the tall panel must not cover them. On landscape phones the plaque still fits above Next Hand.
-• Settings panel still uses the Dead Man's Hand gold artwork (burgundy panel, gold capsules).
-• On a phone in landscape, the stack plaque sits close to the left edge with only a thin hairline of felt; All-in stays fully on screen.
-• On your turn, the POKER COACH ADVICE pill uses Dead Man's Hand plaque chrome: collapsed title in the pot stadium plaque; open card uses the victory plaque background, a gold stat_pill around the action (e.g. CALL $22), and the victory title divider above the reason.
-• Start a hand and open Bet or Raise so Amount / Confirm / Back show beside the bottom-left stack plate. The stack plaque must match that pill height, and the Fold / Call / Check / Raise / All-in row too.
-• When you take the table, the victory plaque uses the Dead Man's Hand panel. The five winning cards fan from the bottom, with a trophy on each side. Export Certificate, Sit New Table, and Export Stats are the gold icon buttons under the plaque.
-• Take the table, tap Export Certificate, then complete or dismiss share — Sit New Table and Export Stats must still be visible (landscape phones).
-• Bottom icons on Check, Bet, Fold, Call, Raise, and All-in sit alone on the gold rail — no side "wings".
-• Call and All-in $ amounts are larger and bold inside their gold-outline pills.
-• Bottom-left player stack plate is fully rounded. Long names widen the mid felt; round gold end caps stay undistorted.
-• Player name and $ stack use chrome-gold lettering. Stack-plaque dealer / blind puck stays on the left medallion.
-• Check, Bet, Fold, Call, Raise, and All-in share one height and letter size. Bet and Raise are the word only (no baked $).
-• Parchment + gold-border 3D table card faces. HUD / advice 2D cards and the card back are unchanged.
-• Top-left pot and overhead seat plates still use the gold stadium button frames.
-• Folded / out overhead labels stay greyscale and readable.
-• Ornate bet-slider plaques (amount / Confirm / Back); Confirm is green; Confirm + Back pin right.
-• Octagon/street and saloon titles; saloon music; coach HIGHLIGHT; win certificate export.
-• Two women at every table; landscape HUD insets.
+Regression spot-check
+• Hand Review burgundy plaque + rings; coach fills left half on landscape.
+• Dead Man's Hand settings / victory / advice plaque chrome; stack plaque with dealer puck.
+• Action row: matched height; Call / All-in amounts bold in gold pills; bet slider Confirm green.
+• 3D parchment card faces; pot + overhead gold plates; folded labels greyscale.
+• Two women at table; landscape HUD insets; saloon music; certificate export.
