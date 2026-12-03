@@ -1988,14 +1988,20 @@
                     StartSessionCore(run: false);
                 StateHasChanged();
             }
+            else if (_victoryGalleryPreview)
+            {
+                // Open the Gallery of Wins + NEXT HAND without playing a pot.
+                _introStarted = true;
+                _settingsLoaded = true;
+                if (string.IsNullOrEmpty(_playerName))
+                    _playerName = "Preview";
+                if (_game == null)
+                    StartSessionCore(run: false);
+                ShowVictoryGalleryPreview();
+                StateHasChanged();
+            }
             else
             {
-                if (_victoryGalleryPreview)
-                {
-                    _introStarted = true;
-                    if (string.IsNullOrEmpty(_playerName))
-                        _playerName = "Preview";
-                }
                 if (string.IsNullOrEmpty(_playerName))
                     _playerName = await ReadCachedPlayerNameAsync();
                 _settingsLoaded = true;
@@ -2005,7 +2011,7 @@
                     string saved = "";
                     // A friend's browser never resumes (or overwrites) its own
                     // saved solo game: the host's table is the only game there.
-                    if (!_isGuest && !_victoryGalleryPreview)
+                    if (!_isGuest)
                     {
                         try { saved = await JS.InvokeAsync<string>("pokerSession.load"); }
                         catch (JSException) { }
@@ -2053,8 +2059,6 @@
                     if (_game == null && !string.IsNullOrEmpty(_playerName))
                         StartSessionCore(run: !_isGuest);
                 }
-                if (_victoryGalleryPreview)
-                    ShowVictoryGalleryPreview();
                 StateHasChanged();
                 if (_isGuest && !string.IsNullOrEmpty(_playerName)) _ = ConnectGuestAsync();
                 else _ = ResumeThenRunLoop();
@@ -2505,6 +2509,11 @@
         else if (_overPreview)
         {
             ShowOverPreview();
+            run = false;
+        }
+        else if (_victoryGalleryPreview)
+        {
+            // Hold the certificate carousel; do not deal over the QA hook.
             run = false;
         }
         _tableCastLocked = false;
@@ -5860,7 +5869,12 @@
 
     private void ShowVictoryGalleryPreview()
     {
-        if (_victoryGalleryPreviewOpened || _winGallery.Count == 0) return;
+        if (_victoryGalleryPreviewOpened) return;
+        // Fresh browsers have no stored wins — seed one sample so the
+        // ?victorygallery=1 deep-link always opens the certificate + NEXT HAND.
+        if (_winGallery.Count == 0)
+            SeedVictoryGalleryPreviewSample();
+        if (_winGallery.Count == 0) return;
         _victoryGalleryPreviewOpened = true;
         _playerWonPot = true;
         VictoryWinRecord record = _winGallery[_winGalleryIndex];
@@ -5871,6 +5885,22 @@
         _statusLine = _bannerAmount.HasValue
             ? $"{_banner}  ·  ${_bannerAmount.Value}"
             : _banner;
+    }
+
+    private void SeedVictoryGalleryPreviewSample()
+    {
+        _winGallery.Add(new VictoryWinRecord
+        {
+            version = 1,
+            handNumber = 1,
+            capturedAtUtcMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+            playerName = PlayerName,
+            amount = 6047,
+            headline = "YOU WON with three of a kind.",
+            holeCards = "Ad 9h",
+            boardCards = "Ah Kd 9c 2s 7d"
+        });
+        _winGalleryIndex = 0;
     }
 
     private void ShowWinPreview()
