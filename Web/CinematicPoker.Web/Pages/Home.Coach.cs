@@ -56,6 +56,8 @@ namespace CinematicPoker.Web.Pages
         private bool _coachIntroNotePending;
         private bool _coachPreview;
         private bool _coachPreviewOpened;
+        private bool _coachPreviewKey;
+        private bool _coachPreviewHighlight;
         private bool _coachLoaded;
         private bool _coachEscapeBound;
         private bool _coachFocusPending;
@@ -178,8 +180,11 @@ namespace CinematicPoker.Web.Pages
 
         private void NoteCoachPreviewFromUrl()
         {
-            _coachPreview = Nav.Uri.Contains("coachpreview=1", StringComparison.OrdinalIgnoreCase);
+            string uri = Nav.Uri ?? string.Empty;
+            _coachPreview = uri.Contains("coachpreview=1", StringComparison.OrdinalIgnoreCase);
             if (!_coachPreview) return;
+            _coachPreviewKey = uri.Contains("coachkey=1", StringComparison.OrdinalIgnoreCase);
+            _coachPreviewHighlight = uri.Contains("coachhighlight=1", StringComparison.OrdinalIgnoreCase);
             _introStarted = true;
             if (string.IsNullOrEmpty(_playerName))
                 _playerName = "Preview";
@@ -421,14 +426,42 @@ namespace CinematicPoker.Web.Pages
                 _ = TrackCoach(CoachAnalytics.Failed("local", _coachSessionId, NextSeq(), hand.HandId, code, ms));
             }
             StateHasChanged();
+            if (_coachPreview)
+                await ApplyCoachPreviewChromeAsync();
         }
 
         public async Task OpenCoachPreview()
         {
             if (_coachPreviewOpened) return;
             _coachPreviewOpened = true;
-            _coachPreviewHand = CoachFixtures.FlushOverTwoPair();
+            _coachPreviewHand = _coachPreviewHighlight
+                ? CoachFixtures.Kicker()
+                : CoachFixtures.FlushOverTwoPair();
             await OpenCoachReview();
+        }
+
+        /// <summary>
+        /// Optional query hooks for QA: coachkey=1 and coachhighlight=1 on
+        /// ?coachpreview=1 land in the demo with the panels and rings on.
+        /// </summary>
+        private async Task ApplyCoachPreviewChromeAsync()
+        {
+            if (!_coachPreview || !_coachOpen || _coachReview == null) return;
+            if (_coachPreviewKey) _coachKeyOpen = true;
+            if (_coachPreviewHighlight && CoachCanHighlight)
+            {
+                _coachHighlight = true;
+                StateHasChanged();
+                if (_coach3dOk == true)
+                {
+                    try
+                    {
+                        await JS.InvokeVoidAsync("pokerCoach.setHighlights", HighlightUrls());
+                    }
+                    catch (JSException) { }
+                    catch (InvalidOperationException) { }
+                }
+            }
         }
 
         public async Task CloseCoach(bool nextHand)

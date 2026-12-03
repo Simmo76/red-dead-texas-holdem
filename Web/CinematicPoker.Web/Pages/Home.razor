@@ -5817,7 +5817,9 @@
 
     // ?winpreview=1 shows the table-win overlay as soon as the first session
     // starts, with sample numbers — a test hook for the victory screen, same
-    // idea as ?coachpreview=1 for the coach panel. One-shot: RESTART
+    // idea as ?coachpreview=1 for the coach panel. Add coachkey=1 and
+    // coachhighlight=1 to open the key-decision column with rings and copy
+    // glow already on (kicker fixture when coachhighlight=1). RESTART
     // behaves normally afterwards.
     private bool _winPreview;
     private bool _overPreview;
