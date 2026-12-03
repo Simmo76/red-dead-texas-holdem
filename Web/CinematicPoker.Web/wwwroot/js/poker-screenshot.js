@@ -216,8 +216,11 @@ window.pokerShot = (function () {
       state.bags.push(stashStyle(scroll, [
         'flex', 'height', 'minHeight', 'maxHeight', 'overflow',
       ]));
+      const rect = root.getBoundingClientRect();
+      state.baseWidth = rect.width;
+      state.baseHeight = rect.height;
       state.bags.push(stashStyle(root, [
-        'height', 'minHeight', 'maxHeight', 'aspectRatio', 'overflow',
+        'width', 'height', 'minHeight', 'maxHeight', 'aspectRatio', 'overflow',
       ]));
       scroll.scrollTop = 0;
       scroll.style.flex = '0 0 auto';
@@ -233,8 +236,10 @@ window.pokerShot = (function () {
         body.style.flex = '0 0 auto';
         body.style.overflow = 'visible';
       }
+      // container-type: size needs a definite height while cqh layout reflows.
       root.style.aspectRatio = 'auto';
-      root.style.height = 'auto';
+      root.style.width = Math.ceil(rect.width) + 'px';
+      root.style.height = Math.ceil(rect.height) + 'px';
       root.style.minHeight = '0';
       root.style.maxHeight = 'none';
       root.style.overflow = 'visible';
@@ -317,6 +322,23 @@ window.pokerShot = (function () {
     });
   }
 
+  function growPlaqueForExport(root, layout) {
+    if (!layout || layout.mode !== 'plaque' || !layout.scroll) return;
+    const rr = root.getBoundingClientRect();
+    let h = layout.baseHeight || rr.height;
+    if (layout.scroll) {
+      const scrollBottom =
+        layout.scroll.getBoundingClientRect().bottom - rr.top;
+      h = Math.max(h, scrollBottom);
+      h = Math.max(h, layout.scroll.scrollHeight);
+    }
+    const actions = root.querySelector('.win-actions-slot');
+    if (actions) {
+      h = Math.max(h, actions.getBoundingClientRect().bottom - rr.top);
+    }
+    root.style.height = Math.ceil(h) + 'px';
+  }
+
   async function save() {
     const root = exportRoot();
     if (!root) return 'failed';
@@ -324,6 +346,8 @@ window.pokerShot = (function () {
     const layout = beginFullCertLayout(root);
     let canvas;
     try {
+      await afterLayoutPaint();
+      growPlaqueForExport(root, layout);
       await afterLayoutPaint();
       void root.offsetHeight;
       void root.getBoundingClientRect();

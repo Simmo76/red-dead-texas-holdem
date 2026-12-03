@@ -5774,7 +5774,6 @@ html.notch-right .settings-overlay {
 /* Export pass: one tall column, no clipped scroll slice. */
 .win-plaque.win-plaque-exporting {
     aspect-ratio: auto;
-    height: auto;
     max-height: none;
 }
 
