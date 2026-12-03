@@ -1126,10 +1126,6 @@
     @if (_coachOpen && _coachReview != null)
     {
         <div class="coach-layer @(_coachKeyOpen ? "key-open" : null) @(_coachHighlight ? "highlight-on" : null)" role="dialog" aria-modal="@(_coachUseScene ? "true" : "false")" aria-label="Hand review with @CoachDisplayName">
-            <button type="button" class="coach-back plaque" @onclick="() => CloseCoach(false)" @onclick:stopPropagation="true" @onkeydown="OnCoachKey"
-                    aria-label="Back to table">
-                <img src="img/ui/action-backtotable.png?v=2" alt="Back to table" />
-            </button>
             @if (CoachCanAdvance)
             {
                 <button type="button" class="coach-next plaque" @onclick="() => CloseCoach(true)" @onclick:stopPropagation="true" @onkeydown="OnCoachKey"

@@ -25,7 +25,7 @@ Also in this build — Clearer coach tip when someone is all-in for less (PR #40
 
 Also verify
 • Hand Review still uses the burgundy plaque: embossed multi-ring gold border, gold serif section labels, cream body copy, gold medallion marks.
-• Coach character still fills the left half; the tall panel must not cover them. On landscape phones the plaque still fits above Back to Table / Next Hand.
+• Coach character still fills the left half; the tall panel must not cover them. On landscape phones the plaque still fits above Next Hand.
 • Settings panel still uses the Dead Man's Hand gold artwork (burgundy panel, gold capsules).
 • On a phone in landscape, the stack plaque sits close to the left edge with only a thin hairline of felt; All-in stays fully on screen.
 • On your turn, the POKER COACH ADVICE pill uses Dead Man's Hand plaque chrome: collapsed title in the pot stadium plaque; open card uses the victory plaque background, a gold stat_pill around the action (e.g. CALL $22), and the victory title divider above the reason.

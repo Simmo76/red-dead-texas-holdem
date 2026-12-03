@@ -467,6 +467,7 @@ namespace CinematicPoker.Web.Pages
         public async Task CloseCoach(bool nextHand)
         {
             if (!_coachOpen && !_coachFlow.ReviewOpen) return;
+            CompletedHandRecord handForResync = _coachShownHand;
             string handId = _coachFlow.OpenedHandId ?? _coachShownHand?.HandId;
             long viewSeconds = ViewSeconds();
             string mode = ModeKey(_coachMode);
@@ -487,6 +488,8 @@ namespace CinematicPoker.Web.Pages
             await HideCoachScene();
             if (advance && !_sessionOver)
                 FastForward();
+            else if (!advance && !_sessionOver && _banner != null && _sceneReady)
+                await PushSceneState(handForResync);
             StateHasChanged();
         }
 
