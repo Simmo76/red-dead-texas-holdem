@@ -786,7 +786,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    @if (_game != null || _victorySample || ShowVictoryRoster)
+                                    @if (_game != null || _victorySample)
                                     {
                                         <div class="win-stats">
                                             <div class="v-pill v-pill-stat @(_statSlice.IsReady ? "v-pill-sliced" : "")">
@@ -835,21 +835,23 @@
                                                 </div>
                                             }
                                         </div>
-                                        @if (ShowVictoryRoster)
-                                        {
-                                            <div class="win-roster" aria-label="@VictoryRosterLabel">
-                                                <span class="win-roster-heading" aria-hidden="true">THE TABLE</span>
-                                                <ul class="win-roster-names">
-                                                    @foreach (var seat in _victoryRoster)
-                                                    {
-                                                        <li class="win-roster-name @(seat.IsWinner ? "win-roster-winner" : "")">@seat.Name</li>
-                                                    }
-                                                </ul>
-                                            </div>
-                                        }
                                     }
                                 </div>
                             </div>
+                            @* Roster stays pinned with the action row so names
+                               are never covered by Export / Sit New / Stats. *@
+                            @if (ShowVictoryRoster)
+                            {
+                                <div class="win-roster" aria-label="@VictoryRosterLabel">
+                                    <span class="win-roster-heading" aria-hidden="true">THE TABLE</span>
+                                    <ul class="win-roster-names">
+                                        @foreach (var seat in _victoryRoster)
+                                        {
+                                            <li class="win-roster-name @(seat.IsWinner ? "win-roster-winner" : "")">@seat.Name</li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
                             <div class="win-actions-slot">
                                 <div class="overlay-actions win-actions-bar">
                                     <button type="button" class="act plaque win-action victory-shot" disabled="@_shotBusy"

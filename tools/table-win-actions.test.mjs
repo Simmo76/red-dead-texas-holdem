@@ -103,5 +103,13 @@ assert(
   /\.win-roster-names\s*\{[^}]*flex-wrap:\s*wrap/s.test(css),
   'css: roster names wrap so long outlaw handles stay on the plaque',
 );
+assert(
+  /\.win-roster-name \+ \.win-roster-name::before\s*\{[^}]*content:\s*"·"/s.test(css),
+  'css: roster names are separated by middots',
+);
+assert(
+  /win-celebration-scroll[\s\S]*?win-roster[\s\S]*?win-actions-slot/.test(home),
+  'Home.razor: roster is pinned between scroll content and action buttons',
+);
 
 console.log('table-win-actions: OK');
