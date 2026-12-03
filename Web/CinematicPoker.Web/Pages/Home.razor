@@ -729,7 +729,7 @@
                             <span class="win-corner win-corner-br" aria-hidden="true"></span>
                         }
                         <div class="win-plaque-body">
-                            <div class="win-celebration-scroll">
+                            <div class="win-celebration-scroll" @ref="_winZoomRef" title="Pinch or scroll to zoom, drag to pan">
                                 <div class="win-plaque-content">
                                     <div class="win-hand">
                                         <img class="win-trophy" src="img/victory/ui/trophy.png" alt="" />
@@ -2109,6 +2109,8 @@
             await AttachHandsZoomAsync();
         if (_rulesOpen && !_rulesZoomBound)
             await AttachRulesZoomAsync();
+        if (_sessionOver && _humanWon && !_winZoomBound)
+            await AttachWinZoomAsync();
         // One-shot: fly to the winner's cards after the snapshot has put them
         // on the felt. Cleared immediately so later HUD updates do not yank
         // the camera back if the player has already looked around.
@@ -2486,6 +2488,7 @@
         _settingsOpen = false;
         ReleaseHandsZoom();
         ReleaseRulesZoom();
+        ReleaseWinZoom();
         _handRankingsOpen = false;
         _rulesOpen = false;
         try { _ = JS.InvokeVoidAsync("pokerAudio.setAwaitingHuman", false); }
@@ -2558,6 +2561,7 @@
             return;
         }
 
+        ReleaseWinZoom();
         _sessionOver = false;
         _humanLost = false;
         _humanWon = false;
@@ -3202,6 +3206,7 @@
     private void OpenRules()
     {
         ReleaseHandsZoom();
+        ReleaseWinZoom();
         _handRankingsOpen = false;
         _settingsOpen = false;
         _rulesZoomBound = false;
@@ -3224,10 +3229,13 @@
     private bool _handRankingsOpen;
     private ElementReference _handsZoomRef;
     private bool _handsZoomBound;
+    private ElementReference _winZoomRef;
+    private bool _winZoomBound;
 
     private void OpenHandRankings()
     {
         ReleaseRulesZoom();
+        ReleaseWinZoom();
         _rulesOpen = false;
         _handsZoomBound = false;
         _handRankingsOpen = true;
@@ -3235,6 +3243,8 @@
 
     private async Task AttachRulesZoomAsync()
     {
+        ReleaseHandsZoom();
+        ReleaseWinZoom();
         try
         {
             await JS.InvokeVoidAsync("pokerHandsZoom.attach", _rulesZoomRef);
@@ -3255,6 +3265,8 @@
 
     private async Task AttachHandsZoomAsync()
     {
+        ReleaseRulesZoom();
+        ReleaseWinZoom();
         try
         {
             await JS.InvokeVoidAsync("pokerHandsZoom.attach", _handsZoomRef);
@@ -3268,6 +3280,30 @@
     {
         if (!_handsZoomBound) return;
         _handsZoomBound = false;
+        try { _ = JS.InvokeVoidAsync("pokerHandsZoom.detach"); }
+        catch (InvalidOperationException) { }
+        catch (JSException) { }
+    }
+
+    private async Task AttachWinZoomAsync()
+    {
+        // Pinch/pan the scroll region; Export / Sit New / Stats stay pinned
+        // outside .win-plaque-content so they keep working at 1×.
+        ReleaseHandsZoom();
+        ReleaseRulesZoom();
+        try
+        {
+            await JS.InvokeVoidAsync("pokerHandsZoom.attach", _winZoomRef);
+            _winZoomBound = true;
+        }
+        catch (JSException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    private void ReleaseWinZoom()
+    {
+        if (!_winZoomBound) return;
+        _winZoomBound = false;
         try { _ = JS.InvokeVoidAsync("pokerHandsZoom.detach"); }
         catch (InvalidOperationException) { }
         catch (JSException) { }
@@ -4701,6 +4737,7 @@
         ReleaseRulesZoom();
         _rulesOpen = false;
         ReleaseHandsZoom();
+        ReleaseWinZoom();
         _handRankingsOpen = false;
         _settingsOpen = true;
         _settingsFocusName = true;

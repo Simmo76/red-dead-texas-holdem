@@ -52,6 +52,10 @@ assert(
   'css: plaque content scrolls inside win-celebration-scroll',
 );
 assert(
+  /\.win-celebration-scroll\s*\{[^}]*touch-action:\s*none/s.test(css),
+  'css: win-celebration-scroll owns pinch gestures for pokerHandsZoom',
+);
+assert(
   /\.win-plaque-body > \.win-actions-slot\s*\{[^}]*flex:\s*0 0 auto/s.test(css),
   'css: win-actions-slot is pinned outside the scroll region',
 );
@@ -65,6 +69,20 @@ assert(
 );
 
 assert(
+  /\.v-pill-stat\s*\{[^}]*--pill-h:\s*17cqh/s.test(css),
+  'css: victory stat pills are taller than the shared 11cqh capsule',
+);
+assert(
+  /\.v-pill-stat \.v-pill-text\s*\{[^}]*padding-top:\s*calc\(var\(--pill-h\) \* 0\.10\)/s.test(css)
+    && /\.v-pill-stat \.v-pill-text\s*\{[^}]*padding-bottom:\s*calc\(var\(--pill-h\) \* 0\.14\)/s.test(css),
+  'css: victory stat pill text clears the painted gold rim',
+);
+assert(
+  /\.v-pill \.win-stat-label\s*\{[^}]*font-size:\s*4\.25cqh/s.test(css),
+  'css: victory stat labels stay large inside the pills',
+);
+
+assert(
   home.includes('win-plaque-body') &&
     home.includes('win-celebration-scroll') &&
     home.includes('win-actions-slot'),
@@ -73,6 +91,12 @@ assert(
 assert(
   /win-plaque-body[\s\S]*?win-celebration-scroll[\s\S]*?win-plaque-content[\s\S]*?win-actions-slot[\s\S]*?win-actions-bar/.test(home),
   'Home.razor: actions sit under scroll content inside the plaque body',
+);
+assert(
+  /class="win-celebration-scroll"[^>]*@ref="_winZoomRef"/.test(home)
+    && home.includes('AttachWinZoomAsync')
+    && home.includes('ReleaseWinZoom'),
+  'Home.razor: victory scroll region uses the Hands/Rules pinch-zoom layer',
 );
 assert(
   home.includes('_banner != null && !_sessionOver'),

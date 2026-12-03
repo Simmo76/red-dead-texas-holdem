@@ -1,6 +1,7 @@
-// Pinch-zoom + pan for the hand rankings chart and the How to Play plaque.
-// The page viewport locks scale (user-scalable=no), so each image needs its
-// own gesture layer. A painted CLOSE button inside the art is left alone.
+// Pinch-zoom + pan for the hand rankings chart, the How to Play plaque, and
+// the Winner Takes All scroll region. The page viewport locks scale
+// (user-scalable=no), so each surface needs its own gesture layer. Painted
+// CLOSE / victory action buttons sit outside the zoom target.
 window.pokerHandsZoom = (function () {
   var MIN = 1;
   var MAX = 4;
@@ -218,20 +219,25 @@ window.pokerHandsZoom = (function () {
     e.preventDefault();
   }
 
-  function attach(el) {
-    detach();
-    if (!el) return;
-    viewport = el;
-    target = el.querySelector('.hands-chart, .rules-zoom-target');
-    if (!target) {
-      viewport = null;
-      return;
-    }
+  function reset() {
     scale = 1;
     tx = 0;
     ty = 0;
     pointers.clear();
+    panId = -1;
     apply();
+  }
+
+  function attach(el) {
+    detach();
+    if (!el) return;
+    viewport = el;
+    target = el.querySelector('.hands-chart, .rules-zoom-target, .win-plaque-content');
+    if (!target) {
+      viewport = null;
+      return;
+    }
+    reset();
     viewport.addEventListener('pointerdown', onPointerDown);
     viewport.addEventListener('pointermove', onPointerMove, { passive: false });
     viewport.addEventListener('pointerup', onPointerUp);
@@ -262,5 +268,5 @@ window.pokerHandsZoom = (function () {
     ty = 0;
   }
 
-  return { attach: attach, detach: detach };
+  return { attach: attach, detach: detach, reset: reset };
 })();
