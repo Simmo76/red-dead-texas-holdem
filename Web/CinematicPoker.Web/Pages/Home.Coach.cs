@@ -10,6 +10,7 @@ using CinematicPoker.Engine.Poker;
 using CinematicPoker.Engine.Telemetry;
 using CinematicPoker.Web.Coaching;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 
@@ -715,6 +716,38 @@ namespace CinematicPoker.Web.Pages
             }
             return null;
         }
+
+        private RenderFragment CoachHighlighted(string text) => builder =>
+        {
+            if (string.IsNullOrEmpty(text))
+                return;
+
+            if (!_coachHighlight
+                || _coachReview?.HighlightCodes == null
+                || _coachReview.HighlightCodes.Count == 0)
+            {
+                builder.AddContent(0, text);
+                return;
+            }
+
+            IReadOnlyList<CoachHighlightMarkup.TextSegment> segments =
+                CoachHighlightMarkup.Segment(text, _coachReview.HighlightCodes);
+            int seq = 0;
+            foreach (CoachHighlightMarkup.TextSegment segment in segments)
+            {
+                if (segment.Highlight)
+                {
+                    builder.OpenElement(seq++, "mark");
+                    builder.AddAttribute(seq++, "class", "coach-hot-text");
+                    builder.AddContent(seq++, segment.Text);
+                    builder.CloseElement();
+                }
+                else
+                {
+                    builder.AddContent(seq++, segment.Text);
+                }
+            }
+        };
 
         private static string SpokenCard(Card card) => card.Rank + " of " + card.Suit;
 

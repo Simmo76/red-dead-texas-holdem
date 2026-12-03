@@ -1155,5 +1155,34 @@ namespace CinematicPoker.Engine.Tests
             }
             return false;
         }
+
+        [Test]
+        public void CoachHighlightMarkup_RingsHandClassAndRanks()
+        {
+            HandReview review = new HandReviewService().Explain(CoachFixtures.Kicker());
+            var segments = CoachHighlightMarkup.Segment(review.Assumptions, review.HighlightCodes);
+            string joined = string.Concat(segments.Where(s => s.Highlight).Select(s => s.Text));
+            Assert.That(joined, Does.Contain("kicker").IgnoreCase);
+            Assert.That(joined, Does.Contain("pair").IgnoreCase);
+        }
+
+        [Test]
+        public void CoachHighlightMarkup_RingsFlushCopy()
+        {
+            HandReview review = new HandReviewService().Explain(CoachFixtures.FlushOverTwoPair());
+            var segments = CoachHighlightMarkup.Segment(review.Assumptions, review.HighlightCodes);
+            string joined = string.Concat(segments.Where(s => s.Highlight).Select(s => s.Text));
+            Assert.That(joined, Does.Contain("suit").IgnoreCase);
+        }
+
+        [Test]
+        public void CoachHighlightMarkup_RingsWhyWonForKicker()
+        {
+            HandReview review = new HandReviewService().Explain(CoachFixtures.Kicker());
+            var segments = CoachHighlightMarkup.Segment(review.WhyWon, review.HighlightCodes);
+            string joined = string.Concat(segments.Where(s => s.Highlight).Select(s => s.Text));
+            Assert.That(joined, Does.Contain("kicker").IgnoreCase);
+            Assert.That(joined, Does.Contain("pair").IgnoreCase);
+        }
     }
 }

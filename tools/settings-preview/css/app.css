@@ -4134,6 +4134,17 @@ html.scene-street.resume-play .boot-screen {
     box-shadow: 0 0 0 3px #f0d78c, 0 0 12px 2px rgba(226, 195, 106, 0.95);
 }
 
+.coach-key-panel .coach-hot-text,
+.coach-layer.highlight-on .coach-copy .coach-hot-text {
+    background: rgba(240, 215, 140, 0.22);
+    color: #fff2c8;
+    box-shadow:
+        0 0 0 1px #f0d78c,
+        0 0 14px 0 rgba(226, 195, 106, 0.55);
+    border-radius: 4px;
+    padding: 0 3px;
+}
+
 .coach-actions {
     display: flex;
     flex-wrap: nowrap;
