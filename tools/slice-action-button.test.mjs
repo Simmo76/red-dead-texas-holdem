@@ -175,7 +175,7 @@ assert(
 );
 assert(!/position:\s*absolute/.test(amtRule[1]), 'css: slice amount stays in the button face');
 const amtEm = num(amtRule[1], /font-size:\s*calc\(var\(--action-btn-h\)\s*\*\s*([\d.]+)\)/, 'amount font');
-assert(Math.abs(amtEm - 0.42) < 0.001, `css: amount is 1.5× the original 0.28 size (got ${amtEm})`);
+assert(Math.abs(amtEm - 0.38) < 0.001, `css: amount size tracks --action-btn-h (got ${amtEm})`);
 assert(/font-weight:\s*700/.test(amtRule[1]), 'css: amount numerals are bold');
 assert(/-webkit-text-stroke:\s*0\.45px currentColor/.test(amtRule[1]), 'css: amount stroke thickens Georgia bold');
 assert(/background:\s*rgba\(8,\s*3,\s*1,\s*0\.62\)/.test(amtRule[1]), 'css: amount background is semi-transparent');

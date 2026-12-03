@@ -54,7 +54,7 @@ assert(
   'css: stack height tracks action button height (Fold/Call row)',
 );
 assert(/height:\s*var\(--stack-h\)/.test(stackRule[1]), 'css: plate height uses --stack-h');
-assert(/font-size:\s*calc\(var\(--stack-h\)\s*\*\s*0\.72\)/.test(stackRule[1]), 'css: name/$ scale with plaque height');
+assert(/font-size:\s*calc\(var\(--stack-h\)\s*\*\s*0\.67\)/.test(stackRule[1]), 'css: name/$ scale with plaque height');
 assert(/font-weight:\s*700/.test(stackRule[1]), 'css: stack plate type is bold');
 
 assert(

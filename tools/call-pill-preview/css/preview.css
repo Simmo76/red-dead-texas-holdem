@@ -102,7 +102,7 @@ button.act.slice-btn .slice-amt {
     background: rgba(8, 3, 1, 0.62);
     color: #f4d48a;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: calc(var(--action-btn-h) * 0.42);
+    font-size: calc(var(--action-btn-h) * 0.38);
     font-weight: 700;
     -webkit-text-stroke: 0.45px currentColor;
     paint-order: stroke fill;

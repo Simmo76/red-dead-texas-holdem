@@ -2334,9 +2334,9 @@ html.resume-play .boot-screen .intro-tap-mark {
     background: transparent;
     box-shadow: none;
     overflow: visible;
-    /* Fill the open felt — Georgia's cap height is ~0.7em, so ~0.72 of
-       the plaque height puts the glyphs near the dealer puck's weight. */
-    font-size: calc(var(--stack-h) * 0.72);
+    /* Fill the open felt — Georgia's cap height is ~0.7em; a hair under
+       0.72 keeps long names + $ stacks inside the right cap on narrow phones. */
+    font-size: calc(var(--stack-h) * 0.67);
     font-weight: 700;
     line-height: 1;
 }
@@ -2440,7 +2440,7 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .actionbar > .hud-stack b {
-    font-size: 1.08em;
+    font-size: 1.04em;
 }
 
 /* Bet-size row: stack matches Amount / Confirm / Back, not Fold/Call. */
@@ -2741,8 +2741,8 @@ button.act.slice-btn .slice-amt {
     background: rgba(8, 3, 1, 0.62);
     color: #f4d48a;
     font-family: Georgia, "Times New Roman", serif;
-    /* ~1.5× the original 0.28. Still shorter than the gold rails. */
-    font-size: calc(var(--action-btn-h) * 0.42);
+    /* Slightly under the 0.42 cap so comma amounts stay inside the rails. */
+    font-size: calc(var(--action-btn-h) * 0.38);
     font-weight: 700;
     /* Georgia tops out at bold; a hairline stroke thickens the numerals
        without growing the pill past the parent gold rails. */
@@ -4892,7 +4892,7 @@ html.notch-right .settings-overlay {
         min-width: clamp(96px, 15vw, 148px);
         max-width: none;
         height: var(--stack-h);
-        font-size: calc(var(--stack-h) * 0.48);
+        font-size: calc(var(--stack-h) * 0.44);
     }
     .hud-stack-icon { width: 22px; height: 22px; flex-basis: 22px; }
     /* Clear the first chip row (6px pad + 32px button + gap). SETTINGS lives
