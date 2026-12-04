@@ -124,9 +124,11 @@ macOS runner — trigger it from the repo's **Actions** tab. One-time setup:
    in App Store Connect → TestFlight and install via the TestFlight app.
 
 **What to Test** text for each upload lives in
-[`tools/appstore/what-to-test.txt`](../../tools/appstore/what-to-test.txt).
-Update that file before (or with) the change you want testers to notice —
-the workflow posts it onto the build after upload. Coach-engine-only
+[`tools/appstore/what-to-test.txt`](../../tools/appstore/what-to-test.txt)
+(ten newest player-facing `main` changes; manifest in
+[`what-to-test-tasks.json`](../../tools/appstore/what-to-test-tasks.json)).
+Update both before merge and run `node tools/what-to-test.test.mjs` —
+the workflow posts the text onto the build after upload. Coach-engine-only
 changes under `Assets/Scripts/Engine/Coaching/` also trigger a TestFlight
 rebuild on `main`.
 
