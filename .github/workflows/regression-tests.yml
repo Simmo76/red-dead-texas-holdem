@@ -19,6 +19,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # PR checkouts are depth-1 merge refs; what-to-test.test.mjs reads origin/main.
+      - name: Fetch origin/main for harness git checks
+        run: git fetch --no-tags --depth=80 origin main
+
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
