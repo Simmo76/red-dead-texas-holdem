@@ -2,6 +2,11 @@
   "taskCount": 10,
   "tasks": [
     {
+      "id": "coach-panel-plaque-frame",
+      "merge": "6059486",
+      "mustInclude": ["Hand Review", "NEXT", "gold"]
+    },
+    {
       "id": "showdown-strip-plaque",
       "merge": "acabd91",
       "mustInclude": ["showdown", "burgundy", "gold"]
@@ -45,11 +50,6 @@
       "id": "victory-certificate",
       "merge": "1aaae47",
       "mustInclude": ["certificate", "Export"]
-    },
-    {
-      "id": "overhead-table-cards",
-      "merge": "d42a5a7",
-      "mustInclude": ["overhead", "board"]
     }
   ]
 }

@@ -1,7 +1,7 @@
-// Coach review panel uses the Settings / Winner Takes All plaque chrome:
-// burgundy leather fill and embossed multi-ring gold border.
+// Coach review panel uses the victory/settings plaque bitmap (same ornate
+// gold frame as Skip/Next) stretched for the tall side panel.
 // Run: node tools/coach-panel-chrome.test.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -12,6 +12,7 @@ function assert(cond, msg) {
 
 const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
 const razor = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
+const www = join(root, 'Web/CinematicPoker.Web/wwwroot');
 
 assert(
   css.includes('.coach-panel,\n.coach-key-panel') ||
@@ -27,11 +28,13 @@ const brace = css.indexOf('{', start);
 const end = css.indexOf('\n}', brace);
 const shared = css.slice(brace, end);
 
-assert(/border:\s*3px solid #e6c36a/.test(shared), 'embossed gold border');
-assert(/background-color:\s*#4a1219/.test(shared), 'burgundy leather fill');
-assert(/linear-gradient\(180deg,\s*#7a242c/.test(shared), 'burgundy vertical wash');
-assert(/0 0 0 9px #c6a15a/.test(shared), 'outer gold plaque ring');
-assert(/0 0 0 7px #2a100e/.test(shared), 'dark plaque ring');
+assert(/border:\s*none/.test(shared), 'CSS hairline removed (bitmap carries the frame)');
+assert(css.includes('.coach-panel-bg'), 'coach panel background image slot');
+assert(css.includes('.coach-panel-body'), 'coach panel insets content inside the frame');
+assert(
+  razor.includes('class="coach-panel-bg"') && razor.includes('img/victory/ui/background.png'),
+  'coach panels host the victory plaque background',
+);
 
 assert(/\.coach-name\s*\{[\s\S]*?font-family:\s*'Rye'/.test(css), 'coach name uses Rye');
 assert(
@@ -49,5 +52,7 @@ assert(
 
 assert(razor.includes('class="coach-panel"'), 'coach panel markup exists');
 assert(razor.includes('class="coach-key-panel"'), 'key decision panel markup exists');
+
+assert(existsSync(join(www, 'img/victory/ui/background.png')), 'victory plaque background exists');
 
 console.log('coach-panel-chrome: OK');

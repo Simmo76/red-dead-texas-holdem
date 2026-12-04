@@ -49,7 +49,7 @@ for (const merge of manifestMerges) {
 }
 
 const skipSubject =
-  /^(TestFlight:|Trim TestFlight|Merge pull request #|Merge branch)/i;
+  /^(TestFlight:|Trim TestFlight|Merge pull request #|Merge branch|Docs:)/i;
 const playerLines = git('%h|%s', '-n 60')
   .split('\n')
   .filter(Boolean)
