@@ -23,6 +23,10 @@ jobs:
       - name: Fetch origin/main for harness git checks
         run: git fetch --no-tags --depth=80 origin main
 
+      - name: Fetch PR head for what-to-test manifest SHAs
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags --depth=40 origin ${{ github.event.pull_request.head.sha }}
+
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -34,4 +38,6 @@ jobs:
           node-version: '20'
 
       - name: Run regression harness
+        env:
+          WHAT_TO_TEST_PR_HEAD: ${{ github.event.pull_request.head.sha || '' }}
         run: bash tools/run-harness.sh

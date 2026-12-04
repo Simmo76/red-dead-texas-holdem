@@ -42,16 +42,34 @@ for (const task of manifest.tasks) {
 
 const manifestMerges = manifest.tasks.map((t) => t.merge.toLowerCase());
 const recentShas = git('%h', '-n 50').split('\n').filter(Boolean);
-// PR branches: manifest may reference the branch tip before it lands on main.
-try {
-  const head = execSync(`git -C ${JSON.stringify(root)} rev-parse --short HEAD`, {
-    encoding: 'utf8',
-  }).trim();
-  if (head && !recentShas.some((h) => h.toLowerCase() === head.toLowerCase())) {
-    recentShas.unshift(head);
+function prependLogShas(revision, limit = 40) {
+  const log = execSync(
+    `git -C ${JSON.stringify(root)} log ${revision} -n ${limit} --format=%h`,
+    { encoding: 'utf8' },
+  )
+    .split('\n')
+    .filter(Boolean);
+  for (const h of log) {
+    if (!recentShas.some((existing) => existing.toLowerCase() === h.toLowerCase())) {
+      recentShas.unshift(h);
+    }
   }
-} catch {
-  /* shallow or detached checkout */
+}
+
+// PR CI: depth-1 merge checkout — branch SHAs come from the fetched head ref.
+const prHead = process.env.WHAT_TO_TEST_PR_HEAD?.trim();
+if (prHead) {
+  try {
+    prependLogShas(prHead);
+  } catch {
+    /* shallow or missing object */
+  }
+} else {
+  try {
+    prependLogShas('HEAD');
+  } catch {
+    /* detached or shallow checkout */
+  }
 }
 
 for (const merge of manifestMerges) {
