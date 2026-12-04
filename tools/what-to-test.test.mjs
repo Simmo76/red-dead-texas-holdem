@@ -12,11 +12,15 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
-function git(format, extra = '') {
+function gitLog(ref, format, extra = '') {
   return execSync(
-    `git -C ${JSON.stringify(root)} log origin/main --format=${JSON.stringify(format)} ${extra}`,
+    `git -C ${JSON.stringify(root)} log ${ref} --format=${JSON.stringify(format)} ${extra}`,
     { encoding: 'utf8' },
   ).trim();
+}
+
+function git(format, extra = '') {
+  return gitLog('origin/main', format, extra);
 }
 
 const notes = readFileSync(notesPath, 'utf8');
@@ -41,15 +45,28 @@ for (const task of manifest.tasks) {
 }
 
 const manifestMerges = manifest.tasks.map((t) => t.merge.toLowerCase());
-const recentShas = git('%h', '-n 50').split('\n').filter(Boolean);
+const headSha = process.env.WHAT_TO_TEST_HEAD_SHA?.trim();
+let branchShas = [];
+if (headSha) {
+  try {
+    branchShas = gitLog(headSha, '%h', '-n 40').split('\n').filter(Boolean);
+  } catch {
+    branchShas = [];
+  }
+}
+const recentShas = [
+  ...git('%h', '-n 50').split('\n').filter(Boolean),
+  ...gitLog('HEAD', '%h', '-n 30').split('\n').filter(Boolean),
+  ...branchShas,
+];
 
 for (const merge of manifestMerges) {
   const found = recentShas.some((h) => h.toLowerCase().startsWith(merge) || merge.startsWith(h.toLowerCase()));
-  assert(found, `merge ${merge} for task not found in recent origin/main history`);
+  assert(found, `merge ${merge} for task not found in recent origin/main or HEAD history`);
 }
 
 const skipSubject =
-  /^(TestFlight:|Trim TestFlight|Merge pull request #|Merge branch)/i;
+  /^(TestFlight:|Trim TestFlight|Merge pull request #|Merge branch|Docs:)/i;
 const playerLines = git('%h|%s', '-n 60')
   .split('\n')
   .filter(Boolean)

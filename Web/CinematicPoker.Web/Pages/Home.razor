@@ -1152,6 +1152,8 @@
                 </div>
             }
             <section class="coach-panel" tabindex="-1" @ref="_coachPanelRef" @onclick:stopPropagation="true" @onkeydown="OnCoachKey">
+                <img class="coach-panel-bg" src="img/victory/ui/background.png" alt="" draggable="false" aria-hidden="true" />
+                <div class="coach-panel-body">
                 <div class="coach-scroll">
                 <h2 class="coach-name">@CoachDisplayNameUpper</h2>
                 <p class="coach-role">YOUR TABLE COACH</p>
@@ -1251,10 +1253,13 @@
                 </div>
                 <p class="coach-foot">POST-HAND ADVICE</p>
                 </div>
+                </div>
             </section>
             @if (_coachKeyOpen)
             {
                 <aside id="coach-key-decision" class="coach-key-panel" @onclick:stopPropagation="true" @onkeydown="OnCoachKey">
+                    <img class="coach-panel-bg" src="img/victory/ui/background.png" alt="" draggable="false" aria-hidden="true" />
+                    <div class="coach-panel-body">
                     @if (_coachReview.KeyDecision == null)
                     {
                         <p>@CoachHighlighted("No single priced decision was selected — the note below is about the finished hand.")</p>
@@ -1301,6 +1306,7 @@
                     {
                         <p>@CoachHighlighted(_coachReview.Assumptions)</p>
                     }
+                    </div>
                 </aside>
             }
         </div>
