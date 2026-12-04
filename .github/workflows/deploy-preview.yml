@@ -27,10 +27,14 @@ permissions:
   id-token: write
   pull-requests: write
 
-# A push to a cursor/* branch runs Regression on both push and pull_request;
-# only follow the push completion so two deploys do not fight on Pages.
+# A push to a cursor/* branch runs Regression on both push and pull_request.
+# Scope concurrency by event so a skipped pull_request run cannot cancel an
+# in-flight push deploy (build only runs on push).
 concurrency:
-  group: deploy-preview-${{ github.event.workflow_run.head_branch || github.ref_name }}
+  group: >-
+    deploy-preview-${{
+      github.event.workflow_run.head_branch || github.ref_name
+    }}-${{ github.event.workflow_run.event || github.event_name }}
   cancel-in-progress: true
 
 jobs:
