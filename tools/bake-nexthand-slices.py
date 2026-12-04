@@ -20,10 +20,17 @@ BUTTONS = UI / "buttons"
 SOURCE = UI / "action-nexthand-full.png"
 
 
-def _cream_mask(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
+def _letter_mask(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
+    """Cream letters plus darker gold edges (the N serif is easy to lose)."""
     lum = rgb.mean(axis=2)
     cream = (rgb[:, :, 0] > 160) & (rgb[:, :, 1] > 150) & (rgb[:, :, 2] > 120) & (lum < 245)
-    return (alpha > 40) & cream
+    gold_edge = (
+        (rgb[:, :, 0] > 90)
+        & (lum > 70)
+        & (lum < 220)
+        & (rgb[:, :, 0] >= rgb[:, :, 1])
+    )
+    return (alpha > 30) & (cream | gold_edge)
 
 
 def main() -> None:
@@ -33,7 +40,7 @@ def main() -> None:
     pill = np.array(src.crop((0, y0, w, y1)))
     rgb = pill[:, :, :3].astype(np.int16)
     alpha = pill[:, :, 3]
-    text_mask = _cream_mask(rgb, alpha)
+    text_mask = _letter_mask(rgb, alpha)
     inner = (alpha > 40) & ~text_mask
     fill = np.median(rgb[inner], axis=0).astype(np.uint8)
     clean = pill.copy()
@@ -51,17 +58,23 @@ def main() -> None:
     mid = pill_s.crop((int(target_w * 0.12), 0, int(target_w * 0.12) + mw, target_h))
     right = pill_s.crop((target_w - rw, 0, target_w, target_h))
 
-    text_box = src.crop((int(w * 0.22), int(h * 0.34), int(w * 0.78), int(h * 0.58)))
+    # The N sits left of the old 0.22 crop; 0.14 keeps the full word + arrow.
+    text_box = src.crop((int(w * 0.14), int(h * 0.34), int(w * 0.82), int(h * 0.58)))
     ta = np.array(text_box)
     trgb = ta[:, :, :3].astype(np.int16)
     talpha = ta[:, :, 3]
-    mask = _cream_mask(trgb, talpha)
+    mask = _letter_mask(trgb, talpha)
     out = np.zeros_like(ta)
     out[:, :, :3] = ta[:, :, :3]
     out[:, :, 3] = np.where(mask, 255, 0).astype(np.uint8)
     text_img = Image.fromarray(out)
     ys, xs = np.where(out[:, :, 3] > 0)
-    text = text_img.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    pad = 4
+    tx0 = max(0, xs.min() - pad)
+    ty0 = max(0, ys.min() - pad)
+    tx1 = min(ta.shape[1] - 1, xs.max() + pad)
+    ty1 = min(ta.shape[0] - 1, ys.max() + pad)
+    text = text_img.crop((tx0, ty0, tx1 + 1, ty1 + 1))
 
     BUTTONS.mkdir(parents=True, exist_ok=True)
     left.save(BUTTONS / "nexthand_left_cap.png")

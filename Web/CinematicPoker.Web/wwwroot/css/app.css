@@ -2647,7 +2647,9 @@ button.act.slice-btn.nexthand {
 
 button.act.slice-btn.nexthand .slice-face {
     justify-content: center;
-    min-width: calc(var(--action-btn-h) * 2.9);
+    min-width: calc(var(--action-btn-h) * 3.05);
+    padding-left: calc(var(--action-btn-h) * 0.06);
+    padding-right: calc(var(--action-btn-h) * 0.04);
 }
 
 button.act.slice-btn .slice-bg {
