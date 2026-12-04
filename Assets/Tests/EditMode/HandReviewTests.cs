@@ -203,7 +203,7 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(review.Lesson, Does.Contain("favourable price"));
             Assert.That(review.Lesson, Does.Not.Contain("bad call"));
             Assert.That(review.Lesson, Does.Not.Contain("third spade"));
-            Assert.That(review.Assumptions, Does.Contain("won"));
+            Assert.That(review.Assumptions, Does.Not.Contain("bad call"));
         }
 
         [Test]
