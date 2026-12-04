@@ -3,7 +3,7 @@ What to test in this build:
 1. Live coach advice pulse
 On your turn in solo play, tap Poker Coach to expand the advice card.
 The matching action button—Raise, Call, Fold, and so on—should pulse with the same gold outline as the board cards window.
-Collapse the advice; the pulse should stop.
+Collapse the advice and the pulse should stop.
 
 2. Opponent “Thinking” window
 When it is an opponent’s turn, watch the panel above their seat.
