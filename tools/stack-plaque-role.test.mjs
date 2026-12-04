@@ -90,9 +90,16 @@ assert(
 );
 
 const shinyRule = css.match(
-  /\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*,\s*\.actionbar\s*>\s*\.hud-stack\s+b\s*\{([^}]+)\}/,
+  /\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*,\s*\.actionbar\s*>\s*\.hud-stack\s+b(?:\s*,\s*[^,{]+)*\s*\{([^}]+)\}/,
 );
-assert(shinyRule, 'css: shared shiny name/$ rule');
+assert(shinyRule, 'css: shared shiny name/$ rule (stack plaque + actor card)');
+assert(css.includes('.actor-card .actor-stack-amt'), 'css: actor stack uses chrome-gold plaque type');
+assert(
+  !/actor-name" style="color:@SeatColor/.test(home),
+  'Home.razor: actor card name uses plaque CSS, not seat-color inline',
+);
+assert(home.includes('actor-stack-plate'), 'Home.razor: actor stack 3-slice plaque');
+assert(home.includes('actor-role-corner'), 'Home.razor: role puck on plaque corner');
 assert(/linear-gradient/.test(shinyRule[1]), 'css: chrome-gold vertical gradient like Fold/Call glyphs');
 assert(/background-clip:\s*text/.test(shinyRule[1]), 'css: gradient clipped to letter shapes');
 assert(/font-weight:\s*800/.test(shinyRule[1]), 'css: plaque type is extra bold');

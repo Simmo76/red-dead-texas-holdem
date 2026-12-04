@@ -1292,14 +1292,16 @@ html.resume-play .boot-screen .intro-tap-mark {
     order: 0;
     margin-left: 0;
     min-width: 0;
-    padding: 6px 12px 7px;
-    text-align: left;
+    max-width: min(240px, 92vw);
+    --actor-stack-h: 38px;
+    padding: 10px 14px 9px;
+    text-align: center;
 }
 
-.hud-meters .actor-name { font-size: 14px; }
-.hud-meters .actor-role { width: 18px; height: 18px; margin-left: 6px; }
-.hud-meters .actor-stack { font-size: 15px; margin-top: 1px; }
-.hud-meters .actor-status { font-size: 11px; }
+.hud-meters .actor-name { font-size: 15px; margin-inline: 28px; }
+.hud-meters .actor-role-corner { width: 32px; height: 32px; top: 6px; right: 8px; }
+.hud-meters .actor-stack-plate { margin-top: 8px; }
+.hud-meters .actor-status-label { font-size: 10px; }
 
 .hud-card.facedown { opacity: 0.35; }
 
@@ -2399,7 +2401,9 @@ html.resume-play .boot-screen .intro-tap-mark {
 /* Shiny plaque type — chrome-gold like the baked Fold/Call glyphs:
    pale top → warm gold → specular mid band → burnished base. */
 .actionbar > .hud-stack .hud-stack-name,
-.actionbar > .hud-stack b {
+.actionbar > .hud-stack b,
+.actor-card .actor-name,
+.actor-card .actor-stack-amt {
     position: relative;
     z-index: 1;
     flex: 0 0 auto;
@@ -2844,52 +2848,198 @@ button.act.plaque.ff-next:hover {
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
 }
 
-/* Current actor name/stack: right end of the row above Check/Raise. */
+/* Current actor name/stack — ornate plaque matching the stack row chrome. */
 .actor-card {
+    --actor-plaque-radius: 20px;
+    --actor-stack-h: 46px;
     order: 2;
+    position: relative;
     margin-left: auto;
-    min-width: 148px;
-    padding: 10px 18px 12px;
+    min-width: 196px;
+    max-width: min(280px, 88vw);
+    padding: 14px 18px 12px;
     text-align: center;
     color: var(--text);
-    background: rgba(12, 10, 8, 0.86);
-    border: 1px solid var(--gold-dim);
-    border-radius: 12px;
+    border-radius: var(--actor-plaque-radius);
+    border: 3px solid #e6c36a;
+    background-color: #1a1008;
+    background-image:
+        radial-gradient(ellipse 92% 52% at 50% 0%, rgba(255, 214, 150, 0.16), transparent 58%),
+        radial-gradient(ellipse 70% 42% at 50% 100%, rgba(0, 0, 0, 0.42), transparent 72%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 6px),
+        linear-gradient(180deg, #2c1810 0%, #1a0f08 42%, #0e0804 100%);
+    box-shadow:
+        0 0 0 1px #6e4e22,
+        0 0 0 6px #1a0c06,
+        0 0 0 8px #c6a15a,
+        0 14px 36px rgba(0, 0, 0, 0.68),
+        inset 0 0 48px rgba(0, 0, 0, 0.32);
     pointer-events: none;
 }
 
-.actor-card.you { border-color: var(--gold); }
-
-.actor-name {
-    font-size: 18px;
-    letter-spacing: 1px;
-    color: #f0e2c8;
+.actor-card::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 14px;
+    height: 10px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #fff4c8 0%, #e8c060 48%, #9a6018 100%);
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+    pointer-events: none;
 }
 
-.actor-role {
-    margin-left: 8px;
-    width: 22px;
-    height: 22px;
-    vertical-align: -4px;
+.actor-card.you {
+    box-shadow:
+        0 0 0 1px #6e4e22,
+        0 0 0 6px #1a0c06,
+        0 0 0 8px #f0d070,
+        0 0 22px rgba(255, 210, 110, 0.22),
+        0 14px 36px rgba(0, 0, 0, 0.68),
+        inset 0 0 48px rgba(0, 0, 0, 0.32);
+}
+
+.actor-role-corner {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
     object-fit: contain;
-    display: inline-block;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+    pointer-events: none;
 }
 
-.actor-stack {
-    margin-top: 2px;
-    font-size: 20px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    color: var(--gold);
+.actor-card .actor-name {
+    margin: 0 36px 0;
+    font-family: 'Rye', Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: 1.2px;
+    line-height: 1.15;
+    text-transform: none;
 }
 
-.actor-card.out .actor-stack { color: var(--red); }
+.actor-stack-plate {
+    position: relative;
+    --stack-h: var(--actor-stack-h);
+    --stack-cap-l: calc(var(--stack-h) * 560 / 580);
+    --stack-cap-r: calc(var(--stack-h) * 290 / 580);
+    width: max-content;
+    max-width: 100%;
+    min-width: calc(var(--stack-cap-l) + var(--stack-cap-r) + var(--stack-h) * 0.35);
+    height: var(--stack-h);
+    margin: 10px auto 6px;
+    padding: 0 calc(var(--stack-cap-r) + 8px) 0 calc(var(--stack-cap-l) + 4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.actor-stack-frame {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    pointer-events: none;
+}
+
+.actor-stack-cap {
+    flex: 0 0 auto;
+    height: 100%;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+
+.actor-stack-cap-l {
+    width: var(--stack-cap-l);
+    background-image: url("../img/ui/stack-plaque-left.png?v=1");
+}
+
+.actor-stack-cap-r {
+    width: var(--stack-cap-r);
+    background-image: url("../img/ui/stack-plaque-right.png?v=1");
+}
+
+.actor-stack-mid {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    background: url("../img/ui/stack-plaque-mid.png?v=3") center / 100% 100% no-repeat;
+}
+
+.actor-card .actor-stack-amt {
+    position: relative;
+    z-index: 1;
+    font-size: calc(var(--stack-h) * 0.56);
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    line-height: 1;
+}
+
+.actor-card.out .actor-stack-amt {
+    -webkit-text-fill-color: #ff7a6a;
+    color: #ff7a6a;
+    background-image: none;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+}
 
 .actor-status {
     margin-top: 2px;
+    padding-top: 2px;
+}
+
+.actor-status-label {
+    display: block;
+    font-family: Georgia, "Times New Roman", serif;
     font-size: 12px;
-    letter-spacing: 1px;
-    color: var(--text-dim);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #f3ead8;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.actor-card.thinking .actor-status-label {
+    animation: pulse 1.6s ease-in-out infinite;
+}
+
+.actor-status-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: min(220px, 92%);
+    margin: 0 auto;
+    color: #e6c36a;
+}
+
+.actor-status-rule > span:first-child,
+.actor-status-rule > span:last-child {
+    flex: 1 1 auto;
+    height: 2px;
+    background-image: linear-gradient(90deg, transparent, #e6c36a, transparent);
+    box-shadow: 0 1px 0 rgba(42, 16, 14, 0.55);
+}
+
+.actor-card.thinking .actor-status-rule .actor-status-label {
+    flex: 0 0 auto;
+    letter-spacing: 0.18em;
+}
+
+.actor-card.thinking .actor-status::after {
+    content: "★";
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1;
+    color: #e6c36a;
+    text-shadow: 0 0 8px rgba(255, 214, 120, 0.65);
 }
 
 /* "What would AI do?" — coach advisor above FOLD. Ornate Dead Man's Hand
@@ -4865,9 +5015,8 @@ html.notch-right .settings-overlay {
     .showdown-cards .hud-card { width: 69px; }
     .showdown-name, .showdown-hand { font-size: 18px; }
     .hud-bottom-row { gap: 8px; padding: 0 calc(10px + env(safe-area-inset-right)) 2px calc(10px + env(safe-area-inset-left)); }
-    .actor-card { min-width: 120px; padding: 8px 12px; }
-    .actor-name { font-size: 15px; }
-    .actor-stack { font-size: 16px; }
+    .actor-card { min-width: 168px; --actor-stack-h: 40px; padding: 10px 14px 9px; }
+    .actor-card .actor-name { font-size: 16px; }
     .ai-advice-plate { width: 318px; }
     .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 14px 16px 16px 46px; gap: 7px; }
     .ai-advice.collapsed .ai-advice-plate { width: auto; }
@@ -5022,9 +5171,8 @@ html.notch-right .settings-overlay {
     .showdown-cards .hud-card { width: 63px; }
     .showdown-name, .showdown-hand { font-size: 17px; }
     .hud-bottom-row { gap: 8px; padding: 0 14px; }
-    .actor-card { min-width: 120px; padding: 6px 12px; }
-    .actor-name { font-size: 14px; }
-    .actor-stack { font-size: 16px; }
+    .actor-card { min-width: 168px; --actor-stack-h: 38px; padding: 9px 12px 8px; }
+    .actor-card .actor-name { font-size: 14px; }
     .ai-advice-plate { width: 330px; }
     .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 14px 16px 16px 46px; gap: 7px; }
     .ai-advice.collapsed .ai-advice-plate { width: auto; }
