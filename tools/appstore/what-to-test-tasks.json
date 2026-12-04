@@ -3,7 +3,7 @@
   "tasks": [
     {
       "id": "coach-panel-plaque-frame",
-      "merge": "363eccd",
+      "merge": "2c3c6a0",
       "mustInclude": ["Hand Review", "NEXT", "gold"]
     },
     {

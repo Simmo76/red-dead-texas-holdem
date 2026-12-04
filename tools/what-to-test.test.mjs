@@ -45,9 +45,19 @@ for (const task of manifest.tasks) {
 }
 
 const manifestMerges = manifest.tasks.map((t) => t.merge.toLowerCase());
+const headSha = process.env.WHAT_TO_TEST_HEAD_SHA?.trim();
+let branchShas = [];
+if (headSha) {
+  try {
+    branchShas = gitLog(headSha, '%h', '-n 40').split('\n').filter(Boolean);
+  } catch {
+    branchShas = [];
+  }
+}
 const recentShas = [
   ...git('%h', '-n 50').split('\n').filter(Boolean),
   ...gitLog('HEAD', '%h', '-n 30').split('\n').filter(Boolean),
+  ...branchShas,
 ];
 
 for (const merge of manifestMerges) {
