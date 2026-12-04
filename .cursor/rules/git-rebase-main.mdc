@@ -1,0 +1,26 @@
+---
+description: Rebase feature branches onto latest main before push and merge
+alwaysApply: true
+---
+
+# Rebase onto main before push and merge
+
+Any branch that was created from **`main`** must be **rebased onto `origin/main`** before:
+
+1. **Pushing** updates to the remote feature branch (including the first push), and
+2. **Opening or merging** a pull request into `main`.
+
+## Required steps
+
+1. **`git fetch origin main`**
+2. On the work branch: **`git rebase origin/main`** (resolve conflicts; run targeted tests if the rebase touched risky areas).
+3. **`git push --force-with-lease`** to update the remote branch after a rebase (never force-push `main`).
+
+Do **not** merge a PR whose head branch is behind `origin/main` without rebasing first.
+
+## Verification
+
+- **`bash tools/branch-preview-ready.sh`** confirms the branch tip includes the current `origin/main` (also run via **`tools/run-harness.sh`**).
+- If the harness reports the branch is behind main, rebase and push again before merging.
+
+Applies to all feature branches (including **`cursor/*`**). Does not apply when merging **into** a non-`main` base branch unless that branch’s workflow explicitly requires the same.

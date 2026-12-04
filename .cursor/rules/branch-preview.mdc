@@ -5,6 +5,8 @@ alwaysApply: true
 
 # Branch preview links
 
+Follow **git-rebase-main** (rebase onto `origin/main` before every push and before merge). Preview links are an extra gate on top of that.
+
 When the user asks for a **preview link** (or "branch build", "try on Pages") for a `cursor/*` branch:
 
 1. **`git fetch origin main`** then **`git rebase origin/main`** on the work branch (resolve conflicts, run targeted tests if needed).
