@@ -3372,7 +3372,7 @@ button.act.plaque.ff-next:hover {
 .slider-panel {
     --slider-track-h: 60px;
     /* Painted gold rail in slider-track-plaque.jpg (centred in the control). */
-    --slider-track-art-h: 46px;
+    --slider-track-art-h: 40px;
     --slider-track-gap: 8px;
     display: flex;
     flex-direction: column;
@@ -3410,7 +3410,7 @@ button.act.plaque.ff-next:hover {
     z-index: 0;
     height: var(--slider-track-art-h);
     transform: translateY(-50%);
-    background: url("../img/ui/slider-track-plaque.jpg?v=1") center / 100% 100% no-repeat;
+    background: url("../img/ui/slider-track-plaque.jpg?v=2") center / 100% 100% no-repeat;
     pointer-events: none;
 }
 
@@ -3500,7 +3500,7 @@ button.act.plaque.ff-next:hover {
     height: 60px;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: url("../img/ui/slider-dollar-thumb.jpg?v=1") center / contain no-repeat;
+    background: url("../img/ui/slider-dollar-thumb.jpg?v=2") center / contain no-repeat;
     pointer-events: none;
 }
 
