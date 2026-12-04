@@ -564,29 +564,29 @@
             <div class="actionbar-left">
                 @if (_legal.CanFold)
                 {
-                    <SliceActionButton Kind="fold" Label="Fold" OnClick="@(_ => Act(PlayerAction.Fold()))" />
+                    <SliceActionButton Kind="fold" Label="Fold" CssClass="@CoachAdvisedClass("fold")" OnClick="@(_ => Act(PlayerAction.Fold()))" />
                 }
             </div>
             <div class="actionbar-right">
                 @if (_legal.CanCheck)
                 {
-                    <SliceActionButton Kind="check" Label="Check" OnClick="@(_ => Act(PlayerAction.Check()))" />
+                    <SliceActionButton Kind="check" Label="Check" CssClass="@CoachAdvisedClass("check")" OnClick="@(_ => Act(PlayerAction.Check()))" />
                 }
                 @if (_legal.CanCall)
                 {
-                    <SliceActionButton Kind="call" Label="Call" Amount="_legal.CallAmount" OnClick="@(_ => Act(PlayerAction.Call()))" />
+                    <SliceActionButton Kind="call" Label="Call" Amount="_legal.CallAmount" CssClass="@CoachAdvisedClass("call")" OnClick="@(_ => Act(PlayerAction.Call()))" />
                 }
                 @if (_legal.CanBet)
                 {
-                    <SliceActionButton Kind="bet" Label="Bet" OnClick="@(_ => OpenSlider())" />
+                    <SliceActionButton Kind="bet" Label="Bet" CssClass="@CoachAdvisedClass("bet")" OnClick="@(_ => OpenSlider())" />
                 }
                 @if (_legal.CanRaise)
                 {
-                    <SliceActionButton Kind="raise" Label="Raise" OnClick="@(_ => OpenSlider())" />
+                    <SliceActionButton Kind="raise" Label="Raise" CssClass="@CoachAdvisedClass("raise")" OnClick="@(_ => OpenSlider())" />
                 }
                 @if (_legal.CanAllIn)
                 {
-                    <SliceActionButton Kind="allin" Label="All-in" Amount="ShownStack(0)" OnClick="@(_ => Act(PlayerAction.AllIn()))" />
+                    <SliceActionButton Kind="allin" Label="All-in" Amount="ShownStack(0)" CssClass="@CoachAdvisedClass("allin")" OnClick="@(_ => Act(PlayerAction.AllIn()))" />
                 }
             </div>
         }
@@ -3057,6 +3057,16 @@
         _isGuest ? _guestHumanSeats.Count > 0 : _remote.Count > 0;
 
     private bool ShowAiAdvice => _awaitingHuman && !AnotherHumanSeated;
+
+    private bool CoachAdvicePanelOpen =>
+        ShowAiAdvice && !_adviceCollapsed && _advice != null;
+
+    /// <summary>Gold pulse on the bar button that matches the open advice pill.</summary>
+    private string CoachAdvisedClass(string kind) =>
+        CoachAdvicePanelOpen
+        && string.Equals(_advice.ActionKind, kind, StringComparison.Ordinal)
+            ? "coach-advised"
+            : null;
 
     // A friend can sit down while the panel is already open. Drop the
     // read immediately so it cannot sit in memory and pop back open.

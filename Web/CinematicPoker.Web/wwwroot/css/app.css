@@ -2574,6 +2574,28 @@ button.act.plaque .plaque-amt {
    middle, bottom ornament, left label art, optional amount on the right.
    Height and letter size stay shared; only width grows for $ amounts.
    The top diamond is not shown. */
+/* Live coach advice open: pulse the matching action bar button with the
+   same gold border cadence as the community-cards window (.hud-board). */
+button.act.slice-btn.coach-advised::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 999px;
+    border: 2px solid rgba(216, 178, 92, 0.45);
+    box-shadow: 0 0 5px rgba(216, 178, 92, 0.25);
+    pointer-events: none;
+    z-index: 4;
+    animation: board-window-pulse 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button.act.slice-btn.coach-advised::before {
+        animation: none;
+        border-color: rgba(216, 178, 92, 0.6);
+        box-shadow: 0 0 8px rgba(216, 178, 92, 0.4);
+    }
+}
+
 button.act.slice-btn {
     --label-r: 0.4575;
     --top-r: 0.6;

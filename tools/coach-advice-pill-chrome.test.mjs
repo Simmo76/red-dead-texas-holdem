@@ -68,6 +68,15 @@ assert(
   razor.includes('private static string AdviceActionKind'),
   'advice maps the label onto a button kind',
 );
+assert(
+  razor.includes('CoachAdvisedClass(') && razor.includes('coach-advised'),
+  'open advice pulses the matching action-bar slice button',
+);
+assert(
+  css.includes('button.act.slice-btn.coach-advised::before')
+    && css.includes('animation: board-window-pulse'),
+  'coach-advised action button reuses the board window gold pulse',
+);
 for (const kind of ['check', 'bet', 'call', 'allin', 'fold', 'raise']) {
   assert(
     css.includes(`.ai-advice-action.${kind}`),
