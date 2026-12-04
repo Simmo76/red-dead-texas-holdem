@@ -66,7 +66,7 @@ for (const merge of manifestMerges) {
 }
 
 const skipSubject =
-  /^(TestFlight:|Trim TestFlight|Merge pull request #|Merge branch|Docs:|CI:)/i;
+  /^(TestFlight:|Trim TestFlight|Merge pull request #|Merge branch|Docs:|CI:|Skip CI)/i;
 const playerLines = git('%h|%s', '-n 60')
   .split('\n')
   .filter(Boolean)
@@ -74,9 +74,8 @@ const playerLines = git('%h|%s', '-n 60')
     const subject = line.split('|').slice(1).join('|');
     if (skipSubject.test(subject)) return false;
     if (/algorithm logistics|test harness/i.test(subject)) return false;
-    if (/TestFlight task/i.test(subject)) return false;
+    if (/TestFlight task|what-to-test-tasks|what-to-test staleness/i.test(subject)) return false;
     if (/^Skip (CI and|harness)/i.test(subject)) return false;
-    if (/what-to-test staleness/i.test(subject)) return false;
     return true;
   });
 
