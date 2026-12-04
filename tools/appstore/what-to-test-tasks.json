@@ -2,6 +2,11 @@
   "taskCount": 10,
   "tasks": [
     {
+      "id": "showdown-strip-plaque",
+      "merge": "acabd91",
+      "mustInclude": ["showdown", "burgundy", "gold"]
+    },
+    {
       "id": "coach-advised-scale-breathe",
       "merge": "e0e1618",
       "mustInclude": ["Poker Coach", "gold", "grow"]
@@ -45,11 +50,6 @@
       "id": "overhead-table-cards",
       "merge": "d42a5a7",
       "mustInclude": ["overhead", "board"]
-    },
-    {
-      "id": "no-opponent-card-zoom",
-      "merge": "6bed9c0",
-      "mustInclude": ["opponent", "zoom"]
     }
   ]
 }
