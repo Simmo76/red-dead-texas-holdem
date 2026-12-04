@@ -2500,17 +2500,15 @@ button.act.plaque img {
     user-select: none;
 }
 
-/* Skip and Next Hand bake the bottom star into the file, so a 1:1 image
-   height draws a shorter capsule than Fold / Call / All-in. Scale the art
-   so the capsule is 1.2× --action-btn-h at every breakpoint, and let the
-   star hang below the row the way the slice ornaments do. */
+/* Skip and Next are pill plaques sized to 1.2× --action-btn-h so they read
+   beside the slice buttons without shrinking the capsule artwork. */
 button.act.plaque.ff {
     --ff-scale: 1.2;
     --ff-h: calc(var(--action-btn-h) * var(--ff-scale));
-    --ff-img-w: 495;
-    --ff-img-h: 268;
-    --ff-body-top: 23;
-    --ff-body-h: 221;
+    --ff-img-w: 1505;
+    --ff-img-h: 615;
+    --ff-body-top: 0;
+    --ff-body-h: 615;
     height: var(--ff-h);
     min-height: 0;
     width: calc(var(--ff-h) * var(--ff-img-w) / var(--ff-body-h));
@@ -2519,10 +2517,10 @@ button.act.plaque.ff {
 }
 
 button.act.plaque.ff.ff-next {
-    --ff-img-w: 1021;
-    --ff-img-h: 366;
-    --ff-body-top: 30;
-    --ff-body-h: 305;
+    --ff-img-w: 1812;
+    --ff-img-h: 574;
+    --ff-body-top: 0;
+    --ff-body-h: 574;
 }
 
 button.act.plaque.ff img {
