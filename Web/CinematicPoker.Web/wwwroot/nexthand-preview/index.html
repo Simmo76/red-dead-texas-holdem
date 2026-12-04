@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>NEXT HAND button — preview</title>
+  <link rel="stylesheet" href="../css/app.css" />
+  <style>
+    html, body {
+      margin: 0;
+      background: #0a0604;
+    }
+    .preview-note {
+      position: fixed;
+      left: 12px;
+      top: 12px;
+      z-index: 20;
+      max-width: 360px;
+      padding: 10px 14px;
+      border: 1px solid rgba(216, 178, 92, 0.45);
+      border-radius: 10px;
+      background: rgba(8, 5, 3, 0.88);
+      color: #e8e4d8;
+      font: 13px/1.4 Georgia, "Times New Roman", serif;
+    }
+    .felt-backdrop {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 42%, rgba(28, 72, 44, 0.92), rgba(8, 18, 12, 0.98) 72%),
+        linear-gradient(180deg, rgba(6, 4, 3, 0.35), rgba(0, 0, 0, 0.55));
+      pointer-events: none;
+    }
+    .preview-coach {
+      position: absolute;
+      right: calc(12px + env(safe-area-inset-right, 0px));
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 9;
+      display: none;
+      pointer-events: none;
+    }
+    .preview-coach img {
+      display: block;
+      height: 72px;
+      width: auto;
+    }
+    body.show-coach .preview-coach { display: block; }
+    body.show-coach .hud-bottom { display: none; }
+  </style>
+</head>
+<body>
+  <p class="preview-note">
+    <strong>NEXT HAND</strong> — simplified slice button in the action bar (add
+    <code>?coach=1</code> for the coach plaque image).
+  </p>
+
+  <div class="game3d" aria-label="NEXT HAND button layout preview">
+    <div class="felt-backdrop" aria-hidden="true"></div>
+    <div class="hud-bottom">
+      <div class="actionbar" aria-label="Actions">
+        <div class="waiting">Tap NEXT HAND when you&rsquo;ve seen the result</div>
+        <div class="actionbar-right">
+          <button type="button" class="act slice-btn nexthand ff ff-next" aria-label="Next hand"
+                  title="Go to the next hand">
+            <span class="slice-bg" aria-hidden="true">
+              <img class="slice-cap left" src="../img/ui/buttons/nexthand_left_cap.png?v=3" alt="" draggable="false" />
+              <span class="slice-mid" style="background-image:url('../img/ui/buttons/nexthand_stretch_middle.png?v=3')"></span>
+              <img class="slice-cap right" src="../img/ui/buttons/nexthand_right_cap.png?v=3" alt="" draggable="false" />
+            </span>
+            <img class="slice-orn bot" src="../img/ui/buttons/nexthand_bottom_ornament.png?v=4" alt="" draggable="false" />
+            <span class="slice-face">
+              <img class="slice-label" src="../img/ui/buttons/nexthand_text.png?v=4" alt="" draggable="false" />
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="preview-coach" aria-hidden="true">
+      <img src="../img/ui/action-nexthand.png?v=3" alt="Next hand" />
+    </div>
+  </div>
+
+  <script>
+    if (/\bcoach=1\b/i.test(location.search)) {
+      document.body.classList.add('show-coach');
+    }
+  </script>
+</body>
+</html>

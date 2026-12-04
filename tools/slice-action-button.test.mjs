@@ -84,8 +84,16 @@ assert(
   !/action-check\.png/.test(home) && !/bet-cap/.test(home),
   'Home: Check/Bet no longer use the old full-plaque or hybrid bet markup',
 );
+assert(
+  /Kind="nexthand"/.test(home) && !/action-nexthand\.png/.test(home.replace(/action-nexthand\.png\?v=3/, '')),
+  'Home: NEXT HAND uses SliceActionButton; coach plaque is the only nexthand PNG',
+);
+assert(
+  /button\.act\.slice-btn\.ff-next/.test(css),
+  'css: NEXT HAND pulse targets the slice button',
+);
 
-const kinds = ['check', 'bet', 'call', 'fold', 'raise', 'allin'];
+const kinds = ['check', 'bet', 'call', 'fold', 'raise', 'allin', 'nexthand'];
 const labelR = {};
 for (const kind of kinds) {
   const block = rule(css, `button\\.act\\.slice-btn\\.${kind}`);
