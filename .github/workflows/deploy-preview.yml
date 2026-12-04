@@ -115,7 +115,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages-preview
-      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -181,25 +181,30 @@ jobs:
         with:
           enablement: true
 
+      # upload-pages-artifact can succeed before deploy-pages can see the
+      # github-pages artifact. Poll the Actions API instead of firing a
+      # second deploy (a retry often waits another 10 minutes and can cancel
+      # the in-flight Pages deployment when GitHub's status API stalls).
+      - name: Wait for github-pages artifact
+        run: |
+          run_id="${{ github.run_id }}"
+          for attempt in $(seq 1 72); do
+            if gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/artifacts" \
+              --paginate --jq '.artifacts[] | select(.name=="github-pages") | .id' | grep -q .; then
+              echo "github-pages artifact is listed (attempt ${attempt})"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::github-pages artifact not visible after 6 minutes"
+          exit 1
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
-        continue-on-error: true
-
-      # upload-pages-artifact reports success before the artifact is visible
-      # to deploy-pages. The list then contains only the branch preview
-      # artifact, and the deploy fails with "No artifacts named github-pages".
-      - name: Wait for the Pages artifact to be listed
-        if: steps.deployment.outcome == 'failure'
-        run: sleep 20
-
-      - name: Deploy again
-        id: deployment_retry
-        if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
 
       - name: Publish preview link to the pull request
-        if: steps.deployment.outcome == 'success' || steps.deployment_retry.outcome == 'success'
+        if: steps.deployment.outcome == 'success'
         uses: actions/github-script@v7
         with:
           script: |
