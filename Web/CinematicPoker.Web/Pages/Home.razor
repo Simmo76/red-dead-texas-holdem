@@ -510,11 +510,11 @@
                     <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
                     @if (!_adviceCollapsed && _advice != null)
                     {
-                        <div class="ai-advice-action v-pill v-pill-stat v-pill-sliced">
+                        <div class="ai-advice-action v-pill v-pill-sliced @_advice.ActionKind">
                             <span class="v-pill-frame" aria-hidden="true">
-                                <img class="v-pill-cap v-pill-cap-l" src="img/victory/ui/stat_pill_slices/left.png" alt="" />
-                                <img class="v-pill-mid" src="img/victory/ui/stat_pill_slices/middle.png" alt="" />
-                                <img class="v-pill-cap v-pill-cap-r" src="img/victory/ui/stat_pill_slices/right.png" alt="" />
+                                <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/@(_advice.ActionKind)_left_cap.png?v=3" alt="" draggable="false" />
+                                <img class="v-pill-mid" src="img/ui/buttons/@(_advice.ActionKind)_stretch_middle.png?v=3" alt="" draggable="false" />
+                                <img class="v-pill-cap v-pill-cap-r" src="img/ui/buttons/@(_advice.ActionKind)_right_cap.png?v=3" alt="" draggable="false" />
                             </span>
                             <span class="v-pill-text ai-advice-action-text">@_advice.ActionLabel</span>
                         </div>
@@ -3072,6 +3072,8 @@
     private sealed class MaxAdvice
     {
         public string ActionLabel;
+        /// <summary>check, bet, call, fold, raise, or allin. Picks the action-button slices.</summary>
+        public string ActionKind;
         public int WinPercent;
         public int? PotOddsPercent;
         public string Opponents;
@@ -3100,6 +3102,7 @@
                 AdviseUnopened(ctx, advice, equity);
             else
                 AdviseFacingBet(ctx, advice, equity);
+            advice.ActionKind = AdviceActionKind(advice.ActionLabel);
             return advice;
         }
         catch (ArgumentException)
@@ -3189,6 +3192,18 @@
             advice.ActionLabel = $"BET ${to}";
         else
             advice.ActionLabel = $"RAISE TO ${to}";
+    }
+
+    // The advice label wears the same capsule as the matching action button.
+    private static string AdviceActionKind(string label)
+    {
+        if (string.IsNullOrEmpty(label)) return "check";
+        if (label.StartsWith("ALL-IN", StringComparison.Ordinal)) return "allin";
+        if (label.StartsWith("BET", StringComparison.Ordinal)) return "bet";
+        if (label.StartsWith("CALL", StringComparison.Ordinal)) return "call";
+        if (label.StartsWith("FOLD", StringComparison.Ordinal)) return "fold";
+        if (label.StartsWith("RAISE", StringComparison.Ordinal)) return "raise";
+        return "check";
     }
 
     // -------------------------------------------------------- how to play

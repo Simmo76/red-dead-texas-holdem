@@ -1,6 +1,6 @@
 // Poker coach advice pill uses Dead Man's Hand plaque chrome:
 // pot stadium plaque (collapsed), victory background (open),
-// stat_pill slices for the action, victory title divider.
+// the matching action-button capsule for the action, victory title divider.
 // Run: node tools/coach-advice-pill-chrome.test.mjs
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -52,12 +52,28 @@ assert(
   razor.includes('img/victory/ui/background.png'),
   'open advice reuses victory/settings plaque background.png',
 );
-assert(
-  razor.includes('img/victory/ui/stat_pill_slices/left.png')
-    && razor.includes('img/victory/ui/stat_pill_slices/middle.png')
-    && razor.includes('img/victory/ui/stat_pill_slices/right.png'),
-  'action row uses victory stat_pill slices',
+const adviceAction = razor.slice(
+  razor.indexOf('class="ai-advice-action'),
+  razor.indexOf('ai-advice-stats'),
 );
+assert(
+  adviceAction.includes('v-pill v-pill-sliced @_advice.ActionKind')
+    && adviceAction.includes('img/ui/buttons/@(_advice.ActionKind)_left_cap.png')
+    && adviceAction.includes('img/ui/buttons/@(_advice.ActionKind)_stretch_middle.png')
+    && adviceAction.includes('img/ui/buttons/@(_advice.ActionKind)_right_cap.png')
+    && !adviceAction.includes('stat_pill_slices'),
+  'advice action pill uses the matching action-button slices',
+);
+assert(
+  razor.includes('private static string AdviceActionKind'),
+  'advice maps the label onto a button kind',
+);
+for (const kind of ['check', 'bet', 'call', 'allin', 'fold', 'raise']) {
+  assert(
+    css.includes(`.ai-advice-action.${kind}`),
+    `advice pill sizes the ${kind} capsule from that button's caps`,
+  );
+}
 assert(
   razor.includes('img/victory/ui/title_divider.png'),
   'open advice uses the victory title divider',

@@ -31,12 +31,26 @@
       color: var(--text-dim);
       max-width: 560px;
     }
+    .swatches {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 392px;
+      margin-left: 29px;
+    }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .swatch .ai-advice-action { width: 318px; margin: 0; }
   </style>
 </head>
 <body>
   <p class="note">
     Collapsed title uses pot-plaque stadium chrome; open card reuses the
-    victory plaque background, stat_pill action frame, and title divider.
+    victory plaque background and title divider. The action label uses the
+    same capsule art as the matching CHECK / BET / CALL / ALL-IN button.
   </p>
   <div class="ai-advice collapsed">
     <img class="ai-advice-icon"
@@ -58,14 +72,14 @@
            alt="" draggable="false" />
       <div class="ai-advice-plate-body">
         <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
-        <div class="ai-advice-action v-pill v-pill-stat v-pill-sliced">
+        <div class="ai-advice-action v-pill v-pill-sliced call">
           <span class="v-pill-frame" aria-hidden="true">
             <img class="v-pill-cap v-pill-cap-l"
-                 src="../../Web/CinematicPoker.Web/wwwroot/img/victory/ui/stat_pill_slices/left.png" alt="" />
+                 src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_left_cap.png?v=3" alt="" />
             <img class="v-pill-mid"
-                 src="../../Web/CinematicPoker.Web/wwwroot/img/victory/ui/stat_pill_slices/middle.png" alt="" />
+                 src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_stretch_middle.png?v=3" alt="" />
             <img class="v-pill-cap v-pill-cap-r"
-                 src="../../Web/CinematicPoker.Web/wwwroot/img/victory/ui/stat_pill_slices/right.png" alt="" />
+                 src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_right_cap.png?v=3" alt="" />
           </span>
           <span class="v-pill-text ai-advice-action-text">CALL $22</span>
         </div>
@@ -80,6 +94,122 @@
         <div class="ai-advice-why">33% to win beats the 30% pot odds — the price is right.</div>
         <div class="ai-advice-sig">— Marcus, card counter</div>
       </div>
+    </div>
+  </div>
+  <div class="swatches">
+    <div class="swatch">
+      <div class="ai-advice-action v-pill v-pill-sliced check">
+        <span class="v-pill-frame" aria-hidden="true">
+          <img class="v-pill-cap v-pill-cap-l" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/check_left_cap.png?v=3" alt="" />
+          <img class="v-pill-mid" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/check_stretch_middle.png?v=3" alt="" />
+          <img class="v-pill-cap v-pill-cap-r" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/check_right_cap.png?v=3" alt="" />
+        </span>
+        <span class="v-pill-text ai-advice-action-text">CHECK</span>
+      </div>
+      <button type="button" class="act slice-btn check" aria-label="Check">
+        <span class="slice-bg" aria-hidden="true">
+          <img class="slice-cap left" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/check_left_cap.png?v=3" alt="" />
+          <span class="slice-mid" style="background-image:url('../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/check_stretch_middle.png?v=3')"></span>
+          <img class="slice-cap right" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/check_right_cap.png?v=3" alt="" />
+        </span>
+        <img class="slice-orn bot" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/check_bottom_ornament.png?v=4" alt="" />
+        <span class="slice-face"><img class="slice-label" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/check_text.png?v=3" alt="" /></span>
+      </button>
+    </div>
+    <div class="swatch">
+      <div class="ai-advice-action v-pill v-pill-sliced bet">
+        <span class="v-pill-frame" aria-hidden="true">
+          <img class="v-pill-cap v-pill-cap-l" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/bet_left_cap.png?v=3" alt="" />
+          <img class="v-pill-mid" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/bet_stretch_middle.png?v=3" alt="" />
+          <img class="v-pill-cap v-pill-cap-r" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/bet_right_cap.png?v=3" alt="" />
+        </span>
+        <span class="v-pill-text ai-advice-action-text">BET $40</span>
+      </div>
+      <button type="button" class="act slice-btn bet" aria-label="Bet">
+        <span class="slice-bg" aria-hidden="true">
+          <img class="slice-cap left" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/bet_left_cap.png?v=3" alt="" />
+          <span class="slice-mid" style="background-image:url('../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/bet_stretch_middle.png?v=3')"></span>
+          <img class="slice-cap right" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/bet_right_cap.png?v=3" alt="" />
+        </span>
+        <img class="slice-orn bot" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/bet_bottom_ornament.png?v=4" alt="" />
+        <span class="slice-face"><img class="slice-label" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/bet_text.png?v=3" alt="" /></span>
+      </button>
+    </div>
+    <div class="swatch">
+      <div class="ai-advice-action v-pill v-pill-sliced call">
+        <span class="v-pill-frame" aria-hidden="true">
+          <img class="v-pill-cap v-pill-cap-l" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_left_cap.png?v=3" alt="" />
+          <img class="v-pill-mid" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_stretch_middle.png?v=3" alt="" />
+          <img class="v-pill-cap v-pill-cap-r" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_right_cap.png?v=3" alt="" />
+        </span>
+        <span class="v-pill-text ai-advice-action-text">CALL $22</span>
+      </div>
+      <button type="button" class="act slice-btn call" aria-label="Call">
+        <span class="slice-bg" aria-hidden="true">
+          <img class="slice-cap left" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_left_cap.png?v=3" alt="" />
+          <span class="slice-mid" style="background-image:url('../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_stretch_middle.png?v=3')"></span>
+          <img class="slice-cap right" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_right_cap.png?v=3" alt="" />
+        </span>
+        <img class="slice-orn bot" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_bottom_ornament.png?v=4" alt="" />
+        <span class="slice-face"><img class="slice-label" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_text.png?v=3" alt="" /></span>
+      </button>
+    </div>
+    <div class="swatch">
+      <div class="ai-advice-action v-pill v-pill-sliced allin">
+        <span class="v-pill-frame" aria-hidden="true">
+          <img class="v-pill-cap v-pill-cap-l" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/allin_left_cap.png?v=3" alt="" />
+          <img class="v-pill-mid" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/allin_stretch_middle.png?v=3" alt="" />
+          <img class="v-pill-cap v-pill-cap-r" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/allin_right_cap.png?v=3" alt="" />
+        </span>
+        <span class="v-pill-text ai-advice-action-text">ALL-IN</span>
+      </div>
+      <button type="button" class="act slice-btn allin" aria-label="All-in">
+        <span class="slice-bg" aria-hidden="true">
+          <img class="slice-cap left" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/allin_left_cap.png?v=3" alt="" />
+          <span class="slice-mid" style="background-image:url('../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/allin_stretch_middle.png?v=3')"></span>
+          <img class="slice-cap right" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/allin_right_cap.png?v=3" alt="" />
+        </span>
+        <img class="slice-orn bot" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/allin_bottom_ornament.png?v=4" alt="" />
+        <span class="slice-face"><img class="slice-label" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/allin_text.png?v=3" alt="" /></span>
+      </button>
+    </div>
+    <div class="swatch">
+      <div class="ai-advice-action v-pill v-pill-sliced fold">
+        <span class="v-pill-frame" aria-hidden="true">
+          <img class="v-pill-cap v-pill-cap-l" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/fold_left_cap.png?v=3" alt="" />
+          <img class="v-pill-mid" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/fold_stretch_middle.png?v=3" alt="" />
+          <img class="v-pill-cap v-pill-cap-r" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/fold_right_cap.png?v=3" alt="" />
+        </span>
+        <span class="v-pill-text ai-advice-action-text">FOLD</span>
+      </div>
+      <button type="button" class="act slice-btn fold" aria-label="Fold">
+        <span class="slice-bg" aria-hidden="true">
+          <img class="slice-cap left" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/fold_left_cap.png?v=3" alt="" />
+          <span class="slice-mid" style="background-image:url('../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/fold_stretch_middle.png?v=3')"></span>
+          <img class="slice-cap right" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/fold_right_cap.png?v=3" alt="" />
+        </span>
+        <img class="slice-orn bot" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/fold_bottom_ornament.png?v=4" alt="" />
+        <span class="slice-face"><img class="slice-label" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/fold_text.png?v=3" alt="" /></span>
+      </button>
+    </div>
+    <div class="swatch">
+      <div class="ai-advice-action v-pill v-pill-sliced raise">
+        <span class="v-pill-frame" aria-hidden="true">
+          <img class="v-pill-cap v-pill-cap-l" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/raise_left_cap.png?v=3" alt="" />
+          <img class="v-pill-mid" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/raise_stretch_middle.png?v=3" alt="" />
+          <img class="v-pill-cap v-pill-cap-r" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/raise_right_cap.png?v=3" alt="" />
+        </span>
+        <span class="v-pill-text ai-advice-action-text">RAISE TO $80</span>
+      </div>
+      <button type="button" class="act slice-btn raise" aria-label="Raise">
+        <span class="slice-bg" aria-hidden="true">
+          <img class="slice-cap left" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/raise_left_cap.png?v=3" alt="" />
+          <span class="slice-mid" style="background-image:url('../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/raise_stretch_middle.png?v=3')"></span>
+          <img class="slice-cap right" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/raise_right_cap.png?v=3" alt="" />
+        </span>
+        <img class="slice-orn bot" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/raise_bottom_ornament.png?v=4" alt="" />
+        <span class="slice-face"><img class="slice-label" src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/raise_text.png?v=3" alt="" /></span>
+      </button>
     </div>
   </div>
 </body>
