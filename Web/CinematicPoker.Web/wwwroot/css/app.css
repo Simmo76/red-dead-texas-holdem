@@ -2575,7 +2575,13 @@ button.act.plaque .plaque-amt {
    Height and letter size stay shared; only width grows for $ amounts.
    The top diamond is not shown. */
 /* Live coach advice open: pulse the matching action bar button with the
-   same gold border cadence as the community-cards window (.hud-board). */
+   same gold border cadence as the community-cards window (.hud-board), and
+   ease the whole pill (art + label + ring) in/out on the same 2s beat. */
+button.act.slice-btn.coach-advised {
+    transform-origin: center center;
+    animation: coach-advised-scale 2s ease-in-out infinite;
+}
+
 button.act.slice-btn.coach-advised::before {
     content: "";
     position: absolute;
@@ -2588,7 +2594,17 @@ button.act.slice-btn.coach-advised::before {
     animation: board-window-pulse 2s ease-in-out infinite;
 }
 
+@keyframes coach-advised-scale {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    button.act.slice-btn.coach-advised {
+        animation: none;
+        transform: none;
+    }
+
     button.act.slice-btn.coach-advised::before {
         animation: none;
         border-color: rgba(216, 178, 92, 0.6);

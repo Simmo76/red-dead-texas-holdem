@@ -77,6 +77,12 @@ assert(
     && css.includes('animation: board-window-pulse'),
   'coach-advised action button reuses the board window gold pulse',
 );
+assert(
+  css.includes('button.act.slice-btn.coach-advised {')
+    && css.includes('animation: coach-advised-scale')
+    && css.includes('@keyframes coach-advised-scale'),
+  'coach-advised action button eases scale on the same cadence as the ring',
+);
 for (const kind of ['check', 'bet', 'call', 'allin', 'fold', 'raise']) {
   assert(
     css.includes(`.ai-advice-action.${kind}`),
