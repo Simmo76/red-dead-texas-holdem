@@ -5175,7 +5175,7 @@ html.notch-right .settings-overlay {
     .slider-amount.plaque { min-width: 156px; padding: 0 42px 5px; font-size: 33px; }
     button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -16px; right: -2px; padding: 0 7px; }
     .coach-back img,
-    .coach-next img { height: calc(var(--action-btn-h) * 1.2); }
+    .coach-next img { height: 54px; }
     .actionbar { gap: 10px; }
     .actionbar-left, .actionbar-right { gap: 10px; }
     .brand { font-size: 14px; letter-spacing: 3px; }
@@ -5315,7 +5315,7 @@ html.notch-right .settings-overlay {
     .act { padding: 12px 14px; font-size: 13px; letter-spacing: 1px; flex: 0 1 auto; }
     button.act.plaque img { height: 68px; }
     .coach-back img,
-    .coach-next img { height: calc(var(--action-btn-h) * 1.2); }
+    .coach-next img { height: 47px; }
     .actionbar { gap: 8px; }
     .actionbar-left, .actionbar-right { gap: 8px; }
     .name-entry-row { gap: 8px; }
@@ -5493,7 +5493,7 @@ html.notch-right .settings-overlay {
        on this height. Skip and Next Hand are 1.2× via .plaque.ff. */
     button.act.plaque img { height: var(--action-btn-h); }
     .coach-back img,
-    .coach-next img { height: calc(var(--action-btn-h) * 1.2); }
+    .coach-next img { height: 42px; }
     button.act.plaque .plaque-amt {
         top: auto;
         bottom: -18px;
@@ -5680,7 +5680,7 @@ html.notch-right .settings-overlay {
 .coach-back img,
 .coach-next img {
     display: block;
-    height: calc(var(--action-btn-h) * 1.2);
+    height: 60px;
     width: auto;
     pointer-events: none;
     user-select: none;
@@ -6016,68 +6016,39 @@ html.notch-right .settings-overlay {
     margin-top: 12px;
 }
 
-/* Same sliced gold capsules as Call / Fold / Bet and the live advice
-   action. Green (call) for the key decision, burgundy (fold) when
-   highlights are off, bronze (bet) when they are on. */
-button.coach-act {
-    appearance: none;
-    -webkit-appearance: none;
+/* Match the ornate NEXT HAND pill (action-confirm-blank chrome). */
+.coach-actions .act.plaque.coach-act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: 1 1 0;
     width: auto;
     min-width: 0;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    --pill-h: 54px;
-    height: var(--pill-h);
-    container-type: inline-size;
-    cursor: pointer;
-    font: inherit;
-    color: inherit;
-    transition: transform 0.08s, filter 0.15s;
+    box-sizing: border-box;
+    height: 46px;
+    min-height: 46px;
+    padding: 0 12px 5px;
+    color: #f8e6b4;
+    background: transparent url("../img/ui/action-confirm-blank.png") center / 100% 100% no-repeat;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.15;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    white-space: nowrap;
 }
 
-.coach-act-text {
-    /* 7cqi tracks the capsule width so SEE KEY DECISION stays inside the
-       curved gold ends on a phone, and still reads at 15px on a wide panel. */
-    font-size: clamp(11px, 7cqi, 15px);
-    letter-spacing: 0.03em;
+.coach-actions .act.plaque.coach-act.on {
+    filter: brightness(1.1);
 }
 
-button.coach-act:hover {
-    filter: brightness(1.08);
-}
-
-button.coach-act:active {
-    transform: translateY(2px);
-}
-
-button.coach-act:focus {
-    outline: none;
-}
-
-button.coach-act:focus-visible {
-    outline: 2px solid #fff3c4;
-    outline-offset: 3px;
-}
-
-button.coach-act.on,
-button.coach-act.on:hover {
-    filter: brightness(1.06) drop-shadow(0 0 4px rgba(255, 214, 120, 0.55));
-}
-
-/* Two long labels cannot share a narrow plaque. Stack them so each
-   capsule keeps the full row and the gold lettering stays inside the rails. */
-@container (max-width: 340px) {
-    .coach-actions {
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    button.coach-act {
-        flex: 0 0 auto;
-        width: 100%;
-    }
+/* Shown whenever HighlightCodes is set — fold wins, fold losses with
+   known winner cards, and showdowns alike (see HandOutcomeExplainer).
+   Closing coach note is hand-specific (HandClosingInsight / PR #315). */
+.coach-actions .act.plaque.coach-act.highlight.off {
+    filter: brightness(0.94);
 }
 
 .coach-foot {
@@ -6193,9 +6164,15 @@ button.coach-act.on:hover {
         font-size: 16px;
     }
     .coach-key-panel p { margin-bottom: 12px; }
-    button.coach-act { --pill-h: 46px; }
-    .coach-name { font-size: 24px; letter-spacing: 2px; }
-    .coach-section-title { font-size: 19px; }
+    .coach-actions .act.plaque.coach-act {
+        height: 42px;
+        min-height: 42px;
+        padding: 0 8px 4px;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+    }
+    .coach-name { font-size: 22px; letter-spacing: 2px; }
+    .coach-section-title { font-size: 18px; }
     .coach-copy { font-size: 16px; }
     .coach-card-row img { width: 32px; }
     .coach-dock { max-height: 70%; }
