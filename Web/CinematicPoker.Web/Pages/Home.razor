@@ -597,6 +597,7 @@
                    amount is mapped logarithmically so small bets get much more
                    of the slider than they would on a linear $20-$4,000 range. *@
                 <div class="slider-control">
+                    <span class="slider-amount plaque" aria-label="@($"Bet ${_sliderValue}")">$@_sliderValue</span>
                     <input type="range" min="0" max="@BetSliderSteps" step="1"
                            value="@_sliderPosition" aria-label="Bet amount"
                            aria-valuetext="$@_sliderValue"
@@ -610,7 +611,6 @@
                           style="left: @SliderThumbPosition;">$@_sliderValue</span>
                 </div>
                 <div class="slider-row">
-                    <span class="slider-amount plaque" aria-label="@($"Bet ${_sliderValue}")">$@_sliderValue</span>
                     @* Confirm / Back sit on the far right of the action bar
                        (margin-left: auto), same idea as Fold vs Call/Raise. *@
                     <div class="slider-row-actions">
