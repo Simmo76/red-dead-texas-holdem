@@ -1657,6 +1657,7 @@
 
     private bool CanFastForward =>
         _ffPreview
+        || _showdownPreview
         || (_game != null && !_sessionOver && !_awaitingHuman
             && (_awaitingNextHand
                 || (SeatOf(0) is { Folded: true }
@@ -1945,6 +1946,7 @@
         NoteWinPreviewFromUrl();
         NoteOverPreviewFromUrl();
         NoteFfPreviewFromUrl();
+        NoteShowdownPreviewFromUrl();
         NoteVictoryGalleryPreviewFromUrl();
     }
 
@@ -1995,6 +1997,15 @@
                 _settingsLoaded = true;
                 if (string.IsNullOrEmpty(_playerName))
                     _playerName = "Preview";
+                if (_game == null)
+                    StartSessionCore(run: false);
+                StateHasChanged();
+            }
+            else if (_showdownPreview)
+            {
+                _settingsLoaded = true;
+                if (string.IsNullOrEmpty(_playerName))
+                    _playerName = "Simmoo";
                 if (_game == null)
                     StartSessionCore(run: false);
                 StateHasChanged();
@@ -2520,6 +2531,11 @@
         else if (_ffPreview)
         {
             ShowFfPreview();
+            run = false;
+        }
+        else if (_showdownPreview)
+        {
+            ShowShowdownPreview();
             run = false;
         }
         _tableCastLocked = false;
@@ -5981,6 +5997,53 @@
         _awaitingNextHand = false;
         _awaitingHuman = false;
         _statusLine = "Preview — Skip and Next controls";
+    }
+
+    // ?showdownpreview=1 lands on the table with the three-hand compare strip
+    // and Skip / Next plaques — same fixture as the design sheet. RESTART
+    // deals a real hand afterwards.
+    private bool _showdownPreview;
+
+    private void NoteShowdownPreviewFromUrl()
+    {
+        _showdownPreview = Nav.Uri.Contains("showdownpreview=1", StringComparison.OrdinalIgnoreCase);
+        if (!_showdownPreview) return;
+        _introStarted = true;
+        if (string.IsNullOrEmpty(_playerName))
+            _playerName = "Simmoo";
+    }
+
+    private void ShowShowdownPreview()
+    {
+        _awaitingNextHand = false;
+        _awaitingHuman = false;
+        _playerWonPot = false;
+        _statusLine = "Preview — showdown hand compare";
+        _showdownView.Clear();
+        _showdownView.Add(new ShowdownRow
+        {
+            Seat = 0,
+            Name = "You",
+            Cards = new[] { Card.Parse("9c"), Card.Parse("Qd") },
+            HandName = "two pair",
+            Winner = false
+        });
+        _showdownView.Add(new ShowdownRow
+        {
+            Seat = 1,
+            Name = "Casey Trigger",
+            Cards = new[] { Card.Parse("Ad"), Card.Parse("6c") },
+            HandName = "a pair",
+            Winner = false
+        });
+        _showdownView.Add(new ShowdownRow
+        {
+            Seat = 4,
+            Name = "Charlie Cold-Iron",
+            Cards = new[] { Card.Parse("6h"), Card.Parse("Jh") },
+            HandName = "a flush",
+            Winner = true
+        });
     }
 
     // ?overpreview=1 opens the busted-player plaque without playing a
