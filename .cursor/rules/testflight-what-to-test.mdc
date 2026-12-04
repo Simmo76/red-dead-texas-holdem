@@ -1,0 +1,35 @@
+---
+description: Keep TestFlight What to Test notes current for the last ten player-facing main merges
+alwaysApply: true
+---
+
+# TestFlight “What to Test” notes
+
+Player-facing changes on `main` ship to iOS via [`tools/appstore/what-to-test.txt`](../../tools/appstore/what-to-test.txt). CI posts that file to App Store Connect (`tools/appstore/testflight_notes.py`, 4000-character cap).
+
+## When to update
+
+After **any player-facing merge to `main`**, refresh the notes so they describe the **ten newest** such changes (newest listed as item 1). Skip CI-only, docs-only, algorithm-harness, and TestFlight-meta commits.
+
+Update **both**:
+
+1. `tools/appstore/what-to-test.txt` — plain-language steps testers can follow on device.
+2. `tools/appstore/what-to-test-tasks.json` — machine checklist (`taskCount`, `merge` short SHA, `mustInclude` phrases).
+
+Run `node tools/what-to-test.test.mjs` (included in `tools/run-harness.sh`) before pushing.
+
+## Writing style (what-to-test.txt)
+
+- Succinct numbered sections `1.` … `10.` under the heading `What to test in this build:`.
+- No PR numbers, branch names, regression laundry lists, or web-only `?…preview` URLs.
+- No engine jargon; describe what to tap and what should look or read right.
+- Drop anything older than the tenth task—do not append historical spot-checks.
+
+## Manifest rules (what-to-test-tasks.json)
+
+- `taskCount` is always **10**; `tasks` length must match.
+- Order matches the notes (index 0 = section 1 = newest merge).
+- `merge` is the introducing commit on `main` (short SHA is fine).
+- `mustInclude` holds 2–4 short phrases that must appear in the notes (case-insensitive) so the harness can verify coverage.
+
+The harness fails if `origin/main` has a newer player-facing commit that is not listed in the manifest—treat that as a signal to rewrite the ten items, not to weaken the test.

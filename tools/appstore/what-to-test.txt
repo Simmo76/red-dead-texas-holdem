@@ -1,27 +1,48 @@
 What to test in this build:
 
 1. Opponent “Thinking” window
-When it is an opponent’s turn, watch the small status panel above their seat.
-It should look like the other gold-framed plaques (not a plain flat box).
-You should see their stack, blind or dealer marker if it applies, and THINKING at the bottom.
-Nothing inside should overlap or look cramped.
+When it is an opponent’s turn, watch the panel above their seat.
+It should match the gold-framed plaques elsewhere—not a flat box.
+See their stack, blind or dealer marker when relevant, and THINKING at the bottom.
+Nothing should overlap.
 
 2. Skip and Next buttons
-During fast-forward, or after a hand when those controls appear:
-SKIP and NEXT should be gold pill buttons that match Fold / Call / Bet style.
-Tap each once—they should still work as before.
+During fast-forward or after a hand, SKIP and NEXT are gold pills like the action bar.
+Tap each; they should still advance or skip as before.
 
 3. Bet and raise slider
-Tap Bet or Raise to open the amount slider.
-The gold track should sit above your stack and use most of the screen width (small equal gaps on left and right).
-Drag the gold coin knob—your bet amount and Confirm should update smoothly.
-Stack display and Confirm / Back row should look unchanged.
+Tap Bet or Raise.
+The gold track sits above your stack and spans most of the screen width.
+Drag the gold coin; the amount and Confirm update smoothly.
+Confirm and Back row look the same as before.
 
 4. Coach advice labels
-Finish a hand and open Hand Review / Poker Coach.
-Advice that names an action (Check, Call, Bet, and so on) should appear on a colored pill that matches the real table button: blue for Check, green for Call, amber for Bet/Raise, red for Fold/All-in.
+After a hand, open Hand Review.
+Tips that name an action sit on pills that match table buttons: blue Check, green Call, amber Bet/Raise, red Fold or All-in.
 
 5. Coach tips when you win
-Win a pot—especially after a good call on a scary board.
-Open Hand Review. ONE THING TO TRY should celebrate the win or stay relevant; it should not scold you like you lost.
-You should not see “one hand’s result doesn’t make it a bad call” after a winning hand.
+Win a pot, then open Hand Review.
+ONE THING TO TRY should fit a win—not lecture you like you lost.
+No “one hand’s result doesn’t make it a bad call” after you won.
+
+6. Action bar amounts
+Fold, Call, Check, Bet, and All-in pills are unchanged except slightly smaller money text.
+Amounts should still be easy to read in gold on the pill.
+
+7. Victory certificate
+Win the table (or reach the victory screen).
+Scroll so part of the stats plaque is off screen, then tap Export Certificate.
+The saved image should show the full plaque and labels HANDS, RIVALS, BIG POT.
+
+8. Overhead view and table cards
+Toolbar → overhead view: board and your cards sit clearly above the action row, not hidden behind it.
+Cards do not overlap; reds and blacks read clearly on the felt.
+Tap the board for close-up, then leave overhead—your cards return to your hand fan.
+
+9. Card zoom
+Tap your cards or the board: camera zooms with a gold glow.
+Tap opponent card backs or their shown cards: no zoom and no glow on their cards.
+
+10. Coach highlights
+Hand Review with SEE KEY DECISION and highlight on.
+Winning cards glow gold; words in the coach text that match those cards should glow too.
