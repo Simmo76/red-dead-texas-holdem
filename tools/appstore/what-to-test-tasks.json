@@ -2,6 +2,11 @@
   "taskCount": 10,
   "tasks": [
     {
+      "id": "coach-advice-button-pulse",
+      "merge": "14af714",
+      "mustInclude": ["Poker Coach", "pulse"]
+    },
+    {
       "id": "npc-thinking-plaque",
       "merge": "7d46fc2",
       "mustInclude": ["Thinking", "THINKING"]
@@ -45,11 +50,6 @@
       "id": "no-opponent-card-zoom",
       "merge": "6bed9c0",
       "mustInclude": ["opponent", "zoom"]
-    },
-    {
-      "id": "coach-copy-highlights",
-      "merge": "bc64114",
-      "mustInclude": ["gold", "highlight"]
     }
   ]
 }
