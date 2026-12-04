@@ -1,50 +1,51 @@
 What to test in this build:
 
-1. Hand Review window frame
+1. Coach review action pills
+After a hand, open Hand Review from the coach.
+SEE KEY DECISION and HIGHLIGHT ON should use the same dark gold-rim pill style as the NEXT control in the corner.
+NEXT should look a bit smaller than before but still easy to tap.
+Toggle key decision and highlight; both pills should stay visually consistent.
+
+2. Hand Review window frame
 Finish a hand and open Hand Review (or wait for the coach after a hand).
 The main coach window on the right should use the same ornate gold plaque frame as the NEXT button—not a flat double-line border.
 Scroll long reviews; cards and buttons should stay inside the frame.
 
-2. Showdown hand compare
+3. Showdown hand compare
 Reach a multi-player showdown with hole cards revealed for more than one seat.
 The center window listing each player's two cards should use a burgundy background and thick gold frame like the pot badge and Skip/Next buttons.
 The winning seat should still read clearly with a gold highlight.
 
-3. Live coach advice highlight
+4. Live coach advice highlight
 On your turn in solo play, tap Poker Coach to expand the advice card.
 The matching action button—Raise, Call, Fold, and so on—should show a gold outline like the board cards window and gently grow and shrink on the same beat (label and pill art move with it).
 Collapse the advice and the highlight should stop.
 
-4. Opponent “Thinking” window
+5. Opponent “Thinking” window
 When it is an opponent’s turn, watch the panel above their seat.
 It should match the gold-framed plaques elsewhere—not a flat box.
 See their stack, blind or dealer marker when relevant, and THINKING at the bottom.
 Nothing should overlap.
 
-5. Skip and Next buttons
+6. Skip and Next buttons
 During fast-forward or after a hand, SKIP and NEXT are gold pills like the action bar.
 Tap each; they should still advance or skip as before.
 
-6. Bet and raise slider
+7. Bet and raise slider
 Tap Bet or Raise.
 The gold track sits above your stack and spans most of the screen width.
 Drag the gold coin; the amount and Confirm update smoothly.
 Confirm and Back row look the same as before.
 
-7. Coach advice labels
+8. Coach advice labels
 After a hand, open Hand Review.
 Tips that name an action sit on pills that match table buttons: blue Check, green Call, amber Bet/Raise, red Fold or All-in.
 
-8. Coach tips when you win
+9. Coach tips when you win
 Win a pot, then open Hand Review.
 ONE THING TO TRY should fit a win—not lecture you like you lost.
 No “one hand’s result doesn’t make it a bad call” after you won.
 
-9. Action bar amounts
+10. Action bar amounts
 Fold, Call, Check, Bet, and All-in pills are unchanged except slightly smaller money text.
 Amounts should still be easy to read in gold on the pill.
-
-10. Victory certificate
-Win the table (or reach the victory screen).
-Scroll so part of the stats plaque is off screen, then tap Export Certificate.
-The saved image should show the full plaque and labels HANDS, RIVALS, BIG POT.
