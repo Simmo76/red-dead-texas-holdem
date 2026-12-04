@@ -593,24 +593,24 @@
         else if (_awaitingHuman && _legal != null && _showSlider)
         {
             <div class="slider-panel">
-                @* The thumb travels through a normalized scale. The displayed
-                   amount is mapped logarithmically so small bets get much more
-                   of the slider than they would on a linear $20-$4,000 range. *@
-                <div class="slider-control">
-                    <input type="range" min="0" max="@BetSliderSteps" step="1"
-                           value="@_sliderPosition" aria-label="Bet amount"
-                           aria-valuetext="$@_sliderValue"
-                           @oninput="OnSliderInput"
-                           @onpointerdown="BeginSliderInteraction"
-                           @onpointerup="EndSliderInteraction"
-                           @onpointercancel="EndSliderInteraction" />
-                    <span class="slider-thumb-symbol" aria-hidden="true"
-                          style="left: @SliderThumbPosition;"></span>
-                    <span class="slider-tooltip @(_sliderInteracting ? "visible" : "")" role="tooltip"
-                          style="left: @SliderThumbPosition;">$@_sliderValue</span>
-                </div>
                 <div class="slider-row">
                     <span class="slider-amount plaque" aria-label="@($"Bet ${_sliderValue}")">$@_sliderValue</span>
+                    @* The thumb travels through a normalized scale. The displayed
+                       amount is mapped logarithmically so small bets get much more
+                       of the slider than they would on a linear $20-$4,000 range. *@
+                    <div class="slider-control">
+                        <input type="range" min="0" max="@BetSliderSteps" step="1"
+                               value="@_sliderPosition" aria-label="Bet amount"
+                               aria-valuetext="$@_sliderValue"
+                               @oninput="OnSliderInput"
+                               @onpointerdown="BeginSliderInteraction"
+                               @onpointerup="EndSliderInteraction"
+                               @onpointercancel="EndSliderInteraction" />
+                        <span class="slider-thumb-symbol" aria-hidden="true"
+                              style="left: @SliderThumbPosition;"></span>
+                        <span class="slider-tooltip @(_sliderInteracting ? "visible" : "")" role="tooltip"
+                              style="left: @SliderThumbPosition;">$@_sliderValue</span>
+                    </div>
                     @* Confirm / Back sit on the far right of the action bar
                        (margin-left: auto), same idea as Fold vs Call/Raise. *@
                     <div class="slider-row-actions">

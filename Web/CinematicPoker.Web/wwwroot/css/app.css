@@ -3324,8 +3324,8 @@ button.act.plaque.ff-next:hover {
 
 .slider-panel {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex-direction: row;
+    align-items: center;
     /* Fill the action bar after the stack so Confirm/Back can pin right. */
     flex: 1 1 auto;
     min-width: 0;
@@ -3336,10 +3336,10 @@ button.act.plaque.ff-next:hover {
 
 .slider-control {
     position: relative;
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     max-width: 720px;
-    /* Reserve the full diameter of the enlarged thumb so it cannot
-       visually intrude into the amount/buttons row below. */
+    /* Reserve the full diameter of the enlarged thumb. */
     height: 60px;
 }
 
@@ -3455,10 +3455,11 @@ button.act.plaque.ff-next:hover {
 .slider-row {
     display: flex;
     flex-wrap: nowrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: flex-start;
     gap: 12px;
     width: 100%;
+    min-width: 0;
     overflow: visible;
 }
 
