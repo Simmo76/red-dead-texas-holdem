@@ -4981,7 +4981,7 @@ html.notch-right .settings-overlay {
     .slider-amount.plaque { min-width: 156px; padding: 0 42px 5px; font-size: 33px; }
     button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -16px; right: -2px; padding: 0 7px; }
     .coach-back img,
-    .coach-next img { height: 64px; }
+    .coach-next img { height: 54px; }
     .actionbar { gap: 10px; }
     .actionbar-left, .actionbar-right { gap: 10px; }
     .brand { font-size: 14px; letter-spacing: 3px; }
@@ -5120,7 +5120,7 @@ html.notch-right .settings-overlay {
     .act { padding: 12px 14px; font-size: 13px; letter-spacing: 1px; flex: 0 1 auto; }
     button.act.plaque img { height: 68px; }
     .coach-back img,
-    .coach-next img { height: 56px; }
+    .coach-next img { height: 47px; }
     .actionbar { gap: 8px; }
     .actionbar-left, .actionbar-right { gap: 8px; }
     .name-entry-row { gap: 8px; }
@@ -5297,7 +5297,7 @@ html.notch-right .settings-overlay {
        on this height. Skip and Next Hand are 1.2× via .plaque.ff. */
     button.act.plaque img { height: var(--action-btn-h); }
     .coach-back img,
-    .coach-next img { height: 48px; }
+    .coach-next img { height: 42px; }
     button.act.plaque .plaque-amt {
         top: auto;
         bottom: -18px;
@@ -5484,7 +5484,7 @@ html.notch-right .settings-overlay {
 .coach-back img,
 .coach-next img {
     display: block;
-    height: 72px;
+    height: 60px;
     width: auto;
     pointer-events: none;
     user-select: none;
@@ -5793,48 +5793,38 @@ html.notch-right .settings-overlay {
     margin-top: 12px;
 }
 
-.coach-actions .act {
+/* Match the ornate NEXT HAND pill (action-confirm-blank chrome). */
+.coach-actions .act.plaque.coach-act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: 1 1 0;
     min-width: 0;
-    min-height: 48px;
+    box-sizing: border-box;
+    height: 46px;
+    min-height: 46px;
+    padding: 0 12px 5px;
+    color: #f8e6b4;
+    background: transparent url("../img/ui/action-confirm-blank.png") center / 100% 100% no-repeat;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.1em;
     line-height: 1.15;
-    padding: 10px 8px;
-    border-radius: 999px;
-    border: 2px solid #c6a15a;
-    box-shadow:
-        0 0 0 1px #2a100e,
-        inset 0 1px 0 rgba(255, 230, 160, 0.22);
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    white-space: nowrap;
 }
 
-.coach-actions .act.call {
-    background: linear-gradient(180deg, #3f9f62 0%, #246b40 100%);
-    border-color: #d4b56a;
-    color: #f6e7c1;
-}
-
-.coach-actions .act.call.on {
-    box-shadow:
-        0 0 0 1px #2a100e,
-        inset 0 0 0 2px rgba(255, 255, 255, 0.34);
+.coach-actions .act.plaque.coach-act.on {
+    filter: brightness(1.1);
 }
 
 /* Shown whenever HighlightCodes is set — fold wins, fold losses with
    known winner cards, and showdowns alike (see HandOutcomeExplainer).
    Closing coach note is hand-specific (HandClosingInsight / PR #315). */
-.coach-actions .act.highlight {
-    background: linear-gradient(180deg, #f0d78c 0%, #c6a15a 100%);
-    border-color: #f4e1a4;
-    color: #2a160c;
-}
-
-.coach-actions .act.highlight.off {
-    background: linear-gradient(180deg, #5a1520 0%, #3c0c13 100%);
-    color: #f6e7c1;
-    border-color: #c6a15a;
+.coach-actions .act.plaque.coach-act.highlight.off {
+    filter: brightness(0.94);
 }
 
 .coach-foot {
@@ -5955,7 +5945,13 @@ html.notch-right .settings-overlay {
         font-size: 16px;
     }
     .coach-key-panel p { margin-bottom: 12px; }
-    .coach-actions .act { font-size: 12px; letter-spacing: 0.2px; padding: 8px 4px; }
+    .coach-actions .act.plaque.coach-act {
+        height: 42px;
+        min-height: 42px;
+        padding: 0 8px 4px;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+    }
     .coach-name { font-size: 22px; letter-spacing: 2px; }
     .coach-section-title { font-size: 18px; }
     .coach-card-row img { width: 32px; }

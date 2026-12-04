@@ -1243,10 +1243,10 @@
                     </div>
                 }
                 <div class="coach-actions">
-                    <button type="button" class="act call @(_coachKeyOpen ? "on" : null)" @onclick="ToggleKeyDecision" aria-expanded="@_coachKeyOpen" aria-controls="coach-key-decision">SEE KEY DECISION</button>
+                    <button type="button" class="act plaque coach-act @(_coachKeyOpen ? "on" : null)" @onclick="ToggleKeyDecision" aria-expanded="@_coachKeyOpen" aria-controls="coach-key-decision">SEE KEY DECISION</button>
                     @if (CoachCanHighlight)
                     {
-                        <button type="button" class="act highlight @(_coachHighlight ? "on" : "off")" aria-pressed="@_coachHighlight" @onclick="ToggleCoachHighlights">@(_coachHighlight ? "HIGHLIGHT ON" : "HIGHLIGHT OFF")</button>
+                        <button type="button" class="act plaque coach-act highlight @(_coachHighlight ? "on" : "off")" aria-pressed="@_coachHighlight" @onclick="ToggleCoachHighlights">@(_coachHighlight ? "HIGHLIGHT ON" : "HIGHLIGHT OFF")</button>
                     }
                 </div>
                 <p class="coach-foot">POST-HAND ADVICE</p>
