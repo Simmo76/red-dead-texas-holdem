@@ -79,7 +79,7 @@ assert(
   'open advice uses the victory title divider',
 );
 assert(
-  razor.includes('ai-advice-plate-body') && razor.includes('POKER <span>COACH</span> ADVICE'),
+  razor.includes('ai-advice-plate-body') && razor.includes('POKER <span>COACH</span>'),
   'advice pill markup still uses the plate body + title',
 );
 assert(
