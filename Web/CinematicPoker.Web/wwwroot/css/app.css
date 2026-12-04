@@ -2889,8 +2889,9 @@ button.act.plaque.ff-next:hover {
 
 /* "What would AI do?" — coach advisor above FOLD. Ornate Dead Man's Hand
    plaque chrome: collapsed title uses the pot stadium plaque; the open
-   card reuses the victory/settings background, stat_pill slices for the
-   action, and the victory title divider. */
+   card reuses the victory/settings background and the victory title
+   divider. The action label uses the same sliced capsule as the matching
+   CHECK / BET / CALL / FOLD / RAISE / ALL-IN button. */
 .ai-advice {
     display: flex;
     align-items: flex-start;
@@ -3020,6 +3021,47 @@ button.act.plaque.ff-next:hover {
     margin: 6px 0 2px;
     width: 100%;
     align-self: center;
+}
+
+/* Cap pixel sizes match img/ui/buttons/<kind>_{left,right}_cap.png so the
+   gold rails keep the button's aspect when the pill is shorter. */
+.ai-advice-action.check,
+.ai-advice-action.call {
+    --advice-cap-l: 141;
+    --advice-cap-r: 140;
+    --advice-cap-h: 193;
+}
+.ai-advice-action.bet,
+.ai-advice-action.raise {
+    --advice-cap-l: 161;
+    --advice-cap-r: 160;
+    --advice-cap-h: 178;
+}
+.ai-advice-action.allin {
+    --advice-cap-l: 141;
+    --advice-cap-r: 160;
+    --advice-cap-h: 167;
+}
+.ai-advice-action.fold {
+    --advice-cap-l: 181;
+    --advice-cap-r: 180;
+    --advice-cap-h: 240;
+}
+
+.ai-advice-action.v-pill-sliced .v-pill-cap-l {
+    width: calc(var(--pill-h) * var(--advice-cap-l) / var(--advice-cap-h));
+}
+.ai-advice-action.v-pill-sliced .v-pill-cap-r {
+    width: calc(var(--pill-h) * var(--advice-cap-r) / var(--advice-cap-h));
+}
+.ai-advice-action.v-pill-sliced .v-pill-mid {
+    /* Overlap the caps so the stretch strip cannot open a seam. */
+    margin: 0 -2px;
+}
+.ai-advice-action.v-pill-sliced .v-pill-text {
+    /* Clear the curved gold ends; the word stays in the coloured fill. */
+    padding-left: calc(var(--pill-h) * var(--advice-cap-l) / var(--advice-cap-h) * 0.72);
+    padding-right: calc(var(--pill-h) * var(--advice-cap-r) / var(--advice-cap-h) * 0.72);
 }
 
 .ai-advice-action-text {
