@@ -2279,7 +2279,8 @@ html.resume-play .boot-screen .intro-tap-mark {
     justify-content: flex-start;
     gap: 12px;
     overflow: visible;
-    padding-top: 8px;
+    --actionbar-pad-top: 8px;
+    padding-top: var(--actionbar-pad-top);
     padding-left: calc(18px + env(safe-area-inset-left));
     padding-right: calc(18px + env(safe-area-inset-right));
     /* Hug the screen edge: safe-area clears the home indicator; the pad
@@ -2441,6 +2442,12 @@ html.resume-play .boot-screen .intro-tap-mark {
 
 .actionbar > .hud-stack b {
     font-size: 1.04em;
+}
+
+/* The bet track is taken out of the column and anchored to this bar so
+   it can run to the screen edge instead of starting after the stack. */
+.actionbar:has(.slider-panel) {
+    position: relative;
 }
 
 /* Bet-size row: stack matches Amount / Confirm / Back, not Fold/Call. */
@@ -3363,24 +3370,34 @@ button.act.plaque.ff-next:hover {
 /* ------------------------------------------------------------- slider */
 
 .slider-panel {
+    --slider-track-h: 60px;
+    --slider-track-gap: 8px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    /* Fill the action bar after the stack so Confirm/Back can pin right. */
+    gap: var(--slider-track-gap);
+    /* Fill the action bar after the stack so Confirm/Back can pin right.
+       The track itself is pulled out to the screen edges; this padding
+       keeps Amount / Confirm / Back below it. */
     flex: 1 1 auto;
     min-width: 0;
     width: auto;
     margin: 0;
     align-self: stretch;
+    padding-top: calc(var(--slider-track-h) + var(--slider-track-gap));
 }
 
 .slider-control {
-    position: relative;
-    width: 100%;
-    max-width: 720px;
-    /* Reserve the full diameter of the enlarged thumb so it cannot
-       visually intrude into the amount/buttons row below. */
-    height: 60px;
+    position: absolute;
+    /* Action bar is the containing block. left/right 0 is the screen
+       edge (the bar's padding does not inset an absolute child), so the
+       track and the $ thumb at the minimum bet reach the left edge. */
+    left: 0;
+    right: 0;
+    top: var(--actionbar-pad-top);
+    width: auto;
+    max-width: none;
+    height: var(--slider-track-h);
+    z-index: 2;
 }
 
 .slider-control input[type="range"] {
@@ -5067,7 +5084,10 @@ html.notch-right .settings-overlay {
         padding-right: max(10px, env(safe-area-inset-right, 0px));
     }
     .actionbar-left, .actionbar-right { gap: 6px; }
-    .slider-panel { gap: 4px; }
+    .slider-panel {
+        --slider-track-gap: 4px;
+        gap: 4px;
+    }
     /* Keep a readable bet-size row on phones (taller than the clamped
        Fold/Call height), and let the stack track the same token. */
     :root { --slider-plaque-h: 60px; }
