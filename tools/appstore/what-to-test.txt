@@ -1,37 +1,48 @@
 What to test in this build:
 
-New — Victory certificate export (PR #406)
-• Win the table (or add ?winpreview=1 on first load in landscape) and scroll the plaque so THE TABLE or the stat pills are off-screen.
-• Tap Export Certificate — the PNG should include the full gold-framed plaque through THE TABLE, not just the visible viewport.
-• Stat labels: HANDS, RIVALS, BIG POT (no “busted” / “biggest”).
+1. Opponent “Thinking” window
+When it is an opponent’s turn, watch the panel above their seat.
+It should match the gold-framed plaques elsewhere—not a flat box.
+See their stack, blind or dealer marker when relevant, and THINKING at the bottom.
+Nothing should overlap.
 
-New — 3D table cards: deeper ink, overhead framing, no overlap (PR #411)
-• Toolbar View (overhead): community cards and your hole pair sit in the middle of the frame, clear of the Fold / Check / Bet row — not hidden behind the action bar.
-• Overhead view: your two cards lay flat north of the board; community cards do not overlap each other or your pair.
-• Seat view: red and black suits on 3D table card faces read darker and clearer on the parchment.
-• Tap the community board for a close-up — your pair lays flat south of the board with a visible gap; rows must not stack.
-• Leave overhead — your cards return to the HoldCards fan in your hands.
+2. Skip and Next buttons
+During fast-forward or after a hand, SKIP and NEXT are gold pills like the action bar.
+Tap each; they should still advance or skip as before.
 
-New — No tap-to-zoom on opponent hole cards (PR #415)
-• Tap your hole cards or the community board: camera still zooms; gold glow on those cards.
-• Tap opponent backs or showdown cards on the felt: no zoom, no glow on their cards.
-• Bet/raise slider zoom and chip preview unchanged.
+3. Bet and raise slider
+Tap Bet or Raise.
+The gold track sits above your stack and spans most of the screen width.
+Drag the gold coin; the amount and Confirm update smoothly.
+Confirm and Back row look the same as before.
 
-New — Coach copy highlights (PR #414)
-• Finish a hand, open Poker Coach / Hand Review, SEE KEY DECISION + HIGHLIGHT ON.
-• Winning cards glow gold; matching rank / kicker / flush words in copy glow when tied to lit cards.
-• Web QA: ?coachpreview=1&coachkey=1&coachhighlight=1
+4. Coach advice labels
+After a hand, open Hand Review.
+Tips that name an action sit on pills that match table buttons: blue Check, green Call, amber Bet/Raise, red Fold or All-in.
 
-New — Gallery NEXT HAND (PR #409), Settings focus (PR #410)
-• Victory gallery: NEXT HAND bottom-right, clear of certificate and arrows.
-• Settings gear: YOUR NAME not auto-focused; keyboard only when you tap the field.
+5. Coach tips when you win
+Win a pot, then open Hand Review.
+ONE THING TO TRY should fit a win—not lecture you like you lost.
+No “one hand’s result doesn’t make it a bad call” after you won.
 
-Coach — all-in for less tip (PR #407)
-• After a short-stack all-in hand, ONE THING TO TRY uses plain main vs side pot language (no "split the price").
+6. Action bar amounts
+Fold, Call, Check, Bet, and All-in pills are unchanged except slightly smaller money text.
+Amounts should still be easy to read in gold on the pill.
 
-Regression spot-check
-• Hand Review burgundy plaque + rings; coach fills left half on landscape.
-• Dead Man's Hand settings / victory / advice plaque chrome; stack plaque with dealer puck.
-• Action row: matched height; Call / All-in amounts bold in gold pills; bet slider Confirm green.
-• 3D parchment card faces; pot + overhead gold plates; folded labels greyscale.
-• Two women at table; landscape HUD insets; saloon music; certificate export.
+7. Victory certificate
+Win the table (or reach the victory screen).
+Scroll so part of the stats plaque is off screen, then tap Export Certificate.
+The saved image should show the full plaque and labels HANDS, RIVALS, BIG POT.
+
+8. Overhead view and table cards
+Toolbar → overhead view: board and your cards sit clearly above the action row, not hidden behind it.
+Cards do not overlap; reds and blacks read clearly on the felt.
+Tap the board for close-up, then leave overhead—your cards return to your hand fan.
+
+9. Card zoom
+Tap your cards or the board: camera zooms with a gold glow.
+Tap opponent card backs or their shown cards: no zoom and no glow on their cards.
+
+10. Coach highlights
+Hand Review with SEE KEY DECISION and highlight on.
+Winning cards glow gold; words in the coach text that match those cards should glow too.

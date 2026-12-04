@@ -1,0 +1,55 @@
+{
+  "taskCount": 10,
+  "tasks": [
+    {
+      "id": "npc-thinking-plaque",
+      "merge": "7d46fc2",
+      "mustInclude": ["Thinking", "THINKING"]
+    },
+    {
+      "id": "skip-next-pills",
+      "merge": "5469da9",
+      "mustInclude": ["Skip", "NEXT"]
+    },
+    {
+      "id": "bet-slider-layout",
+      "merge": "3fb574f",
+      "mustInclude": ["slider", "Confirm"]
+    },
+    {
+      "id": "coach-advice-pill-colors",
+      "merge": "813513c",
+      "mustInclude": ["Coach", "Check"]
+    },
+    {
+      "id": "coach-win-copy",
+      "merge": "f23e737",
+      "mustInclude": ["win", "ONE THING TO TRY"]
+    },
+    {
+      "id": "action-bar-font-size",
+      "merge": "44024ff",
+      "mustInclude": ["Call", "All-in"]
+    },
+    {
+      "id": "victory-certificate",
+      "merge": "1aaae47",
+      "mustInclude": ["certificate", "Export"]
+    },
+    {
+      "id": "overhead-table-cards",
+      "merge": "d42a5a7",
+      "mustInclude": ["overhead", "board"]
+    },
+    {
+      "id": "no-opponent-card-zoom",
+      "merge": "6bed9c0",
+      "mustInclude": ["opponent", "zoom"]
+    },
+    {
+      "id": "coach-copy-highlights",
+      "merge": "bc64114",
+      "mustInclude": ["gold", "highlight"]
+    }
+  ]
+}
