@@ -2187,9 +2187,22 @@ html.resume-play .boot-screen .intro-tap-mark {
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 21px 27px;
-    background: rgba(8, 5, 3, 0.86);
-    border: 1px solid var(--line);
+    /* Burgundy leather + embossed gold chrome (Settings / coach panels). */
     border-radius: 18px;
+    border: 3px solid #e6c36a;
+    background-color: #4a1219;
+    background-image:
+        radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255, 214, 150, 0.18), transparent 58%),
+        radial-gradient(ellipse 70% 45% at 50% 100%, rgba(0, 0, 0, 0.38), transparent 72%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 6px),
+        linear-gradient(180deg, #7a242c 0%, #5a1520 40%, #3c0c13 100%);
+    box-shadow:
+        0 0 0 1px #6e4e22,
+        0 0 0 7px #2a100e,
+        0 0 0 9px #c6a15a,
+        0 22px 60px rgba(0, 0, 0, 0.72),
+        inset 0 0 70px rgba(0, 0, 0, 0.28);
     /* Scroll when clamped; otherwise the stage stays click-through. */
     pointer-events: auto;
 }
@@ -2205,8 +2218,9 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .showdown-seat.winner {
-    background: rgba(216, 178, 92, 0.16);
-    outline: 1px solid var(--gold-dim);
+    background: rgba(216, 178, 92, 0.14);
+    outline: 2px solid #e6c36a;
+    box-shadow: 0 0 14px rgba(230, 195, 106, 0.32);
 }
 
 .showdown-name {
