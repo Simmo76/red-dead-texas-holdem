@@ -2721,16 +2721,34 @@ html.scene-street.resume-play .boot-screen {
     }
 }
 
+.slider-control::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    z-index: 0;
+    height: 20px;
+    transform: translateY(-50%);
+    background: url("../img/ui/slider-track-plaque.png?v=3") center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+.slider-control input[type="range"] {
+    position: relative;
+    z-index: 1;
+}
+
 .slider-control input[type="range"]::-webkit-slider-runnable-track {
-    height: 4px;
+    height: 20px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.75);
+    background: transparent;
 }
 
 .slider-control input[type="range"]::-webkit-slider-thumb {
     width: 60px;
     height: 60px;
-    margin-top: -28px;
+    margin-top: calc((20px - 60px) / 2);
     appearance: none;
     -webkit-appearance: none;
     border: 0;
@@ -2746,21 +2764,20 @@ html.scene-street.resume-play .boot-screen {
     height: 60px;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: url("../img/ui/dollar-coin.jpg") center / cover no-repeat;
+    background: url("../img/ui/slider-dollar-thumb.png?v=3") center / contain no-repeat;
     pointer-events: none;
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.55);
 }
 
 .slider-control input[type="range"]::-moz-range-track {
-    height: 4px;
+    height: 20px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.75);
+    background: transparent;
 }
 
 .slider-control input[type="range"]::-moz-range-progress {
-    height: 4px;
+    height: 20px;
     border-radius: 999px;
-    background: var(--gold);
+    background: transparent;
 }
 
 .slider-control input[type="range"]::-moz-range-thumb {
