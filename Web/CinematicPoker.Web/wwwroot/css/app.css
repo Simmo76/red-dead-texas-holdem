@@ -3324,8 +3324,9 @@ button.act.plaque.ff-next:hover {
 
 .slider-panel {
     display: flex;
-    flex-direction: row;
-    align-items: center;
+    flex-direction: column;
+    gap: 8px;
+    overflow: visible;
     /* Fill the action bar after the stack so Confirm/Back can pin right. */
     flex: 1 1 auto;
     min-width: 0;
@@ -3336,10 +3337,11 @@ button.act.plaque.ff-next:hover {
 
 .slider-control {
     position: relative;
-    flex: 1 1 auto;
-    min-width: 0;
+    width: 100%;
     max-width: 720px;
-    /* Reserve the full diameter of the enlarged thumb. */
+    overflow: visible;
+    /* Reserve the full diameter of the enlarged thumb so it cannot
+       visually intrude into the amount/buttons row below. */
     height: 60px;
 }
 
@@ -3455,11 +3457,10 @@ button.act.plaque.ff-next:hover {
 .slider-row {
     display: flex;
     flex-wrap: nowrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: flex-start;
     gap: 12px;
     width: 100%;
-    min-width: 0;
     overflow: visible;
 }
 
@@ -3473,6 +3474,12 @@ button.act.plaque.ff-next:hover {
 }
 
 .slider-amount.plaque {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    z-index: 2;
+    margin-right: 10px;
+    transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3494,6 +3501,7 @@ button.act.plaque.ff-next:hover {
     text-shadow: 0 2px 3px rgba(0, 0, 0, 0.85);
     box-shadow: none;
     flex-shrink: 0;
+    pointer-events: none;
 }
 
 /* Bet-size verbs share the amount plaque chrome; text is live so it can
