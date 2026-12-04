@@ -5207,8 +5207,6 @@ html.notch-right .settings-overlay {
     .showdown-cards .hud-card { width: 63px; }
     .showdown-name, .showdown-hand { font-size: 17px; }
     .hud-bottom-row { gap: 8px; padding: 0 14px; }
-    .actor-card { min-width: 168px; --actor-stack-h: 38px; padding: 9px 12px 8px; }
-    .actor-card .actor-name { font-size: 14px; }
     .ai-advice-plate { width: 330px; }
     .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 14px 16px 16px 46px; gap: 7px; }
     .ai-advice.collapsed .ai-advice-plate { width: auto; }
