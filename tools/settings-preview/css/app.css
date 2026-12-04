@@ -2728,9 +2728,9 @@ html.scene-street.resume-play .boot-screen {
     right: 0;
     top: 50%;
     z-index: 0;
-    height: 40px;
+    height: 20px;
     transform: translateY(-50%);
-    background: url("../img/ui/slider-track-plaque.jpg?v=2") center / 100% 100% no-repeat;
+    background: url("../img/ui/slider-track-plaque.png?v=3") center / 100% 100% no-repeat;
     pointer-events: none;
 }
 
@@ -2740,7 +2740,7 @@ html.scene-street.resume-play .boot-screen {
 }
 
 .slider-control input[type="range"]::-webkit-slider-runnable-track {
-    height: 40px;
+    height: 20px;
     border-radius: 999px;
     background: transparent;
 }
@@ -2748,7 +2748,7 @@ html.scene-street.resume-play .boot-screen {
 .slider-control input[type="range"]::-webkit-slider-thumb {
     width: 60px;
     height: 60px;
-    margin-top: calc((40px - 60px) / 2);
+    margin-top: calc((20px - 60px) / 2);
     appearance: none;
     -webkit-appearance: none;
     border: 0;
@@ -2764,18 +2764,18 @@ html.scene-street.resume-play .boot-screen {
     height: 60px;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: url("../img/ui/slider-dollar-thumb.jpg?v=2") center / contain no-repeat;
+    background: url("../img/ui/slider-dollar-thumb.png?v=3") center / contain no-repeat;
     pointer-events: none;
 }
 
 .slider-control input[type="range"]::-moz-range-track {
-    height: 40px;
+    height: 20px;
     border-radius: 999px;
     background: transparent;
 }
 
 .slider-control input[type="range"]::-moz-range-progress {
-    height: 40px;
+    height: 20px;
     border-radius: 999px;
     background: transparent;
 }
