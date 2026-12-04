@@ -42,6 +42,17 @@ for (const task of manifest.tasks) {
 
 const manifestMerges = manifest.tasks.map((t) => t.merge.toLowerCase());
 const recentShas = git('%h', '-n 50').split('\n').filter(Boolean);
+// PR branches: manifest may reference the branch tip before it lands on main.
+try {
+  const head = execSync(`git -C ${JSON.stringify(root)} rev-parse --short HEAD`, {
+    encoding: 'utf8',
+  }).trim();
+  if (head && !recentShas.some((h) => h.toLowerCase() === head.toLowerCase())) {
+    recentShas.unshift(head);
+  }
+} catch {
+  /* shallow or detached checkout */
+}
 
 for (const merge of manifestMerges) {
   const found = recentShas.some((h) => h.toLowerCase().startsWith(merge) || merge.startsWith(h.toLowerCase()));
@@ -56,6 +67,7 @@ const playerLines = git('%h|%s', '-n 60')
   .filter((line) => {
     const subject = line.split('|').slice(1).join('|');
     if (skipSubject.test(subject)) return false;
+    if (/^Docs:/i.test(subject)) return false;
     if (/algorithm logistics|test harness/i.test(subject)) return false;
     return true;
   });
