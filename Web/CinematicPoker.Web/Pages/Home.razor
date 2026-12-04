@@ -395,7 +395,7 @@
     @if (ShowShowdownCompare)
     {
         <div class="showdown-layer">
-            <div class="showdown-strip">
+            <div class="showdown-strip" data-seat-count="@_showdownView.Count">
                 @foreach (var row in _showdownView)
                 {
                     <div class="showdown-seat @(row.Winner ? "winner" : "")">
