@@ -3,6 +3,10 @@
 How Cinematic Poker stays stable as the web table, toolbar, and engine evolve.
 Written for agents and humans picking up work with no prior context.
 
+**Engine logistics & player trust:** see
+[`algorithm-logistics-test-strategy.md`](algorithm-logistics-test-strategy.md)
+(invariant checklist L1–L13, fast algorithm harness, unit-test decision tree).
+
 ## Principles
 
 1. **Pure logic gets unit tests** — anything that can run in Node without a
@@ -39,6 +43,10 @@ From the repo root:
 ```bash
 tools/run-harness.sh
 ```
+
+**Engine-only (faster):** `tools/run-algorithm-harness.sh` — same NUnit project,
+excludes the 10k-hand `[Category("Simulation")]` soak unless
+`RUN_SIMULATION_10K=1`.
 
 Order of execution:
 

@@ -1,0 +1,25 @@
+---
+description: Require algorithm logistics tests when changing the poker engine or game rules
+globs:
+  - Assets/Scripts/Engine/**
+  - Assets/Tests/EditMode/**
+  - DotNet/**
+alwaysApply: false
+---
+
+# Algorithm unit tests (logistics gate)
+
+When editing engine poker logic, AI decisions, pots, deck, telemetry, or hand
+export, read `docs/algorithm-logistics-test-strategy.md`.
+
+## Before finishing the task
+
+1. Run `tools/run-algorithm-harness.sh` (use `RUN_SIMULATION_10K=1` for deep AI/pot/game changes).
+2. Add or extend NUnit in `Assets/Tests/EditMode/` for every new rule or bug fix.
+3. Name regression tests with a comment citing the PR or issue.
+4. Use `TestHelpers.CreateGame` and `Record(game)` for event-level assertions.
+5. Do not encode betting rules in `wwwroot/js` — keep logic in the engine.
+
+## PR description
+
+List which invariants (L1–L13 in the strategy doc) your change touches and which test files enforce them.
