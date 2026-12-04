@@ -145,12 +145,15 @@ namespace CinematicPoker.Engine.Coaching
             bool routine = selection.Kind == LessonKind.PricedCall || selection.Kind == LessonKind.PricedFold;
             if (routine && IsReassurance(advice.ReasonCode))
             {
-                string board = DecisionCoach.ActionableBoardLesson(hand);
-                if (!string.IsNullOrEmpty(board) && !Shown(board))
+                if (hand.HeroNet <= 0)
                 {
-                    Remember(advice.ReasonCode);
-                    Remember(board);
-                    return board;
+                    string board = DecisionCoach.ActionableBoardLesson(hand);
+                    if (!string.IsNullOrEmpty(board) && !Shown(board))
+                    {
+                        Remember(advice.ReasonCode);
+                        Remember(board);
+                        return board;
+                    }
                 }
                 if (ReassuranceCoolingDown() || Shown(advice.Lesson))
                 {

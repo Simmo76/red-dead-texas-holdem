@@ -237,7 +237,12 @@ namespace CinematicPoker.Engine.Coaching
 
             if (code == "favourable_call" && hand.HeroNet < 0)
             {
-                return "The call cleared the price; this pot still went the other way. One thing to try: judge the decision by the price, not by one bad runout.";
+                return "The call cleared the price; this pot still went the other way. One thing to try: one hand's result doesn't make it a bad call — judge the decision by the price you had, not by one bad runout.";
+            }
+
+            if (code == "favourable_call" && hand.HeroNet > 0)
+            {
+                return "You won and the price was on your side. One thing to try: note what made this call worth it so you recognise the same spot next time.";
             }
 
             if (code == "short_price" && (advice.ActionTaken == "call" || advice.ActionTaken == "all-in"))
