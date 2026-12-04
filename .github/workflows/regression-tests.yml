@@ -18,14 +18,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # what-to-test.test.mjs needs branch ancestry, not just the tip commit.
+          fetch-depth: 80
 
-      # PR checkouts are depth-1 merge refs; what-to-test.test.mjs reads origin/main
-      # and the PR head so feature-branch merge SHAs resolve before squash merge.
+      # PR merge refs still need origin/main; pushes need a deep tip for the same test.
       - name: Fetch origin/main for harness git checks
         run: |
           git fetch --no-tags --depth=80 origin main
           if [ -n "${{ github.event.pull_request.head.sha }}" ]; then
             git fetch --no-tags --depth=80 origin "${{ github.event.pull_request.head.sha }}"
+          else
+            git fetch --no-tags --depth=80 origin "${{ github.sha }}"
           fi
 
       - name: Set up .NET
