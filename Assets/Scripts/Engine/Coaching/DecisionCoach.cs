@@ -320,7 +320,7 @@ namespace CinematicPoker.Engine.Coaching
             {
                 advice.ReasonCode = "favourable_call";
                 advice.Lesson = "Calling " + where + " had a favourable price (" + bePct + "% to break even, about " + eqPct
-                    + "% estimated). One hand's result doesn't make it a bad call.";
+                    + "% estimated).";
             }
             else if (called && !ahead)
             {
@@ -357,6 +357,9 @@ namespace CinematicPoker.Engine.Coaching
         public static string ActionableBoardLesson(CompletedHandRecord hand)
         {
             if (FoldedBeforeFlop(hand)) return null;
+            // Scare-board texture tips are for learning after a loss or chop —
+            // not a lecture when the player already won the pot.
+            if (hand.HeroNet > 0 && !hand.HeroFolded) return null;
             return BoardLesson(hand);
         }
 
@@ -402,7 +405,7 @@ namespace CinematicPoker.Engine.Coaching
 
         private static LessonSelection BoardOrNeutral(CompletedHandRecord hand)
         {
-            string board = FoldedBeforeFlop(hand) ? null : BoardLesson(hand);
+            string board = ActionableBoardLesson(hand);
             if (!string.IsNullOrEmpty(board))
             {
                 return new LessonSelection

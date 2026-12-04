@@ -182,6 +182,28 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual("favourable_call", advice.ReasonCode);
             Assert.That(advice.Lesson, Does.Contain("favourable price"));
             Assert.That(advice.Lesson, Does.Not.Contain("Losing"));
+            Assert.That(advice.Lesson, Does.Not.Contain("bad call"));
+        }
+
+        [Test]
+        public async Task WinningFavourableCallDoesNotShowLossConsolationOrFlushLecture()
+        {
+            var source = new FixedEquitySource(0.76);
+            CompletedHandRecord hand = CoachFixtures.FullHouseBeatsTwoPair();
+            hand.FinalBoard = Cards("8s", "4s", "9s", "Tc", "Ah");
+            HeroDecisionSnapshot spot = CoachFixtures.PricedCall(200, 40);
+            spot.VisibleBoard = hand.FinalBoard;
+            hand.Decisions.Add(spot);
+            hand.HeroActions.Add(new AcceptedHeroAction { DecisionId = 1, Action = "call", AddedAmount = 40 });
+
+            HandReview review = await new HandReviewService(new DecisionCoach(source))
+                .ReviewAsync(hand, 1, CancellationToken.None);
+
+            Assert.Greater(hand.HeroNet, 0);
+            Assert.That(review.Lesson, Does.Contain("favourable price"));
+            Assert.That(review.Lesson, Does.Not.Contain("bad call"));
+            Assert.That(review.Lesson, Does.Not.Contain("third spade"));
+            Assert.That(review.Assumptions, Does.Not.Contain("bad call"));
         }
 
         [Test]
