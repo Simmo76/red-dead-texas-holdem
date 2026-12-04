@@ -1945,6 +1945,7 @@
         NoteWinPreviewFromUrl();
         NoteOverPreviewFromUrl();
         NoteFfPreviewFromUrl();
+        NoteShowdownPreviewFromUrl();
         NoteVictoryGalleryPreviewFromUrl();
     }
 
@@ -1995,6 +1996,15 @@
                 _settingsLoaded = true;
                 if (string.IsNullOrEmpty(_playerName))
                     _playerName = "Preview";
+                if (_game == null)
+                    StartSessionCore(run: false);
+                StateHasChanged();
+            }
+            else if (_showdownPreview)
+            {
+                _settingsLoaded = true;
+                if (string.IsNullOrEmpty(_playerName))
+                    _playerName = "Simmoo";
                 if (_game == null)
                     StartSessionCore(run: false);
                 StateHasChanged();
@@ -2520,6 +2530,11 @@
         else if (_ffPreview)
         {
             ShowFfPreview();
+            run = false;
+        }
+        else if (_showdownPreview)
+        {
+            ShowShowdownPreview();
             run = false;
         }
         _tableCastLocked = false;
@@ -5956,6 +5971,52 @@
     // ?ffpreview=1 lands on the table with Skip and Next plaques visible for
     // QA (same idea as ?coachpreview=1). RESTART deals a real hand afterwards.
     private bool _ffPreview;
+
+    // ?showdownpreview=1 opens the hand-compare plaque (YOU vs an opponent)
+    // with sample cards and labels — no need to play to showdown.
+    private bool _showdownPreview;
+
+    private void NoteShowdownPreviewFromUrl()
+    {
+        _showdownPreview = Nav.Uri.Contains("showdownpreview=1", StringComparison.OrdinalIgnoreCase);
+        if (!_showdownPreview) return;
+        _introStarted = true;
+        if (string.IsNullOrEmpty(_playerName))
+            _playerName = "Simmoo";
+    }
+
+    private void ShowShowdownPreview()
+    {
+        _showdownView.Clear();
+        _shownBoard.Clear();
+        foreach (string code in new[] { "Qh", "8s", "8c", "3d", "5h" })
+            _shownBoard.Add(Card.Parse(code));
+
+        _showdownView.Add(new ShowdownRow
+        {
+            Seat = 0,
+            Name = "You",
+            Cards = new List<Card> { Card.Parse("Qd"), Card.Parse("8d") },
+            HandName = "a pair",
+            Winner = false
+        });
+        _showdownView.Add(new ShowdownRow
+        {
+            Seat = 1,
+            Name = "Charlie Cold-Iron",
+            Cards = new List<Card> { Card.Parse("Qs"), Card.Parse("Kc") },
+            HandName = "two pair",
+            Winner = true
+        });
+
+        _playerWonPot = false;
+        _banner = "CHARLIE COLD-IRON WON";
+        _bannerAmount = 2101;
+        _bannerReason = "Won with two pair";
+        _awaitingNextHand = true;
+        _handHasCompleted = true;
+        _statusLine = "Preview — showdown hand compare";
+    }
 
     private void NoteFfPreviewFromUrl()
     {
