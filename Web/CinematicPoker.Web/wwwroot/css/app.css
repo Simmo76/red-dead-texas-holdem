@@ -1292,16 +1292,9 @@ html.resume-play .boot-screen .intro-tap-mark {
     order: 0;
     margin-left: 0;
     min-width: 0;
-    max-width: min(240px, 92vw);
-    --actor-stack-h: 38px;
-    padding: 10px 14px 9px;
-    text-align: center;
+    max-width: min(calc(280px * var(--actor-scale)), 92vw);
+    transform-origin: top left;
 }
-
-.hud-meters .actor-name { font-size: 15px; margin-inline: 28px; }
-.hud-meters .actor-role-corner { width: 32px; height: 32px; top: 6px; right: 8px; }
-.hud-meters .actor-stack-plate { margin-top: 8px; }
-.hud-meters .actor-status-label { font-size: 10px; }
 
 .hud-card.facedown { opacity: 0.35; }
 
@@ -2848,20 +2841,30 @@ button.act.plaque.ff-next:hover {
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
 }
 
-/* Current actor name/stack — ornate plaque matching the stack row chrome. */
+/* Current actor name/stack — ornate plaque matching the stack row chrome.
+   --actor-scale: 2/3 size vs the original art-directed plaque. */
 .actor-card {
-    --actor-plaque-radius: 20px;
-    --actor-stack-h: 46px;
+    --actor-scale: 0.6667;
+    --actor-plaque-radius: calc(20px * var(--actor-scale));
+    --actor-stack-h: calc(46px * var(--actor-scale));
     order: 2;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(5px * var(--actor-scale));
     margin-left: auto;
-    min-width: 196px;
-    max-width: min(280px, 88vw);
-    padding: 14px 18px 12px;
+    box-sizing: border-box;
+    min-width: calc(196px * var(--actor-scale));
+    max-width: min(calc(280px * var(--actor-scale)), 88vw);
+    padding:
+        calc(14px * var(--actor-scale))
+        calc(18px * var(--actor-scale))
+        calc(12px * var(--actor-scale));
     text-align: center;
     color: var(--text);
     border-radius: var(--actor-plaque-radius);
-    border: 3px solid #e6c36a;
+    border: calc(3px * var(--actor-scale)) solid #e6c36a;
     background-color: #1a1008;
     background-image:
         radial-gradient(ellipse 92% 52% at 50% 0%, rgba(255, 214, 150, 0.16), transparent 58%),
@@ -2870,21 +2873,22 @@ button.act.plaque.ff-next:hover {
         repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 6px),
         linear-gradient(180deg, #2c1810 0%, #1a0f08 42%, #0e0804 100%);
     box-shadow:
-        0 0 0 1px #6e4e22,
-        0 0 0 6px #1a0c06,
-        0 0 0 8px #c6a15a,
-        0 14px 36px rgba(0, 0, 0, 0.68),
-        inset 0 0 48px rgba(0, 0, 0, 0.32);
+        0 0 0 calc(1px * var(--actor-scale)) #6e4e22,
+        0 0 0 calc(6px * var(--actor-scale)) #1a0c06,
+        0 0 0 calc(8px * var(--actor-scale)) #c6a15a,
+        0 calc(14px * var(--actor-scale)) calc(36px * var(--actor-scale)) rgba(0, 0, 0, 0.68),
+        inset 0 0 calc(48px * var(--actor-scale)) rgba(0, 0, 0, 0.32);
     pointer-events: none;
+    transform-origin: top right;
 }
 
 .actor-card::before {
     content: "";
     position: absolute;
-    top: -3px;
+    top: calc(-3px * var(--actor-scale));
     left: 50%;
-    width: 14px;
-    height: 10px;
+    width: calc(14px * var(--actor-scale));
+    height: calc(10px * var(--actor-scale));
     transform: translateX(-50%);
     background: linear-gradient(180deg, #fff4c8 0%, #e8c060 48%, #9a6018 100%);
     clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
@@ -2894,49 +2898,70 @@ button.act.plaque.ff-next:hover {
 
 .actor-card.you {
     box-shadow:
-        0 0 0 1px #6e4e22,
-        0 0 0 6px #1a0c06,
-        0 0 0 8px #f0d070,
-        0 0 22px rgba(255, 210, 110, 0.22),
-        0 14px 36px rgba(0, 0, 0, 0.68),
-        inset 0 0 48px rgba(0, 0, 0, 0.32);
+        0 0 0 calc(1px * var(--actor-scale)) #6e4e22,
+        0 0 0 calc(6px * var(--actor-scale)) #1a0c06,
+        0 0 0 calc(8px * var(--actor-scale)) #f0d070,
+        0 0 calc(22px * var(--actor-scale)) rgba(255, 210, 110, 0.22),
+        0 calc(14px * var(--actor-scale)) calc(36px * var(--actor-scale)) rgba(0, 0, 0, 0.68),
+        inset 0 0 calc(48px * var(--actor-scale)) rgba(0, 0, 0, 0.32);
 }
 
 .actor-role-corner {
     position: absolute;
-    top: 8px;
-    right: 10px;
-    width: 40px;
-    height: 40px;
+    top: calc(6px * var(--actor-scale));
+    right: calc(6px * var(--actor-scale));
+    z-index: 2;
+    width: calc(40px * var(--actor-scale));
+    height: calc(40px * var(--actor-scale));
     object-fit: contain;
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
     pointer-events: none;
 }
 
 .actor-card .actor-name {
-    margin: 0 36px 0;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding:
+        calc(2px * var(--actor-scale))
+        calc(10px * var(--actor-scale));
+    box-sizing: border-box;
     font-family: 'Rye', Georgia, "Times New Roman", serif;
-    font-size: 19px;
+    font-size: calc(19px * var(--actor-scale));
     font-weight: 400;
-    letter-spacing: 1.2px;
-    line-height: 1.15;
+    letter-spacing: calc(1.2px * var(--actor-scale));
+    line-height: 1.2;
     text-transform: none;
+    overflow-wrap: anywhere;
+}
+
+.actor-card:has(.actor-role-corner) .actor-name {
+    padding-right: calc(34px * var(--actor-scale));
+    padding-left: calc(6px * var(--actor-scale));
 }
 
 .actor-stack-plate {
     position: relative;
+    flex: 0 0 auto;
     --stack-h: var(--actor-stack-h);
     --stack-cap-l: calc(var(--stack-h) * 560 / 580);
     --stack-cap-r: calc(var(--stack-h) * 290 / 580);
     width: max-content;
-    max-width: 100%;
+    max-width: calc(100% - calc(4px * var(--actor-scale)));
     min-width: calc(var(--stack-cap-l) + var(--stack-cap-r) + var(--stack-h) * 0.35);
     height: var(--stack-h);
-    margin: 10px auto 6px;
-    padding: 0 calc(var(--stack-cap-r) + 8px) 0 calc(var(--stack-cap-l) + 4px);
+    margin: 0;
+    padding:
+        0
+        calc(var(--stack-cap-r) + calc(8px * var(--actor-scale)))
+        0
+        calc(var(--stack-cap-l) + calc(4px * var(--actor-scale)));
     display: flex;
     align-items: center;
     justify-content: center;
+    box-sizing: border-box;
 }
 
 .actor-stack-frame {
@@ -2990,16 +3015,20 @@ button.act.plaque.ff-next:hover {
 }
 
 .actor-status {
-    margin-top: 2px;
-    padding-top: 2px;
+    flex: 0 0 auto;
+    width: 100%;
+    margin: 0;
+    padding: 0 calc(4px * var(--actor-scale));
+    box-sizing: border-box;
 }
 
 .actor-status-label {
     display: block;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 12px;
+    font-size: calc(12px * var(--actor-scale));
     font-weight: 700;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.14em;
+    line-height: 1.25;
     text-transform: uppercase;
     color: #f3ead8;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
@@ -3013,30 +3042,39 @@ button.act.plaque.ff-next:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    width: min(220px, 92%);
+    gap: calc(6px * var(--actor-scale));
+    width: min(calc(220px * var(--actor-scale)), 100%);
     margin: 0 auto;
     color: #e6c36a;
 }
 
 .actor-status-rule > span:first-child,
 .actor-status-rule > span:last-child {
-    flex: 1 1 auto;
-    height: 2px;
+    flex: 1 1 0;
+    min-width: calc(8px * var(--actor-scale));
+    height: calc(2px * var(--actor-scale));
     background-image: linear-gradient(90deg, transparent, #e6c36a, transparent);
     box-shadow: 0 1px 0 rgba(42, 16, 14, 0.55);
 }
 
 .actor-card.thinking .actor-status-rule .actor-status-label {
-    flex: 0 0 auto;
-    letter-spacing: 0.18em;
+    flex: 0 1 auto;
+    max-width: 62%;
+    letter-spacing: 0.1em;
+}
+
+.actor-card.thinking .actor-status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(3px * var(--actor-scale));
 }
 
 .actor-card.thinking .actor-status::after {
     content: "★";
     display: block;
-    margin-top: 2px;
-    font-size: 11px;
+    margin: 0;
+    font-size: calc(11px * var(--actor-scale));
     line-height: 1;
     color: #e6c36a;
     text-shadow: 0 0 8px rgba(255, 214, 120, 0.65);
@@ -5015,8 +5053,6 @@ html.notch-right .settings-overlay {
     .showdown-cards .hud-card { width: 69px; }
     .showdown-name, .showdown-hand { font-size: 18px; }
     .hud-bottom-row { gap: 8px; padding: 0 calc(10px + env(safe-area-inset-right)) 2px calc(10px + env(safe-area-inset-left)); }
-    .actor-card { min-width: 168px; --actor-stack-h: 40px; padding: 10px 14px 9px; }
-    .actor-card .actor-name { font-size: 16px; }
     .ai-advice-plate { width: 318px; }
     .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 14px 16px 16px 46px; gap: 7px; }
     .ai-advice.collapsed .ai-advice-plate { width: auto; }
