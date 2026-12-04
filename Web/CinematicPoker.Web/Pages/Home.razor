@@ -1656,11 +1656,12 @@
     private bool HumanIsBusted => _game != null && _game.HasHumanLost;
 
     private bool CanFastForward =>
-        _game != null && !_sessionOver && !_awaitingHuman
-        && (_awaitingNextHand
-            || (SeatOf(0) is { Folded: true }
-                && (_game.Phase == GamePhase.HandInProgress || _pending.Count > 0))
-            || (_game.Phase != GamePhase.HandInProgress && _pending.Count > 0));
+        _ffPreview
+        || (_game != null && !_sessionOver && !_awaitingHuman
+            && (_awaitingNextHand
+                || (SeatOf(0) is { Folded: true }
+                    && (_game.Phase == GamePhase.HandInProgress || _pending.Count > 0))
+                || (_game.Phase != GamePhase.HandInProgress && _pending.Count > 0)));
 
     // Title for the single button shown while the result is on screen.
     private string NextHandButtonTitle =>
@@ -1943,6 +1944,7 @@
         NoteCoachPreviewFromUrl();
         NoteWinPreviewFromUrl();
         NoteOverPreviewFromUrl();
+        NoteFfPreviewFromUrl();
         NoteVictoryGalleryPreviewFromUrl();
     }
 
@@ -1984,6 +1986,15 @@
                 _settingsLoaded = true;
                 if (string.IsNullOrEmpty(_playerName))
                     _playerName = "Jt";
+                if (_game == null)
+                    StartSessionCore(run: false);
+                StateHasChanged();
+            }
+            else if (_ffPreview)
+            {
+                _settingsLoaded = true;
+                if (string.IsNullOrEmpty(_playerName))
+                    _playerName = "Preview";
                 if (_game == null)
                     StartSessionCore(run: false);
                 StateHasChanged();
@@ -2504,6 +2515,11 @@
         else if (_overPreview)
         {
             ShowOverPreview();
+            run = false;
+        }
+        else if (_ffPreview)
+        {
+            ShowFfPreview();
             run = false;
         }
         _tableCastLocked = false;
@@ -5915,6 +5931,26 @@
         // The live table win still counts up. This hook shows the finished
         // figure so the plaque can be checked without waiting out the roll.
         _haulShown = 126000;
+    }
+
+    // ?ffpreview=1 lands on the table with Skip and Next plaques visible for
+    // QA (same idea as ?coachpreview=1). RESTART deals a real hand afterwards.
+    private bool _ffPreview;
+
+    private void NoteFfPreviewFromUrl()
+    {
+        _ffPreview = Nav.Uri.Contains("ffpreview=1", StringComparison.OrdinalIgnoreCase);
+        if (!_ffPreview) return;
+        _introStarted = true;
+        if (string.IsNullOrEmpty(_playerName))
+            _playerName = "Preview";
+    }
+
+    private void ShowFfPreview()
+    {
+        _awaitingNextHand = false;
+        _awaitingHuman = false;
+        _statusLine = "Preview — Skip and Next controls";
     }
 
     // ?overpreview=1 opens the busted-player plaque without playing a
