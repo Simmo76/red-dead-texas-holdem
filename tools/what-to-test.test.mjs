@@ -74,7 +74,7 @@ const playerLines = git('%h|%s', '-n 60')
     const subject = line.split('|').slice(1).join('|');
     if (skipSubject.test(subject)) return false;
     if (/algorithm logistics|test harness/i.test(subject)) return false;
-    if (/TestFlight task/i.test(subject)) return false;
+    if (/TestFlight task|what-to-test-tasks/i.test(subject)) return false;
     return true;
   });
 
