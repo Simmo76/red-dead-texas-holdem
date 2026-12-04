@@ -3,7 +3,8 @@
 <button type="button"
         class="act slice-btn @Kind @(Amount is not null ? "has-amt" : null) @CssClass"
         @onclick="OnClick"
-        aria-label="@AriaLabel">
+        aria-label="@AriaLabel"
+        title="@Title">
     <span class="slice-bg" aria-hidden="true">
         <img class="slice-cap left" src="img/ui/buttons/@(Kind)_left_cap.png?v=3" alt="" draggable="false" />
         <span class="slice-mid" style="background-image:url('img/ui/buttons/@(Kind)_stretch_middle.png?v=3')"></span>
@@ -20,10 +21,12 @@
 </button>
 
 @code {
-    /// <summary>check, bet, call, fold, raise, or allin. Selects the sliced artwork.</summary>
+    /// <summary>check, bet, call, fold, raise, allin, or nexthand. Selects the sliced artwork.</summary>
     [Parameter, EditorRequired] public string Kind { get; set; } = "";
 
     [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter] public string Title { get; set; }
 
     /// <summary>Optional chip amount drawn on the right. Not baked into the art.</summary>
     [Parameter] public long? Amount { get; set; }

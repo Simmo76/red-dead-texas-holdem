@@ -2475,9 +2475,8 @@ html.resume-play .boot-screen .intro-tap-mark {
 .act.bet   { background: #8a6a2a; }
 .act.allin { background: #7d2430; }
 
-/* Fold, Call, Raise, All-in, Skip and Next Hand use the ornate plaques.
-   The artwork already carries the verb, so the button is the image. Call
-   keeps the price as a badge so the amount stays visible. */
+/* Skip still uses a full-width ornate plaque. Fold / Call / Raise / All-in
+   / Check / Bet / Next Hand use slice buttons or amount badges instead. */
 button.act.plaque {
     padding: 0;
     border: none;
@@ -2500,10 +2499,9 @@ button.act.plaque img {
     user-select: none;
 }
 
-/* Skip and Next Hand bake the bottom star into the file, so a 1:1 image
-   height draws a shorter capsule than Fold / Call / All-in. Scale the art
-   so the capsule is 1.2× --action-btn-h at every breakpoint, and let the
-   star hang below the row the way the slice ornaments do. */
+/* Skip bakes the bottom star into the file, so a 1:1 image height draws a
+   shorter capsule than the slice buttons. Scale the art so the capsule is
+   1.2× --action-btn-h and let the star hang below the row. */
 button.act.plaque.ff {
     --ff-scale: 1.2;
     --ff-h: calc(var(--action-btn-h) * var(--ff-scale));
@@ -2516,13 +2514,6 @@ button.act.plaque.ff {
     width: calc(var(--ff-h) * var(--ff-img-w) / var(--ff-body-h));
     flex: 0 0 auto;
     overflow: visible;
-}
-
-button.act.plaque.ff.ff-next {
-    --ff-img-w: 1021;
-    --ff-img-h: 366;
-    --ff-body-top: 30;
-    --ff-body-h: 305;
 }
 
 button.act.plaque.ff img {
@@ -2645,6 +2636,18 @@ button.act.slice-btn.allin {
     --bot-mass: 0.525;
     --bot-at: 1.04;
     --label-nudge: -2px;
+}
+button.act.slice-btn.nexthand {
+    --label-r: 0.4575;
+    --top-r: 0.6243;
+    --bot-r: 0.5470;
+    --top-bar: 0.619;
+    --bot-mass: 0.505;
+}
+
+button.act.slice-btn.nexthand .slice-face {
+    justify-content: center;
+    min-width: calc(var(--action-btn-h) * 2.9);
 }
 
 button.act.slice-btn .slice-bg {
@@ -2794,11 +2797,11 @@ button.act.slice-btn:focus-visible {
     outline-offset: 3px;
 }
 
-button.act.plaque.ff-next {
+button.act.slice-btn.ff-next {
     animation: next-hand-plaque-pulse 2s ease-in-out infinite;
 }
 
-button.act.plaque.ff-next:hover {
+button.act.slice-btn.ff-next:hover {
     animation-play-state: paused;
 }
 
@@ -2817,8 +2820,8 @@ button.act.plaque.ff-next:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .act.ff-next:not(.plaque),
-    button.act.plaque.ff-next { animation: none; }
+    .act.ff-next:not(.slice-btn),
+    button.act.slice-btn.ff-next { animation: none; }
 }
 
 .act.small {
@@ -4987,8 +4990,8 @@ html.notch-right .settings-overlay {
     button.act.slice-btn {
         padding: 0 calc(var(--action-btn-h) * 0.30) 0 calc(var(--action-btn-h) * 0.32);
     }
-    /* Slice buttons own the row. Leftover plaque art (slider, coach) stays
-       on this height. Skip and Next Hand are 1.2× via .plaque.ff. */
+    /* Slice buttons own the row. Leftover plaque art (slider, coach, skip)
+       uses --action-btn-h; skip is still 1.2× via .plaque.ff. */
     button.act.plaque img { height: var(--action-btn-h); }
     .coach-back img,
     .coach-next img { height: 48px; }
