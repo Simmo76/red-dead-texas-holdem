@@ -1,9 +1,9 @@
 What to test in this build:
 
-1. Live coach advice pulse
+1. Live coach advice highlight
 On your turn in solo play, tap Poker Coach to expand the advice card.
-The matching action button—Raise, Call, Fold, and so on—should pulse with the same gold outline as the board cards window.
-Collapse the advice and the pulse should stop.
+The matching action button—Raise, Call, Fold, and so on—should show a gold outline like the board cards window and gently grow and shrink on the same beat (label and pill art move with it).
+Collapse the advice and the highlight should stop.
 
 2. Opponent “Thinking” window
 When it is an opponent’s turn, watch the panel above their seat.
