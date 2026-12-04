@@ -5412,20 +5412,40 @@
         string roleChip = HudActorRoleChip;
         string roleLabel = HudActorRoleLabel;
         string status = HudActorStatusLine;
-        <div class="actor-card @(actor.IsHuman ? "you" : "") @(ShownOut(actor.Seat) ? "out" : "")">
-            <div class="actor-name" style="color:@SeatColor(actor.Seat)">
-                @DisplayName(actor)
-                @if (!string.IsNullOrEmpty(roleChip))
-                {
-                    <img class="actor-role" src="@roleChip" alt="@roleLabel" />
-                }
-            </div>
-            <div class="actor-stack">
-                @(ShownOut(actor.Seat) ? "OUT" : $"${ShownStack(actor.Seat)}")
+        bool thinking = !string.IsNullOrEmpty(status)
+            && status.Contains("thinking", StringComparison.OrdinalIgnoreCase);
+        <div class="actor-card @(actor.IsHuman ? "you" : "") @(ShownOut(actor.Seat) ? "out" : "") @(thinking ? "thinking" : "")">
+            @if (!string.IsNullOrEmpty(roleChip))
+            {
+                <img class="actor-role-corner" src="@roleChip" alt="@roleLabel" />
+            }
+            <div class="actor-name">@DisplayName(actor)</div>
+            <div class="actor-stack-plate">
+                <span class="actor-stack-frame" aria-hidden="true">
+                    <span class="actor-stack-cap actor-stack-cap-l"></span>
+                    <span class="actor-stack-mid"></span>
+                    <span class="actor-stack-cap actor-stack-cap-r"></span>
+                </span>
+                <span class="actor-stack-amt">
+                    @(ShownOut(actor.Seat) ? "OUT" : $"${ShownStack(actor.Seat)}")
+                </span>
             </div>
             @if (!string.IsNullOrEmpty(status) && !ShownOut(actor.Seat))
             {
-                <div class="actor-status">@status</div>
+                <div class="actor-status">
+                    @if (thinking)
+                    {
+                        <div class="actor-status-rule" aria-live="polite">
+                            <span></span>
+                            <span class="actor-status-label">THINKING…</span>
+                            <span></span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="actor-status-label">@status</div>
+                    }
+                </div>
             }
         </div>
     };
