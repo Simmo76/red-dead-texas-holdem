@@ -3058,15 +3058,15 @@
 
     private bool ShowAiAdvice => _awaitingHuman && !AnotherHumanSeated;
 
-  private bool CoachAdvicePanelOpen =>
-      ShowAiAdvice && !_adviceCollapsed && _advice != null;
+    private bool CoachAdvicePanelOpen =>
+        ShowAiAdvice && !_adviceCollapsed && _advice != null;
 
-  /// <summary>Gold pulse on the bar button that matches the open advice pill.</summary>
-  private string CoachAdvisedClass(string kind) =>
-      CoachAdvicePanelOpen
-      && string.Equals(_advice.ActionKind, kind, StringComparison.Ordinal)
-          ? "coach-advised"
-          : null;
+    /// <summary>Gold pulse on the bar button that matches the open advice pill.</summary>
+    private string CoachAdvisedClass(string kind) =>
+        CoachAdvicePanelOpen
+        && string.Equals(_advice.ActionKind, kind, StringComparison.Ordinal)
+            ? "coach-advised"
+            : null;
 
     // A friend can sit down while the panel is already open. Drop the
     // read immediately so it cannot sit in memory and pop back open.
