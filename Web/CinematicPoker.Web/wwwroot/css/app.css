@@ -3388,11 +3388,10 @@ button.act.plaque.ff-next:hover {
 
 .slider-control {
     position: absolute;
-    /* Action bar is the containing block. left/right 0 is the screen
-       edge (the bar's padding does not inset an absolute child), so the
-       track and the $ thumb at the minimum bet reach the left edge. */
-    left: 0;
-    right: 0;
+    /* Action bar is the containing block (full viewport width). The track
+       is two-thirds of that width, centred with equal 1/6 margins. */
+    left: calc(100% / 6);
+    right: calc(100% / 6);
     top: var(--actionbar-pad-top);
     width: auto;
     max-width: none;
