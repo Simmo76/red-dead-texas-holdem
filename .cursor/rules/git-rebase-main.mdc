@@ -1,16 +1,18 @@
 ---
-description: Rebase feature branches onto latest main before push and merge
+description: Branch from latest main, rebase before push/merge, start fresh after merge
 alwaysApply: true
 ---
 
-# Rebase onto main before push and merge
+# Git workflow: main is the source of truth
+
+## Rebase onto main before push and merge
 
 Any branch that was created from **`main`** must be **rebased onto `origin/main`** before:
 
 1. **Pushing** updates to the remote feature branch (including the first push), and
 2. **Opening or merging** a pull request into `main`.
 
-## Required steps
+### Required steps
 
 1. **`git fetch origin main`**
 2. On the work branch: **`git rebase origin/main`** (resolve conflicts; run targeted tests if the rebase touched risky areas).
@@ -18,9 +20,25 @@ Any branch that was created from **`main`** must be **rebased onto `origin/main`
 
 Do **not** merge a PR whose head branch is behind `origin/main` without rebasing first.
 
-## Verification
+### Verification
 
 - **`bash tools/branch-preview-ready.sh`** confirms the branch tip includes the current `origin/main` (also run via **`tools/run-harness.sh`**).
 - If the harness reports the branch is behind main, rebase and push again before merging.
+
+## After a PR is merged: new work needs a new branch
+
+If the task or conversation **already shipped to `main`** (PR merged or equivalent), and **follow-up changes** are requested:
+
+1. **`git fetch origin main`**
+2. **`git checkout main`** and **`git pull origin main`** (or fast-forward to **`origin/main`**).
+3. **`git checkout -b cursor/<descriptive-name>-<suffix>`** from that tip — **do not** keep committing on the **merged** feature branch or reopen the old PR for unrelated work.
+
+Merged branches are historical; continuing on them risks **regressions** (reintroducing old diffs, reverting fixes on `main`, or **clobbering** work that already landed). Treat **`origin/main`** as the only base for new commits.
+
+Do **not**:
+
+- Force-push new feature work onto a branch whose PR is already merged.
+- Revert or overwrite files on `main` to “redo” a follow-up unless the user explicitly asks for a revert.
+- Open a second PR from a stale branch tip without rebasing or without branching fresh from latest `main`.
 
 Applies to all feature branches (including **`cursor/*`**). Does not apply when merging **into** a non-`main` base branch unless that branch’s workflow explicitly requires the same.
