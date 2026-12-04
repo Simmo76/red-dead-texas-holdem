@@ -12,11 +12,15 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
-function git(format, extra = '') {
+function gitLog(ref, format, extra = '') {
   return execSync(
-    `git -C ${JSON.stringify(root)} log origin/main --format=${JSON.stringify(format)} ${extra}`,
+    `git -C ${JSON.stringify(root)} log ${ref} --format=${JSON.stringify(format)} ${extra}`,
     { encoding: 'utf8' },
   ).trim();
+}
+
+function git(format, extra = '') {
+  return gitLog('origin/main', format, extra);
 }
 
 const notes = readFileSync(notesPath, 'utf8');
@@ -41,52 +45,37 @@ for (const task of manifest.tasks) {
 }
 
 const manifestMerges = manifest.tasks.map((t) => t.merge.toLowerCase());
-const recentShas = git('%h', '-n 50').split('\n').filter(Boolean);
-function prependLogShas(revision, limit = 40) {
-  const log = execSync(
-    `git -C ${JSON.stringify(root)} log ${revision} -n ${limit} --format=%h`,
-    { encoding: 'utf8' },
-  )
-    .split('\n')
-    .filter(Boolean);
-  for (const h of log) {
-    if (!recentShas.some((existing) => existing.toLowerCase() === h.toLowerCase())) {
-      recentShas.unshift(h);
-    }
+const headSha = process.env.WHAT_TO_TEST_HEAD_SHA?.trim();
+let branchShas = [];
+if (headSha) {
+  try {
+    branchShas = gitLog(headSha, '%h', '-n 40').split('\n').filter(Boolean);
+  } catch {
+    branchShas = [];
   }
 }
-
-// PR CI: depth-1 merge checkout — branch SHAs come from the fetched head ref.
-const prHead = process.env.WHAT_TO_TEST_PR_HEAD?.trim();
-if (prHead) {
-  try {
-    prependLogShas(prHead);
-  } catch {
-    /* shallow or missing object */
-  }
-} else {
-  try {
-    prependLogShas('HEAD');
-  } catch {
-    /* detached or shallow checkout */
-  }
-}
+const recentShas = [
+  ...git('%h', '-n 50').split('\n').filter(Boolean),
+  ...gitLog('HEAD', '%h', '-n 30').split('\n').filter(Boolean),
+  ...branchShas,
+];
 
 for (const merge of manifestMerges) {
   const found = recentShas.some((h) => h.toLowerCase().startsWith(merge) || merge.startsWith(h.toLowerCase()));
-  assert(found, `merge ${merge} for task not found in recent origin/main history`);
+  assert(found, `merge ${merge} for task not found in recent origin/main or HEAD history`);
 }
 
 const skipSubject =
-  /^(TestFlight:|Trim TestFlight|Merge pull request #|Merge branch)/i;
+  /^(TestFlight:|Trim TestFlight|Merge pull request #|Merge branch|Docs:|CI:)/i;
 const playerLines = git('%h|%s', '-n 60')
   .split('\n')
   .filter(Boolean)
   .filter((line) => {
     const subject = line.split('|').slice(1).join('|');
     if (skipSubject.test(subject)) return false;
-    if (/^Docs:/i.test(subject)) return false;
+    if (/^Skip CI/i.test(subject)) return false;
     if (/algorithm logistics|test harness/i.test(subject)) return false;
+    if (/TestFlight task/i.test(subject)) return false;
     return true;
   });
 

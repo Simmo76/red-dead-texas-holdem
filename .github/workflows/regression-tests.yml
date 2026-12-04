@@ -19,16 +19,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # what-to-test.test.mjs needs branch history for manifest merge SHAs.
-          fetch-depth: 40
+          # what-to-test.test.mjs needs branch ancestry, not just the tip commit.
+          fetch-depth: 80
 
-      # PR checkouts are depth-1 merge refs; what-to-test.test.mjs reads origin/main.
+      # PR merge refs still need origin/main; pushes need a deep tip for the same test.
       - name: Fetch origin/main for harness git checks
-        run: git fetch --no-tags --depth=80 origin main
-
-      - name: Fetch PR head for what-to-test manifest SHAs
-        if: github.event_name == 'pull_request'
-        run: git fetch --no-tags --depth=40 origin ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags --depth=80 origin main
+          if [ -n "${{ github.event.pull_request.head.sha }}" ]; then
+            git fetch --no-tags --depth=80 origin "${{ github.event.pull_request.head.sha }}"
+          else
+            git fetch --no-tags --depth=80 origin "${{ github.sha }}"
+          fi
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
@@ -42,5 +44,5 @@ jobs:
 
       - name: Run regression harness
         env:
-          WHAT_TO_TEST_PR_HEAD: ${{ github.event.pull_request.head.sha || '' }}
+          WHAT_TO_TEST_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bash tools/run-harness.sh

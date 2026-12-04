@@ -5540,28 +5540,42 @@ html.notch-right .settings-overlay {
     font-size: 9px;
 }
 
-/* Coach review card: same burgundy leather + embossed gold chrome as
-   Settings / Winner Takes All. CSS plaque (not the fixed 1377×1053 bitmap)
-   so the tall side panel can stretch while the coach stays in frame. */
+/* Coach review card: victory/settings plaque bitmap (same ornate gold
+   frame as Skip/Next) stretched for the tall side panel. */
 .coach-panel,
 .coach-key-panel {
     --coach-plaque-radius: 22px;
+    position: relative;
+    isolation: isolate;
     border-radius: var(--coach-plaque-radius);
-    border: 3px solid #e6c36a;
-    background-color: #4a1219;
-    background-image:
-        radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255, 214, 150, 0.18), transparent 58%),
-        radial-gradient(ellipse 70% 45% at 50% 100%, rgba(0, 0, 0, 0.38), transparent 72%),
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 5px),
-        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 6px),
-        linear-gradient(180deg, #7a242c 0%, #5a1520 40%, #3c0c13 100%);
-    box-shadow:
-        0 0 0 1px #6e4e22,
-        0 0 0 7px #2a100e,
-        0 0 0 9px #c6a15a,
-        0 22px 60px rgba(0, 0, 0, 0.72),
-        inset 0 0 70px rgba(0, 0, 0, 0.28);
+    border: none;
+    background: none;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72);
     color: #f6e7c1;
+    padding: 0;
+    overflow: hidden;
+}
+
+.coach-panel-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    border-radius: inherit;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+}
+
+.coach-panel-body {
+    position: absolute;
+    inset: 5.5% 6.2% 5%;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .coach-panel {
@@ -5575,10 +5589,6 @@ html.notch-right .settings-overlay {
     width: calc(50% - 28px - env(safe-area-inset-right, 0px));
     max-width: none;
     max-height: none;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    padding: 20px 24px 14px;
 }
 
 /* Key decision sits in its own window, immediately to the right of the coach. */
@@ -5594,10 +5604,14 @@ html.notch-right .settings-overlay {
     right: calc(18px + env(safe-area-inset-right, 0px));
     bottom: var(--coach-nav-clearance);
     width: var(--coach-side-width);
-    overflow: auto;
-    padding: 26px 28px 20px;
     font-size: 20px;
     line-height: 1.38;
+}
+
+.coach-key-panel .coach-panel-body {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
 }
 
 .coach-key-panel p {
@@ -5919,20 +5933,16 @@ html.notch-right .settings-overlay {
     .coach-panel,
     .coach-key-panel {
         --coach-plaque-radius: 18px;
-        border-width: 2px;
-        box-shadow:
-            0 0 0 1px #6e4e22,
-            0 0 0 5px #2a100e,
-            0 0 0 7px #c6a15a,
-            0 16px 40px rgba(0, 0, 0, 0.7),
-            inset 0 0 48px rgba(0, 0, 0, 0.28);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+    }
+    .coach-panel-body {
+        inset: 5.2% 6% 4.8%;
     }
     .coach-panel {
         top: max(8px, env(safe-area-inset-top, 0px));
         right: calc(10px + env(safe-area-inset-right, 0px));
         bottom: var(--coach-nav-clearance);
         width: calc(50% - 16px - env(safe-area-inset-right, 0px));
-        padding: 14px 14px 10px;
     }
     .coach-layer.key-open .coach-panel {
         width: var(--coach-side-width);
@@ -5941,7 +5951,6 @@ html.notch-right .settings-overlay {
     .coach-key-panel {
         top: max(8px, env(safe-area-inset-top, 0px));
         right: calc(10px + env(safe-area-inset-right, 0px));
-        padding: 16px 14px 12px;
         font-size: 16px;
     }
     .coach-key-panel p { margin-bottom: 12px; }
@@ -5968,7 +5977,7 @@ html.notch-right .settings-overlay {
    leaving the hand review inside a nested scroller that never reached the
    screen. One scroll, with the review first, keeps that section in view. */
 @media (max-height: 520px) {
-    .coach-panel {
+    .coach-panel .coach-panel-body {
         overflow: auto;
         -webkit-overflow-scrolling: touch;
         touch-action: pan-y;

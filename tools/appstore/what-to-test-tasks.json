@@ -7,6 +7,11 @@
       "mustInclude": ["Hand Review", "SEE KEY DECISION", "NEXT"]
     },
     {
+      "id": "coach-panel-plaque-frame",
+      "merge": "1e4c5d9",
+      "mustInclude": ["Hand Review", "NEXT", "gold"]
+    },
+    {
       "id": "showdown-strip-plaque",
       "merge": "acabd91",
       "mustInclude": ["showdown", "burgundy", "gold"]
@@ -45,11 +50,6 @@
       "id": "action-bar-font-size",
       "merge": "44024ff",
       "mustInclude": ["Call", "All-in"]
-    },
-    {
-      "id": "victory-certificate",
-      "merge": "1aaae47",
-      "mustInclude": ["certificate", "Export"]
     }
   ]
 }
