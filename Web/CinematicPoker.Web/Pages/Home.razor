@@ -519,10 +519,10 @@
                             <span class="v-pill-text ai-advice-action-text">@_advice.ActionLabel</span>
                         </div>
                         <div class="ai-advice-stats">
-                            <span class="ai-stat">EST. EQUITY <b>@_advice.WinPercent%</b></span>
-                            @if (_advice.PotOddsPercent.HasValue)
+                            <span class="ai-stat">@_advice.WinChanceLabel <b>@_advice.WinChanceValue</b></span>
+                            @if (_advice.CallNeedsValue != null)
                             {
-                                <span class="ai-stat">POT ODDS <b>@_advice.PotOddsPercent%</b></span>
+                                <span class="ai-stat">@_advice.CallNeedsLabel <b>@_advice.CallNeedsValue</b></span>
                             }
                             <span class="ai-stat">VS <b>@_advice.Opponents</b></span>
                         </div>
@@ -3122,8 +3122,10 @@
         public string ActionLabel;
         /// <summary>check, bet, call, fold, raise, or allin. Picks the action-button slices.</summary>
         public string ActionKind;
-        public int WinPercent;
-        public int? PotOddsPercent;
+        public string WinChanceLabel = LiveCoachOddsCopy.WinChanceLabel;
+        public string WinChanceValue;
+        public string CallNeedsLabel = LiveCoachOddsCopy.CallNeedsLabel;
+        public string CallNeedsValue;
         public string Opponents;
         public string Rationale;
     }
@@ -3142,7 +3144,7 @@
 
             var advice = new MaxAdvice
             {
-                WinPercent = (int)Math.Round(equity * 100),
+                WinChanceValue = LiveCoachOddsCopy.WinsInTenDisplay(equity),
                 Opponents = opponents == 1 ? "1 PLAYER" : $"{opponents} PLAYERS"
             };
 
@@ -3177,15 +3179,12 @@
                 0.4 + MaxAggression * 0.5 + (equity - 0.5) * 0.5));
             long desired = Math.Max(ctx.BigBlind, (long)(ctx.Pot * fraction));
             SetAggressiveLabel(ctx, advice, desired);
-            advice.Rationale =
-                $"The count says {advice.WinPercent} wins in 100 deals here — strong enough to bet for value.";
+            advice.Rationale = LiveCoachOddsCopy.UnopenedBetRationale(equity);
             return;
         }
 
         advice.ActionLabel = "CHECK";
-        advice.Rationale = equity > 0.40
-            ? $"{advice.WinPercent}% to win is decent but not enough to build a pot — see a free card."
-            : $"Only {advice.WinPercent}% to win — check and pay nothing to improve.";
+        advice.Rationale = LiveCoachOddsCopy.UnopenedCheckRationale(equity);
     }
 
     // Facing a bet: compare counted equity against the pot odds plus the
@@ -3204,13 +3203,13 @@
         double potOdds = price.Value;
         double requiredEdge = MaxTightness * 0.08 - MaxRiskTolerance * 0.04;
         double margin = equity - (potOdds + requiredEdge);
-        advice.PotOddsPercent = (int)Math.Round(potOdds * 100);
+        advice.CallNeedsValue = LiveCoachOddsCopy.WinsInTenNeeded(potOdds) + " IN 10";
 
         if (margin < 0)
         {
             advice.ActionLabel = legal.CanCheck ? "CHECK" : "FOLD";
-            advice.Rationale =
-                $"The call needs better than {advice.PotOddsPercent}% but the cards only win {advice.WinPercent}% — bad price, let it go.";
+            advice.Rationale = LiveCoachOddsCopy.FoldFacingBetRationale(
+                equity, ctx.Pot, legal.CallAmount, potOdds);
             return;
         }
 
@@ -3218,14 +3217,12 @@
         {
             long desired = (long)(ctx.CurrentBet * (2.2 + MaxAggression * 1.3));
             SetAggressiveLabel(ctx, advice, desired);
-            advice.Rationale =
-                $"{advice.WinPercent}% to win dwarfs the {advice.PotOddsPercent}% pot odds — raise for value.";
+            advice.Rationale = LiveCoachOddsCopy.RaiseFacingBetRationale(equity, potOdds);
             return;
         }
 
         advice.ActionLabel = legal.CanCall ? $"CALL ${legal.CallAmount}" : "CHECK";
-        advice.Rationale =
-            $"{advice.WinPercent}% to win beats the {advice.PotOddsPercent}% pot odds — the price is right.";
+        advice.Rationale = LiveCoachOddsCopy.CallFacingBetRationale(equity, potOdds);
     }
 
     // Same clamping the NPC brain uses: an aggressive amount becomes a legal
