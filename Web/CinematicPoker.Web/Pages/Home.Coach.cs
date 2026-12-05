@@ -58,6 +58,7 @@ namespace CinematicPoker.Web.Pages
         private bool _coachPreviewOpened;
         private bool _coachPreviewKey;
         private bool _coachPreviewHighlight;
+        private bool _coachPreviewNext;
         private bool _coachLoaded;
         private bool _coachEscapeBound;
         private bool _coachFocusPending;
@@ -86,12 +87,13 @@ namespace CinematicPoker.Web.Pages
                 : _coachRecorder?.LastCompleted;
 
         private bool CoachCanAdvance =>
-            !_coachPreview
-            && _coachOpen
+            _coachOpen
             && _coachFlow.OpenedBetweenHands
             && _awaitingNextHand
             && _coachFlow.OpenedHandId != null
-            && _coachFlow.OpenedHandId == _coachRecorder?.LastCompleted?.HandId;
+            && (_coachPreviewNext
+                || (!_coachPreview
+                    && _coachFlow.OpenedHandId == _coachRecorder?.LastCompleted?.HandId));
 
         /// <summary>Paint the NEXT HAND plaque in QA preview; tap only dismisses.</summary>
         private bool CoachShowsNextButton => _coachPreview || CoachCanAdvance;
@@ -184,7 +186,10 @@ namespace CinematicPoker.Web.Pages
         private void NoteCoachPreviewFromUrl()
         {
             string uri = Nav.Uri ?? string.Empty;
-            _coachPreview = uri.Contains("coachpreview=1", StringComparison.OrdinalIgnoreCase);
+            _coachPreviewNext = uri.Contains("coachnextpreview=1", StringComparison.OrdinalIgnoreCase)
+                || uri.Contains("coachnext=1", StringComparison.OrdinalIgnoreCase);
+            _coachPreview = _coachPreviewNext
+                || uri.Contains("coachpreview=1", StringComparison.OrdinalIgnoreCase);
             if (!_coachPreview) return;
             _coachPreviewKey = uri.Contains("coachkey=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewHighlight = uri.Contains("coachhighlight=1", StringComparison.OrdinalIgnoreCase);
@@ -395,7 +400,7 @@ namespace CinematicPoker.Web.Pages
             _coach3dOk = _coachUseScene ? (bool?)null : false;
             if (!_coachUseScene)
                 _coachSceneReason = "shared-table";
-            _coachRequest = _coachFlow.Open(_awaitingNextHand && !_coachPreview, hand.HandId);
+            _coachRequest = _coachFlow.Open(_awaitingNextHand && (!_coachPreview || _coachPreviewNext), hand.HandId);
             _coachOpenedUtc = DateTime.UtcNow;
             _coachOpen = true;
             _coachFocusPending = true;
@@ -441,15 +446,29 @@ namespace CinematicPoker.Web.Pages
         {
             if (_coachPreviewOpened) return;
             _coachPreviewOpened = true;
-            _coachPreviewHand = _coachPreviewHighlight
-                ? CoachFixtures.Kicker()
-                : CoachFixtures.FlushOverTwoPair();
+            if (_coachPreviewNext)
+            {
+                _coachPreviewHand = CoachFixtures.EveryoneFoldedWin();
+                _coachSessionId = "coach-preview";
+                _coachRecorder = new HandReviewRecorder(_coachSessionId, 0, 5, 10, _coachHistory);
+                _coachPreviewHand.SessionId = _coachSessionId;
+                _coachHistory.Remember(_coachPreviewHand);
+                _awaitingNextHand = true;
+            }
+            else
+            {
+                _coachPreviewHand = _coachPreviewHighlight
+                    ? CoachFixtures.Kicker()
+                    : CoachFixtures.FlushOverTwoPair();
+            }
+
             await OpenCoachReview();
         }
 
         /// <summary>
         /// Optional query hooks for QA: coachkey=1 and coachhighlight=1 on
         /// ?coachpreview=1 land in the demo with the panels and rings on.
+        /// ?coachnextpreview=1 (or coachpreview=1 with coachnext=1) also shows NEXT.
         /// </summary>
         private async Task ApplyCoachPreviewChromeAsync()
         {
