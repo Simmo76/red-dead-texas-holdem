@@ -2,14 +2,14 @@
   "taskCount": 10,
   "tasks": [
     {
+      "id": "victory-cert-screen-center",
+      "merge": "67e7c27",
+      "mustInclude": ["Gallery of Wins", "certificate", "NEXT", "corner"]
+    },
+    {
       "id": "next-plaque-gold-lettering",
       "merge": "2858acf",
       "mustInclude": ["NEXT", "SKIP", "gold", "brown"]
-    },
-    {
-      "id": "victory-gallery-next-lane",
-      "merge": "259a4fa",
-      "mustInclude": ["Gallery of Wins", "NEXT", "overlap", "certificate"]
     },
     {
       "id": "hide-skip-showdown-compare",
