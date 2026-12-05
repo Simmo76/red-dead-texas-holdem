@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "victory-gallery-cert-clip",
-      "merge": "f07db9e",
+      "merge": "b04b53e",
       "graphical": true,
       "preview": "victorygallery=quick",
       "ready": ".victory-carousel-slide-active .cert-plaque-bg",
