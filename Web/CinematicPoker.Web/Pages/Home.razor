@@ -1704,6 +1704,7 @@
     private bool CanFastForward =>
         _ffPreview
         || _showdownPreview
+        || (_victoryGalleryPreview && _playerWonPot && _awaitingNextHand)
         || (_game != null && !_sessionOver && !_awaitingHuman
             && (_awaitingNextHand
                 || (SeatOf(0) is { Folded: true }
@@ -2072,7 +2073,10 @@
                 _settingsLoaded = true;
                 if (string.IsNullOrEmpty(_playerName))
                     _playerName = "Preview";
-                PrepareVictoryGalleryPreview();
+                if (_game == null)
+                    StartSessionCore(run: false);
+                else
+                    PrepareVictoryGalleryPreview();
                 StateHasChanged();
             }
             else
@@ -2606,6 +2610,11 @@
         else if (_thinkingPreview)
         {
             ShowThinkingPreview();
+            run = false;
+        }
+        else if (_victoryGalleryPreview)
+        {
+            PrepareVictoryGalleryPreview();
             run = false;
         }
         _tableCastLocked = false;

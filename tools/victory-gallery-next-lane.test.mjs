@@ -92,8 +92,16 @@ assert(
   'certificate height fills the stack band (no inner clamp)',
 );
 assert(
-  css.includes('.game3d.victory-gallery-preview.banner-victory'),
-  'quick gallery preview tightens bottom chrome when NEXT is absent',
+  razor.includes('else if (_victoryGalleryPreview)'),
+  'victory gallery preview boots an idle table so NEXT shares the stack band',
+);
+assert(
+  css.includes('.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-bg'),
+  'gallery extends the certificate plaque through the action row',
+);
+assert(
+  css.includes('.game3d.banner-victory .victory-carousel-track'),
+  'gallery carousel track fills the stack band height',
 );
 assert(
   /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide[\s\S]*?height: 100%/.test(
