@@ -128,9 +128,11 @@ macOS runner — trigger it from the repo's **Actions** tab. One-time setup:
 (ten newest player-facing `main` changes; manifest in
 [`what-to-test-tasks.json`](../../tools/appstore/what-to-test-tasks.json)).
 Update both before merge and run `node tools/what-to-test.test.mjs` —
-the workflow posts the text onto the build after upload. Coach-engine-only
-changes under `Assets/Scripts/Engine/Coaching/` also trigger a TestFlight
-rebuild on `main`.
+the workflow posts the text onto the build after upload. A change to what
+the player sees also needs a before screenshot and an after screenshot,
+linked from that item to the gallery under `tools/appstore/what-to-test/`.
+Coach-engine-only changes under `Assets/Scripts/Engine/Coaching/` also
+trigger a TestFlight rebuild on `main`.
 
 ## Updating after game changes
 

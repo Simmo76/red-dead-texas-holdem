@@ -21,3 +21,9 @@ curl -sL "https://fonts.googleapis.com/css2?family=Rye" -A "Mozilla/5.0" \
 ```
 
 The committed set lives in `docs/app-store/screenshots/`.
+
+TestFlight What to Test is plain text. Graphical items link to a before/after
+page built by `build-what-to-test-gallery.mjs` and published at
+`/what-to-test/` (`copy-what-to-test-gallery.sh`). Capture one still with
+`capture-what-to-test.mjs` while the web app is running. The cursor rule
+`testflight-what-to-test` is the checklist.

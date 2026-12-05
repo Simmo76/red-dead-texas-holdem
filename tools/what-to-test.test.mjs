@@ -1,12 +1,14 @@
 // TestFlight "What to Test" copy and task manifest stay in sync.
 // Run: node tools/what-to-test.test.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { join } from 'node:path';
+import { GALLERY_URL, renderGallery } from './appstore/build-what-to-test-gallery.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const notesPath = join(root, 'tools/appstore/what-to-test.txt');
 const manifestPath = join(root, 'tools/appstore/what-to-test-tasks.json');
+const galleryPath = join(root, 'tools/appstore/what-to-test/index.html');
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
@@ -36,13 +38,33 @@ const sections = [...notes.matchAll(/^\d+\.\s+(.+)$/gm)];
 assert(sections.length === manifest.taskCount, `expected ${manifest.taskCount} numbered sections, found ${sections.length}`);
 assert(manifest.tasks.length === manifest.taskCount, 'manifest taskCount must match tasks length');
 
+assert(manifest.galleryUrl === GALLERY_URL, 'manifest galleryUrl must match the published gallery');
+const galleryHtml = readFileSync(galleryPath, 'utf8');
+assert(galleryHtml === renderGallery(notes, manifest), 'what-to-test/index.html is stale; run node tools/appstore/build-what-to-test-gallery.mjs');
+
 const notesLower = notes.toLowerCase();
-for (const task of manifest.tasks) {
+manifest.tasks.forEach((task, index) => {
   assert(task.id && task.merge, `task missing id or merge: ${JSON.stringify(task)}`);
+  assert(typeof task.graphical === 'boolean', `task ${task.id} must set graphical true or false`);
   for (const phrase of task.mustInclude) {
     assert(notesLower.includes(phrase.toLowerCase()), `notes missing "${phrase}" for task ${task.id}`);
   }
-}
+  const shotLine = `Before and after: ${GALLERY_URL}#${index + 1}`;
+  const hasShotLine = notes.split('\n').includes(shotLine);
+  if (task.graphical) {
+    assert(task.preview, `graphical task ${task.id} needs a preview hook`);
+    assert(hasShotLine, `notes missing before/after link ${shotLine} for ${task.id}`);
+    for (const label of ['before', 'after']) {
+      const shot = join(root, 'tools/appstore/what-to-test/shots', task.id, `${label}.jpg`);
+      const info = statSync(shot);
+      const bytes = readFileSync(shot);
+      assert(bytes[0] === 0xff && bytes[1] === 0xd8, `${shot} is not a JPEG`);
+      assert(info.size > 8000 && info.size < 700000, `${shot} is ${info.size} bytes; keep it between 8KB and 700KB`);
+    }
+  } else {
+    assert(!hasShotLine, `non-graphical task ${task.id} must not link a screenshot`);
+  }
+});
 
 const manifestMerges = manifest.tasks.map((t) => t.merge.toLowerCase());
 const headSha = process.env.WHAT_TO_TEST_HEAD_SHA?.trim();

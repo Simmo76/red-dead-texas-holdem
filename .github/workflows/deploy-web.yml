@@ -70,6 +70,9 @@ jobs:
       - name: Publish topbar layout preview
         run: tools/copy-topbar-preview.sh publish/wwwroot
 
+      - name: Publish What to Test before/after gallery
+        run: tools/copy-what-to-test-gallery.sh publish/wwwroot
+
       - name: Keep branch previews
         # Pages serves one deployment; re-add the live /preview/<slug>/ builds
         # so a main deploy doesn't wipe them (see deploy-preview.yml).
