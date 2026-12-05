@@ -2,6 +2,11 @@
   "taskCount": 10,
   "tasks": [
     {
+      "id": "win-amount-before-coach",
+      "merge": "6945205",
+      "mustInclude": ["how much", "certificate", "NEXT", "poker coach"]
+    },
+    {
       "id": "coach-panel-plaque-frame",
       "merge": "1e4c5d9",
       "mustInclude": ["Hand Review", "NEXT", "gold"]
@@ -45,11 +50,6 @@
       "id": "action-bar-font-size",
       "merge": "44024ff",
       "mustInclude": ["Call", "All-in"]
-    },
-    {
-      "id": "victory-certificate",
-      "merge": "1aaae47",
-      "mustInclude": ["certificate", "Export"]
     }
   ]
 }
