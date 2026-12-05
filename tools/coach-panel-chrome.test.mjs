@@ -55,4 +55,28 @@ assert(razor.includes('class="coach-key-panel"'), 'key decision panel markup exi
 
 assert(existsSync(join(www, 'img/victory/ui/background.png')), 'victory plaque background exists');
 
+function fontSizeOf(selector) {
+  const block = css.match(
+    new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]+)\\}`),
+  );
+  assert(block, `missing ${selector}`);
+  return Number((block[1].match(/font-size:\s*([\d.]+)px/) || [])[1] || 0);
+}
+
+assert(fontSizeOf('.coach-copy') >= 18, 'hand review body copy stays at least 18px on desktop');
+assert(fontSizeOf('.coach-section-title') >= 22, 'hand review section title stays at least 22px on desktop');
+assert(
+  /\.coach-next img\s*\{[^}]*height:\s*calc\(var\(--action-btn-h\)\s*\*\s*1\.2\)/.test(css),
+  'coach NEXT plaque matches the 1.2× Skip/Next Hand action bar height',
+);
+assert(
+  /\.coach-panel\s*\{[^}]*width:\s*calc\(54%/.test(css),
+  'hand review panel uses the wider right-side width',
+);
+assert(
+  /\.coach-panel:focus\s*\{[^}]*outline:\s*none/.test(css),
+  'coach panel suppresses the browser default focus box',
+);
+assert(razor.includes('CoachShowsNextButton'), 'QA preview paints the NEXT HAND plaque');
+
 console.log('coach-panel-chrome: OK');
