@@ -1708,7 +1708,7 @@ html.resume-play .boot-screen .intro-tap-mark {
     /* NEXT HAND pill (1.2× action-nexthand art) is fixed on the right edge. */
     --victory-next-plaque-h: calc(var(--action-btn-h) * 1.2);
     --victory-next-plaque-w: calc(var(--victory-next-plaque-h) * 1812 / 574);
-    --victory-next-edge: calc(12px + env(safe-area-inset-right, 0px));
+    --victory-next-edge: env(safe-area-inset-right, 0px);
     --victory-next-lane: calc(var(--victory-next-plaque-w) + var(--victory-next-edge) + 10px);
     /* Cover-flow chevrons + gaps beside the certificate viewport. */
     --victory-cert-nav-pad: 196px;
@@ -1755,15 +1755,14 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .game3d.banner-victory .victory-carousel {
-    top: calc(
-        var(--victory-plaque-reserve, 80px)
-        + max(4px, env(safe-area-inset-top, 0px))
-        + 6px);
-    bottom: max(6px, env(safe-area-inset-bottom, 0px));
-    /* Shift left so the fixed NEXT pill keeps its own lane on the right. */
-    transform: translateX(calc(-50% - var(--victory-next-lane) / 2));
-    max-width: calc(
-        100vw - var(--victory-next-lane) - 12px - env(safe-area-inset-left, 0px));
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    bottom: auto;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
 }
 
 .game3d.banner-victory .victory-carousel:not(.victory-carousel-nav) {
@@ -1780,10 +1779,23 @@ html.resume-play .boot-screen .intro-tap-mark {
         74vw,
         380px,
         calc(
+            100vw
+            - var(--victory-next-plaque-w)
+            - env(safe-area-inset-left, 0px)
+            - env(safe-area-inset-right, 0px)
+            - 24px),
+        calc(
             100vw - var(--victory-next-lane) - env(safe-area-inset-left, 0px)
             - var(--victory-cert-nav-pad)));
     --victory-cert-h: min(
         clamp(320px, 72vh, 560px),
+        calc(
+            100vh
+            - var(--victory-plaque-reserve, 80px)
+            - var(--victory-next-plaque-h)
+            - env(safe-area-inset-top, 0px)
+            - env(safe-area-inset-bottom, 0px)
+            - 24px),
         calc(100vh - var(--victory-plaque-reserve, 80px) - max(48px, env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)) - 20px));
 }
 
@@ -2119,9 +2131,9 @@ html.resume-play .boot-screen .intro-tap-mark {
 .game3d.banner-victory .hud-bottom .actionbar-right {
     position: fixed;
     right: var(--victory-next-edge);
-    bottom: max(var(--actionbar-bottom-pad), env(safe-area-inset-bottom, 0px));
+    bottom: env(safe-area-inset-bottom, 0px);
     margin-left: 0;
-    z-index: 13;
+    z-index: 25;
     pointer-events: auto;
 }
 
