@@ -3,7 +3,7 @@
   "tasks": [
     {
       "id": "showdown-solo-strip-center",
-      "merge": "0f8dd8b",
+      "merge": "ad95448",
       "mustInclude": ["showdown", "center", "cards"]
     },
     {
