@@ -506,14 +506,17 @@
         flex: 1 1 auto;
         min-height: 0;
         overflow: hidden;
-        container-type: size;
+        /* Inline size only. The certificate export sets this box to
+           height: auto, and container-type: size would then collapse it
+           to a horizontal sliver. Width stays definite, so cqi does not. */
+        container-type: inline-size;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-sheet {
         height: 100%;
         min-height: 0;
-        gap: 0.45cqh;
-        padding: 1.6cqh 3cqw 1cqh;
+        gap: 0.3cqi;
+        padding: 1cqi 3cqw 0.7cqi;
         justify-content: flex-start;
     }
 
@@ -535,39 +538,39 @@
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-trophy {
-        width: 11cqh;
-        max-height: 13cqh;
+        width: 6.8cqi;
+        max-height: 8.1cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-header-text {
         max-width: 64%;
-        gap: 0.3cqh;
+        gap: 0.2cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-brand {
-        font-size: 4cqh;
+        font-size: 2.5cqi;
         letter-spacing: 0.04em;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-title-banner {
-        --pill-h: 10.2cqh;
+        --pill-h: 6.3cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-title {
         padding-left: calc(var(--cap) * 0.7);
         padding-right: calc(var(--cap) * 0.7);
-        font-size: 5.6cqh;
+        font-size: 3.5cqi;
         letter-spacing: 0.07em;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-amount {
-        --pill-h: 14.2cqh;
+        --pill-h: 8.8cqi;
         max-width: 42%;
         margin-top: 0;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-amount .banner-amount {
-        font-size: 7.4cqh;
+        font-size: 4.6cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .banner-cards {
@@ -577,43 +580,43 @@
 
     .victory-carousel-slide .banner.victory-cert-slide .banner-cards .hud-card {
         width: auto;
-        height: 26cqh;
+        height: 16.2cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .banner-line.cert-headline {
         max-width: 74%;
-        padding: 0.55cqh 8cqw;
-        font-size: 4.6cqh;
+        padding: 0.35cqi 8cqw;
+        font-size: 2.85cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-coach-label {
         margin: 0;
-        font-size: 3.1cqh;
+        font-size: 1.9cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-why {
         max-width: 82%;
-        margin-top: 0.15cqh;
-        padding: 0.5cqh 9cqw 0.65cqh;
+        margin-top: 0.1cqi;
+        padding: 0.32cqi 9cqw 0.4cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-coach-kicker,
     .victory-carousel-slide .banner.victory-cert-slide .cert-coach-copy {
-        font-size: 3.8cqh;
+        font-size: 2.35cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-coach-copy {
-        margin-top: 0.15cqh;
+        margin-top: 0.1cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-board-label {
         margin: 0;
-        font-size: 2.3cqh;
+        font-size: 1.4cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-board .hud-card {
         width: auto;
-        height: 10cqh;
+        height: 6.2cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-divider {
@@ -622,7 +625,7 @@
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-footer {
-        font-size: 2.9cqh;
+        font-size: 1.8cqi;
         padding: 0 4px;
     }
 
