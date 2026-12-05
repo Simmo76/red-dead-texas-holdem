@@ -3,7 +3,7 @@
   "tasks": [
     {
       "id": "victory-gallery-next-lane",
-      "merge": "pending",
+      "merge": "259a4fa",
       "mustInclude": ["Gallery of Wins", "NEXT", "overlap", "certificate"]
     },
     {
