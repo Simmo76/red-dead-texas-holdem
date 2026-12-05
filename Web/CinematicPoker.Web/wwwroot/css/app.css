@@ -535,6 +535,23 @@ html.resume-play .boot-screen .intro-tap-mark {
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 
+/* Live coach advice card open: slide the pot beside the logo on the top
+   row so the tall advisor panel cannot cover it under the brand column. */
+.game3d.coach-advice-open .topbar-left {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+}
+
+.game3d.coach-advice-open .topbar-left .hud-pot {
+    align-self: center;
+}
+
+.game3d.coach-advice-open .hud-meters {
+    top: calc(84px + env(safe-area-inset-top));
+}
+
 /* Primary chips stay on one row; invite may sit beside them. */
 .topbar-right {
     display: flex;
@@ -5203,6 +5220,7 @@ html.notch-right .settings-overlay {
     /* Actor card under the compact brand + pot stack.
        10px pad + 66px logo (51px below 560px) + 10px gap + 40px pot + 8px. */
     .hud-meters { top: calc(134px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); }
+    .game3d.coach-advice-open .hud-meters { top: calc(69px + env(safe-area-inset-top)); }
     .topbar-left .hud-pot {
         height: 40px;
         min-width: 142px;
@@ -5334,6 +5352,7 @@ html.notch-right .settings-overlay {
     /* Actor card under the compact landscape brand + pot stack.
        6px pad + 51px logo + 10px gap + 38px pot + 8px. */
     .hud-meters { top: calc(113px + env(safe-area-inset-top)); left: 14px; gap: 6px; }
+    .game3d.coach-advice-open .hud-meters { top: calc(65px + env(safe-area-inset-top)); }
     .topbar-left .hud-pot {
         height: 38px;
         min-width: 136px;
