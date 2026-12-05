@@ -9,9 +9,8 @@
 // the amount. 5c62358 (2026-12-03) removed Back to Table, so Next Hand deals
 // and the certificate cannot be brought back.
 //
-// The table still auto-opens today. This check stays red until
-// OpenCoachAfterHand refuses a player win (or the hold skips the call).
-// PostHandWinScreen.MayAutoOpenCoach is the rule.
+// OpenCoachAfterHand must refuse a player win. PostHandWinScreen.MayAutoOpenCoach
+// is the rule: the certificate stays until the player leaves it.
 //
 // Run: node tools/win-amount-before-coach.test.mjs
 import { readFileSync } from 'node:fs';
