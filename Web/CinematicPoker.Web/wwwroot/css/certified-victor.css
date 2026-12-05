@@ -22,6 +22,8 @@
 .victory-carousel-slide .banner.victory-cert-slide .victory-cert-body {
     position: relative;
     isolation: isolate;
+    display: grid;
+    grid-template: 1fr / 1fr;
     flex: 0 0 auto;
     width: 100%;
     height: auto;
@@ -38,10 +40,14 @@
 }
 
 .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-bg {
-    position: absolute;
-    inset: 0;
+    grid-area: 1 / 1;
+    position: relative;
+    align-self: stretch;
+    justify-self: stretch;
     width: 100%;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
     object-fit: fill;
     border-radius: inherit;
     z-index: 0;
@@ -50,6 +56,7 @@
 }
 
 .victory-carousel-slide .banner.victory-cert-slide .cert-sheet {
+    grid-area: 1 / 1;
     position: relative;
     z-index: 1;
     display: flex;
@@ -57,9 +64,12 @@
     align-items: center;
     gap: 8px;
     width: 100%;
+    height: auto;
+    min-height: 0;
     box-sizing: border-box;
-    /* Clears the painted gold rail on background.png. */
-    padding: 20px 14px 14px;
+    /* Clears the painted gold rail on background.png. The rail is
+       thickest along the bottom, so the lower padding is larger. */
+    padding: 22px 18px 28px;
     text-align: center;
     transform-origin: center center;
 }
@@ -344,7 +354,7 @@
     position: relative;
     z-index: 1;
     width: 100%;
-    margin-top: 6px;
+    margin-top: 10px;
     padding: 0 6px 8px;
     background: transparent;
     align-items: center;
@@ -503,20 +513,20 @@
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-    /* The carousel slot is short. Lock the plaque to that slot and
-       size the stack from the plaque height so the title and the
-       player line both stay inside the gold frame. */
+    /* Grow the plaque with the win so the board cards and the name
+       stay inside the gold frame. A fixed slot was leaving that row
+       painted underneath the border. */
     .victory-carousel-slide .banner.victory-cert-slide {
-        height: var(--victory-cert-h, 260px);
-        max-height: var(--victory-cert-h, 260px);
+        height: auto;
+        max-height: none;
+        overflow: hidden;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .victory-cert-body {
-        flex: 1 1 auto;
+        flex: 0 0 auto;
+        height: auto;
         min-height: 0;
-        overflow-x: hidden;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
+        overflow: visible;
         /* Inline size only. The certificate export sets this box to
            height: auto, and container-type: size would then collapse it
            to a horizontal sliver. Width stays definite, so cqi does not. */
@@ -524,11 +534,10 @@
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-sheet {
-        flex: 0 0 auto;
         height: auto;
-        min-height: 100%;
+        min-height: 0;
         gap: 0.3cqi;
-        padding: 1cqi 3cqw 0.7cqi;
+        padding: 3.2cqi 4cqw 5.5cqw;
         justify-content: flex-start;
     }
 
@@ -642,7 +651,7 @@
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions {
-        margin-top: 3px;
+        margin-top: 10px;
         padding: 0 4px 3px;
         min-height: 0;
     }
