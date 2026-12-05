@@ -1622,14 +1622,23 @@ html.scene-street.resume-play .boot-screen {
     --victory-next-lane: calc(var(--victory-next-plaque-w) + var(--victory-next-edge) + 10px);
     /* Cover-flow chevrons + gaps beside the certificate viewport. */
     --victory-cert-nav-pad: 196px;
-    /* Carousel is translate(-50%, -50%): both halves must clear top/bottom chrome. */
+    /* Gallery carousel lives between the header plaque and bottom chrome. */
+    --victory-viewport-h: 100dvh;
+    --victory-cert-btn-h: min(34px, calc(var(--action-btn-h) * 0.92));
     --victory-stack-top: calc(
-        var(--victory-plaque-reserve, 80px) + env(safe-area-inset-top, 0px) + 10px);
+        var(--victory-plaque-reserve, 80px) + env(safe-area-inset-top, 0px) + 8px);
     --victory-stack-bottom: calc(
-        var(--victory-next-plaque-h) + env(safe-area-inset-bottom, 0px) + 10px);
-    --victory-cert-h-max-centered: min(
-        calc(100vh - 2 * var(--victory-stack-top)),
-        calc(100vh - 2 * var(--victory-stack-bottom)));
+        max(var(--victory-next-plaque-h), var(--victory-cert-btn-h))
+        + env(safe-area-inset-bottom, 0px)
+        + 16px);
+    --victory-cert-h-max-fit: calc(
+        var(--victory-viewport-h) - var(--victory-stack-top) - var(--victory-stack-bottom));
+}
+
+@supports not (height: 100dvh) {
+    .game3d.banner-victory {
+        --victory-viewport-h: 100vh;
+    }
 }
 
 /* Shown only after the player takes a pot or the table. Hidden while the
@@ -1675,12 +1684,15 @@ html.scene-street.resume-play .boot-screen {
 .game3d.banner-victory .victory-carousel {
     position: fixed;
     left: 50%;
-    top: 50%;
-    bottom: auto;
+    top: var(--victory-stack-top);
+    bottom: var(--victory-stack-bottom);
+    height: auto;
     align-items: center;
     justify-content: center;
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%);
+    max-height: var(--victory-cert-h-max-fit);
     max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    box-sizing: border-box;
 }
 
 .game3d.banner-victory .victory-carousel:not(.victory-carousel-nav) {
@@ -1707,7 +1719,49 @@ html.scene-street.resume-play .boot-screen {
             - var(--victory-cert-nav-pad)));
     --victory-cert-h: min(
         clamp(320px, 72vh, 560px),
-        var(--victory-cert-h-max-centered));
+        var(--victory-cert-h-max-fit));
+}
+
+.game3d.banner-victory .victory-carousel-viewport,
+.game3d.banner-victory .victory-swipe-stage {
+    max-height: min(var(--victory-cert-h, var(--victory-cert-h-max-fit)), 100%);
+    min-height: 0;
+    overflow: hidden;
+}
+
+.game3d.banner-victory .victory-carousel-slide {
+    max-height: 100%;
+    overflow: hidden;
+}
+
+.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide,
+.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide.banner-win {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: var(--victory-cert-h, var(--victory-cert-h-max-fit));
+    max-height: var(--victory-cert-h, var(--victory-cert-h-max-fit));
+    min-height: 0;
+    overflow: hidden;
+}
+
+.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions {
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding: 0 6px 8px;
+    box-sizing: border-box;
+}
+
+.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-btn {
+    max-height: var(--victory-cert-btn-h);
 }
 
 .victory-carousel-viewport,
@@ -2005,7 +2059,7 @@ html.scene-street.resume-play .boot-screen {
         --victory-cert-w: min(46vw, 340px);
     }
     .game3d.banner-victory .victory-carousel-coverflow {
-        --victory-cert-h: min(clamp(188px, 52vh, 268px), var(--victory-cert-h-max-centered));
+        --victory-cert-h: min(clamp(188px, 52vh, 268px), var(--victory-cert-h-max-fit));
     }
     .victory-gallery-plaque {
         max-height: min(11vh, 90px);
