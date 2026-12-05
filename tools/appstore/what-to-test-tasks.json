@@ -3,7 +3,7 @@
   "tasks": [
     {
       "id": "coach-review-pill-size",
-      "merge": "f82a057",
+      "merge": "82fb78f",
       "mustInclude": ["Hand Review", "NEXT", "wider"]
     },
     {
