@@ -2,6 +2,11 @@
   "taskCount": 10,
   "tasks": [
     {
+      "id": "next-plaque-gold-lettering",
+      "merge": "REPLACE_ME",
+      "mustInclude": ["NEXT", "SKIP", "gold", "brown"]
+    },
+    {
       "id": "victory-gallery-next-lane",
       "merge": "259a4fa",
       "mustInclude": ["Gallery of Wins", "NEXT", "overlap", "certificate"]
@@ -45,11 +50,6 @@
       "id": "coach-advised-scale-breathe",
       "merge": "e0e1618",
       "mustInclude": ["Poker Coach", "gold", "grow"]
-    },
-    {
-      "id": "skip-next-pills",
-      "merge": "5469da9",
-      "mustInclude": ["Skip", "NEXT"]
     }
   ]
 }

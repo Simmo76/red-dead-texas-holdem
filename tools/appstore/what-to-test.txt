@@ -1,48 +1,49 @@
 What to test in this build:
 
-1. Gallery of Wins NEXT button
+1. Next plaque lettering
+During fast-forward after you fold, compare SKIP and NEXT in the bottom corner.
+NEXT should use the same embossed gold lettering and chevrons as SKIP, keep its dark brown pill fill, and show no white matte outside the gold border.
+The coach Hand Review NEXT pill should match.
+
+2. Gallery of Wins NEXT button
 Win a pot so the Gallery of Wins certificate appears with the carousel on top.
 The NEXT HAND pill should sit flush on the right edge of the screen and must not overlap the certified victor window or the side arrows.
 
-2. Showdown Skip button
+3. Showdown Skip button
 Play to a showdown where you stay in the pot and the center compares everyone's hole cards.
 Only NEXT should sit in the bottom corner—not SKIP beside it.
 In another hand, fold early and watch the rest play out; SKIP and NEXT should both still appear so you can step through or jump ahead.
 
-3. Hand Review size
+4. Hand Review size
 Finish a hand and open Hand Review on the right.
 The coach plaque should feel a bit wider than before, with larger HAND REVIEW text and lesson copy you can read at a glance.
 The NEXT pill under it should match the bigger Skip/Next Hand pills from the action bar.
 
-4. Showdown center window (one seat)
+5. Showdown center window (one seat)
 When only your hand appears in the center compare window during fast-forward or after others fold, the burgundy plaque should fit snugly around YOU, your two cards, and the hand name.
 The cards and label should sit centered in the frame—not hugging the left edge.
 
-5. Opponent thinking line
+6. Opponent thinking line
 When it is an opponent’s turn, look at the gold plaque on the right and along the bottom of the table.
 The plaque should show their name, stack, and THINKING.
 There should be no faded sentence under the table saying they are thinking.
 
-6. How much you won
+7. How much you won
 Win a hand, either at showdown or because everyone else folded.
 A certificate should show the dollar amount, your cards, and YOU WON, and it should stay until you tap NEXT.
 It should not jump to the poker coach by itself. Poker Coach Feedback on that certificate still opens the review when you tap it.
 
-7. Hand Review window frame
+8. Hand Review window frame
 Finish a hand and open Hand Review (or wait for the coach after a hand).
 The main coach window on the right should use the same ornate gold plaque frame as the NEXT button—not a flat double-line border.
 Scroll long reviews; cards and buttons should stay inside the frame.
 
-8. Showdown hand compare
+9. Showdown hand compare
 Reach a multi-player showdown with hole cards revealed for more than one seat.
 The center window listing each player's two cards should use a burgundy background and thick gold frame like the pot badge and Skip/Next buttons.
 The winning seat should still read clearly with a gold highlight.
 
-9. Live coach advice highlight
+10. Live coach advice highlight
 On your turn in solo play, tap Poker Coach to expand the advice card.
 The matching action button—Raise, Call, Fold, and so on—should show a gold outline like the board cards window and gently grow and shrink on the same beat (label and pill art move with it).
 Collapse the advice and the highlight should stop.
-
-10. Skip and Next buttons
-During fast-forward after you fold, SKIP and NEXT are gold pills like the action bar.
-Tap each; they should still advance or skip as before.
