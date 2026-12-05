@@ -1,0 +1,21 @@
+# Live Poker Coach Advice — plain language
+
+Applies to the in-hand **Poker Coach Advice** panel (`Home.razor` / `LiveAdviceLanguage.cs`), not post-hand review (`HandOutcomeExplainer`).
+
+## Summary line (hand strength)
+
+Every open advice card must include **`HandSummary`**: one short sentence naming what the player holds **before** equity and pot-odds lines.
+
+- Postflop: best made hand from hole cards + board (reuse `HandEvaluator` / `HandOutcomeExplainer` naming).
+- Preflop: pocket pair or ranked hole cards (`ace-king suited`) — never a five-card category.
+- Beginner labels: flush, straight, three of a kind, pair of kings, ace-high, etc.
+
+## Action rationale
+
+Keep rationales about **price vs win chance** only. Do not repeat the hand name in `Rationale` when `HandSummary` is shown.
+
+## When changing copy
+
+1. Edit `Assets/Scripts/Engine/Coaching/LiveAdviceLanguage.cs` (single source of truth).
+2. Extend `Assets/Tests/EditMode/LiveAdviceLanguageTests.cs` for new phrasing rules.
+3. Player-facing merges: refresh TestFlight what-to-test per `testflight-what-to-test.mdc`.
