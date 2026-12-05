@@ -139,6 +139,11 @@ html.scene-street.resume-play .boot-screen {
     overflow: hidden;
 }
 
+/* ?victorygallery=quick — gallery QA without waiting on the 3D table boot. */
+.game3d.victory-gallery-preview #poker-canvas {
+    visibility: hidden;
+}
+
 #poker-canvas {
     position: absolute;
     inset: 0;
@@ -1687,12 +1692,16 @@ html.scene-street.resume-play .boot-screen {
     top: var(--victory-stack-top);
     bottom: var(--victory-stack-bottom);
     height: auto;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
     transform: translateX(-50%);
     max-height: var(--victory-cert-h-max-fit);
     max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     box-sizing: border-box;
+}
+
+.game3d.banner-victory .victory-nav {
+    align-self: center;
 }
 
 .game3d.banner-victory .victory-carousel:not(.victory-carousel-nav) {
@@ -1717,21 +1726,34 @@ html.scene-street.resume-play .boot-screen {
         calc(
             100vw - var(--victory-next-lane) - env(safe-area-inset-left, 0px)
             - var(--victory-cert-nav-pad)));
-    --victory-cert-h: min(
-        clamp(320px, 72vh, 560px),
-        var(--victory-cert-h-max-fit));
+  /* Fill the plaque–NEXT band; clamp() here shrank the card and clipped the
+       action row while the carousel still floated in the band. */
+    --victory-cert-h: var(--victory-cert-h-max-fit);
 }
 
 .game3d.banner-victory .victory-carousel-viewport,
 .game3d.banner-victory .victory-swipe-stage {
-    max-height: min(var(--victory-cert-h, var(--victory-cert-h-max-fit)), 100%);
+    flex: 1 1 auto;
+    height: 100%;
+    max-height: 100%;
     min-height: 0;
-    overflow: hidden;
+    /* Cover-flow siblings use 3D transforms; clipping here shaved the active
+       certificate (translateZ + origin at top). Scrolling lives on the card. */
+    overflow: visible;
 }
 
 .game3d.banner-victory .victory-carousel-slide {
+    height: 100%;
     max-height: 100%;
-    overflow: hidden;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+}
+
+/* Flatten the centred win so perspective does not grow it past the stack band. */
+.game3d.banner-victory .victory-carousel-slide.victory-carousel-slide-active {
+    transform: translateZ(0) rotateY(0deg) scale(1);
+    transform-origin: center center;
 }
 
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide,
@@ -1739,8 +1761,8 @@ html.scene-street.resume-play .boot-screen {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    height: var(--victory-cert-h, var(--victory-cert-h-max-fit));
-    max-height: var(--victory-cert-h, var(--victory-cert-h-max-fit));
+    height: 100%;
+    max-height: 100%;
     min-height: 0;
     overflow: hidden;
 }
@@ -1758,10 +1780,32 @@ html.scene-street.resume-play .boot-screen {
     margin-top: auto;
     padding: 0 6px 8px;
     box-sizing: border-box;
+    min-height: calc(var(--victory-cert-btn-h) + 6px);
 }
 
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-btn {
     max-height: var(--victory-cert-btn-h);
+}
+
+/* Plaque bg is a direct child of .banner (not inside the scrolling body). */
+.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide > .cert-plaque-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    object-fit: fill;
+}
+
+.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-body,
+.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions {
+    position: relative;
+    z-index: 1;
+}
+
+.game3d.banner-victory .victory-carousel-track {
+    height: 100%;
+    align-items: stretch;
 }
 
 .victory-carousel-viewport,
@@ -2059,7 +2103,7 @@ html.scene-street.resume-play .boot-screen {
         --victory-cert-w: min(46vw, 340px);
     }
     .game3d.banner-victory .victory-carousel-coverflow {
-        --victory-cert-h: min(clamp(188px, 52vh, 268px), var(--victory-cert-h-max-fit));
+        --victory-cert-h: var(--victory-cert-h-max-fit);
     }
     .victory-gallery-plaque {
         max-height: min(11vh, 90px);

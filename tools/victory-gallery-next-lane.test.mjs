@@ -67,15 +67,51 @@ assert(
   bannerVictory.includes('--victory-viewport-h: 100dvh'),
   'gallery height uses dynamic viewport on iOS',
 );
+const galleryViewportRule = /\.game3d\.banner-victory \.victory-carousel-viewport[\s\S]*?\n\}/.exec(
+  css,
+);
+assert(galleryViewportRule, 'banner-victory gallery viewport override present');
 assert(
-  /\.game3d\.banner-victory \.victory-carousel-viewport[\s\S]*?overflow: hidden/.test(
-    css,
-  ),
-  'gallery viewport clips certificate overflow',
+  galleryViewportRule[0].includes('overflow: visible'),
+  'gallery viewport must not clip the active certificate (cover-flow 3D)',
 );
 assert(
-  coverflowRule[0].includes('var(--victory-cert-h-max-fit)'),
-  'certificate height fits between top plaque and bottom chrome',
+  /\.game3d\.banner-victory \.victory-carousel-slide\.victory-carousel-slide-active[\s\S]*?translateZ\(0\)/.test(
+    css,
+  ),
+  'banner-victory flattens the centred slide so perspective does not shave the frame',
+);
+assert(
+  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide[\s\S]*?overflow: hidden/.test(
+    css,
+  ),
+  'gallery card still contains scrollable certificate overflow',
+);
+assert(
+  coverflowRule[0].includes('--victory-cert-h: var(--victory-cert-h-max-fit)'),
+  'certificate height fills the stack band (no inner clamp)',
+);
+assert(
+  razor.includes('else if (_victoryGalleryPreview)'),
+  'victory gallery preview boots an idle table so NEXT shares the stack band',
+);
+assert(
+  razor.includes('cert-plaque-bg') && razor.includes('victory-cert-body'),
+  'plaque bitmap is a banner sibling of the scrollable certificate body',
+);
+assert(
+  css.includes('.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide > .cert-plaque-bg'),
+  'gallery plaque covers the full card including Export actions',
+);
+assert(
+  css.includes('.game3d.banner-victory .victory-carousel-track'),
+  'gallery carousel track fills the stack band height',
+);
+assert(
+  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide[\s\S]*?height: 100%/.test(
+    css,
+  ),
+  'gallery card stretches to the carousel viewport height',
 );
 assert(
   css.includes('.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions'),
@@ -97,9 +133,18 @@ assert(
 assert(actionRight[0].includes('z-index: 25'), 'NEXT stacks above the certificate');
 
 assert(razor.includes('victorygallery=1'), 'Home.razor: ?victorygallery=1 deep link');
+assert(razor.includes('victorygallery=quick'), 'Home.razor: ?victorygallery=quick deep link');
+assert(
+  razor.includes('PrepareVictoryGalleryPreview'),
+  'victorygallery preview skips table boot and opens the carousel',
+);
 assert(
   razor.includes('SeedVictoryGalleryPreviewIfEmpty'),
   'victorygallery seeds sample certificates when the gallery store is empty',
+);
+assert(
+  css.includes('.game3d.victory-gallery-preview #poker-canvas'),
+  'gallery preview hides the canvas until the 3D scene is needed',
 );
 
 console.log('victory-gallery-next-lane: OK');

@@ -410,16 +410,14 @@ window.pokerShot = (function () {
     }
   }
 
-  // The frame bitmap has its own aspect ratio. An <img> kept that height
-  // and the date drew underneath the gold border. Pin the bitmap to the
-  // sheet, which is as tall as the win including the date.
+  // Pin the frame bitmap to the full certificate (body + Export actions).
+  // The plaque <img> is a sibling of .victory-cert-body, not inside the sheet.
   function stretchCertFrame(banner) {
     if (!banner) return;
-    const sheet = banner.querySelector('.cert-sheet');
     const bg = banner.querySelector('.cert-plaque-bg');
-    if (!sheet || !bg) return;
-    const h = sheet.offsetHeight;
-    const w = sheet.offsetWidth;
+    if (!bg) return;
+    const h = banner.offsetHeight;
+    const w = banner.offsetWidth;
     if (w > 0) bg.style.width = w + 'px';
     if (h > 0) bg.style.height = h + 'px';
   }

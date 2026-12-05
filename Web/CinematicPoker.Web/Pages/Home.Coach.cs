@@ -168,6 +168,7 @@ namespace CinematicPoker.Web.Pages
 
         private string GameRootClass =>
             "game3d"
+            + (_victoryGalleryPreview ? " victory-gallery-preview" : "")
             + (_hudBoardExpanded ? " board-expanded" : "")
             + (_shotBusy ? " shot-busy" : "")
             + (_banner != null && !_sessionOver && _playerWonPot ? " banner-victory" : "")
