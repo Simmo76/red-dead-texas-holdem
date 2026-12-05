@@ -39,24 +39,35 @@
         if (!root || skipTarget(e.target)) return;
         var st = stage(root);
         if (!st) return;
+        // The certificate scrolls vertically and pinch-zooms. Leave that
+        // gesture to the plaque; only a sideways drag changes wins.
+        var cert = e.target.closest && e.target.closest('.victory-cert-body');
+        if (cert && (cert.classList.contains('cert-pinching') || cert.classList.contains('cert-zoomed'))) return;
         drag = {
             root: root,
             stage: st,
             pointerId: e.pointerId,
             startX: e.clientX,
             startY: e.clientY,
-            lockHoriz: false
+            lockHoriz: false,
+            cert: cert || null
         };
-        try { st.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        if (!cert) {
+            try { st.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        }
     }
 
     function onPointerMove(e) {
         if (!drag || e.pointerId !== drag.pointerId) return;
+        if (drag.cert && (drag.cert.classList.contains('cert-pinching') || drag.cert.classList.contains('cert-zoomed'))) {
+            drag = null;
+            return;
+        }
         var dx = e.clientX - drag.startX;
         var dy = e.clientY - drag.startY;
         if (!drag.lockHoriz) {
-            if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
-            drag.lockHoriz = Math.abs(dx) >= Math.abs(dy) * 0.82;
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            drag.lockHoriz = Math.abs(dx) > Math.abs(dy);
             if (!drag.lockHoriz) return;
         }
         e.preventDefault();

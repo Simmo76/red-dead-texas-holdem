@@ -27,6 +27,14 @@
     height: auto;
     min-height: 0;
     overflow: visible;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .victory-cert-body.cert-zoomed,
+.victory-carousel-slide .banner.victory-cert-slide .victory-cert-body.cert-pinching {
+    overflow: hidden;
+    touch-action: none;
 }
 
 .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-bg {
@@ -53,6 +61,7 @@
     /* Clears the painted gold rail on background.png. */
     padding: 20px 14px 14px;
     text-align: center;
+    transform-origin: center center;
 }
 
 .victory-carousel-slide .banner.victory-cert-slide .cert-header {
@@ -505,7 +514,9 @@
     .victory-carousel-slide .banner.victory-cert-slide .victory-cert-body {
         flex: 1 1 auto;
         min-height: 0;
-        overflow: hidden;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         /* Inline size only. The certificate export sets this box to
            height: auto, and container-type: size would then collapse it
            to a horizontal sliver. Width stays definite, so cqi does not. */
@@ -513,8 +524,9 @@
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-sheet {
-        height: 100%;
-        min-height: 0;
+        flex: 0 0 auto;
+        height: auto;
+        min-height: 100%;
         gap: 0.3cqi;
         padding: 1cqi 3cqw 0.7cqi;
         justify-content: flex-start;
