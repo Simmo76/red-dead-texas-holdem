@@ -641,11 +641,14 @@
                        the action one tap at a time, or jump straight to the
                        next hand. *@
                     <div class="actionbar-right">
-                        <button class="act plaque ff" @onclick="FastForward"
-                                title="Skip to the next action"
-                                aria-label="Skip">
-                            <img src="img/ui/action-skip.png?v=3" alt="Skip" />
-                        </button>
+                        @if (ShowStepwiseSkip)
+                        {
+                            <button class="act plaque ff" @onclick="FastForward"
+                                    title="Skip to the next action"
+                                    aria-label="Skip">
+                                <img src="img/ui/action-skip.png?v=3" alt="Skip" />
+                            </button>
+                        }
                         <button class="act plaque ff ff-next" @onclick="SkipToNextHand"
                                 title="Fast-forward to the next hand"
                                 aria-label="Next hand">
@@ -1665,13 +1668,20 @@
     // announcement instead of sitting through every dwell.
     // After the pot is awarded (when the player didn't ask to jump ahead)
     // the SKIP control becomes NEXT HAND so the result stays on screen
-    // until the player chooses to continue.
+    // until the player chooses to continue. While the hand-compare strip is
+    // up for a player who stayed in the pot, SKIP is hidden too — only NEXT
+    // HAND is shown beside the compare UI (folded players still get both).
     private bool _skipRequested;
     private bool _skipToNextHand;
     private bool _awaitingNextHand;
     private bool _handHasCompleted;
 
     private bool HumanIsBusted => _game != null && _game.HasHumanLost;
+
+    private bool ShowStepwiseSkip =>
+        _ffPreview
+        || SeatOf(0) is { Folded: true }
+        || !ShowShowdownCompare;
 
     private bool CanFastForward =>
         _ffPreview
