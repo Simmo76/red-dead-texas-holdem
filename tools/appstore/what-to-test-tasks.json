@@ -2,6 +2,11 @@
   "taskCount": 10,
   "tasks": [
     {
+      "id": "victory-gallery-next-lane",
+      "merge": "pending",
+      "mustInclude": ["Gallery of Wins", "NEXT", "overlap", "certificate"]
+    },
+    {
       "id": "hide-skip-showdown-compare",
       "merge": "1ba6c8f",
       "mustInclude": ["showdown", "NEXT", "SKIP", "fold"]
@@ -45,11 +50,6 @@
       "id": "skip-next-pills",
       "merge": "5469da9",
       "mustInclude": ["Skip", "NEXT"]
-    },
-    {
-      "id": "bet-slider-layout",
-      "merge": "3fb574f",
-      "mustInclude": ["slider", "Confirm"]
     }
   ]
 }
