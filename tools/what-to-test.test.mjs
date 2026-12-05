@@ -77,6 +77,7 @@ const playerLines = git('%h|%s', '-n 60')
     if (/TestFlight task/i.test(subject)) return false;
     if (/^Skip (CI and|harness)/i.test(subject)) return false;
     if (/what-to-test staleness/i.test(subject)) return false;
+    if (/^Fix TestFlight what-to-test/i.test(subject)) return false;
     return true;
   });
 

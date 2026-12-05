@@ -2,6 +2,11 @@
   "taskCount": 10,
   "tasks": [
     {
+      "id": "hide-skip-showdown-compare",
+      "merge": "PLACEHOLDER",
+      "mustInclude": ["showdown", "NEXT", "SKIP", "fold"]
+    },
+    {
       "id": "coach-review-pill-size",
       "merge": "6fbb6fe",
       "mustInclude": ["Hand Review", "NEXT", "wider"]
@@ -45,11 +50,6 @@
       "id": "bet-slider-layout",
       "merge": "3fb574f",
       "mustInclude": ["slider", "Confirm"]
-    },
-    {
-      "id": "coach-advice-pill-colors",
-      "merge": "813513c",
-      "mustInclude": ["Coach", "Check"]
     }
   ]
 }

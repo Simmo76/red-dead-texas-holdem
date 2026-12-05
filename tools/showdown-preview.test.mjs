@@ -19,5 +19,6 @@ assert(home.includes('ShowShowdownSoloPreview'), 'Home.razor: solo fixture for o
 assert(home.includes('Charlie Cold-Iron'), 'Home.razor: design-sheet winner in fixture');
 assert(/showdown-strip.*\? "solo"/.test(home), 'Home.razor: solo class when one seat in strip');
 assert(css.includes('.showdown-strip.solo'), 'css: solo strip centers one seat');
+assert(home.includes('ShowStepwiseSkip'), 'Home.razor: showdown compare hides redundant Skip');
 
 console.log('showdown-preview: OK');
