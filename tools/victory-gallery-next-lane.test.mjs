@@ -51,6 +51,14 @@ assert(
   coverflowRule[0].includes('--victory-next-plaque-w'),
   'certificate max size reserves space for the corner NEXT pill',
 );
+assert(
+  bannerVictory.includes('--victory-cert-h-max-centered'),
+  'banner-victory caps certificate height for vertical centering',
+);
+assert(
+  coverflowRule[0].includes('var(--victory-cert-h-max-centered)'),
+  'certificate height respects top/bottom chrome when centred',
+);
 
 const actionRight = /\.game3d\.banner-victory \.hud-bottom \.actionbar-right \{[\s\S]*?\n\}/.exec(
   css,

@@ -1751,6 +1751,14 @@ html.resume-play .boot-screen .intro-tap-mark {
     --victory-next-lane: calc(var(--victory-next-plaque-w) + var(--victory-next-edge) + 10px);
     /* Cover-flow chevrons + gaps beside the certificate viewport. */
     --victory-cert-nav-pad: 196px;
+    /* Carousel is translate(-50%, -50%): both halves must clear top/bottom chrome. */
+    --victory-stack-top: calc(
+        var(--victory-plaque-reserve, 80px) + env(safe-area-inset-top, 0px) + 10px);
+    --victory-stack-bottom: calc(
+        var(--victory-next-plaque-h) + env(safe-area-inset-bottom, 0px) + 10px);
+    --victory-cert-h-max-centered: min(
+        calc(100vh - 2 * var(--victory-stack-top)),
+        calc(100vh - 2 * var(--victory-stack-bottom)));
 }
 
 /* Shown only after the player takes a pot or the table. Hidden while the
@@ -1828,14 +1836,7 @@ html.resume-play .boot-screen .intro-tap-mark {
             - var(--victory-cert-nav-pad)));
     --victory-cert-h: min(
         clamp(320px, 72vh, 560px),
-        calc(
-            100vh
-            - var(--victory-plaque-reserve, 80px)
-            - var(--victory-next-plaque-h)
-            - env(safe-area-inset-top, 0px)
-            - env(safe-area-inset-bottom, 0px)
-            - 24px),
-        calc(100vh - var(--victory-plaque-reserve, 80px) - max(48px, env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)) - 20px));
+        var(--victory-cert-h-max-centered));
 }
 
 .victory-carousel-viewport,
@@ -2131,7 +2132,9 @@ html.resume-play .boot-screen .intro-tap-mark {
     }
     .victory-carousel-coverflow {
         --victory-cert-w: min(46vw, 340px);
-        --victory-cert-h: clamp(188px, 76vh, 268px);
+    }
+    .game3d.banner-victory .victory-carousel-coverflow {
+        --victory-cert-h: min(clamp(188px, 52vh, 268px), var(--victory-cert-h-max-centered));
     }
     .victory-gallery-plaque {
         max-height: min(11vh, 90px);
