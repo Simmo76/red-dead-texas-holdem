@@ -3,6 +3,15 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "settings-panel-type-size",
+      "merge": "b518c07",
+      "graphical": true,
+      "preview": "settingspreview=1",
+      "ready": ".settings-panel",
+      "settleMs": 0,
+      "mustInclude": ["SETTINGS", "larger", "overlap"]
+    },
+    {
       "id": "victory-cert-screen-center",
       "merge": "67e7c27",
       "graphical": true,
@@ -82,15 +91,6 @@
       "ready": ".showdown-strip",
       "settleMs": 800,
       "mustInclude": ["showdown", "burgundy", "gold"]
-    },
-    {
-      "id": "coach-advised-scale-breathe",
-      "merge": "e0e1618",
-      "graphical": true,
-      "preview": "play:advice",
-      "ready": "button.act.coach-advised",
-      "settleMs": 600,
-      "mustInclude": ["Poker Coach", "gold", "grow"]
     }
   ]
 }
