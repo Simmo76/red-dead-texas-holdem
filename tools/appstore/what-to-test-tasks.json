@@ -3,7 +3,7 @@
   "tasks": [
     {
       "id": "next-plaque-gold-lettering",
-      "merge": "REPLACE_ME",
+      "merge": "2858acf",
       "mustInclude": ["NEXT", "SKIP", "gold", "brown"]
     },
     {
