@@ -520,6 +520,18 @@
         overflow: hidden;
     }
 
+    .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide {
+        height: var(--victory-cert-h, var(--victory-cert-h-max-fit));
+        max-height: var(--victory-cert-h, var(--victory-cert-h-max-fit));
+    }
+
+    .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
     .victory-carousel-slide .banner.victory-cert-slide .victory-cert-body {
         flex: 0 0 auto;
         height: auto;

@@ -35,8 +35,16 @@ assert(
 const carouselRule = /\.game3d\.banner-victory \.victory-carousel \{[\s\S]*?\n\}/.exec(css);
 assert(carouselRule, 'banner-victory carousel override present');
 assert(
-  carouselRule[0].includes('transform: translate(-50%, -50%)'),
-  'carousel is centred on the screen',
+  carouselRule[0].includes('top: var(--victory-stack-top)'),
+  'carousel is pinned between top plaque and bottom chrome',
+);
+assert(
+  carouselRule[0].includes('bottom: var(--victory-stack-bottom)'),
+  'carousel clears the bottom edge for certificate actions',
+);
+assert(
+  carouselRule[0].includes('transform: translateX(-50%)'),
+  'carousel stays horizontally centred',
 );
 assert(
   !carouselRule[0].includes('victory-next-lane) / 2'),
@@ -52,12 +60,16 @@ assert(
   'certificate max size reserves space for the corner NEXT pill',
 );
 assert(
-  bannerVictory.includes('--victory-cert-h-max-centered'),
-  'banner-victory caps certificate height for vertical centering',
+  bannerVictory.includes('--victory-cert-h-max-fit'),
+  'banner-victory caps certificate height to the stack band',
 );
 assert(
-  coverflowRule[0].includes('var(--victory-cert-h-max-centered)'),
-  'certificate height respects top/bottom chrome when centred',
+  coverflowRule[0].includes('var(--victory-cert-h-max-fit)'),
+  'certificate height fits between top plaque and bottom chrome',
+);
+assert(
+  css.includes('.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions'),
+  'gallery pins certificate action row inside the capped card',
 );
 
 const actionRight = /\.game3d\.banner-victory \.hud-bottom \.actionbar-right \{[\s\S]*?\n\}/.exec(
