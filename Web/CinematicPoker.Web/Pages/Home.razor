@@ -5724,12 +5724,8 @@
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class",
             "banner victory-cert-slide" + (isActive ? " banner-win victory-carousel-slide-active-banner" : ""));
-        builder.OpenElement(seq++, "div");
-        builder.AddAttribute(seq++, "class", "victory-cert-body");
-        builder.OpenElement(seq++, "div");
-        builder.AddAttribute(seq++, "class", "cert-sheet");
-        // Inside the sheet, out of flow, so the bitmap frame is as tall as
-        // the win — including the date — instead of its own picture height.
+        // Sibling of the scrollable body so gallery overflow does not clip
+        // the burgundy plaque (Export/actions sit below the sheet).
         builder.OpenElement(seq++, "img");
         builder.AddAttribute(seq++, "class", "cert-plaque-bg");
         builder.AddAttribute(seq++, "src", "img/victory/ui/background.png");
@@ -5737,6 +5733,10 @@
         builder.AddAttribute(seq++, "aria-hidden", "true");
         builder.AddAttribute(seq++, "draggable", "false");
         builder.CloseElement();
+        builder.OpenElement(seq++, "div");
+        builder.AddAttribute(seq++, "class", "victory-cert-body");
+        builder.OpenElement(seq++, "div");
+        builder.AddAttribute(seq++, "class", "cert-sheet");
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class", "cert-header");
         builder.OpenElement(seq++, "img");

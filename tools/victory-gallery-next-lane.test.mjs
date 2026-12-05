@@ -96,8 +96,12 @@ assert(
   'victory gallery preview boots an idle table so NEXT shares the stack band',
 );
 assert(
-  css.includes('.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-bg'),
-  'gallery extends the certificate plaque through the action row',
+  razor.includes('cert-plaque-bg') && razor.includes('victory-cert-body'),
+  'plaque bitmap is a banner sibling of the scrollable certificate body',
+);
+assert(
+  css.includes('.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide > .cert-plaque-bg'),
+  'gallery plaque covers the full card including Export actions',
 );
 assert(
   css.includes('.game3d.banner-victory .victory-carousel-track'),

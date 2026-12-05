@@ -1920,22 +1920,17 @@ html.resume-play .boot-screen .intro-tap-mark {
     max-height: var(--victory-cert-btn-h);
 }
 
-/* The plaque bitmap lives inside .cert-sheet in markup, but Export/actions sit
-   below the sheet — stretch the frame across the full card (body + actions). */
-.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-body,
-.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-sheet {
-    position: static;
-}
-
-.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-bg {
+/* Plaque bg is a direct child of .banner (not inside the scrolling body). */
+.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide > .cert-plaque-bg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     z-index: 0;
+    object-fit: fill;
 }
 
-.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-sheet,
+.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-body,
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions {
     position: relative;
     z-index: 1;
