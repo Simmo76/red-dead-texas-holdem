@@ -666,6 +666,11 @@
         min-height: 0;
     }
 
+    .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions {
+        margin-top: auto;
+        padding: 0 4px 8px;
+    }
+
     .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-btn {
         --cert-btn-h: min(34px, calc(var(--action-btn-h) * 0.92));
         font-size: calc(var(--cert-btn-h) * 0.28);

@@ -64,6 +64,16 @@ assert(
   'banner-victory caps certificate height to the stack band',
 );
 assert(
+  bannerVictory.includes('--victory-viewport-h: 100dvh'),
+  'gallery height uses dynamic viewport on iOS',
+);
+assert(
+  /\.game3d\.banner-victory \.victory-carousel-viewport[\s\S]*?overflow: hidden/.test(
+    css,
+  ),
+  'gallery viewport clips certificate overflow',
+);
+assert(
   coverflowRule[0].includes('var(--victory-cert-h-max-fit)'),
   'certificate height fits between top plaque and bottom chrome',
 );
