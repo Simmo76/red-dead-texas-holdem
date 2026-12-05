@@ -3355,13 +3355,15 @@ button.act.plaque.ff-next:hover {
 /* Cap pixel sizes match img/ui/buttons/<kind>_{left,right}_cap.png so the
    gold rails keep the button's aspect when the pill is shorter. */
 .ai-advice-action.check,
-.ai-advice-action.call {
+.ai-advice-action.call,
+.coach-act.call {
     --advice-cap-l: 141;
     --advice-cap-r: 140;
     --advice-cap-h: 193;
 }
 .ai-advice-action.bet,
-.ai-advice-action.raise {
+.ai-advice-action.raise,
+.coach-act.bet {
     --advice-cap-l: 161;
     --advice-cap-r: 160;
     --advice-cap-h: 178;
@@ -3371,29 +3373,35 @@ button.act.plaque.ff-next:hover {
     --advice-cap-r: 160;
     --advice-cap-h: 167;
 }
-.ai-advice-action.fold {
+.ai-advice-action.fold,
+.coach-act.fold {
     --advice-cap-l: 181;
     --advice-cap-r: 180;
     --advice-cap-h: 240;
 }
 
-.ai-advice-action.v-pill-sliced .v-pill-cap-l {
+.ai-advice-action.v-pill-sliced .v-pill-cap-l,
+.coach-act.v-pill-sliced .v-pill-cap-l {
     width: calc(var(--pill-h) * var(--advice-cap-l) / var(--advice-cap-h));
 }
-.ai-advice-action.v-pill-sliced .v-pill-cap-r {
+.ai-advice-action.v-pill-sliced .v-pill-cap-r,
+.coach-act.v-pill-sliced .v-pill-cap-r {
     width: calc(var(--pill-h) * var(--advice-cap-r) / var(--advice-cap-h));
 }
-.ai-advice-action.v-pill-sliced .v-pill-mid {
+.ai-advice-action.v-pill-sliced .v-pill-mid,
+.coach-act.v-pill-sliced .v-pill-mid {
     /* Overlap the caps so the stretch strip cannot open a seam. */
     margin: 0 -2px;
 }
-.ai-advice-action.v-pill-sliced .v-pill-text {
+.ai-advice-action.v-pill-sliced .v-pill-text,
+.coach-act.v-pill-sliced .v-pill-text {
     /* Clear the curved gold ends; the word stays in the coloured fill. */
     padding-left: calc(var(--pill-h) * var(--advice-cap-l) / var(--advice-cap-h) * 0.72);
     padding-right: calc(var(--pill-h) * var(--advice-cap-r) / var(--advice-cap-h) * 0.72);
 }
 
-.ai-advice-action-text {
+.ai-advice-action-text,
+.coach-act-text {
     font-family: Georgia, "Times New Roman", serif;
     font-size: 22px;
     font-weight: 800;
@@ -5826,6 +5834,8 @@ html.notch-right .settings-overlay {
     padding-top: 10px;
     border-top: 1px solid rgba(230, 195, 106, 0.38);
     box-shadow: inset 0 1px 0 rgba(255, 230, 160, 0.08);
+    /* Query container for the action row. The row cannot query itself. */
+    container-type: inline-size;
 }
 
 .coach-cards {
@@ -5899,52 +5909,73 @@ html.notch-right .settings-overlay {
 .coach-actions {
     display: flex;
     flex-wrap: nowrap;
+    align-items: center;
     gap: 10px;
     margin-top: 12px;
 }
 
-.coach-actions .act {
+/* Same sliced gold capsules as Call / Fold / Bet and the live advice
+   action. Green (call) for the key decision, burgundy (fold) when
+   highlights are off, bronze (bet) when they are on. */
+button.coach-act {
+    appearance: none;
+    -webkit-appearance: none;
     flex: 1 1 0;
+    width: auto;
     min-width: 0;
-    min-height: 48px;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    line-height: 1.15;
-    padding: 10px 8px;
-    border-radius: 999px;
-    border: 2px solid #c6a15a;
-    box-shadow:
-        0 0 0 1px #2a100e,
-        inset 0 1px 0 rgba(255, 230, 160, 0.22);
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    --pill-h: 54px;
+    height: var(--pill-h);
+    container-type: inline-size;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    transition: transform 0.08s, filter 0.15s;
 }
 
-.coach-actions .act.call {
-    background: linear-gradient(180deg, #3f9f62 0%, #246b40 100%);
-    border-color: #d4b56a;
-    color: #f6e7c1;
+.coach-act-text {
+    /* 7cqi tracks the capsule width so SEE KEY DECISION stays inside the
+       curved gold ends on a phone, and still reads at 15px on a wide panel. */
+    font-size: clamp(11px, 7cqi, 15px);
+    letter-spacing: 0.03em;
 }
 
-.coach-actions .act.call.on {
-    box-shadow:
-        0 0 0 1px #2a100e,
-        inset 0 0 0 2px rgba(255, 255, 255, 0.34);
+button.coach-act:hover {
+    filter: brightness(1.08);
 }
 
-/* Shown whenever HighlightCodes is set — fold wins, fold losses with
-   known winner cards, and showdowns alike (see HandOutcomeExplainer).
-   Closing coach note is hand-specific (HandClosingInsight / PR #315). */
-.coach-actions .act.highlight {
-    background: linear-gradient(180deg, #f0d78c 0%, #c6a15a 100%);
-    border-color: #f4e1a4;
-    color: #2a160c;
+button.coach-act:active {
+    transform: translateY(2px);
 }
 
-.coach-actions .act.highlight.off {
-    background: linear-gradient(180deg, #5a1520 0%, #3c0c13 100%);
-    color: #f6e7c1;
-    border-color: #c6a15a;
+button.coach-act:focus {
+    outline: none;
+}
+
+button.coach-act:focus-visible {
+    outline: 2px solid #fff3c4;
+    outline-offset: 3px;
+}
+
+button.coach-act.on,
+button.coach-act.on:hover {
+    filter: brightness(1.06) drop-shadow(0 0 4px rgba(255, 214, 120, 0.55));
+}
+
+/* Two long labels cannot share a narrow plaque. Stack them so each
+   capsule keeps the full row and the gold lettering stays inside the rails. */
+@container (max-width: 340px) {
+    .coach-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    button.coach-act {
+        flex: 0 0 auto;
+        width: 100%;
+    }
 }
 
 .coach-foot {
@@ -6060,7 +6091,7 @@ html.notch-right .settings-overlay {
         font-size: 16px;
     }
     .coach-key-panel p { margin-bottom: 12px; }
-    .coach-actions .act { font-size: 12px; letter-spacing: 0.2px; padding: 8px 4px; }
+    button.coach-act { --pill-h: 46px; }
     .coach-name { font-size: 24px; letter-spacing: 2px; }
     .coach-section-title { font-size: 19px; }
     .coach-copy { font-size: 16px; }
