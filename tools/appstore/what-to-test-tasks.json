@@ -2,6 +2,11 @@
   "taskCount": 10,
   "tasks": [
     {
+      "id": "hide-thinking-status-line",
+      "merge": "3d4fb81",
+      "mustInclude": ["opponent", "THINKING", "faded"]
+    },
+    {
       "id": "win-amount-before-coach",
       "merge": "6945205",
       "mustInclude": ["how much", "certificate", "NEXT", "poker coach"]
@@ -45,11 +50,6 @@
       "id": "coach-win-copy",
       "merge": "f23e737",
       "mustInclude": ["win", "ONE THING TO TRY"]
-    },
-    {
-      "id": "action-bar-font-size",
-      "merge": "44024ff",
-      "mustInclude": ["Call", "All-in"]
     }
   ]
 }
