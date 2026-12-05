@@ -161,6 +161,11 @@ html.resume-play .boot-screen .intro-tap-mark {
     overflow: hidden;
 }
 
+/* ?victorygallery=quick — gallery QA without waiting on the 3D table boot. */
+.game3d.victory-gallery-preview #poker-canvas {
+    visibility: hidden;
+}
+
 #poker-canvas {
     position: absolute;
     inset: 0;

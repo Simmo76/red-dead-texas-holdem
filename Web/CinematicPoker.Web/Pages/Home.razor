@@ -2067,14 +2067,16 @@
                     StartSessionCore(run: false);
                 StateHasChanged();
             }
+            else if (_victoryGalleryPreview)
+            {
+                _settingsLoaded = true;
+                if (string.IsNullOrEmpty(_playerName))
+                    _playerName = "Preview";
+                PrepareVictoryGalleryPreview();
+                StateHasChanged();
+            }
             else
             {
-                if (_victoryGalleryPreview)
-                {
-                    _introStarted = true;
-                    if (string.IsNullOrEmpty(_playerName))
-                        _playerName = "Preview";
-                }
                 if (string.IsNullOrEmpty(_playerName))
                     _playerName = await ReadCachedPlayerNameAsync();
                 _settingsLoaded = true;
@@ -2132,30 +2134,28 @@
                     if (_game == null && !string.IsNullOrEmpty(_playerName))
                         StartSessionCore(run: !_isGuest);
                 }
-                if (_victoryGalleryPreview)
-                {
-                    SeedVictoryGalleryPreviewIfEmpty();
-                    ShowVictoryGalleryPreview();
-                }
                 StateHasChanged();
                 if (_isGuest && !string.IsNullOrEmpty(_playerName)) _ = ConnectGuestAsync();
                 else _ = ResumeThenRunLoop();
             }
 
             // The scene module loads asynchronously; retry until it's there.
-            for (int i = 0; i < 60 && !_sceneReady; i++)
+            if (!_victoryGalleryPreview)
             {
-                try
+                for (int i = 0; i < 60 && !_sceneReady; i++)
                 {
-                    _selfRef ??= DotNetObjectReference.Create(this);
-                    _sceneReady = await JS.InvokeAsync<bool>("pokerScene.init", "poker-canvas", _selfRef);
-                }
-                catch (JSException)
-                {
-                    await Task.Delay(250);
+                    try
+                    {
+                        _selfRef ??= DotNetObjectReference.Create(this);
+                        _sceneReady = await JS.InvokeAsync<bool>("pokerScene.init", "poker-canvas", _selfRef);
+                    }
+                    catch (JSException)
+                    {
+                        await Task.Delay(250);
+                    }
                 }
             }
-            if (_sceneReady)
+            if (!_victoryGalleryPreview && _sceneReady)
             {
                 // After a snapshot restore, C# may disagree with localStorage until synced.
                 if (_game != null)
@@ -2167,7 +2167,7 @@
             }
             if (_coachPreview) await OpenCoachPreview();
             else if (_resumePlay) await FinishDirectEntry();
-            if (!_coachPreview && _game == null && !string.IsNullOrEmpty(_playerName) && _introStarted)
+            if (!_coachPreview && !_victoryGalleryPreview && _game == null && !string.IsNullOrEmpty(_playerName) && _introStarted)
                 StartSessionCore(run: !_isGuest);
             // The boot path above closes overlays when it deals a table.
             // Re-open afterwards so the panel can be checked on its own.
@@ -6083,16 +6083,30 @@
 
     // ?victorygallery=1 opens the stored victory certificate carousel from
     // localStorage without finishing a live pot win — for preview QA.
+    // ?victorygallery=quick skips the 3D table boot and always seeds sample wins.
     private bool _victoryGalleryPreview;
+    private bool _victoryGalleryQuick;
     private bool _victoryGalleryPreviewOpened;
 
     private void NoteVictoryGalleryPreviewFromUrl()
     {
-        _victoryGalleryPreview = Nav.Uri.Contains("victorygallery=1", StringComparison.OrdinalIgnoreCase);
+        string uri = Nav.Uri ?? string.Empty;
+        _victoryGalleryQuick = uri.Contains("victorygallery=quick", StringComparison.OrdinalIgnoreCase);
+        _victoryGalleryPreview = _victoryGalleryQuick
+            || uri.Contains("victorygallery=1", StringComparison.OrdinalIgnoreCase);
         if (!_victoryGalleryPreview) return;
         _introStarted = true;
         if (string.IsNullOrEmpty(_playerName))
             _playerName = "Preview";
+    }
+
+    private void PrepareVictoryGalleryPreview()
+    {
+        if (_victoryGalleryQuick)
+            _winGallery.Clear();
+        SeedVictoryGalleryPreviewIfEmpty();
+        ShowVictoryGalleryPreview();
+        _handHasCompleted = true;
     }
 
     private void SeedVictoryGalleryPreviewIfEmpty()
@@ -6105,29 +6119,29 @@
             capturedAtUtcMs = now - 120_000,
             playerName = "Preview",
             amount = 280,
-            headline = "YOU WON — on the river.",
-            holeCards = "Ah Kh",
-            boardCards = "Qh Jh Th 2c 3d",
+            headline = "YOU WON with a pair.",
+            holeCards = "4c Jc",
+            boardCards = "9h Jh Kd 5s 8c",
         });
         _winGallery.Add(new VictoryWinRecord
         {
             handNumber = 43,
             capturedAtUtcMs = now - 60_000,
             playerName = "Preview",
-            amount = 515,
-            headline = "YOU WON — best hand.",
-            holeCards = "As Ac",
-            boardCards = "Ad 8s 8c 2h 9d",
+            amount = 1120,
+            headline = "YOU WON with a full house.",
+            holeCards = "7c Ts",
+            boardCards = "7d 7h Td 2s 9c",
         });
         _winGallery.Add(new VictoryWinRecord
         {
             handNumber = 44,
             capturedAtUtcMs = now,
             playerName = "Preview",
-            amount = 340,
-            headline = "YOU WON — everyone folded.",
-            holeCards = "Qc 4s",
-            boardCards = "",
+            amount = 2387,
+            headline = "YOU WON with a flush.",
+            holeCards = "Ac 6c",
+            boardCards = "Qc Jc 3c 8c 2d",
             coachHeading = "WHY YOU WON",
             coachWhyWon = "You won because everyone else folded.",
         });

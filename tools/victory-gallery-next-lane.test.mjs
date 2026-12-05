@@ -111,9 +111,18 @@ assert(
 assert(actionRight[0].includes('z-index: 25'), 'NEXT stacks above the certificate');
 
 assert(razor.includes('victorygallery=1'), 'Home.razor: ?victorygallery=1 deep link');
+assert(razor.includes('victorygallery=quick'), 'Home.razor: ?victorygallery=quick deep link');
+assert(
+  razor.includes('PrepareVictoryGalleryPreview'),
+  'victorygallery preview skips table boot and opens the carousel',
+);
 assert(
   razor.includes('SeedVictoryGalleryPreviewIfEmpty'),
   'victorygallery seeds sample certificates when the gallery store is empty',
+);
+assert(
+  css.includes('.game3d.victory-gallery-preview #poker-canvas'),
+  'gallery preview hides the canvas until the 3D scene is needed',
 );
 
 console.log('victory-gallery-next-lane: OK');
