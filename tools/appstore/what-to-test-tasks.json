@@ -3,7 +3,7 @@
   "tasks": [
     {
       "id": "hide-skip-showdown-compare",
-      "merge": "PLACEHOLDER",
+      "merge": "1ba6c8f",
       "mustInclude": ["showdown", "NEXT", "SKIP", "fold"]
     },
     {
