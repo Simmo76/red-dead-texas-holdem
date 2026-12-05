@@ -1,54 +1,95 @@
 {
   "taskCount": 10,
+  "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
       "id": "victory-cert-screen-center",
       "merge": "67e7c27",
+      "graphical": true,
+      "preview": "victorygallery=1",
+      "ready": ".victory-gallery-plaque",
+      "settleMs": 0,
       "mustInclude": ["Gallery of Wins", "certificate", "NEXT", "corner"]
     },
     {
       "id": "next-plaque-gold-lettering",
       "merge": "2858acf",
+      "graphical": true,
+      "preview": "ffpreview=1",
+      "ready": ".actionbar .ff-next",
+      "settleMs": 800,
       "mustInclude": ["NEXT", "SKIP", "gold", "brown"]
     },
     {
       "id": "hide-skip-showdown-compare",
       "merge": "1ba6c8f",
+      "graphical": true,
+      "preview": "showdownpreview=1",
+      "ready": ".showdown-strip",
+      "settleMs": 800,
       "mustInclude": ["showdown", "NEXT", "SKIP", "fold"]
     },
     {
       "id": "coach-review-pill-size",
       "merge": "6fbb6fe",
+      "graphical": true,
+      "preview": "coachpreview=1",
+      "ready": ".coach-panel",
+      "settleMs": 4500,
       "mustInclude": ["Hand Review", "NEXT", "wider"]
     },
     {
       "id": "showdown-solo-strip-center",
       "merge": "ad95448",
+      "graphical": true,
+      "preview": "showdownsolo=1",
+      "ready": ".showdown-strip.solo",
+      "settleMs": 800,
       "mustInclude": ["showdown", "center", "cards"]
     },
     {
       "id": "hide-thinking-status-line",
       "merge": "3d4fb81",
+      "graphical": true,
+      "preview": "thinkingpreview=1",
+      "ready": ".actor-status-label",
+      "settleMs": 1200,
       "mustInclude": ["opponent", "THINKING", "faded"]
     },
     {
       "id": "win-amount-before-coach",
       "merge": "6945205",
+      "graphical": true,
+      "preview": "victorygallery=1",
+      "ready": ".victory-gallery-plaque",
+      "settleMs": 0,
       "mustInclude": ["how much", "certificate", "NEXT", "poker coach"]
     },
     {
       "id": "coach-panel-plaque-frame",
       "merge": "1e4c5d9",
+      "graphical": true,
+      "preview": "coachpreview=1",
+      "ready": ".coach-panel",
+      "settleMs": 4500,
       "mustInclude": ["Hand Review", "NEXT", "gold"]
     },
     {
       "id": "showdown-strip-plaque",
       "merge": "acabd91",
+      "graphical": true,
+      "preview": "showdownpreview=1",
+      "ready": ".showdown-strip",
+      "settleMs": 800,
       "mustInclude": ["showdown", "burgundy", "gold"]
     },
     {
       "id": "coach-advised-scale-breathe",
       "merge": "e0e1618",
+      "graphical": true,
+      "preview": "play:advice",
+      "ready": "button.act.coach-advised",
+      "settleMs": 600,
       "mustInclude": ["Poker Coach", "gold", "grow"]
     }
   ]

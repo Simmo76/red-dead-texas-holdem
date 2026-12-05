@@ -14,9 +14,31 @@ After **any player-facing merge to `main`**, refresh the notes so they describe 
 Update **both**:
 
 1. `tools/appstore/what-to-test.txt` — plain-language steps testers can follow on device.
-2. `tools/appstore/what-to-test-tasks.json` — machine checklist (`taskCount`, `merge` short SHA, `mustInclude` phrases).
+2. `tools/appstore/what-to-test-tasks.json` — machine checklist (`taskCount`, `merge` short SHA, `mustInclude` phrases, and `graphical`).
 
 Run `node tools/what-to-test.test.mjs` (included in `tools/run-harness.sh`) before pushing.
+
+## Before and after screenshots
+
+TestFlight’s What to Test field is plain text (4000 characters). When a task changes what the player **sees** — layout, art, color, lettering, frames, highlights, or overlays — and that task is pushed or published, the notes must link a before screenshot and an after screenshot.
+
+1. Capture **before** on the build just before the change, and **after** on the change, using the same screen.
+2. Save `tools/appstore/what-to-test/shots/<task-id>/before.jpg` and `after.jpg` (JPEG, under 700KB).
+3. On that manifest task set `"graphical": true`, `"preview"` (the `?…=1` hook, such as `ffpreview=1`, or `play:advice` when the shot is a live table), `"ready"` (a CSS selector that means the screen is up), and `"settleMs"` (milliseconds to wait after that selector; use `0` when the live table would replace the preview).
+4. Text, engine, CI, and docs tasks set `"graphical": false` and do not get a picture link.
+5. Regenerate the page: `node tools/appstore/build-what-to-test-gallery.mjs`. Pages publishes it with `tools/copy-what-to-test-gallery.sh`.
+6. End that item’s section with its own line (the number is the note’s section number):
+   `Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#1`
+
+With the web app already running:
+
+```bash
+npm install --prefix /tmp/pw playwright-core
+NODE_PATH=/tmp/pw/node_modules node tools/appstore/capture-what-to-test.mjs \
+  --base http://127.0.0.1:5181 --task <task-id> --label before
+```
+
+Repeat with `--label after`. If no hook reaches that screen, add one in the same style as `?ffpreview=1` before capturing, and pass `--preview` when the older build does not have that hook yet (`play:thinking` waits until an opponent is on the clock).
 
 ## Writing style (what-to-test.txt)
 
