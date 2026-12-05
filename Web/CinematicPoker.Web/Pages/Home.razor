@@ -338,11 +338,14 @@
         else
         {
         <div class="banner banner-result">
-                @* Someone else took the pot: their two cards sit to the LEFT
-                   of the text column so the amount and the reason they won
-                   read beside the hand, not underneath it. The community
-                   cards stay below, matching the player's victory certificate
-                   so it is clear how that opponent made the winning hand. *@
+                @* Same burgundy plaque and gold frame as Certified Victor,
+                   the coach, and Settings. Someone else took the pot: their
+                   two cards sit to the LEFT of the text column so the amount
+                   and the reason they won read beside the hand, not underneath
+                   it. The community cards stay below. *@
+                <img class="banner-result-bg" src="img/victory/ui/background.png" alt=""
+                     aria-hidden="true" draggable="false" />
+                <div class="banner-result-body">
                 <div class="banner-result-row">
                     @if (BannerHandCards is { Count: > 0 } cards)
                     {
@@ -375,7 +378,7 @@
                         }
                     </div>
                 }
-            @if (CanReview)
+            @if (CanReview || _resultPreview)
             {
                 <button type="button" class="act ff review-hand cert-coach" @onclick="OpenCoachReview"
                         @onclick:stopPropagation="true"
@@ -383,6 +386,7 @@
                     Poker Coach Feedback
                 </button>
             }
+                </div>
         </div>
         }
     }
@@ -1975,6 +1979,7 @@
         NoteOverPreviewFromUrl();
         NoteFfPreviewFromUrl();
         NoteShowdownPreviewFromUrl();
+        NoteResultPreviewFromUrl();
         NoteThinkingPreviewFromUrl();
         NoteVictoryGalleryPreviewFromUrl();
     }
@@ -2577,6 +2582,11 @@
         else if (_showdownPreview)
         {
             ShowShowdownPreview();
+            run = false;
+        }
+        else if (_resultPreview)
+        {
+            ShowResultPreview();
             run = false;
         }
         else if (_thinkingPreview)
@@ -6235,6 +6245,46 @@
 
         ClearThinkingStatusLine();
         _awaitingHuman = false;
+    }
+
+    // ?resultpreview=1 shows the opponent pot window (burgundy plaque, gold
+    // frame) without playing a hand down. Same idea as ?showdownpreview=1.
+    private bool _resultPreview;
+
+    private void NoteResultPreviewFromUrl()
+    {
+        _resultPreview = Nav.Uri.Contains("resultpreview=1", StringComparison.OrdinalIgnoreCase);
+        if (!_resultPreview) return;
+        _introStarted = true;
+        if (string.IsNullOrEmpty(_playerName))
+            _playerName = "Simmoo";
+    }
+
+    private void ShowResultPreview()
+    {
+        _awaitingNextHand = true;
+        _awaitingHuman = false;
+        _playerWonPot = false;
+        _handHasCompleted = true;
+        _statusLine = "Tap NEXT HAND when you've seen the result";
+        _banner = "Billie Quickdraw takes the pot";
+        _bannerAmount = 399;
+        _bannerReason = "Everyone else folded";
+        _shownBoard.Clear();
+        _shownBoard.Add(Card.Parse("8h"));
+        _shownBoard.Add(Card.Parse("9d"));
+        _shownBoard.Add(Card.Parse("5d"));
+        _shownBoard.Add(Card.Parse("Js"));
+        _shownBoard.Add(Card.Parse("2c"));
+        _showdownView.Clear();
+        _showdownView.Add(new ShowdownRow
+        {
+            Seat = 3,
+            Name = "Billie Quickdraw",
+            Cards = new[] { Card.Parse("Jh"), Card.Parse("Td") },
+            HandName = "",
+            Winner = true
+        });
     }
 
     // ?showdownpreview=1 lands on the table with the three-hand compare strip
