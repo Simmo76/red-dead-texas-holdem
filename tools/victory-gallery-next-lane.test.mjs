@@ -1,5 +1,5 @@
-// Gallery of Wins keeps the NEXT HAND pill in a dedicated right lane so it
-// cannot overlap the certificate carousel.
+// Gallery of Wins: certificate centred on the viewport; NEXT HAND hugs the
+// bottom-right corner and stacks on top when a tight landscape forces overlap.
 // Run: node tools/victory-gallery-next-lane.test.mjs
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,7 +19,7 @@ const bannerVictory = css.slice(blockStart, blockEnd);
 
 assert(
   bannerVictory.includes('--victory-next-lane'),
-  'banner-victory defines a right lane for the NEXT plaque',
+  'banner-victory defines NEXT plaque metrics for multi-win nav width',
 );
 assert(
   /--victory-next-plaque-w:\s*calc\(var\(--victory-next-plaque-h\)\s*\*\s*1812\s*\/\s*574\)/.test(
@@ -27,12 +27,20 @@ assert(
   ),
   'lane width tracks the 1.2× action-nexthand art aspect ratio',
 );
+assert(
+  /--victory-next-edge:\s*env\(safe-area-inset-right/.test(bannerVictory),
+  'NEXT hugs the right screen edge (safe area only)',
+);
 
 const carouselRule = /\.game3d\.banner-victory \.victory-carousel \{[\s\S]*?\n\}/.exec(css);
 assert(carouselRule, 'banner-victory carousel override present');
 assert(
-  carouselRule[0].includes('translateX(calc(-50% - var(--victory-next-lane) / 2))'),
-  'carousel shifts left to clear the NEXT lane',
+  carouselRule[0].includes('transform: translate(-50%, -50%)'),
+  'carousel is centred on the screen',
+);
+assert(
+  !carouselRule[0].includes('victory-next-lane) / 2'),
+  'carousel is not shifted left off centre',
 );
 
 const coverflowRule = /\.game3d\.banner-victory \.victory-carousel-coverflow \{[\s\S]*?\n\}/.exec(
@@ -40,8 +48,8 @@ const coverflowRule = /\.game3d\.banner-victory \.victory-carousel-coverflow \{[
 );
 assert(coverflowRule, 'banner-victory coverflow override present');
 assert(
-  coverflowRule[0].includes('--victory-next-lane'),
-  'certificate width respects the NEXT lane',
+  coverflowRule[0].includes('--victory-next-plaque-w'),
+  'certificate max size reserves space for the corner NEXT pill',
 );
 
 const actionRight = /\.game3d\.banner-victory \.hud-bottom \.actionbar-right \{[\s\S]*?\n\}/.exec(
@@ -52,6 +60,11 @@ assert(
   actionRight[0].includes('right: var(--victory-next-edge)'),
   'NEXT HAND hugs the screen edge via --victory-next-edge',
 );
+assert(
+  actionRight[0].includes('bottom: env(safe-area-inset-bottom'),
+  'NEXT HAND hugs the bottom screen edge',
+);
+assert(actionRight[0].includes('z-index: 25'), 'NEXT stacks above the certificate');
 
 assert(razor.includes('victorygallery=1'), 'Home.razor: ?victorygallery=1 deep link');
 assert(
