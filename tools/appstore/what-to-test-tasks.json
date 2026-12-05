@@ -2,6 +2,11 @@
   "taskCount": 10,
   "tasks": [
     {
+      "id": "coach-review-pill-size",
+      "merge": "7d6508c",
+      "mustInclude": ["Hand Review", "NEXT", "wider"]
+    },
+    {
       "id": "showdown-solo-strip-center",
       "merge": "ad95448",
       "mustInclude": ["showdown", "center", "cards"]
@@ -30,11 +35,6 @@
       "id": "coach-advised-scale-breathe",
       "merge": "e0e1618",
       "mustInclude": ["Poker Coach", "gold", "grow"]
-    },
-    {
-      "id": "npc-thinking-plaque",
-      "merge": "7d46fc2",
-      "mustInclude": ["Thinking", "THINKING"]
     },
     {
       "id": "skip-next-pills",
