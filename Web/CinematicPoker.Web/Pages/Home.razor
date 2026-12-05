@@ -624,7 +624,14 @@
         }
         else if (_game != null && !_sessionOver)
         {
-            <div class="waiting">@_statusLine</div>
+            @* Blank while an opponent is on the clock: the actor plaque
+               already reads THINKING, so the old faded "{name} is thinking…"
+               line only covered the felt. Other beats (dealing, showdown,
+               results) still use this line. *@
+            @if (!string.IsNullOrWhiteSpace(_statusLine))
+            {
+                <div class="waiting">@_statusLine</div>
+            }
             @if (CanFastForward)
             {
                 @if (!_awaitingNextHand)
@@ -1623,6 +1630,11 @@
     private int _pendingFocusSeat = -1;
     private readonly List<ShowdownRow> _showdownView = new();
     private string _statusLine = "";
+
+    // The actor plaque already says THINKING. Repeating "{name} is thinking…"
+    // in the faded action-bar line only sat across the felt.
+    private void ClearThinkingStatusLine() => _statusLine = "";
+
     private int _loopToken;
 
     private sealed class ShowdownRow
@@ -1953,6 +1965,7 @@
         NoteOverPreviewFromUrl();
         NoteFfPreviewFromUrl();
         NoteShowdownPreviewFromUrl();
+        NoteThinkingPreviewFromUrl();
         NoteVictoryGalleryPreviewFromUrl();
     }
 
@@ -2012,6 +2025,15 @@
                 _settingsLoaded = true;
                 if (string.IsNullOrEmpty(_playerName))
                     _playerName = "Simmoo";
+                if (_game == null)
+                    StartSessionCore(run: false);
+                StateHasChanged();
+            }
+            else if (_thinkingPreview)
+            {
+                _settingsLoaded = true;
+                if (string.IsNullOrEmpty(_playerName))
+                    _playerName = "JT";
                 if (_game == null)
                     StartSessionCore(run: false);
                 StateHasChanged();
@@ -2544,6 +2566,11 @@
             ShowShowdownPreview();
             run = false;
         }
+        else if (_thinkingPreview)
+        {
+            ShowThinkingPreview();
+            run = false;
+        }
         _tableCastLocked = false;
         if (run) _ = RunLoop(token);
         // Solo (and host-table restarts) never emit a hub "started" line on
@@ -2791,7 +2818,7 @@
                 continue;
             }
 
-            _statusLine = $"{NameOf(actor.Seat)} is thinking…";
+            ClearThinkingStatusLine();
             StateHasChanged();
             await PacedDelay(ThinkTimeMs, token);
             if (token != _loopToken) return;
@@ -3919,7 +3946,7 @@
     private async Task RunRemoteTurn(PokerPlayer actor, int token)
     {
         int seat = actor.Seat;
-        _statusLine = $"{NameOf(seat)} is thinking…";
+        ClearThinkingStatusLine();
         StateHasChanged();
         _remoteActions.Remove(seat);
         DateTime started = DateTime.UtcNow;
@@ -4664,7 +4691,7 @@
             }
             else
             {
-                _statusLine = $"{NameOf(_game.CurrentSeat)} is thinking…";
+                ClearThinkingStatusLine();
             }
         }
         else if (_game.HasHumanLost && !_guestOverDismissed && !_sessionOver && _handHasCompleted)
@@ -5144,8 +5171,9 @@
     };
 
     // What the status line says while the table holds its breath before a
-    // dramatic beat. Without this the line still shows the last actor's
-    // "thinking…" through the dwells, which looks like the game has
+    // dramatic beat. The action bar stays blank while an opponent is on the
+    // clock — the actor plaque already says THINKING — so these lines are
+    // what fills that pause. Without them the dwell looks like the game has
     // stalled computing the result.
     private static string PendingBeatStatus(PokerEvent next) => next switch
     {
@@ -6003,6 +6031,66 @@
         _awaitingNextHand = false;
         _awaitingHuman = false;
         _statusLine = "Preview — Skip and Next controls";
+    }
+
+    // ?thinkingpreview=1 skips the title and freezes the table on an
+    // opponent's turn after the flop. The right-hand plaque reads THINKING.
+    // The faded "{name} is thinking…" line stays off the felt. Refresh
+    // keeps this freeze.
+    private bool _thinkingPreview;
+
+    private void NoteThinkingPreviewFromUrl()
+    {
+        _thinkingPreview = Nav.Uri.Contains("thinkingpreview=1", StringComparison.OrdinalIgnoreCase);
+        if (!_thinkingPreview) return;
+        _introStarted = true;
+        if (string.IsNullOrEmpty(_playerName))
+            _playerName = "JT";
+    }
+
+    private void ShowThinkingPreview()
+    {
+        _awaitingNextHand = false;
+        _awaitingHuman = false;
+        _showSlider = false;
+        ClearThinkingStatusLine();
+        if (_game.Phase == GamePhase.WaitingForHand)
+            _game.StartHand();
+
+        // Check or call everyone through the preflop, then stop on the first
+        // opponent who still has to act on the flop and has not put chips in.
+        // That seat's plaque says THINKING rather than a bet amount.
+        for (int guard = 0; guard < 48; guard++)
+        {
+            while (_pending.Count > 0)
+                ApplyEvent(_pending.Dequeue());
+
+            if (_game.Phase != GamePhase.HandInProgress || _game.CurrentPlayer == null)
+                break;
+
+            PokerPlayer actor = _game.CurrentPlayer;
+            SeatState seat = SeatOf(actor.Seat);
+            bool onClock = !actor.IsHuman
+                && _shownBoard.Count >= 3
+                && seat != null
+                && !seat.AllIn
+                && seat.CommittedThisStreet == 0;
+            if (onClock)
+                break;
+
+            LegalActions legal = _game.GetLegalActions();
+            PlayerAction? action = legal.CanCheck ? PlayerAction.Check()
+                : legal.CanCall ? PlayerAction.Call()
+                : legal.CanFold ? PlayerAction.Fold()
+                : null;
+            if (action == null)
+                break;
+            try { _game.SubmitAction(action.Value); }
+            catch (IllegalActionException) { break; }
+        }
+
+        ClearThinkingStatusLine();
+        _awaitingHuman = false;
     }
 
     // ?showdownpreview=1 lands on the table with the three-hand compare strip
