@@ -98,6 +98,14 @@ assert(
   'advice pill markup still uses the plate body + title',
 );
 assert(
+  razor.includes('ai-advice-hand') && razor.includes('_advice.HandSummary'),
+  'advice panel shows beginner hand-summary line',
+);
+assert(
+  razor.includes('LiveAdviceLanguage.HandSummary'),
+  'advice hand copy comes from LiveAdviceLanguage',
+);
+assert(
   css.includes('Ornate Dead Man\'s Hand plaque chrome')
     || css.includes('Ornate Dead Man'),
   'advice-pill chrome design note is present',
