@@ -343,6 +343,9 @@ window.pokerShot = (function () {
   }
 
   async function save() {
+    // A pinch-zoomed plaque would export as a cropped close-up. The PNG is
+    // always the whole certificate, at the size it has on the layout.
+    if (window.pokerCertZoom) window.pokerCertZoom.reset();
     const root = exportRoot();
     if (!root) return 'failed';
 
@@ -350,6 +353,7 @@ window.pokerShot = (function () {
     let canvas;
     try {
       await afterLayoutPaint();
+      stretchCertFrame(root);
       growPlaqueForExport(root, layout);
       await afterLayoutPaint();
       void root.offsetHeight;
@@ -406,12 +410,27 @@ window.pokerShot = (function () {
     }
   }
 
+  // The frame bitmap has its own aspect ratio. An <img> kept that height
+  // and the date drew underneath the gold border. Pin the bitmap to the
+  // sheet, which is as tall as the win including the date.
+  function stretchCertFrame(banner) {
+    if (!banner) return;
+    const sheet = banner.querySelector('.cert-sheet');
+    const bg = banner.querySelector('.cert-plaque-bg');
+    if (!sheet || !bg) return;
+    const h = sheet.offsetHeight;
+    const w = sheet.offsetWidth;
+    if (w > 0) bg.style.width = w + 'px';
+    if (h > 0) bg.style.height = h + 'px';
+  }
+
   // Grow the certified-victor plaque from its top edge until the bottom
   // border sits on the bottom of the screen. Width uses the same scale so
   // the plaque keeps its aspect ratio. Layout size (offsetWidth/Height)
   // ignores the transform, so measuring it does not fight the scale.
   function fitVictoryBanner(banner) {
     if (!banner || !banner.classList.contains('banner-win')) return;
+    stretchCertFrame(banner);
     const slide = banner.closest('.victory-carousel-slide');
     if (slide && !slide.classList.contains('victory-carousel-slide-active')) {
       banner.style.transform = '';

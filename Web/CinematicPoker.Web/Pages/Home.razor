@@ -5660,11 +5660,50 @@
         bool isActive) => builder =>
     {
         int seq = 0;
+        // Sliced gold frames already used on the table-win plaque. Images only —
+        // the certificate export paints <img> tags, not CSS backgrounds.
+        void Slice(string folder)
+        {
+            builder.OpenElement(seq++, "div");
+            builder.AddAttribute(seq++, "class", "cert-slice-frame");
+            builder.AddAttribute(seq++, "aria-hidden", "true");
+            builder.OpenElement(seq++, "img");
+            builder.AddAttribute(seq++, "class", "cert-slice-cap cert-slice-cap-l");
+            builder.AddAttribute(seq++, "src", folder + "left.png");
+            builder.AddAttribute(seq++, "alt", "");
+            builder.AddAttribute(seq++, "draggable", "false");
+            builder.CloseElement();
+            builder.OpenElement(seq++, "img");
+            builder.AddAttribute(seq++, "class", "cert-slice-mid");
+            builder.AddAttribute(seq++, "src", folder + "middle.png");
+            builder.AddAttribute(seq++, "alt", "");
+            builder.AddAttribute(seq++, "draggable", "false");
+            builder.CloseElement();
+            builder.OpenElement(seq++, "img");
+            builder.AddAttribute(seq++, "class", "cert-slice-cap cert-slice-cap-r");
+            builder.AddAttribute(seq++, "src", folder + "right.png");
+            builder.AddAttribute(seq++, "alt", "");
+            builder.AddAttribute(seq++, "draggable", "false");
+            builder.CloseElement();
+            builder.CloseElement();
+        }
+
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class",
             "banner victory-cert-slide" + (isActive ? " banner-win victory-carousel-slide-active-banner" : ""));
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class", "victory-cert-body");
+        builder.OpenElement(seq++, "div");
+        builder.AddAttribute(seq++, "class", "cert-sheet");
+        // Inside the sheet, out of flow, so the bitmap frame is as tall as
+        // the win — including the date — instead of its own picture height.
+        builder.OpenElement(seq++, "img");
+        builder.AddAttribute(seq++, "class", "cert-plaque-bg");
+        builder.AddAttribute(seq++, "src", "img/victory/ui/background.png");
+        builder.AddAttribute(seq++, "alt", "");
+        builder.AddAttribute(seq++, "aria-hidden", "true");
+        builder.AddAttribute(seq++, "draggable", "false");
+        builder.CloseElement();
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class", "cert-header");
         builder.OpenElement(seq++, "img");
@@ -5672,25 +5711,37 @@
         builder.AddAttribute(seq++, "src", VictoryTrophyImage);
         builder.AddAttribute(seq++, "alt", "");
         builder.AddAttribute(seq++, "aria-hidden", "true");
+        builder.AddAttribute(seq++, "draggable", "false");
         builder.CloseElement();
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class", "cert-header-text");
         builder.AddMarkupContent(seq++, "<div class=\"cert-brand\">DEAD MAN'S HAND</div>");
-        builder.AddMarkupContent(seq++, "<div class=\"cert-title\">CERTIFIED VICTOR!</div>");
+        builder.OpenElement(seq++, "div");
+        builder.AddAttribute(seq++, "class", "cert-title-banner");
+        Slice("img/victory/ui/stat_pill_slices/");
+        builder.OpenElement(seq++, "div");
+        builder.AddAttribute(seq++, "class", "cert-title");
+        builder.AddContent(seq++, "CERTIFIED VICTOR!");
+        builder.CloseElement();
+        builder.CloseElement();
         builder.CloseElement();
         builder.OpenElement(seq++, "img");
         builder.AddAttribute(seq++, "class", "cert-trophy cert-trophy-right");
         builder.AddAttribute(seq++, "src", VictoryTrophyImage);
         builder.AddAttribute(seq++, "alt", "");
         builder.AddAttribute(seq++, "aria-hidden", "true");
+        builder.AddAttribute(seq++, "draggable", "false");
         builder.CloseElement();
         builder.CloseElement();
-        builder.AddMarkupContent(seq++, "<div class=\"cert-rule\" aria-hidden=\"true\"></div>");
         if (amount is long amt)
         {
             builder.OpenElement(seq++, "div");
+            builder.AddAttribute(seq++, "class", "cert-amount");
+            Slice("img/victory/ui/winnings_pill_slices/");
+            builder.OpenElement(seq++, "div");
             builder.AddAttribute(seq++, "class", "banner-amount");
             builder.AddContent(seq++, $"${amt}");
+            builder.CloseElement();
             builder.CloseElement();
         }
 
@@ -5711,7 +5762,7 @@
         }
 
         builder.OpenElement(seq++, "div");
-        builder.AddAttribute(seq++, "class", "banner-line");
+        builder.AddAttribute(seq++, "class", "banner-line cert-headline");
         builder.AddContent(seq++, headline);
         builder.CloseElement();
 
@@ -5735,6 +5786,8 @@
             || !string.IsNullOrWhiteSpace(coachHeading))
         {
             builder.AddMarkupContent(seq++, "<div class=\"cert-coach-label\">POKER COACH</div>");
+            builder.OpenElement(seq++, "div");
+            builder.AddAttribute(seq++, "class", "cert-why");
             if (!string.IsNullOrWhiteSpace(coachHeading))
             {
                 builder.OpenElement(seq++, "div");
@@ -5749,6 +5802,7 @@
                 builder.AddContent(seq++, coachWhyWon);
                 builder.CloseElement();
             }
+            builder.CloseElement();
         }
         builder.CloseElement();
 
@@ -5772,10 +5826,17 @@
         }
         builder.CloseElement();
 
-        builder.AddMarkupContent(seq++, "<div class=\"cert-rule\" aria-hidden=\"true\"></div>");
+        builder.OpenElement(seq++, "img");
+        builder.AddAttribute(seq++, "class", "cert-divider");
+        builder.AddAttribute(seq++, "src", "img/victory/ui/title_divider.png");
+        builder.AddAttribute(seq++, "alt", "");
+        builder.AddAttribute(seq++, "aria-hidden", "true");
+        builder.AddAttribute(seq++, "draggable", "false");
+        builder.CloseElement();
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class", "cert-footer");
         builder.AddContent(seq++, footer);
+        builder.CloseElement();
         builder.CloseElement();
         builder.CloseElement();
 
@@ -5788,23 +5849,54 @@
                     || (isActive && _playerWonPot && CanReview));
             builder.OpenElement(seq++, "div");
             builder.AddAttribute(seq++, "class", "victory-cert-actions-row");
+            // Existing slice-button art (the same caps the action bar uses).
+            // Gold for Export, the darker fold plaque for Poker Coach.
+            void CertButtonArt(string kind)
+            {
+                builder.OpenElement(seq++, "span");
+                builder.AddAttribute(seq++, "class", "cert-btn-frame");
+                builder.AddAttribute(seq++, "aria-hidden", "true");
+                string prefix = "img/ui/buttons/" + kind + "_";
+                void Piece(string cls, string file)
+                {
+                    builder.OpenElement(seq++, "img");
+                    builder.AddAttribute(seq++, "class", cls);
+                    builder.AddAttribute(seq++, "src", prefix + file);
+                    builder.AddAttribute(seq++, "alt", "");
+                    builder.AddAttribute(seq++, "draggable", "false");
+                    builder.CloseElement();
+                }
+                Piece("cert-btn-cap cert-btn-cap-l", "left_cap.png");
+                Piece("cert-btn-mid", "stretch_middle.png");
+                Piece("cert-btn-cap cert-btn-cap-r", "right_cap.png");
+                builder.CloseElement();
+            }
+
             builder.OpenElement(seq++, "button");
             builder.AddAttribute(seq++, "type", "button");
-            builder.AddAttribute(seq++, "class", "act victory-shot");
+            builder.AddAttribute(seq++, "class", "act victory-shot cert-plaque-btn cert-plaque-btn-gold");
             builder.AddAttribute(seq++, "disabled", _shotBusy);
             builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, TakeVictoryScreenshot));
             builder.AddEventStopPropagationAttribute(seq++, "onclick", true);
+            CertButtonArt("bet");
+            builder.OpenElement(seq++, "span");
+            builder.AddAttribute(seq++, "class", "cert-btn-label");
             builder.AddContent(seq++, "Export Certificate");
+            builder.CloseElement();
             builder.CloseElement();
             if (showCoach)
             {
                 builder.OpenElement(seq++, "button");
                 builder.AddAttribute(seq++, "type", "button");
-                builder.AddAttribute(seq++, "class", "act ff review-hand cert-coach");
+                builder.AddAttribute(seq++, "class", "act ff review-hand cert-coach cert-plaque-btn cert-plaque-btn-dark");
                 builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, OpenCoachReview));
                 builder.AddEventStopPropagationAttribute(seq++, "onclick", true);
                 builder.AddAttribute(seq++, "title", $"Ask {CoachDisplayName} what happened");
+                CertButtonArt("fold");
+                builder.OpenElement(seq++, "span");
+                builder.AddAttribute(seq++, "class", "cert-btn-label");
                 builder.AddContent(seq++, "Poker Coach Feedback");
+                builder.CloseElement();
                 builder.CloseElement();
             }
             builder.CloseElement();
@@ -6012,6 +6104,8 @@
             headline = "YOU WON — everyone folded.",
             holeCards = "Qc 4s",
             boardCards = "",
+            coachHeading = "WHY YOU WON",
+            coachWhyWon = "You won because everyone else folded.",
         });
         _winGalleryIndex = _winGallery.Count - 1;
     }
