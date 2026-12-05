@@ -4756,7 +4756,7 @@ html.notch-right .settings-overlay {
 
 .settings-label {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(12px, 2.7cqh, 18px);
+    font-size: clamp(13px, 3.05cqh, 20px);
     font-weight: 700;
     letter-spacing: 0.14em;
     color: #e6d3a4;
@@ -4844,7 +4844,7 @@ html.notch-right .settings-overlay {
     padding: 0 calc(var(--plate-h) * var(--cap) / var(--src-h) + 6px);
     color: #f6e7c1;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(13px, 2.7cqh, 18px);
+    font-size: clamp(14px, 3.05cqh, 20px);
     font-weight: 700;
     letter-spacing: 0.08em;
     line-height: 1;
@@ -4858,7 +4858,7 @@ html.notch-right .settings-overlay {
     background: transparent;
     text-align: left;
     justify-content: flex-start;
-    font-size: max(16px, clamp(16px, 3.1cqh, 22px));
+    font-size: max(17px, clamp(17px, 3.35cqh, 24px));
     font-weight: 600;
     letter-spacing: 0.04em;
     outline: none;
@@ -4875,7 +4875,7 @@ html.notch-right .settings-overlay {
     cursor: pointer;
     text-align: center;
     text-align-last: center;
-    font-size: max(16px, clamp(16px, 2.7cqh, 18px));
+    font-size: max(17px, clamp(17px, 3.05cqh, 20px));
 }
 
 .set-select:disabled { cursor: not-allowed; }
@@ -4964,10 +4964,10 @@ html.notch-right .settings-overlay {
     .settings-name,
     .settings-rows,
     .settings-actions { gap: 2px; }
-    .settings-label { font-size: 11px; letter-spacing: 0.08em; }
+    .settings-label { font-size: 12px; letter-spacing: 0.08em; }
     .set-plate { --plate-h: 28px; }
     .set-plate.set-name { --plate-h: 32px; }
-    .set-face { font-size: 11px; letter-spacing: 0.06em; }
+    .set-face { font-size: 12px; letter-spacing: 0.06em; }
     .settings-divider { height: 6px; }
 }
 
