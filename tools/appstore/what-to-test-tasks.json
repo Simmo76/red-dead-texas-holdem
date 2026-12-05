@@ -2,6 +2,11 @@
   "taskCount": 10,
   "tasks": [
     {
+      "id": "showdown-solo-strip-center",
+      "merge": "0f8dd8b",
+      "mustInclude": ["showdown", "center", "cards"]
+    },
+    {
       "id": "hide-thinking-status-line",
       "merge": "3d4fb81",
       "mustInclude": ["opponent", "THINKING", "faded"]
@@ -45,11 +50,6 @@
       "id": "coach-advice-pill-colors",
       "merge": "813513c",
       "mustInclude": ["Coach", "Check"]
-    },
-    {
-      "id": "coach-win-copy",
-      "merge": "f23e737",
-      "mustInclude": ["win", "ONE THING TO TRY"]
     }
   ]
 }

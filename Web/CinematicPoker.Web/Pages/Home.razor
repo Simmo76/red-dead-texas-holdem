@@ -395,7 +395,7 @@
     @if (ShowShowdownCompare)
     {
         <div class="showdown-layer">
-            <div class="showdown-strip">
+            <div class="showdown-strip @(_showdownView.Count == 1 ? "solo" : "")">
                 @foreach (var row in _showdownView)
                 {
                     <div class="showdown-seat @(row.Winner ? "winner" : "")">
@@ -6094,21 +6094,31 @@
     }
 
     // ?showdownpreview=1 lands on the table with the three-hand compare strip
-    // and Skip / Next plaques — same fixture as the design sheet. RESTART
-    // deals a real hand afterwards.
+    // and Skip / Next plaques — same fixture as the design sheet.
+    // ?showdownsolo=1 is the one-seat strip (YOU only) for centering QA.
+    // RESTART deals a real hand afterwards.
     private bool _showdownPreview;
+    private bool _showdownSoloPreview;
 
     private void NoteShowdownPreviewFromUrl()
     {
-        _showdownPreview = Nav.Uri.Contains("showdownpreview=1", StringComparison.OrdinalIgnoreCase);
+        _showdownSoloPreview = Nav.Uri.Contains("showdownsolo=1", StringComparison.OrdinalIgnoreCase);
+        _showdownPreview = _showdownSoloPreview
+            || Nav.Uri.Contains("showdownpreview=1", StringComparison.OrdinalIgnoreCase);
         if (!_showdownPreview) return;
         _introStarted = true;
         if (string.IsNullOrEmpty(_playerName))
-            _playerName = "Simmoo";
+            _playerName = _showdownSoloPreview ? "Jt" : "Simmoo";
     }
 
     private void ShowShowdownPreview()
     {
+        if (_showdownSoloPreview)
+        {
+            ShowShowdownSoloPreview();
+            return;
+        }
+
         _awaitingNextHand = false;
         _awaitingHuman = false;
         _playerWonPot = false;
@@ -6136,6 +6146,23 @@
             Name = "Charlie Cold-Iron",
             Cards = new[] { Card.Parse("6h"), Card.Parse("Jh") },
             HandName = "a flush",
+            Winner = true
+        });
+    }
+
+    private void ShowShowdownSoloPreview()
+    {
+        _awaitingNextHand = false;
+        _awaitingHuman = false;
+        _playerWonPot = false;
+        _statusLine = "Preview — solo showdown strip";
+        _showdownView.Clear();
+        _showdownView.Add(new ShowdownRow
+        {
+            Seat = 0,
+            Name = "You",
+            Cards = new[] { Card.Parse("6c"), Card.Parse("Kd") },
+            HandName = "two pair",
             Winner = true
         });
     }

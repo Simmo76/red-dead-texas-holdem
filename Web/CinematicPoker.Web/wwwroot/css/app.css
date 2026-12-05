@@ -2207,6 +2207,15 @@ html.resume-play .boot-screen .intro-tap-mark {
     pointer-events: auto;
 }
 
+/* One seat still used a three-column grid track, so cards hugged the left
+   edge of an otherwise wide plaque. Flex keeps the strip only as wide as YOU. */
+.showdown-strip.solo,
+.showdown-strip:has(> .showdown-seat:only-child) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
 .showdown-seat {
     display: flex;
     flex-direction: column;
