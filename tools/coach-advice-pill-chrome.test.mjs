@@ -98,6 +98,14 @@ assert(
   'advice pill markup still uses the plate body + title',
 );
 assert(
+  razor.includes('WinChanceLabel') && razor.includes('CallNeedsLabel'),
+  'live coach shows wins-in-10 instead of equity percentages',
+);
+assert(
+  !razor.includes('EST. EQUITY') && !razor.includes('POT ODDS'),
+  'live coach dropped equity/pot-odds jargon from the stats row',
+);
+assert(
   css.includes('Ornate Dead Man\'s Hand plaque chrome')
     || css.includes('Ornate Dead Man'),
   'advice-pill chrome design note is present',
