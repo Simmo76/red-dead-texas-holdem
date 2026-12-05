@@ -5600,6 +5600,16 @@ html.notch-right .settings-overlay {
     max-height: none;
 }
 
+/* Programmatic focus for Escape / keyboard — not Safari’s default blue box. */
+.coach-panel:focus {
+    outline: none;
+}
+
+.coach-panel:focus-visible {
+    outline: 2px solid #fff3c4;
+    outline-offset: 4px;
+}
+
 /* Key decision sits in its own window, immediately to the right of the coach. */
 .coach-layer.key-open .coach-panel {
     width: var(--coach-side-width);

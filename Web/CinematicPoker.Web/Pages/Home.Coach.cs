@@ -93,6 +93,9 @@ namespace CinematicPoker.Web.Pages
             && _coachFlow.OpenedHandId != null
             && _coachFlow.OpenedHandId == _coachRecorder?.LastCompleted?.HandId;
 
+        /// <summary>Paint the NEXT HAND plaque in QA preview; tap only dismisses.</summary>
+        private bool CoachShowsNextButton => _coachPreview || CoachCanAdvance;
+
         private bool CoachAtShowdown =>
             _coachShownHand != null
             && !_coachShownHand.WonByFolds

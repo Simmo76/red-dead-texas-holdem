@@ -73,5 +73,10 @@ assert(
   /\.coach-panel\s*\{[^}]*width:\s*calc\(54%/.test(css),
   'hand review panel uses the wider right-side width',
 );
+assert(
+  /\.coach-panel:focus\s*\{[^}]*outline:\s*none/.test(css),
+  'coach panel suppresses the browser default focus box',
+);
+assert(razor.includes('CoachShowsNextButton'), 'QA preview paints the NEXT HAND plaque');
 
 console.log('coach-panel-chrome: OK');
