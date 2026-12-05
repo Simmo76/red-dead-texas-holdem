@@ -144,6 +144,18 @@ namespace CinematicPoker.Engine.Coaching
             return hand;
         }
 
+        /// <summary>Hero wins when everyone else folds — common post-hand review QA.</summary>
+        public static CompletedHandRecord EveryoneFoldedWin()
+        {
+            CompletedHandRecord hand = FoldedBlind();
+            hand.HeroFolded = false;
+            hand.WonByFolds = true;
+            hand.Awards[0].WinnerSeats = new List<int> { 0 };
+            hand.Awards[0].Payouts = new Dictionary<int, long> { { 0, 15 } };
+            hand.HeroNet = 10;
+            return hand;
+        }
+
         /// <summary>
         /// Hero seat 0 wins alone with a pair over high card. Regression for the
         /// coach wrongly saying the pot split when winners.FirstOrDefault defaulted to 0.

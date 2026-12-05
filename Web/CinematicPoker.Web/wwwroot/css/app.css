@@ -4980,8 +4980,9 @@ html.notch-right .settings-overlay {
     }
     .slider-amount.plaque { min-width: 156px; padding: 0 42px 5px; font-size: 33px; }
     button.act.plaque .plaque-amt { font-size: 27px; top: auto; bottom: -16px; right: -2px; padding: 0 7px; }
+    .coach-layer { --coach-next-h: 48px; }
     .coach-back img,
-    .coach-next img { height: 64px; }
+    .coach-next img { height: var(--coach-next-h); }
     .actionbar { gap: 10px; }
     .actionbar-left, .actionbar-right { gap: 10px; }
     .brand { font-size: 14px; letter-spacing: 3px; }
@@ -5120,7 +5121,8 @@ html.notch-right .settings-overlay {
     .act { padding: 12px 14px; font-size: 13px; letter-spacing: 1px; flex: 0 1 auto; }
     button.act.plaque img { height: 68px; }
     .coach-back img,
-    .coach-next img { height: 56px; }
+    .coach-layer { --coach-next-h: 46px; }
+    .coach-next img { height: var(--coach-next-h); }
     .actionbar { gap: 8px; }
     .actionbar-left, .actionbar-right { gap: 8px; }
     .name-entry-row { gap: 8px; }
@@ -5297,7 +5299,8 @@ html.notch-right .settings-overlay {
        on this height. Skip and Next Hand are 1.2× via .plaque.ff. */
     button.act.plaque img { height: var(--action-btn-h); }
     .coach-back img,
-    .coach-next img { height: 48px; }
+    .coach-layer { --coach-next-h: 44px; }
+    .coach-next img { height: var(--coach-next-h); }
     button.act.plaque .plaque-amt {
         top: auto;
         bottom: -18px;
@@ -5449,8 +5452,9 @@ html.notch-right .settings-overlay {
 }
 
 .coach-layer {
-    /* 12px inset + 72px plaque + 12px gap under the panel. */
-    --coach-nav-clearance: calc(96px + env(safe-area-inset-bottom, 0px));
+    /* Compact NEXT under the review panel (not full action-bar plaque scale). */
+    --coach-next-h: 52px;
+    --coach-nav-clearance: calc(var(--coach-next-h) + 24px + env(safe-area-inset-bottom, 0px));
     /* Two windows share the right side once the key decision is open. */
     --coach-side-width: min(540px, calc((100% - 72px) * 0.38));
     --coach-side-gap: 14px;
@@ -5484,7 +5488,7 @@ html.notch-right .settings-overlay {
 .coach-back img,
 .coach-next img {
     display: block;
-    height: 72px;
+    height: var(--coach-next-h);
     width: auto;
     pointer-events: none;
     user-select: none;
@@ -5509,7 +5513,7 @@ html.notch-right .settings-overlay {
 
 .coach-next {
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    right: calc(12px + env(safe-area-inset-right, 0px));
+    right: calc(18px + env(safe-area-inset-right, 0px));
 }
 
 .coach-portrait {
