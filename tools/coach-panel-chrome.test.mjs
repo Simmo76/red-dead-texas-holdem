@@ -79,4 +79,35 @@ assert(
 );
 assert(razor.includes('CoachShowsNextButton'), 'QA preview paints the NEXT HAND plaque');
 
+const coachActions = razor.slice(razor.indexOf('class="coach-actions"'), razor.indexOf('class="coach-foot"'));
+assert(coachActions.includes('SEE KEY DECISION'), 'key decision label stays on the button');
+assert(
+  coachActions.includes('coach-act v-pill v-pill-sliced call')
+    && coachActions.includes('call_left_cap.png')
+    && coachActions.includes('call_stretch_middle.png')
+    && coachActions.includes('call_right_cap.png'),
+  'SEE KEY DECISION uses the green Call capsule',
+);
+assert(
+  coachActions.includes('CoachHighlightSlice')
+    && coachActions.includes('HIGHLIGHT ON')
+    && coachActions.includes('HIGHLIGHT OFF'),
+  'highlight toggle keeps both labels and the sliced capsule',
+);
+assert(
+  /CoachHighlightSlice\s*=>\s*_coachHighlight\s*\?\s*"bet"\s*:\s*"fold"/.test(
+    readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.Coach.cs'), 'utf8'),
+  ),
+  'highlight off uses Fold and highlight on uses Bet',
+);
+assert(
+  css.includes('button.coach-act') && css.includes('.coach-act-text'),
+  'coach actions use the sliced capsule and embossed gold lettering',
+);
+assert(
+  !/\.coach-actions \.act\.call\s*\{[^}]*#3f9f62/.test(css)
+    && !/\.coach-actions \.act\.highlight\.off\s*\{[^}]*#5a1520/.test(css),
+  'flat green and maroon coach pills are gone',
+);
+
 console.log('coach-panel-chrome: OK');

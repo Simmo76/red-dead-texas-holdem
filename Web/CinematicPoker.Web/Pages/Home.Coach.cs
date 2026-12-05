@@ -105,6 +105,9 @@ namespace CinematicPoker.Web.Pages
         private bool CoachCanHighlight =>
             _coachReview?.HighlightCodes != null && _coachReview.HighlightCodes.Count > 0;
 
+        /// <summary>Off uses the burgundy Fold capsule; on uses the bronze Bet capsule.</summary>
+        private string CoachHighlightSlice => _coachHighlight ? "bet" : "fold";
+
         private string CoachModeLabel => _coachMode switch
         {
             CoachMode.Off => "OFF",
