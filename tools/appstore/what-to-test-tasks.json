@@ -3,6 +3,15 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-key-highlight-buttons",
+      "merge": "556a828",
+      "graphical": true,
+      "preview": "coachpreview=1",
+      "ready": ".coach-actions button",
+      "settleMs": 4500,
+      "mustInclude": ["SEE KEY DECISION", "HIGHLIGHT", "gold"]
+    },
+    {
       "id": "victory-gallery-bottom-buttons",
       "merge": "643c70d",
       "graphical": true,
@@ -82,15 +91,6 @@
       "ready": ".showdown-strip.solo",
       "settleMs": 800,
       "mustInclude": ["showdown", "center", "cards"]
-    },
-    {
-      "id": "hide-thinking-status-line",
-      "merge": "3d4fb81",
-      "graphical": true,
-      "preview": "thinkingpreview=1",
-      "ready": ".actor-status-label",
-      "settleMs": 1200,
-      "mustInclude": ["opponent", "THINKING", "faded"]
     }
   ]
 }
