@@ -67,11 +67,25 @@ assert(
   bannerVictory.includes('--victory-viewport-h: 100dvh'),
   'gallery height uses dynamic viewport on iOS',
 );
+const galleryViewportRule = /\.game3d\.banner-victory \.victory-carousel-viewport[\s\S]*?\n\}/.exec(
+  css,
+);
+assert(galleryViewportRule, 'banner-victory gallery viewport override present');
 assert(
-  /\.game3d\.banner-victory \.victory-carousel-viewport[\s\S]*?overflow: hidden/.test(
+  galleryViewportRule[0].includes('overflow: visible'),
+  'gallery viewport must not clip the active certificate (cover-flow 3D)',
+);
+assert(
+  /\.game3d\.banner-victory \.victory-carousel-slide\.victory-carousel-slide-active[\s\S]*?translateZ\(0\)/.test(
     css,
   ),
-  'gallery viewport clips certificate overflow',
+  'banner-victory flattens the centred slide so perspective does not shave the frame',
+);
+assert(
+  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide[\s\S]*?overflow: hidden/.test(
+    css,
+  ),
+  'gallery card still contains scrollable certificate overflow',
 );
 assert(
   coverflowRule[0].includes('var(--victory-cert-h-max-fit)'),

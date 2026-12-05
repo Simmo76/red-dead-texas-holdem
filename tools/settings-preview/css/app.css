@@ -1726,12 +1726,20 @@ html.scene-street.resume-play .boot-screen {
 .game3d.banner-victory .victory-swipe-stage {
     max-height: min(var(--victory-cert-h, var(--victory-cert-h-max-fit)), 100%);
     min-height: 0;
-    overflow: hidden;
+    /* Cover-flow siblings use 3D transforms; clipping here shaved the active
+       certificate (translateZ + origin at top). Scrolling lives on the card. */
+    overflow: visible;
 }
 
 .game3d.banner-victory .victory-carousel-slide {
     max-height: 100%;
-    overflow: hidden;
+    overflow: visible;
+}
+
+/* Flatten the centred win so perspective does not grow it past the stack band. */
+.game3d.banner-victory .victory-carousel-slide.victory-carousel-slide-active {
+    transform: translateZ(0) rotateY(0deg) scale(1);
+    transform-origin: center center;
 }
 
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide,
