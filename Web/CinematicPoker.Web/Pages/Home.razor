@@ -1966,6 +1966,7 @@
         NoteFfPreviewFromUrl();
         NoteShowdownPreviewFromUrl();
         NoteThinkingPreviewFromUrl();
+        NoteAdvicePreviewFromUrl();
         NoteVictoryGalleryPreviewFromUrl();
     }
 
@@ -2034,6 +2035,15 @@
                 _settingsLoaded = true;
                 if (string.IsNullOrEmpty(_playerName))
                     _playerName = "JT";
+                if (_game == null)
+                    StartSessionCore(run: false);
+                StateHasChanged();
+            }
+            else if (_advicePreview)
+            {
+                _settingsLoaded = true;
+                if (string.IsNullOrEmpty(_playerName))
+                    _playerName = "Preview";
                 if (_game == null)
                     StartSessionCore(run: false);
                 StateHasChanged();
@@ -2569,6 +2579,11 @@
         else if (_thinkingPreview)
         {
             ShowThinkingPreview();
+            run = false;
+        }
+        else if (_advicePreview)
+        {
+            ShowAdvicePreview();
             run = false;
         }
         _tableCastLocked = false;
@@ -6106,6 +6121,42 @@
         _introStarted = true;
         if (string.IsNullOrEmpty(_playerName))
             _playerName = _showdownSoloPreview ? "Jt" : "Simmoo";
+    }
+
+    // ?advicepreview=1 lands on the table with the live Poker Coach advice
+    // pill open — WIN ABOUT / CALL NEEDS in 10, no equity % jargon. RESTART
+    // deals a real hand afterwards.
+    private bool _advicePreview;
+
+    private void NoteAdvicePreviewFromUrl()
+    {
+        _advicePreview = Nav.Uri.Contains("advicepreview=1", StringComparison.OrdinalIgnoreCase);
+        if (!_advicePreview) return;
+        _introStarted = true;
+        if (string.IsNullOrEmpty(_playerName))
+            _playerName = "Preview";
+    }
+
+    private void ShowAdvicePreview()
+    {
+        const double equity = 0.28;
+        const double potOdds = 0.31;
+        _awaitingNextHand = false;
+        _awaitingHuman = true;
+        _statusLine = "Preview — beginner coach odds";
+        _adviceCollapsed = false;
+        _advice = new MaxAdvice
+        {
+            ActionLabel = "FOLD",
+            ActionKind = "fold",
+            WinChanceValue = LiveCoachOddsCopy.WinsInTenDisplay(equity),
+            CallNeedsValue = LiveCoachOddsCopy.WinsInTenNeeded(potOdds) + " IN 10",
+            Opponents = "3 PLAYERS",
+            Rationale = LiveCoachOddsCopy.FoldFacingBetRationale(equity, 120, 40, potOdds),
+        };
+        try { _ = JS.InvokeVoidAsync("pokerAudio.setAwaitingHuman", true); }
+        catch (InvalidOperationException) { }
+        catch (JSException) { }
     }
 
     private void ShowShowdownPreview()
