@@ -28,7 +28,7 @@ namespace CinematicPoker.Engine.Tests
             var hole = new List<Card> { Card.Parse("9h"), Card.Parse("8d") };
             var board = new List<Card>
             {
-                Card.Parse("7c"), Card.Parse("6s"), Card.Parse("2d"), Card.Parse("Kh"), Card.Parse("3c")
+                Card.Parse("7c"), Card.Parse("6s"), Card.Parse("5h"), Card.Parse("2d"), Card.Parse("Kc")
             };
             string summary = LiveAdviceLanguage.HandSummary(hole, board);
             Assert.That(summary, Does.Contain("straight"));
