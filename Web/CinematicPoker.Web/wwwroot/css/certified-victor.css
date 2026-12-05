@@ -1,0 +1,467 @@
+/* Certified Victor window only.
+   Every selector is rooted at .victory-cert-slide so other banners,
+   menus, and shared classes keep their existing look.
+   Decorative art is the bitmap set already used by the table-win plaque
+   and the coach panel (img/victory/ui). No new assets. */
+
+.victory-carousel-slide .banner.victory-cert-slide {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border-width: 0;
+    border-color: transparent;
+    background-color: transparent;
+    background-image: none;
+    border-radius: 22px;
+    color: #f6e7c1;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.62);
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .victory-cert-body {
+    position: relative;
+    isolation: isolate;
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-plaque-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    border-radius: inherit;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-sheet {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    /* Clears the painted gold rail on background.png. */
+    padding: 22px 16px 16px;
+    text-align: center;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-trophy {
+    grid-row: 1;
+    width: 48px;
+    max-height: 62px;
+    height: auto;
+    mix-blend-mode: normal;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.5));
+    z-index: 2;
+    pointer-events: none;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-trophy-left { grid-column: 1; }
+.victory-carousel-slide .banner.victory-cert-slide .cert-trophy-right { grid-column: 3; }
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-header-text {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-brand {
+    margin: 0;
+    padding: 0 54px;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-family: "Rye", Georgia, "Times New Roman", serif;
+    font-size: clamp(11px, 3.2vw, 15px);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    color: #f3d48a;
+    text-shadow:
+        0 1px 0 #fff1c4,
+        0 2px 0 #a6793a,
+        0 4px 8px rgba(0, 0, 0, 0.55);
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-title-banner,
+.victory-carousel-slide .banner.victory-cert-slide .cert-amount {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-title-banner {
+    --pill-h: 34px;
+    height: var(--pill-h);
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-amount {
+    --pill-h: 56px;
+    height: var(--pill-h);
+    margin-top: 2px;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-slice-frame {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-slice-cap,
+.victory-carousel-slide .banner.victory-cert-slide .cert-slice-mid {
+    display: block;
+    height: 100%;
+    object-fit: fill;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-slice-cap {
+    flex: 0 0 auto;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-slice-mid {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 8px;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-title-banner .cert-slice-cap-l,
+.victory-carousel-slide .banner.victory-cert-slide .cert-title-banner .cert-slice-cap-r {
+    width: calc(var(--pill-h) * 285 / 255);
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-amount .cert-slice-cap-l,
+.victory-carousel-slide .banner.victory-cert-slide .cert-amount .cert-slice-cap-r {
+    width: calc(var(--pill-h) * 591 / 544);
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-title,
+.victory-carousel-slide .banner.victory-cert-slide .cert-amount .banner-amount {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+    text-align: center;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-title {
+    /* Clear the trophies and the rounded ends of the stat pill. */
+    padding: 0 max(46px, calc(var(--pill-h) * 285 / 255 * 0.7));
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(9px, 4.4cqi, 13px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #ffe7a6;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.65);
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-amount .banner-amount {
+    padding: 0 calc(var(--pill-h) * 591 / 544 * 0.72);
+    font-family: "Rye", Georgia, "Times New Roman", serif;
+    font-size: clamp(18px, 13cqi, 36px);
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    color: #ffe7a6;
+    text-shadow:
+        0 1px 0 #fff1c4,
+        0 2px 0 #8a6230,
+        0 4px 8px rgba(0, 0, 0, 0.45);
+    animation: none;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .banner-cards {
+    margin: 2px 0 0;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .banner-line.cert-headline {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 7px 12px;
+    border: 2px solid #e6c36a;
+    border-radius: 12px;
+    background-color: #3c1218;
+    color: #f8e7c4;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(13px, 3.6vw, 17px);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-coach-slot,
+.victory-carousel-slide .banner.victory-cert-slide .cert-board-slot {
+    width: 100%;
+    min-height: 0;
+    max-width: 100%;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-coach-slot:empty,
+.victory-carousel-slide .banner.victory-cert-slide .cert-board-slot:empty {
+    display: none;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-coach-label {
+    margin: 2px 0 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(11px, 2.8vw, 13px);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #f0d78c;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-why {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 4px;
+    padding: 8px 12px 10px;
+    border: 2px solid #e6c36a;
+    border-radius: 14px;
+    background-color: #2a1014;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-coach-kicker {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(12px, 3.1vw, 14px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.25;
+    color: #f0d78c;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-coach-copy {
+    margin: 4px 0 0;
+    max-width: none;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(13px, 3.4vw, 15px);
+    font-style: normal;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    color: #f6e7c1;
+    overflow-wrap: anywhere;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-board-label {
+    margin-top: 2px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #e6c36a;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-board {
+    margin-top: 4px;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-divider {
+    display: block;
+    width: min(78%, 220px);
+    height: auto;
+    margin: 2px auto 0;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .cert-footer {
+    margin: 0;
+    padding: 0 6px 2px;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(11px, 3vw, 13px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.35;
+    color: #f3e6c8;
+    overflow-wrap: anywhere;
+}
+
+.victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions {
+    position: relative;
+    z-index: 1;
+    margin-top: 6px;
+    padding: 0 10px 8px;
+    background: transparent;
+}
+
+.victory-carousel-slide:not(.victory-carousel-slide-active) .banner.victory-cert-slide .victory-cert-actions:empty {
+    display: none;
+    min-height: 0;
+    padding: 0;
+}
+
+@media (max-width: 700px) {
+    .victory-carousel-slide .banner.victory-cert-slide .cert-sheet {
+        gap: 6px;
+        padding: 18px 12px 12px;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-trophy {
+        width: 40px;
+        max-height: 52px;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-brand {
+        padding: 0 44px;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-title-banner {
+        --pill-h: 30px;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-amount {
+        --pill-h: 48px;
+    }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+    /* The carousel slot is short. Lock the plaque to that slot and
+       size the stack from the plaque height so the title and the
+       player line both stay inside the gold frame. */
+    .victory-carousel-slide .banner.victory-cert-slide {
+        height: var(--victory-cert-h, 260px);
+        max-height: var(--victory-cert-h, 260px);
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .victory-cert-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        container-type: size;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-sheet {
+        height: 100%;
+        min-height: 0;
+        gap: 0.7cqh;
+        padding: 2.2cqh 3.2cqw 1.4cqh;
+        justify-content: flex-start;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-trophy {
+        width: 12cqh;
+        max-height: 14cqh;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-brand {
+        padding: 0 14cqh;
+        font-size: 4cqh;
+        letter-spacing: 0.04em;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-title-banner {
+        --pill-h: 8cqh;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-title {
+        padding: 0 max(14cqh, calc(var(--pill-h) * 285 / 255 * 0.7));
+        font-size: 3.6cqh;
+        letter-spacing: 0.06em;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-amount {
+        --pill-h: 13cqh;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-amount .banner-amount {
+        font-size: 6.2cqh;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .banner-cards {
+        margin: 0;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .banner-cards .hud-card {
+        width: auto;
+        height: 22cqh;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .banner-line.cert-headline {
+        padding: 0.7cqh 2cqw;
+        font-size: 3.5cqh;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-coach-label {
+        margin: 0;
+        font-size: 2.8cqh;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-why {
+        margin-top: 0.3cqh;
+        padding: 0.7cqh 2cqw 0.9cqh;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-coach-kicker,
+    .victory-carousel-slide .banner.victory-cert-slide .cert-coach-copy {
+        font-size: 3.2cqh;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-coach-copy {
+        margin-top: 0.2cqh;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-board-label {
+        margin: 0;
+        font-size: 2.4cqh;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-board .hud-card {
+        width: auto;
+        height: 9cqh;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-divider {
+        width: min(62%, 160px);
+        margin-top: auto;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .cert-footer {
+        font-size: 3cqh;
+        padding: 0 4px;
+    }
+
+    .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions {
+        margin-top: 4px;
+        padding: 0 8px 4px;
+        min-height: 0;
+    }
+}
