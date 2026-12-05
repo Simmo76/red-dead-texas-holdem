@@ -1,15 +1,15 @@
 What to test in this build:
 
-1. Hand review buttons
+1. Gallery certificate pills
+Open Gallery of Wins with a stored win (or win a new pot). Turn the phone sideways.
+Export Certificate and Poker Coach Feedback at the bottom should show their full gold pill borders above the bottom of the screen—even when the certificate has a long coach note.
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#1
+
+2. Hand review buttons
 Finish a hand and open Hand Review.
 SEE KEY DECISION and HIGHLIGHT should use the same gold-framed capsules as the other buttons, with gold lettering.
 HIGHLIGHT OFF is burgundy. Tap it and it should read HIGHLIGHT ON on a bronze-gold capsule.
 Tap SEE KEY DECISION and the extra window should still open beside the review.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#1
-
-2. Gallery certificate buttons
-Win a pot so the Gallery of Wins certificate appears. Turn the phone sideways.
-Export Certificate and Poker Coach Feedback at the bottom of the certificate should be fully visible—not cut off by the bottom of the screen.
 Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#2
 
 3. Opponent pot window
