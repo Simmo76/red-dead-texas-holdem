@@ -2114,7 +2114,10 @@
                         StartSessionCore(run: !_isGuest);
                 }
                 if (_victoryGalleryPreview)
+                {
+                    SeedVictoryGalleryPreviewIfEmpty();
                     ShowVictoryGalleryPreview();
+                }
                 StateHasChanged();
                 if (_isGuest && !string.IsNullOrEmpty(_playerName)) _ = ConnectGuestAsync();
                 else _ = ResumeThenRunLoop();
@@ -5974,6 +5977,43 @@
         _introStarted = true;
         if (string.IsNullOrEmpty(_playerName))
             _playerName = "Preview";
+    }
+
+    private void SeedVictoryGalleryPreviewIfEmpty()
+    {
+        if (!_victoryGalleryPreview || _winGallery.Count > 0) return;
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        _winGallery.Add(new VictoryWinRecord
+        {
+            handNumber = 42,
+            capturedAtUtcMs = now - 120_000,
+            playerName = "Preview",
+            amount = 280,
+            headline = "YOU WON — on the river.",
+            holeCards = "Ah Kh",
+            boardCards = "Qh Jh Th 2c 3d",
+        });
+        _winGallery.Add(new VictoryWinRecord
+        {
+            handNumber = 43,
+            capturedAtUtcMs = now - 60_000,
+            playerName = "Preview",
+            amount = 515,
+            headline = "YOU WON — best hand.",
+            holeCards = "As Ac",
+            boardCards = "Ad 8s 8c 2h 9d",
+        });
+        _winGallery.Add(new VictoryWinRecord
+        {
+            handNumber = 44,
+            capturedAtUtcMs = now,
+            playerName = "Preview",
+            amount = 340,
+            headline = "YOU WON — everyone folded.",
+            holeCards = "Qc 4s",
+            boardCards = "",
+        });
+        _winGalleryIndex = _winGallery.Count - 1;
     }
 
     private void ShowVictoryGalleryPreview()

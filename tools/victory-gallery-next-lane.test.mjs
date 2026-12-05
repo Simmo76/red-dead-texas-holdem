@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
 const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
+const razor = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
@@ -50,6 +51,12 @@ assert(actionRight, 'banner-victory actionbar-right override present');
 assert(
   actionRight[0].includes('right: var(--victory-next-edge)'),
   'NEXT HAND hugs the screen edge via --victory-next-edge',
+);
+
+assert(razor.includes('victorygallery=1'), 'Home.razor: ?victorygallery=1 deep link');
+assert(
+  razor.includes('SeedVictoryGalleryPreviewIfEmpty'),
+  'victorygallery seeds sample certificates when the gallery store is empty',
 );
 
 console.log('victory-gallery-next-lane: OK');
