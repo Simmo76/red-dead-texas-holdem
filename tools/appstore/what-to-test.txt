@@ -5,36 +5,60 @@ Finish a hand and open Hand Review on the right.
 The coach plaque should feel a bit wider than before, with larger HAND REVIEW text and lesson copy you can read at a glance.
 The NEXT pill under it should match the bigger Skip/Next Hand pills from the action bar.
 
+<<<<<<< HEAD
 2. Showdown center window (one seat)
 When only your hand appears in the center compare window during fast-forward or after others fold, the burgundy plaque should fit snugly around YOU, your two cards, and the hand name.
 The cards and label should sit centered in the frame—not hugging the left edge.
 
 3. Opponent thinking line
+=======
+2. Opponent thinking line
+>>>>>>> d823a44 (Fix what-to-test after rebase onto main)
 When it is an opponent’s turn, look at the gold plaque on the right and along the bottom of the table.
 The plaque should show their name, stack, and THINKING.
 There should be no faded sentence under the table saying they are thinking.
 
+<<<<<<< HEAD
 4. How much you won
+=======
+3. How much you won
+>>>>>>> d823a44 (Fix what-to-test after rebase onto main)
 Win a hand, either at showdown or because everyone else folded.
 A certificate should show the dollar amount, your cards, and YOU WON, and it should stay until you tap NEXT.
 It should not jump to the poker coach by itself. Poker Coach Feedback on that certificate still opens the review when you tap it.
 
+<<<<<<< HEAD
 5. Hand Review window frame
+=======
+4. Hand Review window frame
+>>>>>>> d823a44 (Fix what-to-test after rebase onto main)
 Finish a hand and open Hand Review (or wait for the coach after a hand).
 The main coach window on the right should use the same ornate gold plaque frame as the NEXT button—not a flat double-line border.
 Scroll long reviews; cards and buttons should stay inside the frame.
 
+<<<<<<< HEAD
 6. Showdown hand compare
+=======
+5. Showdown hand compare
+>>>>>>> d823a44 (Fix what-to-test after rebase onto main)
 Reach a multi-player showdown with hole cards revealed for more than one seat.
 The center window listing each player's two cards should use a burgundy background and thick gold frame like the pot badge and Skip/Next buttons.
 The winning seat should still read clearly with a gold highlight.
 
+<<<<<<< HEAD
 7. Live coach advice highlight
+=======
+6. Live coach advice highlight
+>>>>>>> d823a44 (Fix what-to-test after rebase onto main)
 On your turn in solo play, tap Poker Coach to expand the advice card.
 The matching action button—Raise, Call, Fold, and so on—should show a gold outline like the board cards window and gently grow and shrink on the same beat (label and pill art move with it).
 Collapse the advice and the highlight should stop.
 
+<<<<<<< HEAD
 8. Skip and Next buttons
+=======
+7. Skip and Next buttons
+>>>>>>> d823a44 (Fix what-to-test after rebase onto main)
 During fast-forward or after a hand, SKIP and NEXT are gold pills like the action bar.
 Tap each; they should still advance or skip as before.
 
@@ -46,4 +70,13 @@ Confirm and Back row look the same as before.
 
 10. Coach advice labels
 After a hand, open Hand Review.
+<<<<<<< HEAD
 Tips that name an action sit on pills that match table buttons: blue Check, green Call, amber Bet/Raise, red Fold or All-in.
+=======
+Tips that name an action sit on pills that match table buttons: blue Check, green Call, amber Bet/Raise, red Fold or All-in.
+
+10. Coach tips when you win
+Win a pot, then open Hand Review.
+ONE THING TO TRY should fit a win—not lecture you like you lost.
+No “one hand’s result doesn’t make it a bad call” after you won.
+>>>>>>> d823a44 (Fix what-to-test after rebase onto main)

@@ -7,11 +7,14 @@
       "mustInclude": ["Hand Review", "NEXT", "wider"]
     },
     {
+<<<<<<< HEAD
       "id": "showdown-solo-strip-center",
       "merge": "ad95448",
       "mustInclude": ["showdown", "center", "cards"]
     },
     {
+=======
+>>>>>>> d823a44 (Fix what-to-test after rebase onto main)
       "id": "hide-thinking-status-line",
       "merge": "3d4fb81",
       "mustInclude": ["opponent", "THINKING", "faded"]
