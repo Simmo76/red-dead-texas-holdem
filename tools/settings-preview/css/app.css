@@ -2115,6 +2115,13 @@ html.scene-street.resume-play .boot-screen {
     pointer-events: auto;
 }
 
+.showdown-strip.solo,
+.showdown-strip:has(> .showdown-seat:only-child) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
 .showdown-seat {
     display: flex;
     flex-direction: column;
