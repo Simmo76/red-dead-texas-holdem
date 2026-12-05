@@ -88,8 +88,18 @@ assert(
   'gallery card still contains scrollable certificate overflow',
 );
 assert(
-  coverflowRule[0].includes('var(--victory-cert-h-max-fit)'),
-  'certificate height fits between top plaque and bottom chrome',
+  coverflowRule[0].includes('--victory-cert-h: var(--victory-cert-h-max-fit)'),
+  'certificate height fills the stack band (no inner clamp)',
+);
+assert(
+  css.includes('.game3d.victory-gallery-preview.banner-victory'),
+  'quick gallery preview tightens bottom chrome when NEXT is absent',
+);
+assert(
+  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide[\s\S]*?height: 100%/.test(
+    css,
+  ),
+  'gallery card stretches to the carousel viewport height',
 );
 assert(
   css.includes('.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions'),

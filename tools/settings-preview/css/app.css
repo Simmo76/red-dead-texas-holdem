@@ -1640,6 +1640,12 @@ html.scene-street.resume-play .boot-screen {
         var(--victory-viewport-h) - var(--victory-stack-top) - var(--victory-stack-bottom));
 }
 
+/* Quick gallery QA skips the live table; no corner NEXT pill — give the
+   certificate the full band above the home indicator. */
+.game3d.victory-gallery-preview.banner-victory {
+    --victory-stack-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
+
 @supports not (height: 100dvh) {
     .game3d.banner-victory {
         --victory-viewport-h: 100vh;
@@ -1692,12 +1698,16 @@ html.scene-street.resume-play .boot-screen {
     top: var(--victory-stack-top);
     bottom: var(--victory-stack-bottom);
     height: auto;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
     transform: translateX(-50%);
     max-height: var(--victory-cert-h-max-fit);
     max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     box-sizing: border-box;
+}
+
+.game3d.banner-victory .victory-nav {
+    align-self: center;
 }
 
 .game3d.banner-victory .victory-carousel:not(.victory-carousel-nav) {
@@ -1722,14 +1732,16 @@ html.scene-street.resume-play .boot-screen {
         calc(
             100vw - var(--victory-next-lane) - env(safe-area-inset-left, 0px)
             - var(--victory-cert-nav-pad)));
-    --victory-cert-h: min(
-        clamp(320px, 72vh, 560px),
-        var(--victory-cert-h-max-fit));
+  /* Fill the plaque–NEXT band; clamp() here shrank the card and clipped the
+       action row while the carousel still floated in the band. */
+    --victory-cert-h: var(--victory-cert-h-max-fit);
 }
 
 .game3d.banner-victory .victory-carousel-viewport,
 .game3d.banner-victory .victory-swipe-stage {
-    max-height: min(var(--victory-cert-h, var(--victory-cert-h-max-fit)), 100%);
+    flex: 1 1 auto;
+    height: 100%;
+    max-height: 100%;
     min-height: 0;
     /* Cover-flow siblings use 3D transforms; clipping here shaved the active
        certificate (translateZ + origin at top). Scrolling lives on the card. */
@@ -1737,7 +1749,10 @@ html.scene-street.resume-play .boot-screen {
 }
 
 .game3d.banner-victory .victory-carousel-slide {
+    height: 100%;
     max-height: 100%;
+    width: 100%;
+    max-width: 100%;
     overflow: visible;
 }
 
@@ -1752,8 +1767,8 @@ html.scene-street.resume-play .boot-screen {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    height: var(--victory-cert-h, var(--victory-cert-h-max-fit));
-    max-height: var(--victory-cert-h, var(--victory-cert-h-max-fit));
+    height: 100%;
+    max-height: 100%;
     min-height: 0;
     overflow: hidden;
 }
@@ -1771,6 +1786,7 @@ html.scene-street.resume-play .boot-screen {
     margin-top: auto;
     padding: 0 6px 8px;
     box-sizing: border-box;
+    min-height: calc(var(--victory-cert-btn-h) + 6px);
 }
 
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-btn {
@@ -2072,7 +2088,7 @@ html.scene-street.resume-play .boot-screen {
         --victory-cert-w: min(46vw, 340px);
     }
     .game3d.banner-victory .victory-carousel-coverflow {
-        --victory-cert-h: min(clamp(188px, 52vh, 268px), var(--victory-cert-h-max-fit));
+        --victory-cert-h: var(--victory-cert-h-max-fit);
     }
     .victory-gallery-plaque {
         max-height: min(11vh, 90px);
