@@ -90,7 +90,7 @@ assert(
 );
 assert(
   /\.actionbar button\.act\.plaque\.result-certificate[\s\S]{0,900}--result-btn-h:\s*calc\(var\(--action-btn-h\) \* 1\.2\)/.test(css)
-    && /\.actionbar button\.act\.plaque\.cert-coach[\s\S]{0,500}--result-btn-img-h:\s*120/.test(css)
+    && /\.actionbar button\.act\.plaque\.cert-coach[\s\S]{0,500}--result-btn-img-h:\s*199/.test(css)
     && /\.actionbar button\.act\.plaque\.result-certificate img[\s\S]{0,200}height:\s*100%/.test(css),
   'css: certificate and coach buttons match NEXT HAND height and keep their aspect',
 );

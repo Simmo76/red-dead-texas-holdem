@@ -1937,8 +1937,8 @@ html.resume-play .boot-screen .intro-tap-mark {
     cursor: pointer;
 }
 .actionbar button.act.plaque.cert-coach {
-    --result-btn-img-w: 536;
-    --result-btn-img-h: 120;
+    --result-btn-img-w: 1024;
+    --result-btn-img-h: 199;
 }
 .actionbar button.act.plaque.result-certificate img,
 .actionbar button.act.plaque.cert-coach img {
