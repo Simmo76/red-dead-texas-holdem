@@ -61,6 +61,14 @@ assert(
   /width:\s*fit-content/.test(css.slice(css.indexOf('.actionbar .cert-coach'))),
   'css: coach button is not stretched to the plaque width',
 );
+assert(
+  /\.banner\.banner-result\s*\{[\s\S]*?z-index:\s*9/.test(css),
+  'css: the result plaque paints over the action buttons',
+);
+assert(
+  /\.topbar\s*\{[\s\S]*?z-index:\s*10/.test(css),
+  'css: the toolbar stays above the result plaque',
+);
 assert(home.includes('actionbar-right'), 'Home.razor: result buttons share the bottom row');
 assert(
   !home.includes('banner-result-actions'),

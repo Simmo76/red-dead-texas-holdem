@@ -193,9 +193,10 @@ html.resume-play .boot-screen .intro-tap-mark {
     padding-left: calc(18px + env(safe-area-inset-left));
     padding-right: calc(18px + env(safe-area-inset-right));
     background: linear-gradient(180deg, rgba(8, 5, 3, 0.85), rgba(8, 5, 3, 0));
-    /* Above the hand rail (z-index 5) so SETTINGS and the other top chips
-       stay visible and tappable when the card window sits under this row. */
-    z-index: 8;
+    /* Above the hand rail (z-index 5) and the end-of-hand plaque (9) so
+       SETTINGS and the other top chips stay tappable when that window
+       reaches the screen edge. */
+    z-index: 10;
     pointer-events: none;
 }
 
@@ -1491,9 +1492,10 @@ html.resume-play .boot-screen .intro-tap-mark {
     display: flex;
     flex-direction: column;
     pointer-events: auto;
-    /* Under the toolbar (8) so the rail can reach the screen edge
-       without covering Rules, Hands, or Settings. Above the dim veil. */
-    z-index: 7;
+    /* Above the action row (8) so the plaque covers View Certificate,
+       Poker Coach Feedback, and Next Hand where they overlap. The toolbar
+       stays at 10, so Rules, Hands, and Settings remain on top. */
+    z-index: 9;
 }
 
 .banner-result-hands {
