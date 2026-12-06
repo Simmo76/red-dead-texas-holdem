@@ -60,6 +60,14 @@ assert(
   'certificate max size reserves space for the corner NEXT pill',
 );
 assert(
+  coverflowRule[0].includes('640px'),
+  'certificate width cap is large enough to read the hand and coach note',
+);
+assert(
+  !/^\s*380px,/m.test(coverflowRule[0]),
+  'certificate width is not stuck at the old 380px cap',
+);
+assert(
   bannerVictory.includes('--victory-cert-h-max-fit'),
   'banner-victory caps certificate height to the stack band',
 );
