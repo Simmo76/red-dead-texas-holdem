@@ -1595,9 +1595,7 @@ html.resume-play .boot-screen .intro-tap-mark {
     z-index: 6;
 }
 
-/* Wide enough to hide the frame's flat top stroke. The corner curves stay visible. */
 .result-hand.is-winner .result-hand-name {
-    min-width: calc(var(--result-card-w) * 3.02);
     color: #ffe9a8;
     text-shadow: 0 1px 1px rgba(40, 16, 4, 0.85);
 }
