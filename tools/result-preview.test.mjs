@@ -79,9 +79,31 @@ assert(
   'asset: Poker Coach Feedback plaque exists',
 );
 assert(
-  /\.actionbar \.result-certificate[\s\S]{0,900}--result-btn-h:\s*calc\(var\(--action-btn-h\) \* 1\.2\)/.test(css)
-    && /\.actionbar \.cert-coach[\s\S]{0,400}--result-btn-img-h:\s*202/.test(css),
-  'css: certificate and coach buttons match NEXT HAND height',
+  /\.actionbar \.result-certificate[\s\S]{0,900}--result-btn-h:\s*calc\(var\(--action-btn-h\) \* 1\.38\)/.test(css)
+    && /\.actionbar \.cert-coach[\s\S]{0,500}--result-btn-img-h:\s*120/.test(css),
+  'css: certificate and coach buttons are a little taller than NEXT HAND',
+);
+assert(
+  /\.banner\.banner-result \.banner-line\s*\{[^}]*font-size:\s*clamp\(28px/.test(css)
+    && /\.banner\.banner-result \.banner-reason\s*\{[^}]*font-size:\s*clamp\(24px/.test(css)
+    && /\.banner\.banner-result \.cert-board-label\s*\{[^}]*font-size:\s*clamp\(22px/.test(css),
+  'css: pot line, fold line, and ON THE BOARD are twice as large',
+);
+assert(
+  /\.banner\.banner-result \.cert-board-label\s*\{[^}]*margin-bottom:\s*18px/.test(css),
+  'css: ON THE BOARD clears the board cards below it',
+);
+assert(
+  /_showdownPreview && _showdownView\.Count > 0/.test(home),
+  'Home.razor: live play skips the old YOU-vs-NPC compare strip',
+);
+assert(
+  !home.includes('Tap NEXT HAND when you\'ve seen the result'),
+  'Home.razor: the pulsing Tap NEXT HAND cue is gone',
+);
+assert(
+  /\.actionbar \.review-hand\.cert-coach\s*\{[^}]*animation:\s*none/.test(css),
+  'css: the result coach plaque does not pulse',
 );
 assert(
   /An NPC-only win stays quiet[\s\S]{0,900}PlayVictory\(\)/.test(home),

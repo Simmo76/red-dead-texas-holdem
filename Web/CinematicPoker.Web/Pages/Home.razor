@@ -2865,11 +2865,9 @@
                     _skipRequested = false;
                     _skipToNextHand = false;
                     _awaitingNextHand = true;
-                    _statusLine = HumanIsBusted
-                        ? "Tap CONTINUE when you've seen the result"
-                        : _game.HasHumanWon
-                        ? "Tap NEXT HAND to keep your stack"
-                        : "Tap NEXT HAND when you've seen the result";
+                    // The result plaque and NEXT HAND are enough. Do not
+                    // keep a pulsing "Tap NEXT HAND…" cue under the buttons.
+                    _statusLine = "";
                     StateHasChanged();
                     await OpenCoachAfterHand();
                     while (token == _loopToken && !_skipRequested)
@@ -6388,7 +6386,7 @@
         _playerWonPot = false;
         _viewingCertificate = false;
         _handHasCompleted = true;
-        _statusLine = "Tap NEXT HAND when you've seen the result";
+        _statusLine = "";
         _awardsThisHand.Clear();
         _shownBoard.Clear();
         _showdownView.Clear();
@@ -6919,11 +6917,10 @@
         }
     }
 
-    // Multi-seat compares stay on screen. A fold-win that only lists the
-    // player is already shown on the victory banner, so skip the strip.
+    // Live play goes straight to the result plaque. The old YOU-vs-NPC
+    // compare strip stays only for ?showdownpreview= / ?showdownsolo=.
     private bool ShowShowdownCompare =>
-        _showdownView.Count > 0
-        && !(_playerWonPot && _showdownView.TrueForAll(r => r.Seat == 0));
+        _showdownPreview && _showdownView.Count > 0;
 
     private void RememberShownHand(int seat, IReadOnlyList<Card> hole, bool winner)
     {

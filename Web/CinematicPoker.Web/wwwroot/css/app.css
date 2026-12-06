@@ -1739,13 +1739,14 @@ html.resume-play .boot-screen .intro-tap-mark {
 
 .banner.banner-result .banner-line {
     margin-top: 0;
-    font-size: clamp(14px, 3.2vh, 20px);
-    line-height: 1.2;
+    font-size: clamp(28px, 6.4vh, 40px);
+    line-height: 1.15;
 }
 
 .banner.banner-result .banner-reason {
-    margin-top: 0;
-    font-size: clamp(12px, 2.6vh, 16px);
+    margin-top: 2px;
+    font-size: clamp(24px, 5.2vh, 32px);
+    line-height: 1.15;
 }
 
 /* Opponent pot result: the same burgundy plaque and gold frame as
@@ -1811,11 +1812,16 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .banner.banner-result .cert-board-label {
-    margin-top: 4px;
+    margin-top: 10px;
+    /* board-frame.png sticks up past the card face; clear that stroke. */
+    margin-bottom: 18px;
+    font-size: clamp(22px, 4.4vh, 28px);
+    letter-spacing: 2px;
+    line-height: 1.15;
 }
 
 .banner.banner-result .cert-board {
-    margin: 2px 0 0;
+    margin: 0;
 }
 
 .banner.banner-result .cert-board .hud-card {
@@ -1871,11 +1877,11 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 /* Full plaque art for View Certificate and Poker Coach Feedback.
-   Height matches NEXT HAND (1.2× --action-btn-h). Width follows each
-   PNG's aspect so the gold rail stays round. */
+   A touch taller than NEXT HAND (1.2×) so they read first in the row.
+   Width follows each PNG's aspect so the gold rail stays round. */
 .actionbar .cert-coach,
 .actionbar .result-certificate {
-    --result-btn-h: calc(var(--action-btn-h) * 1.2);
+    --result-btn-h: calc(var(--action-btn-h) * 1.38);
     --result-btn-img-w: 1024;
     --result-btn-img-h: 209;
     position: relative;
@@ -1896,11 +1902,13 @@ html.resume-play .boot-screen .intro-tap-mark {
     border: none;
     border-radius: 0;
     box-shadow: none;
-    animation: none;
+    filter: none;
+    animation: none !important;
     cursor: pointer;
 }
 .actionbar .cert-coach {
-    --result-btn-img-h: 202;
+    --result-btn-img-w: 536;
+    --result-btn-img-h: 120;
 }
 .actionbar .result-certificate img,
 .actionbar .cert-coach img {
@@ -5858,16 +5866,21 @@ html.notch-right .settings-overlay {
     .result-hand-name { line-height: 1.15; }
     .result-hand-rank { line-height: 1.15; }
     .banner-result-copy { gap: 0; margin-top: 0; }
-    .banner.banner-result .cert-board { margin: 2px 0 0; }
-    .banner.banner-result .cert-board-label { margin: 4px 0 0; font-size: 9px; line-height: 1; }
+    .banner.banner-result .cert-board { margin: 0; }
+    .banner.banner-result .cert-board-label {
+        margin: 8px 0 14px;
+        font-size: 18px;
+        letter-spacing: 1.5px;
+        line-height: 1.1;
+    }
     .banner.banner-result .cert-board .hud-card { width: 42px; }
     .banner.banner-result .banner-amount { font-size: 30px; line-height: 1; }
-    .banner.banner-result .banner-line { font-size: 15px; line-height: 1.1; }
-    .banner.banner-result .banner-reason { font-size: 13px; line-height: 1.1; }
+    .banner.banner-result .banner-line { font-size: 28px; line-height: 1.1; }
+    .banner.banner-result .banner-reason { font-size: 24px; line-height: 1.1; }
     .actionbar .cert-coach,
     .actionbar .result-certificate {
-        /* Stay on the same height as NEXT HAND on landscape phones. */
-        --result-btn-h: calc(var(--action-btn-h) * 1.2);
+        /* Stay a little taller than NEXT HAND on landscape phones. */
+        --result-btn-h: calc(var(--action-btn-h) * 1.38);
     }
     .banner-reason { font-size: 14px; }
     .banner-win { top: 4%; padding: 8px 20px 10px; }
@@ -6088,11 +6101,13 @@ html.notch-right .settings-overlay {
     min-height: 44px;
 }
 
-/* Same gold pulse as the board expand hint icon, so the coach
-   control still reads as the next thing to try after a hand. */
-.actionbar .review-hand,
+/* Certificate gallery coach keeps a soft pulse. The result-row coach
+   plaque stays still — its art already reads as the next tap. */
 .banner .cert-coach {
     animation: board-hint-pulse 2s ease-in-out infinite;
+}
+.actionbar .review-hand.cert-coach {
+    animation: none;
 }
 
 .game3d.coach-open:not(.coach-live) .actionbar {
