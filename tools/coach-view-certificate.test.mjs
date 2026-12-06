@@ -32,19 +32,29 @@ assert(gate.includes('_playerWonPot'), 'the button must require a pot the main p
 assert(gate.includes('_banner != null'), 'the button must require the certificate banner');
 assert(gate.includes('!_sessionOver'), 'a finished table has no hand certificate to reopen');
 
-const actions = slice(razor, 'class="coach-actions"', 'class="coach-foot"', 'coach actions');
+const corner = slice(razor, 'class="coach-corner"', '<section class="coach-panel"', 'coach corner');
 assert(
-  /@if\s*\(\s*CoachCanViewCertificate\s*\)/.test(actions),
+  /@if\s*\(\s*CoachCanViewCertificate\s*\)/.test(corner),
   'VIEW CERTIFICATE must be omitted when the main player did not win',
 );
-assert(actions.includes('VIEW CERTIFICATE'), 'the button label is VIEW CERTIFICATE');
+assert(corner.includes('VIEW CERTIFICATE'), 'the button label is VIEW CERTIFICATE');
 assert(
-  actions.includes('@onclick="ViewVictoryCertificate"'),
+  corner.includes('@onclick="ViewVictoryCertificate"'),
   'the button returns to the certificate',
 );
 assert(
-  actions.includes('coach-view-cert') && actions.includes('bet_left_cap.png'),
+  corner.includes('coach-view-cert') && corner.includes('bet_left_cap.png'),
   'VIEW CERTIFICATE uses the gold bet capsule',
+);
+assert(
+  corner.indexOf('coach-view-cert') < corner.indexOf('class="coach-next'),
+  'VIEW CERTIFICATE sits to the left of Next Hand',
+);
+
+const actions = slice(razor, 'class="coach-actions"', 'class="coach-foot"', 'coach actions');
+assert(
+  !actions.includes('VIEW CERTIFICATE'),
+  'VIEW CERTIFICATE stays outside the review window',
 );
 
 assert(
@@ -67,12 +77,12 @@ assert(
 );
 
 assert(
-  actions.includes('coach-view-cert'),
-  'VIEW CERTIFICATE is marked so it can share the action row',
+  /\.coach-corner\s*\{[^}]*right:/.test(css) && /\.coach-corner\s*\{[^}]*bottom:/.test(css),
+  'the certificate and Next Hand share the corner under the review',
 );
 assert(
-  !/button\.coach-act\.coach-view-cert\s*\{[^}]*flex:\s*1 1 100%/.test(css),
-  'VIEW CERTIFICATE must stay on the action row so the lesson is not pushed out of the panel',
+  /\.coach-corner \.coach-view-cert\s*\{[^}]*--pill-h:\s*calc\(var\(--action-btn-h\) \* 1\.2\)/.test(css),
+  'VIEW CERTIFICATE matches the Next Hand plaque height',
 );
 
 console.log('coach-view-certificate: OK');

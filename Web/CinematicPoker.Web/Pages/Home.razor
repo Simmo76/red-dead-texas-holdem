@@ -1142,13 +1142,29 @@
     @if (_coachOpen && _coachReview != null)
     {
         <div class="coach-layer @(_coachKeyOpen ? "key-open" : null) @(_coachHighlight ? "highlight-on" : null)" role="dialog" aria-modal="@(_coachUseScene ? "true" : "false")" aria-label="Hand review with @CoachDisplayName">
-            @if (CoachShowsNextButton)
+            @if (CoachCanViewCertificate || CoachShowsNextButton)
             {
-                <button type="button" class="coach-next plaque" @onclick="() => CloseCoach(true)" @onclick:stopPropagation="true" @onkeydown="OnCoachKey"
-                        title="Go to the next hand"
-                        aria-label="@CoachAdvanceLabel">
-                    <img src="img/ui/action-nexthand.png?v=8" alt="@CoachAdvanceLabel" />
-                </button>
+                <div class="coach-corner">
+                    @if (CoachCanViewCertificate)
+                    {
+                        <button type="button" class="coach-act v-pill v-pill-sliced bet coach-view-cert" @onclick="ViewVictoryCertificate" @onclick:stopPropagation="true">
+                            <span class="v-pill-frame" aria-hidden="true">
+                                <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/bet_left_cap.png?v=3" alt="" draggable="false" />
+                                <img class="v-pill-mid" src="img/ui/buttons/bet_stretch_middle.png?v=3" alt="" draggable="false" />
+                                <img class="v-pill-cap v-pill-cap-r" src="img/ui/buttons/bet_right_cap.png?v=3" alt="" draggable="false" />
+                            </span>
+                            <span class="v-pill-text coach-act-text">VIEW CERTIFICATE</span>
+                        </button>
+                    }
+                    @if (CoachShowsNextButton)
+                    {
+                        <button type="button" class="coach-next plaque" @onclick="() => CloseCoach(true)" @onclick:stopPropagation="true" @onkeydown="OnCoachKey"
+                                title="Go to the next hand"
+                                aria-label="@CoachAdvanceLabel">
+                            <img src="img/ui/action-nexthand.png?v=8" alt="@CoachAdvanceLabel" />
+                        </button>
+                    }
+                </div>
             }
             @if (_coach3dOk != true)
             {
@@ -1241,17 +1257,6 @@
                     </div>
                 }
                 <div class="coach-actions">
-                    @if (CoachCanViewCertificate)
-                    {
-                        <button type="button" class="coach-act v-pill v-pill-sliced bet coach-view-cert" @onclick="ViewVictoryCertificate">
-                            <span class="v-pill-frame" aria-hidden="true">
-                                <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/bet_left_cap.png?v=3" alt="" draggable="false" />
-                                <img class="v-pill-mid" src="img/ui/buttons/bet_stretch_middle.png?v=3" alt="" draggable="false" />
-                                <img class="v-pill-cap v-pill-cap-r" src="img/ui/buttons/bet_right_cap.png?v=3" alt="" draggable="false" />
-                            </span>
-                            <span class="v-pill-text coach-act-text">VIEW CERTIFICATE</span>
-                        </button>
-                    }
                     <button type="button" class="coach-act v-pill v-pill-sliced call @(_coachKeyOpen ? "on" : null)" @onclick="ToggleKeyDecision" aria-expanded="@_coachKeyOpen" aria-controls="coach-key-decision">
                         <span class="v-pill-frame" aria-hidden="true">
                             <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/call_left_cap.png?v=3" alt="" draggable="false" />

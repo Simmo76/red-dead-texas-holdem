@@ -6062,6 +6062,45 @@ button.coach-act {
     letter-spacing: 0.03em;
 }
 
+/* View Certificate lives outside the review, on the same baseline as
+   Next Hand and immediately to its left. */
+.coach-corner {
+    pointer-events: none;
+    position: absolute;
+    z-index: 2;
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.coach-corner .coach-next {
+    position: static;
+}
+
+.coach-corner .coach-view-cert {
+    pointer-events: auto;
+    /* The panel capsules are size containers. That collapses this one to
+       0px wide once it leaves the row, so size it from the label instead. */
+    container-type: normal;
+    flex: 0 0 auto;
+    width: max-content;
+    min-width: max-content;
+    --pill-h: calc(var(--action-btn-h) * 1.2);
+    height: var(--pill-h);
+}
+
+.coach-corner .coach-view-cert .v-pill-text {
+    width: auto;
+}
+
+.coach-corner .coach-act-text {
+    font-size: clamp(11px, calc(var(--action-btn-h) * 0.2), 15px);
+    letter-spacing: 0.04em;
+}
+
 button.coach-act:hover {
     filter: brightness(1.08);
 }
