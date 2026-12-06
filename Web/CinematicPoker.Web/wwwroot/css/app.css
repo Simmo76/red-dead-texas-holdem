@@ -1749,10 +1749,13 @@ html.resume-play .boot-screen .intro-tap-mark {
 /* Room for the top Gallery of Wins plaque (~7.7:1 art), half prior width. */
 .game3d.banner-victory {
     --victory-plaque-reserve: min(22vh, 110px, calc(min(48vw, 620px) / 7.675));
-    /* NEXT HAND pill (1.2× action-nexthand art) is fixed on the right edge. */
+    /* NEXT HAND pill (1.2× action-nexthand art) is fixed on the right edge.
+       iOS reports the landscape notch inset on both sides, so a clear right
+       edge still gets a sensor-width gutter. Cap that phantom inset. When
+       the housing is actually on the right, html.notch-right restores it. */
     --victory-next-plaque-h: calc(var(--action-btn-h) * 1.2);
     --victory-next-plaque-w: calc(var(--victory-next-plaque-h) * 1812 / 574);
-    --victory-next-edge: env(safe-area-inset-right, 0px);
+    --victory-next-edge: min(10px, env(safe-area-inset-right, 0px));
     --victory-next-lane: calc(var(--victory-next-plaque-w) + var(--victory-next-edge) + 10px);
     /* Cover-flow chevrons + gaps beside the certificate viewport. */
     --victory-cert-nav-pad: 196px;
@@ -2289,6 +2292,11 @@ html.resume-play .boot-screen .intro-tap-mark {
     margin-left: 0;
     z-index: 25;
     pointer-events: auto;
+}
+
+/* Sensor housing on the right: the cap above would slide NEXT under it. */
+html.notch-right .game3d.banner-victory {
+    --victory-next-edge: max(10px, env(safe-area-inset-right, 0px));
 }
 
 /* Short windows: sit the plaque just under the top edge. pokerShot then

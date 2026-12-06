@@ -28,8 +28,14 @@ assert(
   'lane width tracks the 1.2× action-nexthand art aspect ratio',
 );
 assert(
-  /--victory-next-edge:\s*env\(safe-area-inset-right/.test(bannerVictory),
-  'NEXT hugs the right screen edge (safe area only)',
+  /--victory-next-edge:\s*min\(10px,\s*env\(safe-area-inset-right/.test(bannerVictory),
+  'NEXT caps the phantom landscape safe-area so it sits near the right edge',
+);
+assert(
+  /html\.notch-right \.game3d\.banner-victory\s*\{[^}]*--victory-next-edge:\s*max\(10px,\s*env\(safe-area-inset-right/.test(
+    css,
+  ),
+  'a right-side housing still insets NEXT past the sensor strip',
 );
 
 const carouselRule = /\.game3d\.banner-victory \.victory-carousel \{[\s\S]*?\n\}/.exec(css);
