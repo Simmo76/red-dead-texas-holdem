@@ -267,7 +267,7 @@
            are the only bright things on screen. Sits above the z:5 HUD
            layers but below .hud-bottom (8) and .banner (12). *@
         <div class="result-dim" aria-hidden="true"></div>
-        @if (_victoryGalleryPreview && _playerWonPot)
+        @if (_playerWonPot && (_victoryGalleryPreview || _viewingCertificate))
         {
             <img class="victory-gallery-plaque" src="@VictoryGalleryPlaqueImage" alt="Gallery of Wins"
                  width="2149" height="280" decoding="async" />
@@ -401,14 +401,32 @@
                 </div>
                 @if (_shownBoard.Count > 0)
                 {
+                    HashSet<Card> usedBoard = ResultUsedBoardCards();
                     <div class="cert-board-label">ON THE BOARD</div>
                     <div class="cert-board" aria-label="Community cards">
                         @foreach (var card in _shownBoard)
                         {
-                            <img class="hud-card" src="@CardImage(card)" alt="" />
+                            bool used = usedBoard.Contains(card);
+                            <span class="result-board-card @(used ? "is-used" : null)">
+                                @if (used)
+                                {
+                                    <img class="result-board-glow" src="img/result/glow.png" alt=""
+                                         aria-hidden="true" draggable="false" />
+                                }
+                                <img class="hud-card" src="@CardImage(card)" alt="" />
+                            </span>
                         }
                     </div>
                 }
+            <div class="banner-result-actions">
+            @if (_playerWonPot)
+            {
+                <button type="button" class="act ff result-certificate" @onclick="ViewCertificate"
+                        @onclick:stopPropagation="true">
+                    <img class="result-certificate-icon" src="img/victory/ui/trophy.png" alt="" draggable="false" />
+                    View Certificate
+                </button>
+            }
             @if (CanReview || _resultPreview)
             {
                 <button type="button" class="act ff review-hand cert-coach" @onclick="OpenCoachReview"
@@ -417,6 +435,7 @@
                     Poker Coach Feedback
                 </button>
             }
+            </div>
                 </div>
         </div>
         }
@@ -1645,6 +1664,7 @@
     private string _bannerReason;
     private long? _bannerAmount;
     private bool _playerWonPot;
+    private bool _viewingCertificate;
     private bool _shotBusy;
     private string _shotStatus;
 
@@ -2576,6 +2596,7 @@
         _bannerReason = null;
         _bannerAmount = null;
         _playerWonPot = false;
+        _viewingCertificate = false;
         _shotBusy = false;
         _shotStatus = null;
         _haulAnimToken++;
@@ -2712,6 +2733,7 @@
         _bannerReason = null;
         _bannerAmount = null;
         _playerWonPot = false;
+        _viewingCertificate = false;
         _shotBusy = false;
         _shotStatus = null;
         _haulAnimToken++;
@@ -4581,6 +4603,7 @@
         _bannerReason = null;
         _bannerAmount = null;
         _playerWonPot = false;
+        _viewingCertificate = false;
         _shotBusy = false;
         _shotStatus = null;
         _haulAnimToken++;
@@ -5305,6 +5328,7 @@
                 _bannerReason = null;
                 _bannerAmount = null;
                 _playerWonPot = false;
+                _viewingCertificate = false;
                 _shotBusy = false;
                 _shotStatus = null;
                 _pendingFocusSeat = -1;
@@ -6344,6 +6368,7 @@
         _awaitingNextHand = true;
         _awaitingHuman = false;
         _playerWonPot = false;
+        _viewingCertificate = false;
         _handHasCompleted = true;
         _statusLine = "Tap NEXT HAND when you've seen the result";
         _awardsThisHand.Clear();
@@ -6716,6 +6741,36 @@
         if (rival >= 0)
             hands.Add(BuildResultSeat(rival, fromAwards ? payouts.ContainsKey(rival) : MarkedResultWinner(rival)));
         return hands;
+    }
+
+    // Board cards that belong to a winner's best five. A chop lights the
+    // cards from every winning hand. A fold with fewer than five cards
+    // has nothing to mark.
+    private HashSet<Card> ResultUsedBoardCards()
+    {
+        var used = new HashSet<Card>();
+        if (_shownBoard.Count == 0) return used;
+        foreach (ResultSeat seat in ResultHands())
+        {
+            if (!seat.Winner || seat.Cards == null || seat.Cards.Count == 0) continue;
+            if (string.Equals(seat.Rank, "Folded", StringComparison.Ordinal)) continue;
+            var all = new List<Card>(seat.Cards.Count + _shownBoard.Count);
+            all.AddRange(seat.Cards);
+            all.AddRange(_shownBoard);
+            foreach (Card card in BestFiveCards.Select(all))
+            {
+                if (_shownBoard.Contains(card)) used.Add(card);
+            }
+        }
+        return used;
+    }
+
+    private void ViewCertificate()
+    {
+        if (!_playerWonPot) return;
+        if (_winGallery.Count > 0)
+            _winGalleryIndex = _winGallery.Count - 1;
+        _viewingCertificate = true;
     }
 
     private bool MarkedResultWinner(int seat)

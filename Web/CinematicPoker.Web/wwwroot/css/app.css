@@ -1694,17 +1694,90 @@ html.resume-play .boot-screen .intro-tap-mark {
     height: auto;
 }
 
-.banner.banner-result .cert-coach {
+/* Contributing board cards wear the same glow as the winning hand.
+   The image keeps its own ratio. Cards paint above the glow so a
+   neighbour's bloom cannot cover a face. */
+.banner.banner-result .cert-board {
+    position: relative;
+}
+
+.banner.banner-result .result-board-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+/* Clip the glow to this card so the bloom does not light the
+   neighbours that are not part of the hand. */
+.banner.banner-result .result-board-card.is-used {
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow:
+        0 0 0 2px #e6c36a,
+        0 0 8px 2px rgba(255, 170, 40, 0.85);
+}
+
+.banner.banner-result .result-board-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 220%;
+    height: auto;
+    max-width: none;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.banner.banner-result .result-board-card .hud-card {
+    position: relative;
+    z-index: 1;
+}
+
+.banner-result-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    max-width: 100%;
+}
+
+.banner.banner-result .cert-coach,
+.banner.banner-result .result-certificate {
     width: fit-content;
     max-width: 100%;
     flex: 0 0 auto;
     align-self: center;
-    margin: 8px auto 0;
+    margin: 0;
+    min-height: 0;
+    padding: 7px 12px;
+    font-size: 13px;
+    letter-spacing: 0.4px;
+    line-height: 1.1;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    pointer-events: auto;
     background: rgba(48, 8, 12, 0.45);
     border: 2px solid #e6c36a;
     border-radius: 14px;
     color: #f3d48a;
     text-shadow: 0 1px 0 rgba(60, 28, 8, 0.85);
+}
+
+.banner.banner-result .result-certificate-icon {
+    height: 16px;
+    width: auto;
+    object-fit: contain;
+    flex: 0 0 auto;
+    display: block;
 }
 
 /* WHY the pot moved: "Won with a pair" / "Everyone else folded". */
@@ -5617,13 +5690,16 @@ html.notch-right .settings-overlay {
     }
     .banner-result-body { padding: 12px 16px 14px; }
     .banner-result-hands { gap: 6px; }
-    .banner.banner-result .cert-coach {
+    .banner-result-actions { gap: 6px; margin-top: 6px; }
+    .banner.banner-result .cert-coach,
+    .banner.banner-result .result-certificate {
         min-height: 0;
-        margin-top: 6px;
-        padding: 7px 14px;
-        font-size: 12px;
-        letter-spacing: 1px;
+        margin: 0;
+        padding: 6px 10px;
+        font-size: 11px;
+        letter-spacing: 0.3px;
     }
+    .banner.banner-result .result-certificate-icon { height: 14px; }
     .banner-reason { font-size: 14px; }
     .banner-win { top: 4%; padding: 8px 20px 10px; }
     .banner-win .banner-amount { font-size: 32px; }

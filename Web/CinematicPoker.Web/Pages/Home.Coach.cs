@@ -174,7 +174,8 @@ namespace CinematicPoker.Web.Pages
                 // a loss, and a split. Gallery of Wins keeps its own chrome
                 // on the preview hook only.
                 bool resultUp = _banner != null && !_sessionOver;
-                bool galleryUp = resultUp && _victoryGalleryPreview && _playerWonPot;
+                bool galleryUp = resultUp && _playerWonPot
+                    && (_victoryGalleryPreview || _viewingCertificate);
                 return "game3d"
                     + (_victoryGalleryPreview ? " victory-gallery-preview" : "")
                     + (_hudBoardExpanded ? " board-expanded" : "")
