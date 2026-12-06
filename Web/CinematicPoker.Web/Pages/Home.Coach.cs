@@ -56,6 +56,7 @@ namespace CinematicPoker.Web.Pages
         private bool _coachPreviewOpened;
         private bool _coachPreviewKey;
         private bool _coachPreviewHighlight;
+        private bool _coachPreviewWin;
         private bool _coachLoaded;
         private bool _coachEscapeBound;
         private bool _coachFocusPending;
@@ -91,6 +92,17 @@ namespace CinematicPoker.Web.Pages
 
         /// <summary>Paint the NEXT HAND plaque in QA preview; tap only dismisses.</summary>
         private bool CoachShowsNextButton => _coachPreview || CoachCanAdvance;
+
+        /// <summary>
+        /// The victory certificate exists only after the main player (seat 0)
+        /// won the pot. A loss or a split keeps the result window and has
+        /// nothing to return to, so the button stays off.
+        /// </summary>
+        private bool CoachCanViewCertificate =>
+            _coachOpen
+            && !_sessionOver
+            && _playerWonPot
+            && _banner != null;
 
         private bool CoachAtShowdown =>
             _coachShownHand != null
@@ -180,6 +192,7 @@ namespace CinematicPoker.Web.Pages
             if (!_coachPreview) return;
             _coachPreviewKey = uri.Contains("coachkey=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewHighlight = uri.Contains("coachhighlight=1", StringComparison.OrdinalIgnoreCase);
+            _coachPreviewWin = uri.Contains("coachwin=1", StringComparison.OrdinalIgnoreCase);
             _introStarted = true;
             if (string.IsNullOrEmpty(_playerName))
                 _playerName = "Preview";
@@ -384,15 +397,52 @@ namespace CinematicPoker.Web.Pages
         {
             if (_coachPreviewOpened) return;
             _coachPreviewOpened = true;
-            _coachPreviewHand = _coachPreviewHighlight
-                ? CoachFixtures.Kicker()
-                : CoachFixtures.FlushOverTwoPair();
+            if (_coachPreviewWin)
+            {
+                _coachPreviewHand = CoachFixtures.PairBeatsHighCard();
+                PrepareCoachWinCertificate(_coachPreviewHand);
+            }
+            else
+            {
+                _coachPreviewHand = _coachPreviewHighlight
+                    ? CoachFixtures.Kicker()
+                    : CoachFixtures.FlushOverTwoPair();
+            }
             await OpenCoachReview();
         }
 
         /// <summary>
+        /// ?coachpreview=1&amp;coachwin=1 paints Hand Review over a sample
+        /// certificate the main player won, so View Certificate can be checked
+        /// without playing to a pot.
+        /// </summary>
+        private void PrepareCoachWinCertificate(CompletedHandRecord hand)
+        {
+            _playerWonPot = true;
+            _sessionOver = false;
+            _banner = "YOU WON with a pair.";
+            _bannerAmount = hand?.Awards is { Count: > 0 } awards ? awards[0].Amount : 600;
+            _bannerReason = null;
+            _awaitingNextHand = true;
+            if (hand?.FinalBoard is { Count: > 0 })
+            {
+                _shownBoard.Clear();
+                _shownBoard.AddRange(hand.FinalBoard);
+            }
+            if (hand?.HeroHoleCards is { Count: > 0 })
+                RememberShownHand(hand.HeroSeat, hand.HeroHoleCards, true);
+        }
+
+        /// <summary>
+        /// Hand Review covers the certificate. This puts that plaque back
+        /// without dealing the next hand.
+        /// </summary>
+        public Task ViewVictoryCertificate() => CloseCoach(false);
+
+        /// <summary>
         /// Optional query hooks for QA: coachkey=1 and coachhighlight=1 on
         /// ?coachpreview=1 land in the demo with the panels and rings on.
+        /// coachwin=1 uses a hand the main player won and shows View Certificate.
         /// </summary>
         private async Task ApplyCoachPreviewChromeAsync()
         {

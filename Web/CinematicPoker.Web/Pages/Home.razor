@@ -1241,6 +1241,17 @@
                     </div>
                 }
                 <div class="coach-actions">
+                    @if (CoachCanViewCertificate)
+                    {
+                        <button type="button" class="coach-act v-pill v-pill-sliced bet coach-view-cert" @onclick="ViewVictoryCertificate">
+                            <span class="v-pill-frame" aria-hidden="true">
+                                <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/bet_left_cap.png?v=3" alt="" draggable="false" />
+                                <img class="v-pill-mid" src="img/ui/buttons/bet_stretch_middle.png?v=3" alt="" draggable="false" />
+                                <img class="v-pill-cap v-pill-cap-r" src="img/ui/buttons/bet_right_cap.png?v=3" alt="" draggable="false" />
+                            </span>
+                            <span class="v-pill-text coach-act-text">VIEW CERTIFICATE</span>
+                        </button>
+                    }
                     <button type="button" class="coach-act v-pill v-pill-sliced call @(_coachKeyOpen ? "on" : null)" @onclick="ToggleKeyDecision" aria-expanded="@_coachKeyOpen" aria-controls="coach-key-decision">
                         <span class="v-pill-frame" aria-hidden="true">
                             <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/call_left_cap.png?v=3" alt="" draggable="false" />
@@ -5862,6 +5873,7 @@
             // Gallery preview has no saved hand, so the review lookup is empty
             // and the coach plaque would otherwise never render.
             bool showCoach = _victoryGalleryPreview
+                || _coachPreviewWin
                 || (record != null
                     && (CanReviewVictoryRecord(record)
                         || (isActive && _playerWonPot && CanReview)));
