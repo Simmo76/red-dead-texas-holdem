@@ -18,6 +18,7 @@ assert(home.includes('img/victory/ui/background.png'), 'Home.razor: result uses 
 assert(home.includes('img/result/frame.png'), 'Home.razor: winning hand uses the gold frame');
 assert(home.includes('img/result/crown.png'), 'Home.razor: winning hand uses the crown');
 assert(home.includes('img/result/glow.png'), 'Home.razor: winning hand uses the glow');
+assert(home.includes('img/result/board-frame.png'), 'Home.razor: contributing board cards use the gold frame');
 assert(home.includes('img/result/divider.png'), 'Home.razor: the two hands are divided');
 assert(home.includes('result-hand-rank'), 'Home.razor: each hand shows its rank');
 assert(home.includes('View Certificate'), 'Home.razor: a win offers the certificate');
