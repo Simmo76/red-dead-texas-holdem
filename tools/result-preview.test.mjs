@@ -70,9 +70,14 @@ assert(
   /\.topbar\s*\{[\s\S]*?z-index:\s*10/.test(css),
   'css: the toolbar stays above the result plaque',
 );
+assert(css.includes('img/result/name-pill.png'), 'css: names sit on the gold name pill');
 assert(
-  /\.result-hand\.is-winner \.result-hand-name[\s\S]*?translateY\(calc\(var\(--result-hand-gap\) \+ var\(--result-name-size\) \* 0\.58 \+ var\(--result-card-w\) \* 0\.138\)\)/.test(css),
-  'css: YOU crosses the winner frame top border',
+  /\.result-hand-name,\s*\.result-hand\.is-winner \.result-crown\s*\{[^}]*translateY\(calc\(var\(--result-hand-gap\) \+ var\(--result-face-gap\) - 3px\)\)/.test(css),
+  'css: both name pills sit on the frame stroke and clear the cards',
+);
+assert(
+  !css.includes('result-card-flow') && !css.includes('result-sheen') && !css.includes('result-card-arrive'),
+  'css: the board cards under the result do not animate',
 );
 assert(
   /\.banner\.banner-result \.result-faces \.hud-card\s*\{[^}]*width:\s*calc\(var\(--result-card-w\) \* 0\.68\)/.test(css),
