@@ -6062,6 +6062,89 @@ button.coach-act {
     letter-spacing: 0.03em;
 }
 
+/* View Certificate lives outside the review, on the same baseline as
+   Next Hand and immediately to its left. */
+.coach-corner {
+    pointer-events: none;
+    position: absolute;
+    z-index: 2;
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.coach-corner .coach-next {
+    position: static;
+}
+
+.coach-corner .coach-view-cert {
+    pointer-events: auto;
+    /* The panel capsules are size containers. That collapses this one to
+       0px wide once it leaves the row, so size it from the label instead. */
+    container-type: normal;
+    flex: 0 0 auto;
+    width: max-content;
+    min-width: max-content;
+    --pill-h: calc(var(--action-btn-h) * 1.2);
+    height: var(--pill-h);
+}
+
+.coach-corner .coach-view-cert .v-pill-text {
+    width: auto;
+}
+
+.coach-corner .coach-act-text {
+    /* Panel labels stay small. This plaque matches Next Hand, so the
+       words fill the dark center the same way. */
+    font-size: calc(var(--pill-h) * 0.42);
+    letter-spacing: 0.04em;
+}
+
+/* The certificate row is wider than the 54% plaque. Stretch the review
+   so its left gold edge sits on the same x as View Certificate. The row
+   sets the width; the plaque fills that column and does not size it. */
+.coach-layer:has(.coach-view-cert):not(.key-open) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding: max(10px, env(safe-area-inset-top, 0px))
+             calc(18px + env(safe-area-inset-right, 0px))
+             calc(12px + env(safe-area-inset-bottom, 0px))
+             calc(16px + env(safe-area-inset-left, 0px));
+    row-gap: 12px;
+    align-items: stretch;
+    justify-items: end;
+}
+
+.coach-layer:has(.coach-view-cert):not(.key-open) .coach-panel {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 0;
+    min-width: 100%;
+    max-width: none;
+    height: auto;
+    align-self: stretch;
+    justify-self: stretch;
+}
+
+.coach-layer:has(.coach-view-cert):not(.key-open) .coach-corner {
+    position: relative;
+    grid-column: 2;
+    grid-row: 2;
+    right: auto;
+    bottom: auto;
+    width: max-content;
+    justify-self: end;
+}
+
 button.coach-act:hover {
     filter: brightness(1.08);
 }
@@ -6204,6 +6287,10 @@ button.coach-act.on:hover {
     .coach-layer.key-open .coach-panel {
         width: var(--coach-side-width);
         right: calc(10px + env(safe-area-inset-right, 0px) + var(--coach-side-width) + var(--coach-side-gap));
+    }
+    .coach-layer:has(.coach-view-cert):not(.key-open) {
+        padding-top: max(8px, env(safe-area-inset-top, 0px));
+        padding-right: calc(10px + env(safe-area-inset-right, 0px));
     }
     .coach-key-panel {
         top: max(8px, env(safe-area-inset-top, 0px));
