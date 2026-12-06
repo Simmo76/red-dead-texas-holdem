@@ -1758,14 +1758,12 @@ html.resume-play .boot-screen .intro-tap-mark {
     --victory-cert-nav-pad: 196px;
     /* Gallery carousel lives between the header plaque and bottom chrome. */
     --victory-viewport-h: 100dvh;
-    --victory-cert-btn-h: min(34px, calc(var(--action-btn-h) * 0.92));
+    /* Same plaque height as NEXT (1.2× the action pill). */
+    --victory-cert-btn-h: calc(var(--action-btn-h) * 1.2);
     --victory-stack-top: calc(
         var(--victory-plaque-reserve, 80px) + env(safe-area-inset-top, 0px) + 8px);
-    /* Keep plaque button art (and NEXT) fully above the home indicator. */
-    --victory-stack-bottom: calc(
-        max(var(--victory-next-plaque-h), var(--victory-cert-btn-h))
-        + env(safe-area-inset-bottom, 0px)
-        + 16px);
+    /* The gold frame's bottom edge lines up with the NEXT pill. */
+    --victory-stack-bottom: env(safe-area-inset-bottom, 0px);
     --victory-cert-h-max-fit: calc(
         var(--victory-viewport-h) - var(--victory-stack-top) - var(--victory-stack-bottom));
 }
@@ -1839,23 +1837,23 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .victory-carousel-coverflow {
-    --victory-cert-w: min(74vw, 380px);
-    --victory-cert-h: clamp(280px, 58vh, 400px);
+    --victory-cert-w: min(54vw, 440px);
+    --victory-cert-h: clamp(320px, 68vh, 640px);
 }
 
 .game3d.banner-victory .victory-carousel-coverflow {
+    /* Wide enough to read, narrow enough that the gold frame does not
+       span the whole table. NEXT sits under the card in the corner, so
+       only a slice of its plaque width is reserved. */
     --victory-cert-w: min(
-        74vw,
-        380px,
+        54vw,
+        440px,
         calc(
             100vw
-            - var(--victory-next-plaque-w)
             - env(safe-area-inset-left, 0px)
             - env(safe-area-inset-right, 0px)
-            - 24px),
-        calc(
-            100vw - var(--victory-next-lane) - env(safe-area-inset-left, 0px)
-            - var(--victory-cert-nav-pad)));
+            - 168px
+            - var(--victory-next-plaque-w) * 0.12));
     /* Fill the plaque–NEXT band; clamp() here shrank the card and clipped the
        action row while the carousel still floated in the band. */
     --victory-cert-h: var(--victory-cert-h-max-fit);
@@ -1866,7 +1864,9 @@ html.resume-play .boot-screen .intro-tap-mark {
    Certificate and Poker Coach Feedback never clip off-screen. */
 .game3d.banner-victory .victory-carousel-viewport,
 .game3d.banner-victory .victory-swipe-stage {
-    flex: 1 1 auto;
+    flex: 0 0 var(--victory-cert-w);
+    width: var(--victory-cert-w);
+    max-width: var(--victory-cert-w);
     height: 100%;
     max-height: 100%;
     min-height: 0;
@@ -1911,13 +1911,19 @@ html.resume-play .boot-screen .intro-tap-mark {
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions {
     flex: 0 0 auto;
     margin-top: auto;
-    padding: 0 6px 8px;
+    padding: 0 6px 14px;
     box-sizing: border-box;
-    min-height: calc(var(--victory-cert-btn-h) + 6px);
+    min-height: calc(var(--victory-cert-btn-h) + 14px);
 }
 
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-btn {
+    height: var(--victory-cert-btn-h);
     max-height: var(--victory-cert-btn-h);
+    /* The coach control also carries .act.ff, whose panel fill is a rectangle. */
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    animation: none;
 }
 
 /* Plaque bg is a direct child of .banner (not inside the scrolling body). */
@@ -1938,6 +1944,10 @@ html.resume-play .boot-screen .intro-tap-mark {
 
 .game3d.banner-victory .victory-carousel-track {
     height: 100%;
+    max-height: 100%;
+    /* Default 1fr row min-size is min-content, which grew the certificate
+       past the plaque–NEXT band once the type got larger. */
+    grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
 }
 
@@ -2222,8 +2232,8 @@ html.resume-play .boot-screen .intro-tap-mark {
 @media (max-width: 700px) and (orientation: portrait) {
     .victory-carousel { top: 10%; gap: 6px; }
     .victory-carousel-coverflow {
-        --victory-cert-w: min(82vw, 360px);
-        --victory-cert-h: clamp(300px, 52vh, 400px);
+        --victory-cert-w: min(86vw, 420px);
+        --victory-cert-h: clamp(340px, 62vh, 520px);
     }
     .victory-nav { flex-basis: 80px; width: 80px; height: 80px; font-size: 48px; }
 }
@@ -2233,7 +2243,7 @@ html.resume-play .boot-screen .intro-tap-mark {
         --victory-plaque-reserve: min(11vh, 90px, calc(min(48vw, 620px) / 7.675));
     }
     .victory-carousel-coverflow {
-        --victory-cert-w: min(46vw, 340px);
+        --victory-cert-w: min(50vw, 440px);
     }
     .game3d.banner-victory .victory-carousel-coverflow {
         --victory-cert-h: var(--victory-cert-h-max-fit);

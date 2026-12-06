@@ -60,6 +60,14 @@ assert(
   'certificate max size reserves space for the corner NEXT pill',
 );
 assert(
+  coverflowRule[0].includes('440px'),
+  'certificate width cap stays readable without spanning the whole table',
+);
+assert(
+  !/^\s*380px,/m.test(coverflowRule[0]),
+  'certificate width is not stuck at the old 380px cap',
+);
+assert(
   bannerVictory.includes('--victory-cert-h-max-fit'),
   'banner-victory caps certificate height to the stack band',
 );
@@ -137,6 +145,22 @@ assert(razor.includes('victorygallery=quick'), 'Home.razor: ?victorygallery=quic
 assert(
   razor.includes('PrepareVictoryGalleryPreview'),
   'victorygallery preview skips table boot and opens the carousel',
+);
+assert(
+  razor.includes('bool showCoach = _victoryGalleryPreview'),
+  'gallery preview still shows Poker Coach Feedback without a saved hand',
+);
+assert(
+  !razor.includes('offset == 0);'),
+  'gallery slide markup must not emit a stray semicolon',
+);
+assert(
+  bannerVictory.includes('--victory-cert-btn-h: calc(var(--action-btn-h) * 1.2)'),
+  'certificate buttons use the same height as the NEXT pill',
+);
+assert(
+  !bannerVictory.includes('min(34px'),
+  'certificate buttons are not stuck at the 34px cap',
 );
 assert(
   razor.includes('SeedVictoryGalleryPreviewIfEmpty'),

@@ -1629,13 +1629,10 @@ html.scene-street.resume-play .boot-screen {
     --victory-cert-nav-pad: 196px;
     /* Gallery carousel lives between the header plaque and bottom chrome. */
     --victory-viewport-h: 100dvh;
-    --victory-cert-btn-h: min(34px, calc(var(--action-btn-h) * 0.92));
+    --victory-cert-btn-h: calc(var(--action-btn-h) * 1.2);
     --victory-stack-top: calc(
         var(--victory-plaque-reserve, 80px) + env(safe-area-inset-top, 0px) + 8px);
-    --victory-stack-bottom: calc(
-        max(var(--victory-next-plaque-h), var(--victory-cert-btn-h))
-        + env(safe-area-inset-bottom, 0px)
-        + 16px);
+    --victory-stack-bottom: env(safe-area-inset-bottom, 0px);
     --victory-cert-h-max-fit: calc(
         var(--victory-viewport-h) - var(--victory-stack-top) - var(--victory-stack-bottom));
 }
@@ -1709,23 +1706,20 @@ html.scene-street.resume-play .boot-screen {
 }
 
 .victory-carousel-coverflow {
-    --victory-cert-w: min(74vw, 380px);
-    --victory-cert-h: clamp(280px, 58vh, 400px);
+    --victory-cert-w: min(54vw, 440px);
+    --victory-cert-h: clamp(320px, 68vh, 640px);
 }
 
 .game3d.banner-victory .victory-carousel-coverflow {
     --victory-cert-w: min(
-        74vw,
-        380px,
+        54vw,
+        440px,
         calc(
             100vw
-            - var(--victory-next-plaque-w)
             - env(safe-area-inset-left, 0px)
             - env(safe-area-inset-right, 0px)
-            - 24px),
-        calc(
-            100vw - var(--victory-next-lane) - env(safe-area-inset-left, 0px)
-            - var(--victory-cert-nav-pad)));
+            - 168px
+            - var(--victory-next-plaque-w) * 0.12));
   /* Fill the plaque–NEXT band; clamp() here shrank the card and clipped the
        action row while the carousel still floated in the band. */
     --victory-cert-h: var(--victory-cert-h-max-fit);
@@ -1733,7 +1727,9 @@ html.scene-street.resume-play .boot-screen {
 
 .game3d.banner-victory .victory-carousel-viewport,
 .game3d.banner-victory .victory-swipe-stage {
-    flex: 1 1 auto;
+    flex: 0 0 var(--victory-cert-w);
+    width: var(--victory-cert-w);
+    max-width: var(--victory-cert-w);
     height: 100%;
     max-height: 100%;
     min-height: 0;
@@ -1778,13 +1774,18 @@ html.scene-street.resume-play .boot-screen {
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions {
     flex: 0 0 auto;
     margin-top: auto;
-    padding: 0 6px 8px;
+    padding: 0 6px 14px;
     box-sizing: border-box;
-    min-height: calc(var(--victory-cert-btn-h) + 6px);
+    min-height: calc(var(--victory-cert-btn-h) + 14px);
 }
 
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-btn {
+    height: var(--victory-cert-btn-h);
     max-height: var(--victory-cert-btn-h);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    animation: none;
 }
 
 /* Plaque bg is a direct child of .banner (not inside the scrolling body). */
@@ -1805,6 +1806,8 @@ html.scene-street.resume-play .boot-screen {
 
 .game3d.banner-victory .victory-carousel-track {
     height: 100%;
+    max-height: 100%;
+    grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
 }
 
@@ -2100,7 +2103,7 @@ html.scene-street.resume-play .boot-screen {
         --victory-plaque-reserve: min(11vh, 90px, calc(min(48vw, 620px) / 7.675));
     }
     .victory-carousel-coverflow {
-        --victory-cert-w: min(46vw, 340px);
+        --victory-cert-w: min(50vw, 440px);
     }
     .game3d.banner-victory .victory-carousel-coverflow {
         --victory-cert-h: var(--victory-cert-h-max-fit);
