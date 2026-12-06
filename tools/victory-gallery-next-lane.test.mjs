@@ -22,7 +22,7 @@ assert(
   'banner-victory defines NEXT plaque metrics for multi-win nav width',
 );
 assert(
-  /--victory-next-plaque-w:\s*calc\(var\(--victory-next-plaque-h\)\s*\*\s*1812\s*\/\s*574\)/.test(
+  /--victory-next-plaque-w:\s*calc\(var\(--victory-next-plaque-h\)\s*\*\s*1024\s*\/\s*313\)/.test(
     bannerVictory,
   ),
   'lane width tracks the 1.2× action-nexthand art aspect ratio',

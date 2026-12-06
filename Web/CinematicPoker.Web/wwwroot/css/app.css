@@ -1754,7 +1754,7 @@ html.resume-play .boot-screen .intro-tap-mark {
        edge still gets a sensor-width gutter. Cap that phantom inset. When
        the housing is actually on the right, html.notch-right restores it. */
     --victory-next-plaque-h: calc(var(--action-btn-h) * 1.2);
-    --victory-next-plaque-w: calc(var(--victory-next-plaque-h) * 1812 / 574);
+    --victory-next-plaque-w: calc(var(--victory-next-plaque-h) * 1024 / 313);
     --victory-next-edge: min(10px, env(safe-area-inset-right, 0px));
     --victory-next-lane: calc(var(--victory-next-plaque-w) + var(--victory-next-edge) + 10px);
     /* Cover-flow chevrons + gaps beside the certificate viewport. */
@@ -2739,10 +2739,10 @@ button.act.plaque.ff {
 }
 
 button.act.plaque.ff.ff-next {
-    --ff-img-w: 1812;
-    --ff-img-h: 574;
+    --ff-img-w: 1024;
+    --ff-img-h: 313;
     --ff-body-top: 0;
-    --ff-body-h: 574;
+    --ff-body-h: 313;
 }
 
 button.act.plaque.ff img {
