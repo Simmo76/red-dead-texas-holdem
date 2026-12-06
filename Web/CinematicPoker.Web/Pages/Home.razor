@@ -703,18 +703,30 @@
                            NEXT HAND / CONTINUE, not inside the plaque. *@
                         @if (_banner != null && !_viewingCertificate && _playerWonPot)
                         {
-                            <button type="button" class="act ff result-certificate" @onclick="ViewCertificate"
+                            <button type="button" class="result-certificate v-pill v-pill-sliced bet" @onclick="ViewCertificate"
                                     @onclick:stopPropagation="true">
-                                <img class="result-certificate-icon" src="img/victory/ui/trophy.png" alt="" draggable="false" />
-                                View Certificate
+                                <span class="v-pill-frame" aria-hidden="true">
+                                    <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/bet_left_cap.png?v=3" alt="" draggable="false" />
+                                    <img class="v-pill-mid" src="img/ui/buttons/bet_stretch_middle.png?v=3" alt="" draggable="false" />
+                                    <img class="v-pill-cap v-pill-cap-r" src="img/ui/buttons/bet_right_cap.png?v=3" alt="" draggable="false" />
+                                </span>
+                                <span class="v-pill-text">
+                                    <img class="result-certificate-icon" src="img/victory/ui/trophy.png" alt="" draggable="false" />
+                                    View Certificate
+                                </span>
                             </button>
                         }
                         @if (ShowResultCoachButton && !_viewingCertificate)
                         {
-                            <button type="button" class="act ff review-hand cert-coach" @onclick="OpenCoachReview"
+                            <button type="button" class="review-hand cert-coach v-pill v-pill-sliced fold" @onclick="OpenCoachReview"
                                     @onclick:stopPropagation="true"
                                     title="Ask @CoachDisplayName what happened">
-                                Poker Coach Feedback
+                                <span class="v-pill-frame" aria-hidden="true">
+                                    <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/fold_left_cap.png?v=3" alt="" draggable="false" />
+                                    <img class="v-pill-mid" src="img/ui/buttons/fold_stretch_middle.png?v=3" alt="" draggable="false" />
+                                    <img class="v-pill-cap v-pill-cap-r" src="img/ui/buttons/fold_right_cap.png?v=3" alt="" draggable="false" />
+                                </span>
+                                <span class="v-pill-text">Poker Coach Feedback</span>
                             </button>
                         }
                         @if (HumanIsBusted)

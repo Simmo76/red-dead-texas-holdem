@@ -30,7 +30,7 @@ assert(home.includes('result-board-card'), 'Home.razor: board cards can be marke
 assert(home.includes('banner-result-stage'), 'Home.razor: result contents sit in a zoom stage');
 assert(home.includes('banner-result-sheet'), 'Home.razor: result contents can scale inside the stage');
 assert(
-  /_playerWonPot[\s\S]{0,400}View Certificate/.test(home),
+  /!_viewingCertificate && _playerWonPot[\s\S]{0,1200}View Certificate/.test(home),
   'Home.razor: View Certificate is only offered when the player won',
 );
 assert(home.includes('split the pot'), 'Home.razor: a chopped pot is not awarded to one player');
@@ -45,7 +45,18 @@ assert(
   'Home.razor: the gold frame is only rendered on a winning hand',
 );
 assert(css.includes('object-fit: contain'), 'css: result art is not stretched');
-assert(/\.actionbar \.cert-coach[\s\S]*#e6c36a/.test(css), 'css: coach button keeps a gold trim');
+assert(
+  /result-certificate[\s\S]{0,500}bet_left_cap\.png/.test(home),
+  'Home.razor: View Certificate uses the gold bet plaque',
+);
+assert(
+  /cert-coach[\s\S]{0,500}fold_left_cap\.png/.test(home),
+  'Home.razor: Poker Coach Feedback uses the dark fold plaque',
+);
+assert(
+  /\.actionbar \.cert-coach[\s\S]{0,900}background:\s*transparent/.test(css),
+  'css: result buttons leave the fill to the plaque art',
+);
 assert(
   /width:\s*fit-content/.test(css.slice(css.indexOf('.actionbar .cert-coach'))),
   'css: coach button is not stretched to the plaque width',
