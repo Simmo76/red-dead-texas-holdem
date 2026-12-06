@@ -72,6 +72,11 @@ assert(
 );
 assert(css.includes('img/result/name-pill.png'), 'css: names sit on the gold name pill');
 assert(
+  /\.result-hand-name\s*\{[^}]*width:\s*max-content/.test(css)
+    && !/\.result-hand\.is-winner \.result-hand-name\s*\{[^}]*min-width/.test(css),
+  'css: the name pill grows and shrinks with the name',
+);
+assert(
   /\.result-hand-name,\s*\.result-hand\.is-winner \.result-crown\s*\{[^}]*translateY\(calc\(var\(--result-hand-gap\) \+ var\(--result-face-gap\) - 3px\)\)/.test(css),
   'css: both name pills sit on the frame stroke and clear the cards',
 );
