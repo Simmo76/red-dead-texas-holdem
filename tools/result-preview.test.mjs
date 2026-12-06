@@ -23,6 +23,8 @@ assert(home.includes('result-hand-rank'), 'Home.razor: each hand shows its rank'
 assert(home.includes('View Certificate'), 'Home.razor: a win offers the certificate');
 assert(home.includes('ViewCertificate'), 'Home.razor: the certificate button opens the gallery');
 assert(home.includes('ResultUsedBoardCards'), 'Home.razor: contributing board cards are chosen from the hand');
+assert(home.includes('WonByFolds'), 'Home.razor: a fold still shows the undealt board');
+assert(home.includes('deck.Position'), 'Home.razor: the fold runout is the next cards in the deck');
 assert(home.includes('result-board-card'), 'Home.razor: board cards can be marked');
 assert(
   /_playerWonPot[\s\S]{0,400}View Certificate/.test(home),

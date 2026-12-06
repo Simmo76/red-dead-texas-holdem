@@ -5524,6 +5524,19 @@
             ? $"{statusResult}  ·  ${_bannerAmount.Value}"
             : statusResult;
 
+        // A fold can end the hand before the river. The cards still in the
+        // deck are the runout that would have been dealt. Show them on the
+        // plaque so the winning hand, and the board cards in it, are visible.
+        if (Round is { WonByFolds: true, IsComplete: true }
+            && _shownBoard.Count < 5
+            && Round.Deck is Deck deck)
+        {
+            int pos = deck.Position;
+            IReadOnlyList<Card> cards = deck.Cards;
+            while (_shownBoard.Count < 5 && pos < cards.Count)
+                _shownBoard.Add(cards[pos++]);
+        }
+
         if (_playerWonPot)
             RecordPlayerVictory(humanPayout);
     }
@@ -6310,6 +6323,8 @@
         string uri = Nav.Uri ?? "";
         if (uri.Contains("resultpreview=split", StringComparison.OrdinalIgnoreCase))
             _resultPreviewMode = "split";
+        else if (uri.Contains("resultpreview=fold", StringComparison.OrdinalIgnoreCase))
+            _resultPreviewMode = "fold";
         else if (uri.Contains("resultpreview=win", StringComparison.OrdinalIgnoreCase))
             _resultPreviewMode = "win";
         else if (uri.Contains("resultpreview=1", StringComparison.OrdinalIgnoreCase))
@@ -6332,6 +6347,38 @@
         _awardsThisHand.Clear();
         _shownBoard.Clear();
         _showdownView.Clear();
+
+        if (_resultPreviewMode == "fold")
+        {
+            // Preflop folds have no dealt board. This fixture is the runout
+            // the plaque now shows: one ace plays, the low cards do not.
+            _playerWonPot = true;
+            _banner = $"{PlayerName} takes the pot";
+            _bannerAmount = 25;
+            _bannerReason = "Everyone else folded";
+            _shownBoard.Add(Card.Parse("Ah"));
+            _shownBoard.Add(Card.Parse("7c"));
+            _shownBoard.Add(Card.Parse("2s"));
+            _shownBoard.Add(Card.Parse("9h"));
+            _shownBoard.Add(Card.Parse("4d"));
+            _showdownView.Add(new ShowdownRow
+            {
+                Seat = 0,
+                Name = "You",
+                Cards = new[] { Card.Parse("As"), Card.Parse("Kd") },
+                HandName = "",
+                Winner = true
+            });
+            _showdownView.Add(new ShowdownRow
+            {
+                Seat = 2,
+                Name = "Sam Six-Shot",
+                Cards = new[] { Card.Parse("8d"), Card.Parse("6s") },
+                HandName = "Folded",
+                Winner = false
+            });
+            return;
+        }
 
         if (_resultPreviewMode == "split")
         {
