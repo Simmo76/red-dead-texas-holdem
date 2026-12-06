@@ -18,6 +18,11 @@ assert(home.includes('img/victory/ui/background.png'), 'Home.razor: result uses 
 assert(home.includes('img/result/frame.png'), 'Home.razor: winning hand uses the gold frame');
 assert(home.includes('img/result/crown.png'), 'Home.razor: winning hand uses the crown');
 assert(home.includes('img/result/glow.png'), 'Home.razor: winning hand uses the glow');
+assert(home.includes('img/result/shine.png'), 'Home.razor: the winning hand has a sunburst');
+assert(
+  /if \(seat\.Winner\)[\s\S]{0,700}result-shine/.test(home),
+  'Home.razor: the sunburst is only rendered on a winning hand',
+);
 assert(home.includes('img/result/board-frame.png'), 'Home.razor: contributing board cards use the gold frame');
 assert(home.includes('img/result/divider.png'), 'Home.razor: the two hands are divided');
 assert(home.includes('result-hand-rank'), 'Home.razor: each hand shows its rank');
@@ -87,6 +92,15 @@ assert(
 assert(
   !css.includes('result-card-flow') && !css.includes('result-sheen') && !css.includes('result-card-arrive'),
   'css: the board cards under the result do not animate',
+);
+assert(
+  /@keyframes result-shine-spin[\s\S]*?rotate\(360deg\)/.test(css)
+    && /\.result-shine\s*\{[^}]*animation:\s*result-shine-spin/.test(css),
+  'css: the winning sunburst rotates',
+);
+assert(
+  /@media \(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*\.result-shine\s*\{[^}]*animation:\s*none/.test(css),
+  'css: the sunburst holds still when motion is reduced',
 );
 assert(
   /\.banner\.banner-result \.result-faces \.hud-card\s*\{[^}]*width:\s*calc\(var\(--result-card-w\) \* 0\.68\)/.test(css),
