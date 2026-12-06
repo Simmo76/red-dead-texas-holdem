@@ -19,5 +19,14 @@ assert(
   home.includes('action-skip.png') && home.includes('action-nexthand.png'),
   'Home.razor: Skip and Next plaque art wired',
 );
+assert(
+  !/action-nexthand\.png\?v=\d+" alt="Next"/.test(home),
+  'Home.razor: Next plaque no longer reads as Next alone',
+);
+assert(
+  (home.match(/action-nexthand\.png\?v=7" alt="Next hand"/g) || []).length === 2
+    && home.includes('action-nexthand.png?v=7" alt="@CoachAdvanceLabel"'),
+  'Home.razor: table and coach Next plaques share the Next hand art',
+);
 
 console.log('ff-buttons-preview: OK');
