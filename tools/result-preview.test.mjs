@@ -109,6 +109,17 @@ assert(
   'Home.razor: live play skips the old YOU-vs-NPC compare strip',
 );
 assert(
+  !home.includes('_pendingFocusSeat')
+    && !home.includes('focusReveal')
+    && !home.includes('FirstOpponentRevealSeat'),
+  'Home.razor: showdown no longer flies the camera onto a revealed hand',
+);
+const sceneJs = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/js/poker-scene.js'), 'utf8');
+assert(
+  !sceneJs.includes('focusReveal') && !sceneJs.includes('seatCardZoom'),
+  'poker-scene.js: the reveal close-up helper is gone',
+);
+assert(
   !home.includes('Tap NEXT HAND when you\'ve seen the result'),
   'Home.razor: the pulsing Tap NEXT HAND cue is gone',
 );

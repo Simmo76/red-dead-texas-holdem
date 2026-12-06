@@ -4012,22 +4012,6 @@ function updateSeatCards(seat, i, data) {
   seat.cardSig = seatCardSig(i, data);
 }
 
-function seatCardZoom(seatIndex) {
-  const seat = state.seats[seatIndex];
-  if (!seat || !seat.cards.length) return null;
-  const centre = new THREE.Vector3();
-  const tmp = new THREE.Vector3();
-  for (const c of seat.cards) centre.add(c.getWorldPosition(tmp));
-  centre.divideScalar(seat.cards.length);
-  // NPC / reveal pairs sit on the felt — frame from above the table.
-  const height = 0.58;
-  return {
-    pos: new THREE.Vector3(centre.x, centre.y + height, centre.z + height * 0.12),
-    look: new THREE.Vector3(centre.x, centre.y, centre.z),
-    kind: 'table'
-  };
-}
-
 // Each player's remaining stack sits on the rail in front of them, so the
 // table reads like a live cash game rather than a bare felt.
 function updateStackChips(seat, i, data) {
@@ -4358,20 +4342,6 @@ window.pokerScene = {
   },
 
   overheadActive() { return !!state.overhead; },
-
-  // Scripted close-up on an opponent's revealed hole cards (showdown wins).
-  // Player taps no longer zoom here; only the game UI triggers this flight.
-  focusReveal(seatIndex) {
-    if (!state.ready) return;
-    const target = seatCardZoom(seatIndex);
-    if (!target) return;
-    markActivity();
-    this.endBetPreview();
-    state.zoom.active = true;
-    state.zoom.kind = target.kind;
-    state.zoom.pos.copy(target.pos);
-    state.zoom.look.copy(target.look);
-  },
 
   lockLandscape() {
     requestLandscapeLock();

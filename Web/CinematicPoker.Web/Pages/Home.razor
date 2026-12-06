@@ -1703,7 +1703,6 @@
     private long _biggestPotWon;
 
     private readonly List<PotAwarded> _awardsThisHand = new();
-    private int _pendingFocusSeat = -1;
     private readonly List<ShowdownRow> _showdownView = new();
     private string _statusLine = "";
 
@@ -2249,16 +2248,6 @@
             await AttachHandsZoomAsync();
         if (_rulesOpen && !_rulesZoomBound)
             await AttachRulesZoomAsync();
-        // One-shot: fly to the winner's cards after the snapshot has put them
-        // on the felt. Cleared immediately so later HUD updates do not yank
-        // the camera back if the player has already looked around.
-        if (_sceneReady && _pendingFocusSeat >= 0)
-        {
-            int seat = _pendingFocusSeat;
-            _pendingFocusSeat = -1;
-            try { await JS.InvokeVoidAsync("pokerScene.focusReveal", seat); }
-            catch (JSException) { }
-        }
     }
 
     private bool _tableCastLocked;
@@ -2610,7 +2599,6 @@
         _biggestPotWon = 0;
         _victorySample = false;
         ClearVictoryCards();
-        _pendingFocusSeat = -1;
         _sessionOver = false;
         _humanLost = false;
         _humanWon = false;
@@ -2747,7 +2735,6 @@
         _biggestPotWon = 0;
         _victorySample = false;
         ClearVictoryCards();
-        _pendingFocusSeat = -1;
         _showdownView.Clear();
         _statusLine = "Dealing…";
         try { _ = JS.InvokeVoidAsync("pokerAudio.setAwaitingHuman", false); }
@@ -4615,7 +4602,6 @@
         _biggestPotWon = 0;
         _victorySample = false;
         ClearVictoryCards();
-        _pendingFocusSeat = -1;
         _sessionOver = false;
         _humanLost = false;
         _humanWon = false;
@@ -5335,7 +5321,6 @@
                 _viewingCertificate = false;
                 _shotBusy = false;
                 _shotStatus = null;
-                _pendingFocusSeat = -1;
                 _handHasCompleted = false;
                 if (_sceneReady)
                 {
@@ -5363,7 +5348,6 @@
                 _showdownView.Clear();
                 foreach (var kv in showdown.RevealedHands.OrderBy(h => h.Key))
                     RememberShownHand(kv.Key, kv.Value, winner: false);
-                _pendingFocusSeat = FirstOpponentRevealSeat();
                 break;
 
             case PlayerChecked checkedEvt:
@@ -5436,8 +5420,6 @@
                     foreach (int seatIdx in award.WinnerSeats)
                         RememberShownHand(seatIdx, HoleCardsOf(seatIdx), winner: true);
                 }
-                if (!award.WinnerSeats.Contains(0))
-                    _pendingFocusSeat = FirstOpponentRevealSeat(award.WinnerSeats);
                 break;
             }
 
@@ -6972,18 +6954,6 @@
             HandName = DescribeShownHand(hole),
             Winner = winner
         });
-    }
-
-    private int FirstOpponentRevealSeat(IReadOnlyList<int> prefer = null)
-    {
-        if (prefer != null)
-        {
-            foreach (int seat in prefer)
-                if (seat != 0 && _revealed.ContainsKey(seat)) return seat;
-        }
-        foreach (ShowdownRow row in _showdownView)
-            if (row.Seat != 0 && row.Cards is { Count: > 0 }) return row.Seat;
-        return -1;
     }
 
     private string DescribeShownHand(IReadOnlyList<Card> hole)
