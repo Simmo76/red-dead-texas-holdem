@@ -155,6 +155,14 @@ assert(
   'gallery slide markup must not emit a stray semicolon',
 );
 assert(
+  bannerVictory.includes('--victory-cert-btn-h: calc(var(--action-btn-h) * 1.2)'),
+  'certificate buttons use the same height as the NEXT pill',
+);
+assert(
+  !bannerVictory.includes('min(34px'),
+  'certificate buttons are not stuck at the 34px cap',
+);
+assert(
   razor.includes('SeedVictoryGalleryPreviewIfEmpty'),
   'victorygallery seeds sample certificates when the gallery store is empty',
 );

@@ -1629,7 +1629,7 @@ html.scene-street.resume-play .boot-screen {
     --victory-cert-nav-pad: 196px;
     /* Gallery carousel lives between the header plaque and bottom chrome. */
     --victory-viewport-h: 100dvh;
-    --victory-cert-btn-h: min(34px, calc(var(--action-btn-h) * 0.92));
+    --victory-cert-btn-h: calc(var(--action-btn-h) * 1.2);
     --victory-stack-top: calc(
         var(--victory-plaque-reserve, 80px) + env(safe-area-inset-top, 0px) + 8px);
     --victory-stack-bottom: env(safe-area-inset-bottom, 0px);
@@ -1774,13 +1774,18 @@ html.scene-street.resume-play .boot-screen {
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions {
     flex: 0 0 auto;
     margin-top: auto;
-    padding: 0 6px 8px;
+    padding: 0 6px 14px;
     box-sizing: border-box;
-    min-height: calc(var(--victory-cert-btn-h) + 6px);
+    min-height: calc(var(--victory-cert-btn-h) + 14px);
 }
 
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-btn {
+    height: var(--victory-cert-btn-h);
     max-height: var(--victory-cert-btn-h);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    animation: none;
 }
 
 /* Plaque bg is a direct child of .banner (not inside the scrolling body). */

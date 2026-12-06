@@ -369,7 +369,7 @@
 }
 
 .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-btn {
-    --cert-btn-h: calc(var(--action-btn-h) * 0.72);
+    --cert-btn-h: var(--victory-cert-btn-h, calc(var(--action-btn-h) * 1.2));
     --cap-l: 0.90;
     --cap-r: 0.90;
     position: relative;
@@ -392,7 +392,7 @@
     white-space: nowrap;
     cursor: pointer;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: calc(var(--cert-btn-h) * 0.30);
+    font-size: calc(var(--cert-btn-h) * 0.32);
     font-weight: 700;
     letter-spacing: 0.03em;
     color: #fff6df;
@@ -611,7 +611,7 @@
 
     .victory-carousel-slide .banner.victory-cert-slide .banner-cards .hud-card {
         width: auto;
-        height: clamp(64px, 12cqi, 84px);
+        height: clamp(56px, 11cqi, 80px);
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .banner-line.cert-headline {
@@ -652,7 +652,8 @@
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-divider {
         width: min(32%, 120px);
-        margin-top: 0.4cqi;
+        max-height: 12px;
+        margin-top: 0.2cqi;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-footer {
@@ -668,13 +669,13 @@
 
     .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .victory-cert-actions {
         margin-top: auto;
-        padding: 0 4px 8px;
+        padding: 0 4px 14px;
     }
 
     .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-btn {
-        --cert-btn-h: min(44px, calc(var(--action-btn-h) * 0.92));
-        font-size: calc(var(--cert-btn-h) * 0.28);
+        --cert-btn-h: var(--victory-cert-btn-h, calc(var(--action-btn-h) * 1.2));
+        font-size: calc(var(--cert-btn-h) * 0.32);
         letter-spacing: 0.02em;
-        padding: 0 calc(var(--cert-btn-h) * var(--cap-r) * 0.48) 0 calc(var(--cert-btn-h) * var(--cap-l) * 0.48);
+        padding: 0 calc(var(--cert-btn-h) * var(--cap-r) * 0.42) 0 calc(var(--cert-btn-h) * var(--cap-l) * 0.42);
     }
 }
