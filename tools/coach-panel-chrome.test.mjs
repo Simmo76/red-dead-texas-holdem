@@ -66,8 +66,8 @@ function fontSizeOf(selector) {
 assert(fontSizeOf('.coach-copy') >= 18, 'hand review body copy stays at least 18px on desktop');
 assert(fontSizeOf('.coach-section-title') >= 22, 'hand review section title stays at least 22px on desktop');
 assert(
-  /\.coach-next img\s*\{[^}]*height:\s*calc\(var\(--action-btn-h\)\s*\*\s*1\.2\)/.test(css),
-  'coach NEXT plaque matches the 1.2× Skip/Next Hand action bar height',
+  /\.coach-next img\s*\{[^}]*height:\s*60px/.test(css),
+  'coach NEXT plaque uses the smaller fixed plaque height on desktop',
 );
 assert(
   /\.coach-panel\s*\{[^}]*width:\s*calc\(54%/.test(css),
@@ -82,27 +82,16 @@ assert(razor.includes('CoachShowsNextButton'), 'QA preview paints the NEXT HAND 
 const coachActions = razor.slice(razor.indexOf('class="coach-actions"'), razor.indexOf('class="coach-foot"'));
 assert(coachActions.includes('SEE KEY DECISION'), 'key decision label stays on the button');
 assert(
-  coachActions.includes('coach-act v-pill v-pill-sliced call')
-    && coachActions.includes('call_left_cap.png')
-    && coachActions.includes('call_stretch_middle.png')
-    && coachActions.includes('call_right_cap.png'),
-  'SEE KEY DECISION uses the green Call capsule',
+  coachActions.includes('act plaque coach-act') && coachActions.includes('SEE KEY DECISION'),
+  'SEE KEY DECISION uses the ornate NEXT-style plaque pill',
 );
 assert(
-  coachActions.includes('CoachHighlightSlice')
-    && coachActions.includes('HIGHLIGHT ON')
-    && coachActions.includes('HIGHLIGHT OFF'),
-  'highlight toggle keeps both labels and the sliced capsule',
+  coachActions.includes('HIGHLIGHT ON') && coachActions.includes('HIGHLIGHT OFF'),
+  'highlight toggle keeps both labels on plaque pills',
 );
 assert(
-  /CoachHighlightSlice\s*=>\s*_coachHighlight\s*\?\s*"bet"\s*:\s*"fold"/.test(
-    readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.Coach.cs'), 'utf8'),
-  ),
-  'highlight off uses Fold and highlight on uses Bet',
-);
-assert(
-  css.includes('button.coach-act') && css.includes('.coach-act-text'),
-  'coach actions use the sliced capsule and embossed gold lettering',
+  /\.coach-actions \.act\.plaque\.coach-act[\s\S]*action-confirm-blank\.png/.test(css),
+  'coach action pills share the action-confirm-blank chrome with NEXT',
 );
 assert(
   !/\.coach-actions \.act\.call\s*\{[^}]*#3f9f62/.test(css)
