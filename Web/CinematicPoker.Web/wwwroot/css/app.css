@@ -1474,25 +1474,177 @@ html.resume-play .boot-screen .intro-tap-mark {
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
 }
 
-/* Opponent result: the winner's two cards sit to the LEFT of the text
-   column (pot amount, "takes the pot", and the reason they won) instead
-   of stacked between the amount and the line. */
-.banner-result-row {
+/* End-of-hand plaque: YOU and the other player across the top, then the
+   pot line, the board, and Poker Coach Feedback. Card size tracks the
+   short side of the screen so an iPhone in landscape stays inside the
+   gold rail and above NEXT HAND. */
+.banner.banner-result {
+    --result-card-w: clamp(26px, min(7.2vh, 5.6vw), 52px);
+    top: max(52px, 8%);
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 52px - calc(var(--action-btn-h) * 1.2) - 14px);
+}
+
+.banner-result-hands {
     display: flex;
-    align-items: center;
+    flex-wrap: nowrap;
+    align-items: flex-start;
     justify-content: center;
-    gap: 26px;
+    gap: 8px;
 }
 
-.banner-result .banner-cards {
-    margin: 0;
-    flex-shrink: 0;
-}
-
-.banner-result-text {
+.result-hand {
     display: flex;
     flex-direction: column;
     align-items: center;
+    flex: 0 0 auto;
+    gap: 2px;
+    min-width: 0;
+}
+
+.result-crown,
+.result-crown-space {
+    height: clamp(12px, 2.6vh, 20px);
+    flex: 0 0 auto;
+}
+
+.result-crown {
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.result-crown-space {
+    display: block;
+    width: 1px;
+}
+
+.result-hand-name {
+    white-space: nowrap;
+    font-size: clamp(11px, 2.5vh, 15px);
+    letter-spacing: 0.6px;
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: #f4efe2;
+}
+
+.result-hand.is-winner .result-hand-name {
+    color: #ffe9a8;
+}
+
+/* Winner frame art is 840×400. The box keeps that ratio so the glow
+   is not stretched. Hole cards sit in the clear centre. */
+.result-cards {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.result-hand.is-winner .result-cards {
+    width: calc(var(--result-card-w) * 4.22);
+    aspect-ratio: 840 / 400;
+}
+
+.result-glow,
+.result-frame {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+}
+
+.result-glow {
+    width: 72%;
+    height: auto;
+    object-fit: contain;
+    z-index: 0;
+}
+
+.result-frame {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 2;
+}
+
+.result-faces {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 4px;
+}
+
+.banner.banner-result .result-faces .hud-card {
+    width: var(--result-card-w);
+    height: auto;
+}
+
+/* The frame is taller than the two cards. The same inset on a losing
+   hand keeps the card faces and the rank line level with the winner. */
+.result-hand:not(.is-winner) .result-faces {
+    margin-top: calc(var(--result-card-w) * 0.264);
+    margin-bottom: calc(var(--result-card-w) * 0.264);
+}
+
+.result-hand-rank {
+    min-height: 1.15em;
+    white-space: nowrap;
+    font-size: clamp(10px, 2.3vh, 14px);
+    letter-spacing: 0.3px;
+    line-height: 1.15;
+    color: rgba(244, 239, 226, 0.88);
+}
+
+.result-hand.is-winner .result-hand-rank {
+    color: #f3d78a;
+}
+
+.result-divider-clip {
+    flex: 0 0 auto;
+    align-self: center;
+    width: 14px;
+    height: calc(var(--result-card-w) * 2.5);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.result-divider {
+    height: 280px;
+    width: auto;
+    max-width: none;
+    flex: 0 0 auto;
+    object-fit: contain;
+    user-select: none;
+}
+
+.banner-result-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    margin-top: 2px;
+    max-width: 100%;
+}
+
+.banner.banner-result .banner-amount {
+    font-size: clamp(26px, 6vh, 44px);
+}
+
+.banner.banner-result .banner-line {
+    margin-top: 0;
+    font-size: clamp(14px, 3.2vh, 20px);
+    line-height: 1.2;
+}
+
+.banner.banner-result .banner-reason {
+    margin-top: 0;
+    font-size: clamp(12px, 2.6vh, 16px);
 }
 
 /* Opponent pot result: the same burgundy plaque and gold frame as
@@ -1522,11 +1674,32 @@ html.resume-play .boot-screen .intro-tap-mark {
 .banner-result-body {
     position: relative;
     z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     /* Clears the painted gold rail. The bottom rail is the thick one. */
-    padding: 26px 40px 32px;
+    padding: 18px 28px 20px;
+}
+
+.banner.banner-result .cert-board-label {
+    margin-top: 4px;
+}
+
+.banner.banner-result .cert-board {
+    margin: 2px 0 0;
+}
+
+.banner.banner-result .cert-board .hud-card {
+    width: clamp(18px, min(4.4vh, 3.4vw), 34px);
+    height: auto;
 }
 
 .banner.banner-result .cert-coach {
+    width: fit-content;
+    max-width: 100%;
+    flex: 0 0 auto;
+    align-self: center;
+    margin: 8px auto 0;
     background: rgba(48, 8, 12, 0.45);
     border: 2px solid #e6c36a;
     border-radius: 14px;
@@ -5285,8 +5458,8 @@ html.notch-right .settings-overlay {
     .banner-amount { font-size: 39px; }
     .banner-line { font-size: 18px; }
     .banner-cards .hud-card { width: 63px; }
-    .banner-result-row { gap: 18px; }
-    .banner-result-body { padding: 18px 18px 20px; }
+    .banner-result-body { padding: 14px 16px 16px; }
+    .banner.banner-result { top: 46px; }
     .banner-reason { font-size: 15px; }
     .banner-win { top: 10%; padding: 12px 22px 14px; }
     .banner-win .banner-cards { margin: 10px 0 4px; gap: 10px; }
@@ -5438,8 +5611,19 @@ html.notch-right .settings-overlay {
     .banner-line { font-size: 18px; }
     .banner-cards { margin: 9px 0 3px; gap: 8px; }
     .banner-cards .hud-card { width: 60px; }
-    .banner-result-row { gap: 15px; }
-    .banner-result-body { padding: 16px 20px 18px; }
+    .banner.banner-result {
+        top: 44px;
+        max-height: calc(100dvh - 44px - calc(var(--action-btn-h) * 1.2) - 10px);
+    }
+    .banner-result-body { padding: 12px 16px 14px; }
+    .banner-result-hands { gap: 6px; }
+    .banner.banner-result .cert-coach {
+        min-height: 0;
+        margin-top: 6px;
+        padding: 7px 14px;
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
     .banner-reason { font-size: 14px; }
     .banner-win { top: 4%; padding: 8px 20px 10px; }
     .banner-win .banner-amount { font-size: 32px; }

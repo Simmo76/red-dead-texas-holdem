@@ -15,8 +15,24 @@ assert(home.includes('resultpreview=1'), 'Home.razor: ?resultpreview=1 hook pres
 assert(home.includes('ShowResultPreview'), 'Home.razor: fixture paints the opponent result');
 assert(home.includes('banner-result-bg'), 'Home.razor: plaque bitmap is in the result window');
 assert(home.includes('img/victory/ui/background.png'), 'Home.razor: result uses the shared burgundy plaque');
+assert(home.includes('img/result/frame.png'), 'Home.razor: winning hand uses the gold frame');
+assert(home.includes('img/result/crown.png'), 'Home.razor: winning hand uses the crown');
+assert(home.includes('img/result/glow.png'), 'Home.razor: winning hand uses the glow');
+assert(home.includes('img/result/divider.png'), 'Home.razor: the two hands are divided');
+assert(home.includes('result-hand-rank'), 'Home.razor: each hand shows its rank');
+assert(home.includes('split the pot'), 'Home.razor: a chopped pot is not awarded to one player');
+assert(home.includes('POT SPLIT'), 'Home.razor: a shared pot says it was split');
 assert(css.includes('.banner.banner-result'), 'css: opponent result drops the dark panel');
 assert(css.includes('.banner-result-bg'), 'css: plaque fills the result window');
+assert(
+  /if \(seat\.Winner\)[\s\S]{0,500}result-frame/.test(home),
+  'Home.razor: the gold frame is only rendered on a winning hand',
+);
+assert(css.includes('object-fit: contain'), 'css: result art is not stretched');
 assert(/\.banner\.banner-result \.cert-coach[\s\S]*#e6c36a/.test(css), 'css: coach button keeps a gold trim');
+assert(
+  /width:\s*fit-content/.test(css.slice(css.indexOf('.banner.banner-result .cert-coach'))),
+  'css: coach button is not stretched to the plaque width',
+);
 
 console.log('result-preview: OK');
