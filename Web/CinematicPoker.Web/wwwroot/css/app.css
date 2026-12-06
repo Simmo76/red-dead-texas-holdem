@@ -1504,6 +1504,34 @@ html.resume-play .boot-screen .intro-tap-mark {
     gap: 8px;
 }
 
+/* Three or more hands that stayed past the river share one row. Shrink
+   the cards so the plaque still fits; pinch-zoom still enlarges the sheet. */
+.banner-result-hands.count-3 {
+    --result-card-w: clamp(40px, min(11vh, 7.5vw), 70px);
+    gap: 4px;
+}
+
+.banner-result-hands.count-4,
+.banner-result-hands.count-5,
+.banner-result-hands.count-6 {
+    --result-card-w: clamp(30px, min(8.5vh, 5.8vw), 52px);
+    gap: 2px;
+}
+
+.banner-result-hands.count-3 .result-divider-clip,
+.banner-result-hands.count-4 .result-divider-clip,
+.banner-result-hands.count-5 .result-divider-clip,
+.banner-result-hands.count-6 .result-divider-clip {
+    width: 10px;
+}
+
+.banner-result-hands.count-3 .result-hand,
+.banner-result-hands.count-4 .result-hand,
+.banner-result-hands.count-5 .result-hand,
+.banner-result-hands.count-6 .result-hand {
+    --result-name-size: clamp(16px, 3.6vh, 22px);
+}
+
 .result-hand {
     --result-hand-gap: 2px;
     --result-name-size: clamp(22px, 5vh, 30px);
@@ -5896,6 +5924,22 @@ html.notch-right .settings-overlay {
     }
     .banner-result-body { padding: 18px 12px 10px; }
     .banner-result-hands { gap: 6px; }
+    .banner-result-hands.count-3 {
+        --result-card-w: 72px;
+        gap: 3px;
+    }
+    .banner-result-hands.count-4,
+    .banner-result-hands.count-5,
+    .banner-result-hands.count-6 {
+        --result-card-w: 52px;
+        gap: 2px;
+    }
+    .banner-result-hands.count-3 .result-hand,
+    .banner-result-hands.count-4 .result-hand,
+    .banner-result-hands.count-5 .result-hand,
+    .banner-result-hands.count-6 .result-hand {
+        --result-name-size: 18px;
+    }
     .result-crown, .result-crown-space { height: 32px; }
     .result-hand { --result-hand-gap: 0px; --result-name-size: 24px; }
     .result-hand-name { line-height: 1.15; }

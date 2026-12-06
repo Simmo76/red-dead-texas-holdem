@@ -338,20 +338,24 @@
         else
         {
         <div class="banner banner-result" @onclick:stopPropagation="true">
-                @* Burgundy plaque and gold frame stay. Both hole-card hands
-                   sit across the top: YOU on the left, the other player on
-                   the right. The winner gets the crown, glow, and gold
-                   frame. A chop highlights both. *@
+                @* Burgundy plaque and gold frame stay. Every hand that
+                   stayed past the river sits across the top — YOU first,
+                   then the others. The winner gets the crown, glow, and
+                   gold frame. A chop highlights every winning seat. *@
                 <img class="banner-result-bg" src="img/victory/ui/background.png" alt=""
                      aria-hidden="true" draggable="false" />
                 <div class="banner-result-body">
                 <div class="banner-result-stage">
                 <div class="banner-result-sheet">
-                @{ IReadOnlyList<ResultSeat> resultHands = ResultHands(); }
-                <div class="banner-result-hands">
-                    @foreach (var seat in resultHands)
+                @{ IReadOnlyList<ResultSeat> resultHands = ResultHands();
+                   string handsCountClass = resultHands.Count >= 3
+                       ? "count-" + Math.Min(resultHands.Count, 6)
+                       : null; }
+                <div class="banner-result-hands @handsCountClass">
+                    @for (int handIndex = 0; handIndex < resultHands.Count; handIndex++)
                     {
-                        if (seat.Seat != 0)
+                        ResultSeat seat = resultHands[handIndex];
+                        if (handIndex > 0)
                         {
                             <span class="result-divider-clip" aria-hidden="true">
                                 <img class="result-divider" src="img/result/divider.png" alt="" draggable="false" />
@@ -6316,7 +6320,8 @@
     // ?resultpreview=1 shows the opponent pot window (burgundy plaque, gold
     // frame) without playing a hand down. Same idea as ?showdownpreview=1.
     private bool _resultPreview;
-    // "loss" (default), "win", or "split". ?resultpreview=1 is the loss.
+    // "loss" (default), "win", "fold", "split", or "multi".
+    // ?resultpreview=1 is the loss.
     private string _resultPreviewMode;
 
     private void NoteResultPreviewFromUrl()
@@ -6326,6 +6331,8 @@
             _resultPreviewMode = "split";
         else if (uri.Contains("resultpreview=fold", StringComparison.OrdinalIgnoreCase))
             _resultPreviewMode = "fold";
+        else if (uri.Contains("resultpreview=multi", StringComparison.OrdinalIgnoreCase))
+            _resultPreviewMode = "multi";
         else if (uri.Contains("resultpreview=win", StringComparison.OrdinalIgnoreCase))
             _resultPreviewMode = "win";
         else if (uri.Contains("resultpreview=1", StringComparison.OrdinalIgnoreCase))
@@ -6348,6 +6355,45 @@
         _awardsThisHand.Clear();
         _shownBoard.Clear();
         _showdownView.Clear();
+
+        if (_resultPreviewMode == "multi")
+        {
+            // Three players stayed past the river. Charlie takes it with
+            // the flush; YOU and Casey stay on the plaque as losers.
+            _banner = "Charlie Cold-Iron takes the pot";
+            _bannerAmount = 1860;
+            _bannerReason = "Won with a flush";
+            _shownBoard.Add(Card.Parse("2h"));
+            _shownBoard.Add(Card.Parse("9h"));
+            _shownBoard.Add(Card.Parse("Kh"));
+            _shownBoard.Add(Card.Parse("4c"));
+            _shownBoard.Add(Card.Parse("7d"));
+            _showdownView.Add(new ShowdownRow
+            {
+                Seat = 0,
+                Name = "You",
+                Cards = new[] { Card.Parse("9c"), Card.Parse("Qd") },
+                HandName = "two pair",
+                Winner = false
+            });
+            _showdownView.Add(new ShowdownRow
+            {
+                Seat = 1,
+                Name = "Casey Trigger",
+                Cards = new[] { Card.Parse("Ad"), Card.Parse("6c") },
+                HandName = "a pair",
+                Winner = false
+            });
+            _showdownView.Add(new ShowdownRow
+            {
+                Seat = 4,
+                Name = "Charlie Cold-Iron",
+                Cards = new[] { Card.Parse("6h"), Card.Parse("Jh") },
+                HandName = "a flush",
+                Winner = true
+            });
+            return;
+        }
 
         if (_resultPreviewMode == "fold")
         {
@@ -6734,20 +6780,46 @@
         return seat.Name + rank + (seat.Winner ? ", winner" : "");
     }
 
-    // Left: the human. Right: the opponent who won, or the strongest
-    // opponent still in the hand when the human took it. Preview fixtures
-    // have no awards, so they follow the showdown winner flags.
+    // Every seat that stayed to showdown after the river. YOU leads when
+    // present; the rest follow seat order. Side-pot winners missing from
+    // the reveal still join. Fold-wins with no reveal fall back to YOU
+    // and the best rival. Preview fixtures follow the showdown flags.
     private IReadOnlyList<ResultSeat> ResultHands()
     {
         Dictionary<int, long> payouts = ResultPayouts();
         bool fromAwards = payouts.Count > 0;
-        int rival = ResultRivalSeat(payouts);
-        var hands = new List<ResultSeat>(2)
+        var seats = new List<int>();
+        void AddSeat(int seat)
         {
-            BuildResultSeat(0, fromAwards ? payouts.ContainsKey(0) : MarkedResultWinner(0))
-        };
-        if (rival >= 0)
-            hands.Add(BuildResultSeat(rival, fromAwards ? payouts.ContainsKey(rival) : MarkedResultWinner(rival)));
+            if (seat < 0 || seats.Contains(seat)) return;
+            seats.Add(seat);
+        }
+
+        foreach (ShowdownRow row in _showdownView
+            .OrderBy(r => r.Seat == 0 ? -1 : r.Seat))
+        {
+            if (row.Cards is { Count: > 0 })
+                AddSeat(row.Seat);
+        }
+
+        foreach (int seat in payouts.Keys.OrderBy(s => s == 0 ? -1 : s))
+            AddSeat(seat);
+
+        if (seats.Count == 0)
+        {
+            AddSeat(0);
+            int rival = ResultRivalSeat(payouts);
+            if (rival >= 0) AddSeat(rival);
+        }
+
+        var hands = new List<ResultSeat>(seats.Count);
+        foreach (int seat in seats)
+        {
+            bool winner = fromAwards
+                ? payouts.ContainsKey(seat)
+                : MarkedResultWinner(seat);
+            hands.Add(BuildResultSeat(seat, winner));
+        }
         return hands;
     }
 

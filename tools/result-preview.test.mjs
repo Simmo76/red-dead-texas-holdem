@@ -28,7 +28,17 @@ assert(
   'Home.razor: an NPC win does not show the rotating sunburst',
 );
 assert(home.includes('img/result/board-frame.png'), 'Home.razor: contributing board cards use the gold frame');
-assert(home.includes('img/result/divider.png'), 'Home.razor: the two hands are divided');
+assert(home.includes('img/result/divider.png'), 'Home.razor: neighbouring hands are divided');
+assert(home.includes('resultpreview=multi'), 'Home.razor: ?resultpreview=multi hooks a three-way showdown');
+assert(
+  /Every seat that stayed to showdown[\s\S]{0,900}foreach \(ShowdownRow row in _showdownView/.test(home),
+  'Home.razor: ResultHands includes every river survivor, not only one rival',
+);
+assert(
+  /\.banner-result-hands\.count-3\s*\{[^}]*--result-card-w:/.test(css)
+    && /\.banner-result-hands\.count-4[\s\S]{0,200}--result-card-w:/.test(css),
+  'css: three or more hands shrink so they share the plaque row',
+);
 assert(home.includes('result-hand-rank'), 'Home.razor: each hand shows its rank');
 assert(home.includes('View Certificate'), 'Home.razor: a win offers the certificate');
 assert(home.includes('ViewCertificate'), 'Home.razor: the certificate button opens the gallery');
