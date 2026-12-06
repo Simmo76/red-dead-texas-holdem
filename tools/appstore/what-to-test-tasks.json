@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "settings-coach-row",
-      "merge": "e3c4f53",
+      "merge": "c3e8f35",
       "graphical": true,
       "preview": "settingspreview=1",
       "ready": ".settings-panel",
