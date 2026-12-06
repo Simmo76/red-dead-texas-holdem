@@ -1905,11 +1905,13 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 /* Full plaque art for View Certificate and Poker Coach Feedback.
-   A touch taller than NEXT HAND (1.2×) so they read first in the row.
-   Width follows each PNG's aspect so the gold rail stays round. */
-.actionbar .cert-coach,
-.actionbar .result-certificate {
-    --result-btn-h: calc(var(--action-btn-h) * 1.38);
+   Same height as NEXT HAND (1.2× --action-btn-h). Width follows each
+   PNG's aspect so the gold rail stays round. Selectors beat
+   button.act.plaque img { height: 76px }, which otherwise left the
+   art shorter than NEXT HAND. */
+.actionbar button.act.plaque.cert-coach,
+.actionbar button.act.plaque.result-certificate {
+    --result-btn-h: calc(var(--action-btn-h) * 1.2);
     --result-btn-img-w: 1024;
     --result-btn-img-h: 209;
     position: relative;
@@ -1934,15 +1936,17 @@ html.resume-play .boot-screen .intro-tap-mark {
     animation: none !important;
     cursor: pointer;
 }
-.actionbar .cert-coach {
+.actionbar button.act.plaque.cert-coach {
     --result-btn-img-w: 536;
     --result-btn-img-h: 120;
 }
-.actionbar .result-certificate img,
-.actionbar .cert-coach img {
+.actionbar button.act.plaque.result-certificate img,
+.actionbar button.act.plaque.cert-coach img {
     display: block;
+    position: static;
     width: 100%;
     height: 100%;
+    max-width: none;
     object-fit: fill;
     pointer-events: none;
     user-select: none;
@@ -5956,10 +5960,10 @@ html.notch-right .settings-overlay {
     .banner.banner-result .banner-amount { font-size: 30px; line-height: 1; }
     .banner.banner-result .banner-line { font-size: 28px; line-height: 1.1; }
     .banner.banner-result .banner-reason { font-size: 24px; line-height: 1.1; }
-    .actionbar .cert-coach,
-    .actionbar .result-certificate {
-        /* Stay a little taller than NEXT HAND on landscape phones. */
-        --result-btn-h: calc(var(--action-btn-h) * 1.38);
+    .actionbar button.act.plaque.cert-coach,
+    .actionbar button.act.plaque.result-certificate {
+        /* Match NEXT HAND height on landscape phones. */
+        --result-btn-h: calc(var(--action-btn-h) * 1.2);
     }
     .banner-reason { font-size: 14px; }
     .banner-win { top: 4%; padding: 8px 20px 10px; }

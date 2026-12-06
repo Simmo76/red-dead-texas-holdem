@@ -89,9 +89,10 @@ assert(
   'asset: Poker Coach Feedback plaque exists',
 );
 assert(
-  /\.actionbar \.result-certificate[\s\S]{0,900}--result-btn-h:\s*calc\(var\(--action-btn-h\) \* 1\.38\)/.test(css)
-    && /\.actionbar \.cert-coach[\s\S]{0,500}--result-btn-img-h:\s*120/.test(css),
-  'css: certificate and coach buttons are a little taller than NEXT HAND',
+  /\.actionbar button\.act\.plaque\.result-certificate[\s\S]{0,900}--result-btn-h:\s*calc\(var\(--action-btn-h\) \* 1\.2\)/.test(css)
+    && /\.actionbar button\.act\.plaque\.cert-coach[\s\S]{0,500}--result-btn-img-h:\s*120/.test(css)
+    && /\.actionbar button\.act\.plaque\.result-certificate img[\s\S]{0,200}height:\s*100%/.test(css),
+  'css: certificate and coach buttons match NEXT HAND height and keep their aspect',
 );
 assert(
   /\.banner\.banner-result \.banner-line\s*\{[^}]*font-size:\s*clamp\(28px/.test(css)
