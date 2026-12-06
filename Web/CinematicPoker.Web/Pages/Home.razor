@@ -1259,24 +1259,10 @@
                     </div>
                 }
                 <div class="coach-actions">
-                    <button type="button" class="coach-act v-pill v-pill-sliced call @(_coachKeyOpen ? "on" : null)" @onclick="ToggleKeyDecision" aria-expanded="@_coachKeyOpen" aria-controls="coach-key-decision">
-                        <span class="v-pill-frame" aria-hidden="true">
-                            <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/call_left_cap.png?v=3" alt="" draggable="false" />
-                            <img class="v-pill-mid" src="img/ui/buttons/call_stretch_middle.png?v=3" alt="" draggable="false" />
-                            <img class="v-pill-cap v-pill-cap-r" src="img/ui/buttons/call_right_cap.png?v=3" alt="" draggable="false" />
-                        </span>
-                        <span class="v-pill-text coach-act-text">SEE KEY DECISION</span>
-                    </button>
+                    <button type="button" class="act plaque coach-act @(_coachKeyOpen ? "on" : null)" @onclick="ToggleKeyDecision" aria-expanded="@_coachKeyOpen" aria-controls="coach-key-decision">SEE KEY DECISION</button>
                     @if (CoachCanHighlight)
                     {
-                        <button type="button" class="coach-act v-pill v-pill-sliced @(_coachHighlight ? "bet on" : "fold off")" aria-pressed="@_coachHighlight" @onclick="ToggleCoachHighlights">
-                            <span class="v-pill-frame" aria-hidden="true">
-                                <img class="v-pill-cap v-pill-cap-l" src="@($"img/ui/buttons/{CoachHighlightSlice}_left_cap.png?v=3")" alt="" draggable="false" />
-                                <img class="v-pill-mid" src="@($"img/ui/buttons/{CoachHighlightSlice}_stretch_middle.png?v=3")" alt="" draggable="false" />
-                                <img class="v-pill-cap v-pill-cap-r" src="@($"img/ui/buttons/{CoachHighlightSlice}_right_cap.png?v=3")" alt="" draggable="false" />
-                            </span>
-                            <span class="v-pill-text coach-act-text">@(_coachHighlight ? "HIGHLIGHT ON" : "HIGHLIGHT OFF")</span>
-                        </button>
+                        <button type="button" class="act plaque coach-act highlight @(_coachHighlight ? "on" : "off")" aria-pressed="@_coachHighlight" @onclick="ToggleCoachHighlights">@(_coachHighlight ? "HIGHLIGHT ON" : "HIGHLIGHT OFF")</button>
                     }
                 </div>
                 <p class="coach-foot">POST-HAND ADVICE</p>

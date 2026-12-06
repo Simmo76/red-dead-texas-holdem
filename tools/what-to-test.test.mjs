@@ -101,6 +101,7 @@ const playerLines = git('%h|%s', '-n 60')
     if (/what-to-test staleness/i.test(subject)) return false;
     if (/^Fix TestFlight what-to-test/i.test(subject)) return false;
     if (/^Fix TestFlight manifest/i.test(subject)) return false;
+    if (/^Fix what-to-test manifest/i.test(subject)) return false;
     return true;
   });
 
