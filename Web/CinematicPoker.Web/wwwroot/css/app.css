@@ -5732,7 +5732,10 @@ html.notch-right .settings-overlay {
     .banner-cards { margin: 9px 0 3px; gap: 8px; }
     .banner-cards .hud-card { width: 60px; }
     .banner.banner-result {
-        /* Below the toolbar, above NEXT HAND / CONTINUE. */
+        /* Below the toolbar, above NEXT HAND / CONTINUE.
+           Cards stay large: the pot and the board sit beside the hands
+           so the fit scale is not crushed by a tall stack. */
+        --result-card-w: 62px;
         top: 74px;
         bottom: calc(28px + var(--action-btn-h) * 1.15);
         left: 6px;
@@ -5741,14 +5744,46 @@ html.notch-right .settings-overlay {
         max-height: none;
         transform: none;
     }
-    .banner-result-body { padding: 10px 14px 10px; }
-    .banner-result-hands { gap: 8px; }
-    .banner-result-actions { gap: 8px; margin-top: 6px; }
+    .banner-result-body { padding: 8px 16px 18px; }
+    .banner-result-hands { gap: 6px; }
+    .banner-result-sheet {
+        display: grid;
+        grid-template-columns: auto auto;
+        grid-template-rows: auto auto auto;
+        column-gap: 18px;
+        row-gap: 2px;
+        align-items: center;
+        justify-content: center;
+    }
+    .banner-result-hands { grid-column: 1; grid-row: 1 / span 3; }
+    .banner-result-copy {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: end;
+        margin-top: 0;
+    }
+    .banner.banner-result .cert-board-label {
+        grid-column: 2;
+        grid-row: 2;
+        margin-top: 2px;
+        justify-self: center;
+    }
+    .banner.banner-result .cert-board {
+        grid-column: 2;
+        grid-row: 3;
+        align-self: start;
+        margin-top: 0;
+    }
+    .banner.banner-result .cert-board .hud-card { width: 44px; }
+    .banner.banner-result .banner-amount { font-size: 34px; }
+    .banner.banner-result .banner-line { font-size: 16px; }
+    .banner.banner-result .banner-reason { font-size: 14px; }
+    .banner-result-actions { gap: 8px; margin-top: 4px; }
     .banner.banner-result .cert-coach,
     .banner.banner-result .result-certificate {
-        min-height: 40px;
+        min-height: 36px;
         margin: 0;
-        padding: 10px 16px;
+        padding: 8px 16px;
         font-size: 15px;
         letter-spacing: 0.3px;
     }
