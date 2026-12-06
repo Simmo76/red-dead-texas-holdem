@@ -1644,7 +1644,8 @@ html.resume-play .boot-screen .intro-tap-mark {
     user-select: none;
     z-index: 0;
     transform-origin: center center;
-    animation: result-shine-spin 6s linear infinite;
+    /* Twice as slow as the first spin so the rays read as a shine, not a flicker. */
+    animation: result-shine-spin 12s linear infinite;
 }
 
 @keyframes result-shine-spin {
@@ -1695,6 +1696,7 @@ html.resume-play .boot-screen .intro-tap-mark {
     font-size: var(--result-name-size);
     letter-spacing: 0.3px;
     line-height: 1.15;
+    text-transform: uppercase;
     color: rgba(244, 239, 226, 0.88);
 }
 
@@ -1868,26 +1870,27 @@ html.resume-play .boot-screen .intro-tap-mark {
     z-index: 1;
 }
 
-/* Same sliced plaques as the other windows: gold bet for View
-   Certificate, dark fold for Poker Coach Feedback. The art is the
-   fill and the border, so the flat panel and gold outline stay off. */
+/* Full plaque art for View Certificate and Poker Coach Feedback.
+   Height matches NEXT HAND (1.2× --action-btn-h). Width follows each
+   PNG's aspect so the gold rail stays round. */
 .actionbar .cert-coach,
 .actionbar .result-certificate {
-    width: fit-content;
+    --result-btn-h: calc(var(--action-btn-h) * 1.2);
+    --result-btn-img-w: 1024;
+    --result-btn-img-h: 209;
+    position: relative;
+    width: calc(var(--result-btn-h) * var(--result-btn-img-w) / var(--result-btn-img-h));
     max-width: none;
     flex: 0 0 auto;
     align-self: flex-end;
     margin: 0;
+    height: var(--result-btn-h);
     min-height: 0;
-    --pill-h: calc(var(--action-btn-h) * 1.2);
-    height: var(--pill-h);
     padding: 0;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    line-height: 1.1;
-    white-space: nowrap;
+    overflow: hidden;
+    font-size: 0;
+    line-height: 0;
+    color: transparent;
     pointer-events: auto;
     background: transparent;
     border: none;
@@ -1896,20 +1899,17 @@ html.resume-play .boot-screen .intro-tap-mark {
     animation: none;
     cursor: pointer;
 }
-.actionbar .result-certificate { color: #fff8e8; }
-.actionbar .cert-coach { color: #f8e7c4; }
-.actionbar .result-certificate .v-pill-text,
-.actionbar .cert-coach .v-pill-text {
-    gap: 6px;
-    width: auto;
+.actionbar .cert-coach {
+    --result-btn-img-h: 202;
 }
-
-.actionbar .result-certificate-icon {
-    height: 16px;
-    width: auto;
-    object-fit: contain;
-    flex: 0 0 auto;
+.actionbar .result-certificate img,
+.actionbar .cert-coach img {
     display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+    user-select: none;
 }
 
 /* WHY the pot moved: "Won with a pair" / "Everyone else folded". */
@@ -3874,8 +3874,7 @@ button.act.plaque.ff-next:hover {
 }
 .ai-advice-action.bet,
 .ai-advice-action.raise,
-.coach-act.bet,
-.actionbar .result-certificate {
+.coach-act.bet {
     --advice-cap-l: 161;
     --advice-cap-r: 160;
     --advice-cap-h: 178;
@@ -3886,8 +3885,7 @@ button.act.plaque.ff-next:hover {
     --advice-cap-h: 167;
 }
 .ai-advice-action.fold,
-.coach-act.fold,
-.actionbar .cert-coach {
+.coach-act.fold {
     --advice-cap-l: 181;
     --advice-cap-r: 180;
     --advice-cap-h: 240;
@@ -5868,11 +5866,9 @@ html.notch-right .settings-overlay {
     .banner.banner-result .banner-reason { font-size: 13px; line-height: 1.1; }
     .actionbar .cert-coach,
     .actionbar .result-certificate {
-        --pill-h: var(--action-btn-h);
-        font-size: 13px;
-        letter-spacing: 0.2px;
+        /* Stay on the same height as NEXT HAND on landscape phones. */
+        --result-btn-h: calc(var(--action-btn-h) * 1.2);
     }
-    .actionbar .result-certificate-icon { height: 16px; }
     .banner-reason { font-size: 14px; }
     .banner-win { top: 4%; padding: 8px 20px 10px; }
     .banner-win .banner-amount { font-size: 32px; }

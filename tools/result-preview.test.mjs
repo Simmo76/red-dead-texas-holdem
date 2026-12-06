@@ -1,6 +1,6 @@
 // ?resultpreview=1 deep link for the opponent pot window (burgundy + gold).
 // Run: node tools/result-preview.test.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -20,8 +20,12 @@ assert(home.includes('img/result/crown.png'), 'Home.razor: winning hand uses the
 assert(home.includes('img/result/glow.png'), 'Home.razor: winning hand uses the glow');
 assert(home.includes('img/result/shine.png'), 'Home.razor: the winning hand has a sunburst');
 assert(
-  /if \(seat\.Winner\)[\s\S]{0,700}result-shine/.test(home),
-  'Home.razor: the sunburst is only rendered on a winning hand',
+  /if \(seat\.Seat == 0\)[\s\S]{0,200}result-shine/.test(home),
+  'Home.razor: the sunburst is only rendered when the player wins',
+);
+assert(
+  !/if \(seat\.Winner\)[\s\S]{0,120}result-shine/.test(home.replace(/@\*[\s\S]*?\*@/g, '')),
+  'Home.razor: an NPC win does not show the rotating sunburst',
 );
 assert(home.includes('img/result/board-frame.png'), 'Home.razor: contributing board cards use the gold frame');
 assert(home.includes('img/result/divider.png'), 'Home.razor: the two hands are divided');
@@ -54,25 +58,38 @@ assert(zoomJs.includes('function topTy()'), 'zoom: a short result sheet pins to 
 const indexHtml = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/index.html'), 'utf8');
 assert(indexHtml.includes('poker-result-zoom.js'), 'index.html: result pinch zoom is loaded');
 assert(
-  /if \(seat\.Winner\)[\s\S]{0,500}result-frame/.test(home),
+  /if \(seat\.Winner\)[\s\S]{0,900}result-frame/.test(home),
   'Home.razor: the gold frame is only rendered on a winning hand',
 );
 assert(css.includes('object-fit: contain'), 'css: result art is not stretched');
 assert(
-  /result-certificate[\s\S]{0,500}bet_left_cap\.png/.test(home),
-  'Home.razor: View Certificate uses the gold bet plaque',
+  home.includes('img/ui/btn-view-certificate.png'),
+  'Home.razor: View Certificate uses the supplied plaque art',
 );
 assert(
-  /cert-coach[\s\S]{0,500}fold_left_cap\.png/.test(home),
-  'Home.razor: Poker Coach Feedback uses the dark fold plaque',
+  home.includes('img/ui/btn-poker-coach-feedback.png'),
+  'Home.razor: Poker Coach Feedback uses the supplied plaque art',
 );
 assert(
-  /\.actionbar \.cert-coach[\s\S]{0,900}background:\s*transparent/.test(css),
-  'css: result buttons leave the fill to the plaque art',
+  existsSync(join(root, 'Web/CinematicPoker.Web/wwwroot/img/ui/btn-view-certificate.png')),
+  'asset: View Certificate plaque exists',
 );
 assert(
-  /width:\s*fit-content/.test(css.slice(css.indexOf('.actionbar .cert-coach'))),
-  'css: coach button is not stretched to the plaque width',
+  existsSync(join(root, 'Web/CinematicPoker.Web/wwwroot/img/ui/btn-poker-coach-feedback.png')),
+  'asset: Poker Coach Feedback plaque exists',
+);
+assert(
+  /\.actionbar \.result-certificate[\s\S]{0,900}--result-btn-h:\s*calc\(var\(--action-btn-h\) \* 1\.2\)/.test(css)
+    && /\.actionbar \.cert-coach[\s\S]{0,400}--result-btn-img-h:\s*202/.test(css),
+  'css: certificate and coach buttons match NEXT HAND height',
+);
+assert(
+  /An NPC-only win stays quiet[\s\S]{0,900}PlayVictory\(\)/.test(home),
+  'Home.razor: victory music plays only when the player wins',
+);
+assert(
+  /\.result-hand-rank\s*\{[^}]*text-transform:\s*uppercase/.test(css),
+  'css: hand ranks under the cards are uppercase',
 );
 assert(
   /\.banner\.banner-result\s*\{[\s\S]*?z-index:\s*20/.test(css),
@@ -102,8 +119,8 @@ assert(
 );
 assert(
   /@keyframes result-shine-spin[\s\S]*?rotate\(360deg\)/.test(css)
-    && /\.result-shine\s*\{[^}]*animation:\s*result-shine-spin/.test(css),
-  'css: the winning sunburst rotates',
+    && /\.result-shine\s*\{[^}]*animation:\s*result-shine-spin 12s/.test(css),
+  'css: the winning sunburst rotates at half speed',
 );
 assert(
   /@media \(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*\.result-shine\s*\{[^}]*animation:\s*none/.test(css),

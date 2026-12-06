@@ -371,7 +371,12 @@
                                 @if (seat.Winner)
                                 {
                                     <img class="result-glow" src="img/result/glow.png" alt="" aria-hidden="true" draggable="false" />
-                                    <img class="result-shine" src="img/result/shine.png" alt="" aria-hidden="true" draggable="false" />
+                                    @* Sunshine only on the player's winning hand. An NPC win
+                                       keeps the crown and frame, without the spin or the music. *@
+                                    @if (seat.Seat == 0)
+                                    {
+                                        <img class="result-shine" src="img/result/shine.png" alt="" aria-hidden="true" draggable="false" />
+                                    }
                                     <img class="result-frame" src="img/result/frame.png" alt="" aria-hidden="true" draggable="false" />
                                 }
                                 <div class="result-faces">
@@ -704,30 +709,19 @@
                            NEXT HAND / CONTINUE, not inside the plaque. *@
                         @if (_banner != null && !_viewingCertificate && _playerWonPot)
                         {
-                            <button type="button" class="result-certificate v-pill v-pill-sliced bet" @onclick="ViewCertificate"
-                                    @onclick:stopPropagation="true">
-                                <span class="v-pill-frame" aria-hidden="true">
-                                    <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/bet_left_cap.png?v=3" alt="" draggable="false" />
-                                    <img class="v-pill-mid" src="img/ui/buttons/bet_stretch_middle.png?v=3" alt="" draggable="false" />
-                                    <img class="v-pill-cap v-pill-cap-r" src="img/ui/buttons/bet_right_cap.png?v=3" alt="" draggable="false" />
-                                </span>
-                                <span class="v-pill-text">
-                                    <img class="result-certificate-icon" src="img/victory/ui/trophy.png" alt="" draggable="false" />
-                                    View Certificate
-                                </span>
+                            <button type="button" class="result-certificate act plaque" @onclick="ViewCertificate"
+                                    @onclick:stopPropagation="true"
+                                    title="View Certificate" aria-label="View Certificate">
+                                <img src="img/ui/btn-view-certificate.png" alt="" draggable="false" />
                             </button>
                         }
                         @if (ShowResultCoachButton && !_viewingCertificate)
                         {
-                            <button type="button" class="review-hand cert-coach v-pill v-pill-sliced fold" @onclick="OpenCoachReview"
+                            <button type="button" class="review-hand cert-coach act plaque" @onclick="OpenCoachReview"
                                     @onclick:stopPropagation="true"
-                                    title="Ask @CoachDisplayName what happened">
-                                <span class="v-pill-frame" aria-hidden="true">
-                                    <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/fold_left_cap.png?v=3" alt="" draggable="false" />
-                                    <img class="v-pill-mid" src="img/ui/buttons/fold_stretch_middle.png?v=3" alt="" draggable="false" />
-                                    <img class="v-pill-cap v-pill-cap-r" src="img/ui/buttons/fold_right_cap.png?v=3" alt="" draggable="false" />
-                                </span>
-                                <span class="v-pill-text">Poker Coach Feedback</span>
+                                    title="Ask @CoachDisplayName what happened"
+                                    aria-label="Poker Coach Feedback">
+                                <img src="img/ui/btn-poker-coach-feedback.png" alt="" draggable="false" />
                             </button>
                         }
                         @if (HumanIsBusted)
@@ -5415,6 +5409,7 @@
                 // The player's own win gets the full show: fireworks + sparklers,
                 // and the dealer names the winning hand (full house, straight, …).
                 // Stay on the table camera so opponent hole cards remain in view.
+                // An NPC-only win stays quiet: no victory music and no celebrate.
                 if (award.WinnerSeats.Contains(0))
                 {
                     // Play once for any player win, including multiway/all-in
@@ -6637,6 +6632,8 @@
 
     private void PlayVictory()
     {
+        // Called only when the human is among the award winners. An NPC-only
+        // pot never reaches this path, so the clip stays off for their wins.
         if (!_backgroundOn || _victoryPlayedThisHand) return;
         _victoryPlayedThisHand = true;
         try { _ = JS.InvokeVoidAsync("pokerAudio.victory"); }
