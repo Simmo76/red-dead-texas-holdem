@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "gallery-next-right-edge",
-      "merge": "7eb6a48",
+      "merge": "1d18237",
       "graphical": true,
       "preview": "victorygallery=quick",
       "ready": ".game3d.banner-victory .act.ff-next",
