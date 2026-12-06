@@ -1753,9 +1753,8 @@ html.resume-play .boot-screen .intro-tap-mark {
     height: auto;
 }
 
-/* Contributing board cards wear the same glow as the winning hand.
-   The image keeps its own ratio. Cards paint above the glow so a
-   neighbour's bloom cannot cover a face. */
+/* Contributing board cards wear the gold frame. The card face shows
+   through the transparent centre; the stroke paints on the card edge. */
 .banner.banner-result .cert-board {
     position: relative;
 }
@@ -1768,14 +1767,10 @@ html.resume-play .boot-screen .intro-tap-mark {
     flex: 0 0 auto;
 }
 
-/* Clip the glow to this card so the bloom does not light the
-   neighbours that are not part of the hand. */
+/* The frame art is the highlight. Its white stroke is lined up with
+   the card edge, so the CSS box outline stays off. */
 .banner.banner-result .result-board-card.is-used {
-    overflow: hidden;
-    border-radius: 4px;
-    box-shadow:
-        0 0 0 2px #ffe7a8,
-        0 0 10px 3px rgba(255, 170, 40, 0.95);
+    overflow: visible;
 }
 
 /* Cards that are not part of the winning five stay on the board,
@@ -1784,17 +1779,20 @@ html.resume-play .boot-screen .intro-tap-mark {
     opacity: 0.38;
 }
 
+/* board-frame.png is 768×1024. The white stroke cores are at
+   x 89 and 673, y 111 and 929, so the stroke box is 584×818 and its
+   centre is (381, 520). Stretch the art so that box equals the card,
+   then shift it until the stroke sits on the card edge. */
 .banner.banner-result .result-board-glow {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 220%;
-    height: auto;
+    width: calc(100% * 768 / 584);
+    height: calc(100% * 1024 / 818);
+    left: calc(50% - 100% * 381 / 584);
+    top: calc(50% - 100% * 520 / 818);
     max-width: none;
-    object-fit: contain;
+    object-fit: fill;
     pointer-events: none;
-    z-index: 0;
+    z-index: 3;
 }
 
 .banner.banner-result .result-board-card .hud-card {
@@ -1814,19 +1812,6 @@ html.resume-play .boot-screen .intro-tap-mark {
     to { opacity: 1; transform: none; }
 }
 
-@keyframes result-contribute-glow {
-    0%, 100% {
-        box-shadow:
-            0 0 0 2px #ffe7a8,
-            0 0 6px 1px rgba(255, 170, 40, 0.45);
-    }
-    50% {
-        box-shadow:
-            0 0 0 2px #fff6d2,
-            0 0 16px 4px rgba(255, 196, 60, 0.95);
-    }
-}
-
 @keyframes result-sheen {
     from { transform: translateX(-140%); }
     to { transform: translateX(140%); }
@@ -1837,9 +1822,7 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .banner.banner-result .result-board-card.is-used {
-    animation:
-        result-card-flow 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) both,
-        result-contribute-glow 1.7s ease-in-out 0.7s infinite;
+    animation: result-card-flow 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .banner.banner-result .result-board-card:nth-child(1) { animation-delay: 0.08s; }
@@ -1847,11 +1830,11 @@ html.resume-play .boot-screen .intro-tap-mark {
 .banner.banner-result .result-board-card:nth-child(3) { animation-delay: 0.32s; }
 .banner.banner-result .result-board-card:nth-child(4) { animation-delay: 0.44s; }
 .banner.banner-result .result-board-card:nth-child(5) { animation-delay: 0.56s; }
-.banner.banner-result .result-board-card.is-used:nth-child(1) { animation-delay: 0.08s, 0.7s; }
-.banner.banner-result .result-board-card.is-used:nth-child(2) { animation-delay: 0.2s, 0.85s; }
-.banner.banner-result .result-board-card.is-used:nth-child(3) { animation-delay: 0.32s, 1s; }
-.banner.banner-result .result-board-card.is-used:nth-child(4) { animation-delay: 0.44s, 1.15s; }
-.banner.banner-result .result-board-card.is-used:nth-child(5) { animation-delay: 0.56s, 1.3s; }
+.banner.banner-result .result-board-card.is-used:nth-child(1) { animation-delay: 0.08s; }
+.banner.banner-result .result-board-card.is-used:nth-child(2) { animation-delay: 0.2s; }
+.banner.banner-result .result-board-card.is-used:nth-child(3) { animation-delay: 0.32s; }
+.banner.banner-result .result-board-card.is-used:nth-child(4) { animation-delay: 0.44s; }
+.banner.banner-result .result-board-card.is-used:nth-child(5) { animation-delay: 0.56s; }
 
 .banner.banner-result .result-board-card.is-used::after {
     content: "";
