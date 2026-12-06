@@ -431,7 +431,7 @@
                     View Certificate
                 </button>
             }
-            @if (CanReview || _resultPreview)
+            @if (ShowResultCoachButton)
             {
                 <button type="button" class="act ff review-hand cert-coach" @onclick="OpenCoachReview"
                         @onclick:stopPropagation="true"
@@ -6815,6 +6815,12 @@
         }
         return used;
     }
+
+    // A loss still gets the coach. The button is part of the result
+    // plaque, including when the player is felted and the corner says
+    // CONTINUE.
+    private bool ShowResultCoachButton =>
+        !_isGuest && !_coachOpen && (_resultPreview || _handHasCompleted || CanReview);
 
     private void ViewCertificate()
     {
