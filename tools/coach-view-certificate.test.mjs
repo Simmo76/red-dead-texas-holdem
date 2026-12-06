@@ -84,5 +84,13 @@ assert(
   /\.coach-corner \.coach-view-cert\s*\{[^}]*--pill-h:\s*calc\(var\(--action-btn-h\) \* 1\.2\)/.test(css),
   'VIEW CERTIFICATE matches the Next Hand plaque height',
 );
+assert(
+  /\.coach-corner \.coach-act-text\s*\{[^}]*font-size:\s*calc\(var\(--pill-h\) \* 0\.42\)/.test(css),
+  'VIEW CERTIFICATE lettering fills the plaque',
+);
+assert(
+  !/\.coach-corner \.coach-act-text\s*\{[^}]*15px/.test(css),
+  'VIEW CERTIFICATE is not capped at the small panel label size',
+);
 
 console.log('coach-view-certificate: OK');

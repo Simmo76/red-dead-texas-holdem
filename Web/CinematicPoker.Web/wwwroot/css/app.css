@@ -6097,7 +6097,9 @@ button.coach-act {
 }
 
 .coach-corner .coach-act-text {
-    font-size: clamp(11px, calc(var(--action-btn-h) * 0.2), 15px);
+    /* Panel labels stay small. This plaque matches Next Hand, so the
+       words fill the dark center the same way. */
+    font-size: calc(var(--pill-h) * 0.42);
     letter-spacing: 0.04em;
 }
 
