@@ -3,7 +3,7 @@
 // hands, pot, and board. Once they are larger than the frame, one
 // finger pans. The coach and certificate buttons stay fixed.
 (function (w) {
-    var MAX_UPSCALE = 1.45;
+    var MAX_UPSCALE = 2.6;
     var MAX_PINCH = 3.4;
     var stage = null;
     var sheet = null;

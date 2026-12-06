@@ -45,10 +45,15 @@ assert(
   'Home.razor: the gold frame is only rendered on a winning hand',
 );
 assert(css.includes('object-fit: contain'), 'css: result art is not stretched');
-assert(/\.banner\.banner-result \.cert-coach[\s\S]*#e6c36a/.test(css), 'css: coach button keeps a gold trim');
+assert(/\.actionbar \.cert-coach[\s\S]*#e6c36a/.test(css), 'css: coach button keeps a gold trim');
 assert(
-  /width:\s*fit-content/.test(css.slice(css.indexOf('.banner.banner-result .cert-coach'))),
+  /width:\s*fit-content/.test(css.slice(css.indexOf('.actionbar .cert-coach'))),
   'css: coach button is not stretched to the plaque width',
+);
+assert(home.includes('actionbar-right'), 'Home.razor: result buttons share the bottom row');
+assert(
+  !home.includes('banner-result-actions'),
+  'Home.razor: certificate and coach are not inside the plaque',
 );
 
 console.log('result-preview: OK');

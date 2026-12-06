@@ -1474,15 +1474,16 @@ html.resume-play .boot-screen .intro-tap-mark {
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
 }
 
-/* End-of-hand plaque. It fills the felt between the pot and NEXT HAND
-   so the hands, the board, and Poker Coach Feedback are all on screen.
-   The sheet inside can be pinched and panned; the buttons stay put. */
+/* End-of-hand plaque. Two thirds of the old full-bleed width, centered
+   between the toolbar and the bottom row. The sheet inside can be
+   pinched and panned. Certificate and coach live in that bottom row. */
 .banner.banner-result {
-    --result-card-w: clamp(44px, min(11vh, 8vw), 72px);
+    --result-card-w: clamp(58px, min(16vh, 11vw), 96px);
     top: 48px;
     bottom: calc(8px + var(--action-btn-h) * 1.15);
-    left: max(8px, calc(50% - 470px));
-    width: min(940px, calc(100vw - 16px));
+    left: 50%;
+    width: min(627px, calc((100vw - 16px) * 2 / 3));
+    transform: translateX(-50%);
     max-width: none;
     max-height: none;
     height: auto;
@@ -1528,6 +1529,9 @@ html.resume-play .boot-screen .intro-tap-mark {
 
 .result-hand-name {
     white-space: nowrap;
+    max-width: calc(var(--result-card-w) * 3.4);
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: clamp(11px, 2.5vh, 15px);
     letter-spacing: 0.6px;
     line-height: 1.15;
@@ -1549,7 +1553,7 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .result-hand.is-winner .result-cards {
-    width: calc(var(--result-card-w) * 4.22);
+    width: calc(var(--result-card-w) * 3.4);
     aspect-ratio: 840 / 400;
 }
 
@@ -1592,8 +1596,8 @@ html.resume-play .boot-screen .intro-tap-mark {
 /* The frame is taller than the two cards. The same inset on a losing
    hand keeps the card faces and the rank line level with the winner. */
 .result-hand:not(.is-winner) .result-faces {
-    margin-top: calc(var(--result-card-w) * 0.264);
-    margin-bottom: calc(var(--result-card-w) * 0.264);
+    margin-top: calc(var(--result-card-w) * 0.11);
+    margin-bottom: calc(var(--result-card-w) * 0.11);
 }
 
 .result-hand-rank {
@@ -1613,7 +1617,7 @@ html.resume-play .boot-screen .intro-tap-mark {
     flex: 0 0 auto;
     align-self: center;
     width: 14px;
-    height: calc(var(--result-card-w) * 2.5);
+    height: calc(var(--result-card-w) * 1.8);
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -1723,7 +1727,7 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .banner.banner-result .cert-board .hud-card {
-    width: clamp(26px, min(5.6vh, 4.2vw), 42px);
+    width: clamp(36px, min(8vh, 6vw), 58px);
     height: auto;
 }
 
@@ -1776,29 +1780,17 @@ html.resume-play .boot-screen .intro-tap-mark {
     z-index: 1;
 }
 
-.banner-result-actions {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 8px;
-    max-width: 100%;
-    flex: 0 0 auto;
-    position: relative;
-    z-index: 2;
-}
-
-.banner.banner-result .cert-coach,
-.banner.banner-result .result-certificate {
+.actionbar .cert-coach,
+.actionbar .result-certificate {
     width: fit-content;
-    max-width: 100%;
+    max-width: none;
     flex: 0 0 auto;
-    align-self: center;
+    align-self: flex-end;
     margin: 0;
     min-height: 0;
-    padding: 7px 12px;
-    font-size: 13px;
+    height: var(--action-btn-h);
+    padding: 0 14px;
+    font-size: 14px;
     letter-spacing: 0.4px;
     line-height: 1.1;
     white-space: nowrap;
@@ -1807,14 +1799,14 @@ html.resume-play .boot-screen .intro-tap-mark {
     justify-content: center;
     gap: 6px;
     pointer-events: auto;
-    background: rgba(48, 8, 12, 0.45);
+    background: rgba(48, 8, 12, 0.72);
     border: 2px solid #e6c36a;
     border-radius: 14px;
     color: #f3d48a;
     text-shadow: 0 1px 0 rgba(60, 28, 8, 0.85);
 }
 
-.banner.banner-result .result-certificate-icon {
+.actionbar .result-certificate-icon {
     height: 16px;
     width: auto;
     object-fit: contain;
@@ -2961,6 +2953,19 @@ html.notch-right .game3d.banner-victory {
 
 .actionbar-right {
     margin-left: auto;
+}
+
+/* The hint sits between the stack and the result buttons. Keep it in
+   that gap so it does not paint across View Certificate or the coach. */
+.actionbar:has(.result-certificate, .cert-coach) .waiting {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: min(240px, 30vw);
+    margin-right: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
 }
 
 .act {
@@ -5732,62 +5737,38 @@ html.notch-right .settings-overlay {
     .banner-cards { margin: 9px 0 3px; gap: 8px; }
     .banner-cards .hud-card { width: 60px; }
     .banner.banner-result {
-        /* Below the toolbar, above NEXT HAND / CONTINUE.
-           Cards stay large: the pot and the board sit beside the hands
-           so the fit scale is not crushed by a tall stack. */
-        --result-card-w: 62px;
+        /* A third narrower than the full-bleed plaque, still clear of
+           the toolbar and the bottom row. */
+        --result-card-w: 100px;
         top: 74px;
         bottom: calc(28px + var(--action-btn-h) * 1.15);
-        left: 6px;
-        right: 6px;
-        width: auto;
+        left: 50%;
+        right: auto;
+        width: calc((100vw - 12px) * 2 / 3);
         max-height: none;
-        transform: none;
+        transform: translateX(-50%);
     }
-    .banner-result-body { padding: 8px 16px 18px; }
+    .banner-result-body { padding: 6px 12px 8px; }
     .banner-result-hands { gap: 6px; }
-    .banner-result-sheet {
-        display: grid;
-        grid-template-columns: auto auto;
-        grid-template-rows: auto auto auto;
-        column-gap: 18px;
-        row-gap: 2px;
-        align-items: center;
-        justify-content: center;
+    .result-crown, .result-crown-space { height: 14px; }
+    .result-hand { gap: 0; }
+    .result-hand-name { font-size: 12px; line-height: 1.05; }
+    .result-hand-rank { font-size: 12px; line-height: 1.05; }
+    .banner-result-copy { gap: 0; margin-top: 0; }
+    .banner.banner-result .cert-board { margin: 2px 0 0; }
+    .banner.banner-result .cert-board-label { margin: 4px 0 0; font-size: 9px; line-height: 1; }
+    .banner.banner-result .cert-board .hud-card { width: 42px; }
+    .banner.banner-result .banner-amount { font-size: 30px; line-height: 1; }
+    .banner.banner-result .banner-line { font-size: 15px; line-height: 1.1; }
+    .banner.banner-result .banner-reason { font-size: 13px; line-height: 1.1; }
+    .actionbar .cert-coach,
+    .actionbar .result-certificate {
+        height: var(--action-btn-h);
+        padding: 0 12px;
+        font-size: 13px;
+        letter-spacing: 0.2px;
     }
-    .banner-result-hands { grid-column: 1; grid-row: 1 / span 3; }
-    .banner-result-copy {
-        grid-column: 2;
-        grid-row: 1;
-        align-self: end;
-        margin-top: 0;
-    }
-    .banner.banner-result .cert-board-label {
-        grid-column: 2;
-        grid-row: 2;
-        margin-top: 2px;
-        justify-self: center;
-    }
-    .banner.banner-result .cert-board {
-        grid-column: 2;
-        grid-row: 3;
-        align-self: start;
-        margin-top: 0;
-    }
-    .banner.banner-result .cert-board .hud-card { width: 44px; }
-    .banner.banner-result .banner-amount { font-size: 34px; }
-    .banner.banner-result .banner-line { font-size: 16px; }
-    .banner.banner-result .banner-reason { font-size: 14px; }
-    .banner-result-actions { gap: 8px; margin-top: 4px; }
-    .banner.banner-result .cert-coach,
-    .banner.banner-result .result-certificate {
-        min-height: 36px;
-        margin: 0;
-        padding: 8px 16px;
-        font-size: 15px;
-        letter-spacing: 0.3px;
-    }
-    .banner.banner-result .result-certificate-icon { height: 16px; }
+    .actionbar .result-certificate-icon { height: 16px; }
     .banner-reason { font-size: 14px; }
     .banner-win { top: 4%; padding: 8px 20px 10px; }
     .banner-win .banner-amount { font-size: 32px; }
