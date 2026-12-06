@@ -1,59 +1,60 @@
 What to test in this build:
 
-1. Gallery NEXT position
-Win a pot and open Gallery of Wins. Turn the phone sideways.
-NEXT HAND should sit close to the right edge of the screen, just in from the rounded corner, and stay above the home indicator.
+1. Next Hand button
+Finish a hand, open Hand Review, or win a pot and look at Gallery of Wins.
+The gold button in the corner should read NEXT HAND, with a next icon on the right.
+The words should be large and sit in the middle of the pill.
+While a hand is playing out, the same button should sit beside SKIP.
 Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#1
 
-2. Gallery certificate size
+2. Gallery NEXT position
+Win a pot and open Gallery of Wins. Turn the phone sideways.
+NEXT HAND should sit close to the right edge of the screen, just in from the rounded corner, and stay above the home indicator.
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#2
+
+3. Gallery certificate size
 Win a pot and open Gallery of Wins. Turn the phone sideways.
 The certificate should be easy to read, and its gold border should line up with the bottom of NEXT HAND.
 Export Certificate and Poker Coach Feedback should be about the same size as NEXT HAND, and sit fully inside that gold border.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#2
-
-3. Gallery certificate frame
-Win a pot and open Gallery of Wins, or start a fresh install and win once so the carousel appears. Turn the phone sideways.
-The burgundy plaque should cover the full certificate through Export Certificate—not a half-height frame with black below. Swipe between wins and check the gold border stays intact. NEXT HAND should stay visible in the bottom-right corner above the home indicator.
 Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#3
 
-4. Gallery certificate pills
-Open Gallery of Wins with a stored win (or win a new pot). Turn the phone sideways.
-Export Certificate and Poker Coach Feedback at the bottom should show their full gold pill borders above the bottom of the screen—even when the certificate has a long coach note.
+4. Gallery certificate frame
+Win a pot and open Gallery of Wins, or start a fresh install and win once so the carousel appears. Turn the phone sideways.
+The burgundy plaque should cover the full certificate through Export Certificate—not a half-height frame with black below. Swipe between wins and check the gold border stays intact. NEXT HAND should stay visible in the bottom-right corner above the home indicator.
 Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#4
 
-5. Hand review buttons
+5. Gallery certificate pills
+Open Gallery of Wins with a stored win (or win a new pot). Turn the phone sideways.
+Export Certificate and Poker Coach Feedback at the bottom should show their full gold pill borders above the bottom of the screen—even when the certificate has a long coach note.
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#5
+
+6. Hand review buttons
 Finish a hand and open Hand Review.
 SEE KEY DECISION and HIGHLIGHT should use the same gold-framed capsules as the other buttons, with gold lettering.
 HIGHLIGHT OFF is burgundy. Tap it and it should read HIGHLIGHT ON on a bronze-gold capsule.
 Tap SEE KEY DECISION and the extra window should still open beside the review.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#5
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#6
 
-6. Opponent pot window
+7. Opponent pot window
 When someone else wins the pot, look at the window in the middle of the table.
 It should have a burgundy background and a gold trim border, like the other plaques.
 The cards, the amount, and Poker Coach Feedback should sit inside that border.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#6
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#7
 
-7. Certified Victor window
+8. Certified Victor window
 Win a pot and look at the certificate. Turn the phone sideways.
 The burgundy window with the gold border should hold your cards, the coach note, any community cards, and the date. None of those should sit outside the border.
 Tap Export Certificate. The saved picture should show that same window with the date inside the border.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#7
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#8
 
-8. Settings lettering
+9. Settings lettering
 Open SETTINGS from the top bar.
 Row labels (YOUR NAME, SOUND, PACE, and the rest) and the text on each button should read slightly larger than before.
 Nothing should overlap or clip inside the gold frames.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#8
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#9
 
-9. Gallery of Wins layout
+10. Gallery of Wins layout
 Win a pot so the YOU WON certificate and Gallery of Wins header appear.
 Turn the phone sideways: the certificate should sit in the middle of the screen.
 NEXT HAND should hug the bottom-right corner; if they touch slightly, NEXT should still tap on top.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#9
-
-10. Next plaque lettering
-During fast-forward after you fold, compare SKIP and NEXT in the bottom corner.
-NEXT should use the same embossed gold lettering and chevrons as SKIP, keep its dark brown pill fill, and show no white matte outside the gold border.
-The coach Hand Review NEXT pill should match.
 Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#10

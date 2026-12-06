@@ -3,6 +3,15 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "next-hand-button",
+      "merge": "0f77fed",
+      "graphical": true,
+      "preview": "ffpreview=1",
+      "ready": ".actionbar .ff-next",
+      "settleMs": 800,
+      "mustInclude": ["NEXT HAND", "next icon", "middle", "SKIP"]
+    },
+    {
       "id": "gallery-next-right-edge",
       "merge": "1d18237",
       "graphical": true,
@@ -82,15 +91,6 @@
       "ready": ".victory-gallery-plaque",
       "settleMs": 0,
       "mustInclude": ["Gallery of Wins", "certificate", "NEXT", "corner"]
-    },
-    {
-      "id": "next-plaque-gold-lettering",
-      "merge": "2858acf",
-      "graphical": true,
-      "preview": "ffpreview=1",
-      "ready": ".actionbar .ff-next",
-      "settleMs": 800,
-      "mustInclude": ["NEXT", "SKIP", "gold", "brown"]
     }
   ]
 }
