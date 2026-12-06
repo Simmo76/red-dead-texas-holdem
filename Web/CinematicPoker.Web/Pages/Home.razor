@@ -5877,9 +5877,11 @@
         builder.AddAttribute(seq++, "class", "victory-cert-actions");
         if (isActive)
         {
-            bool showCoach = record != null
-                && (CanReviewVictoryRecord(record)
-                    || (isActive && _playerWonPot && CanReview));
+            // Gallery preview has no saved hand, so the review lookup is empty
+            // and the coach plaque would otherwise never render.
+            bool showCoach = _victoryGalleryPreview
+                || (record != null && CanReviewVictoryRecord(record))
+                || (isActive && _playerWonPot && CanReview);
             builder.OpenElement(seq++, "div");
             builder.AddAttribute(seq++, "class", "victory-cert-actions-row");
             // Existing slice-button art (the same caps the action bar uses).

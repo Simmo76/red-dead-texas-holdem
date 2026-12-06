@@ -60,8 +60,8 @@ assert(
   'certificate max size reserves space for the corner NEXT pill',
 );
 assert(
-  coverflowRule[0].includes('640px'),
-  'certificate width cap is large enough to read the hand and coach note',
+  coverflowRule[0].includes('560px'),
+  'certificate width cap stays readable without spanning the whole table',
 );
 assert(
   !/^\s*380px,/m.test(coverflowRule[0]),
@@ -145,6 +145,10 @@ assert(razor.includes('victorygallery=quick'), 'Home.razor: ?victorygallery=quic
 assert(
   razor.includes('PrepareVictoryGalleryPreview'),
   'victorygallery preview skips table boot and opens the carousel',
+);
+assert(
+  razor.includes('bool showCoach = _victoryGalleryPreview'),
+  'gallery preview still shows Poker Coach Feedback without a saved hand',
 );
 assert(
   razor.includes('SeedVictoryGalleryPreviewIfEmpty'),
