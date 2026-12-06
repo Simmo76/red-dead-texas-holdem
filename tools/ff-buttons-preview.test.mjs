@@ -24,8 +24,8 @@ assert(
   'Home.razor: Next plaque no longer reads as Next alone',
 );
 assert(
-  (home.match(/action-nexthand\.png\?v=7" alt="Next hand"/g) || []).length === 2
-    && home.includes('action-nexthand.png?v=7" alt="@CoachAdvanceLabel"'),
+  (home.match(/action-nexthand\.png\?v=8" alt="Next hand"/g) || []).length === 2
+    && home.includes('action-nexthand.png?v=8" alt="@CoachAdvanceLabel"'),
   'Home.razor: table and coach Next plaques share the Next hand art',
 );
 
