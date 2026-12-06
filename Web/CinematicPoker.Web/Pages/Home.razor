@@ -422,24 +422,6 @@
                 }
                 </div>
                 </div>
-            <div class="banner-result-actions">
-            @if (_playerWonPot)
-            {
-                <button type="button" class="act ff result-certificate" @onclick="ViewCertificate"
-                        @onclick:stopPropagation="true">
-                    <img class="result-certificate-icon" src="img/victory/ui/trophy.png" alt="" draggable="false" />
-                    View Certificate
-                </button>
-            }
-            @if (ShowResultCoachButton)
-            {
-                <button type="button" class="act ff review-hand cert-coach" @onclick="OpenCoachReview"
-                        @onclick:stopPropagation="true"
-                        title="Ask @CoachDisplayName what happened">
-                    Poker Coach Feedback
-                </button>
-            }
-            </div>
                 </div>
         </div>
         }
@@ -717,11 +699,20 @@
                 else
                 {
                     <div class="actionbar-right">
-                        @* Any result window covers this corner, so the coach
-                           control moves into that window. *@
-                        @if (CanReview && _banner == null)
+                        @* Certificate and coach sit in this row, beside
+                           NEXT HAND / CONTINUE, not inside the plaque. *@
+                        @if (_banner != null && !_viewingCertificate && _playerWonPot)
                         {
-                            <button class="act ff review-hand" @onclick="OpenCoachReview"
+                            <button type="button" class="act ff result-certificate" @onclick="ViewCertificate"
+                                    @onclick:stopPropagation="true">
+                                <img class="result-certificate-icon" src="img/victory/ui/trophy.png" alt="" draggable="false" />
+                                View Certificate
+                            </button>
+                        }
+                        @if (ShowResultCoachButton && !_viewingCertificate)
+                        {
+                            <button type="button" class="act ff review-hand cert-coach" @onclick="OpenCoachReview"
+                                    @onclick:stopPropagation="true"
                                     title="Ask @CoachDisplayName what happened">
                                 Poker Coach Feedback
                             </button>
