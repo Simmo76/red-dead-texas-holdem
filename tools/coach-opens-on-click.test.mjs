@@ -55,7 +55,7 @@ const openReview = slice(
 assert(!/CoachMode\.Off/.test(openReview), 'OpenCoachReview still refuses a saved Off mode');
 
 assert(
-  /class="act ff review-hand cert-coach" @onclick="OpenCoachReview"/.test(home),
+  /class="review-hand cert-coach v-pill v-pill-sliced fold" @onclick="OpenCoachReview"/.test(home),
   'the opponent result window is missing Poker Coach Feedback',
 );
 assert(
