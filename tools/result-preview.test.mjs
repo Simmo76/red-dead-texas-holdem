@@ -69,6 +69,14 @@ assert(
   /\.topbar\s*\{[\s\S]*?z-index:\s*10/.test(css),
   'css: the toolbar stays above the result plaque',
 );
+assert(
+  /\.result-hand\.is-winner \.result-hand-name[\s\S]*?translateY\(calc\(var\(--result-hand-gap\) \+ var\(--result-name-size\) \* 0\.58 \+ var\(--result-card-w\) \* 0\.138\)\)/.test(css),
+  'css: YOU crosses the winner frame top border',
+);
+assert(
+  /\.banner\.banner-result \.result-faces \.hud-card\s*\{[^}]*width:\s*calc\(var\(--result-card-w\) \* 0\.68\)/.test(css),
+  'css: hole cards sit inside the gold frame',
+);
 assert(home.includes('actionbar-right'), 'Home.razor: result buttons share the bottom row');
 assert(
   !home.includes('banner-result-actions'),
