@@ -193,9 +193,8 @@ html.resume-play .boot-screen .intro-tap-mark {
     padding-left: calc(18px + env(safe-area-inset-left));
     padding-right: calc(18px + env(safe-area-inset-right));
     background: linear-gradient(180deg, rgba(8, 5, 3, 0.85), rgba(8, 5, 3, 0));
-    /* Above the hand rail (z-index 5) and the end-of-hand plaque (9) so
-       SETTINGS and the other top chips stay tappable when that window
-       reaches the screen edge. */
+    /* Above the hand rail (z-index 5). The end-of-hand plaque is higher,
+       so where that window covers a chip the window takes the tap. */
     z-index: 10;
     pointer-events: none;
 }
@@ -1476,9 +1475,8 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 /* End-of-hand plaque. Two thirds of the old full-bleed width. The gold
-   top rail sits on the screen edge; the toolbar stays above it. The
-   sheet scrolls vertically and can be pinched. Certificate and coach
-   live in the bottom row. */
+   top rail sits on the screen edge. The sheet scrolls vertically and can
+   be pinched. Certificate and coach live in the bottom row. */
 .banner.banner-result {
     --result-card-w: clamp(58px, min(16vh, 11vw), 96px);
     top: max(4px, env(safe-area-inset-top, 0px));
@@ -1492,10 +1490,10 @@ html.resume-play .boot-screen .intro-tap-mark {
     display: flex;
     flex-direction: column;
     pointer-events: auto;
-    /* Above the action row (8) so the plaque covers View Certificate,
-       Poker Coach Feedback, and Next Hand where they overlap. The toolbar
-       stays at 10, so Rules, Hands, and Settings remain on top. */
-    z-index: 9;
+    /* Above the toolbar (10), the action row (8), and the generic banner
+       (12). A tap on the plaque hits the plaque, not a chip hidden under it.
+       Coach (24) and Settings (50) stay above this window. */
+    z-index: 20;
 }
 
 .banner-result-hands {
