@@ -346,6 +346,7 @@ window.pokerShot = (function () {
     // A pinch-zoomed plaque would export as a cropped close-up. The PNG is
     // always the whole certificate, at the size it has on the layout.
     if (window.pokerCertZoom) window.pokerCertZoom.reset();
+    if (window.pokerResultZoom) window.pokerResultZoom.reset();
     const root = exportRoot();
     if (!root) return 'failed';
 

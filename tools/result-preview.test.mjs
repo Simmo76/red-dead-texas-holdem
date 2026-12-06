@@ -26,6 +26,8 @@ assert(home.includes('ResultUsedBoardCards'), 'Home.razor: contributing board ca
 assert(home.includes('WonByFolds'), 'Home.razor: a fold still shows the undealt board');
 assert(home.includes('deck.Position'), 'Home.razor: the fold runout is the next cards in the deck');
 assert(home.includes('result-board-card'), 'Home.razor: board cards can be marked');
+assert(home.includes('banner-result-stage'), 'Home.razor: result contents sit in a zoom stage');
+assert(home.includes('banner-result-sheet'), 'Home.razor: result contents can scale inside the stage');
 assert(
   /_playerWonPot[\s\S]{0,400}View Certificate/.test(home),
   'Home.razor: View Certificate is only offered when the player won',
@@ -34,6 +36,9 @@ assert(home.includes('split the pot'), 'Home.razor: a chopped pot is not awarded
 assert(home.includes('POT SPLIT'), 'Home.razor: a shared pot says it was split');
 assert(css.includes('.banner.banner-result'), 'css: opponent result drops the dark panel');
 assert(css.includes('.banner-result-bg'), 'css: plaque fills the result window');
+assert(css.includes('.banner-result-stage'), 'css: result stage clips the zoomed sheet');
+const indexHtml = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/index.html'), 'utf8');
+assert(indexHtml.includes('poker-result-zoom.js'), 'index.html: result pinch zoom is loaded');
 assert(
   /if \(seat\.Winner\)[\s\S]{0,500}result-frame/.test(home),
   'Home.razor: the gold frame is only rendered on a winning hand',

@@ -345,6 +345,8 @@
                 <img class="banner-result-bg" src="img/victory/ui/background.png" alt=""
                      aria-hidden="true" draggable="false" />
                 <div class="banner-result-body">
+                <div class="banner-result-stage">
+                <div class="banner-result-sheet">
                 @{ IReadOnlyList<ResultSeat> resultHands = ResultHands(); }
                 <div class="banner-result-hands">
                     @foreach (var seat in resultHands)
@@ -418,6 +420,8 @@
                         }
                     </div>
                 }
+                </div>
+                </div>
             <div class="banner-result-actions">
             @if (_playerWonPot)
             {
