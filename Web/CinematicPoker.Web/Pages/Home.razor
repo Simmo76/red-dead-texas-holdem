@@ -267,7 +267,7 @@
            are the only bright things on screen. Sits above the z:5 HUD
            layers but below .hud-bottom (8) and .banner (12). *@
         <div class="result-dim" aria-hidden="true"></div>
-        @if (_playerWonPot)
+        @if (_playerWonPot && (_victoryGalleryPreview || _viewingCertificate))
         {
             <img class="victory-gallery-plaque" src="@VictoryGalleryPlaqueImage" alt="Gallery of Wins"
                  width="2149" height="280" decoding="async" />
@@ -337,55 +337,97 @@
         }
         else
         {
-        <div class="banner banner-result">
-                @* Same burgundy plaque and gold frame as Certified Victor,
-                   the coach, and Settings. Someone else took the pot: their
-                   two cards sit to the LEFT of the text column so the amount
-                   and the reason they won read beside the hand, not underneath
-                   it. The community cards stay below. *@
+        <div class="banner banner-result" @onclick:stopPropagation="true">
+                @* Burgundy plaque and gold frame stay. Both hole-card hands
+                   sit across the top: YOU on the left, the other player on
+                   the right. The winner gets the crown, glow, and gold
+                   frame. A chop highlights both. *@
                 <img class="banner-result-bg" src="img/victory/ui/background.png" alt=""
                      aria-hidden="true" draggable="false" />
                 <div class="banner-result-body">
-                <div class="banner-result-row">
-                    @if (BannerHandCards is { Count: > 0 } cards)
+                <div class="banner-result-stage">
+                <div class="banner-result-sheet">
+                @{ IReadOnlyList<ResultSeat> resultHands = ResultHands(); }
+                <div class="banner-result-hands">
+                    @foreach (var seat in resultHands)
                     {
-                        <div class="banner-cards" aria-label="Winning hand">
-                            @foreach (var card in cards)
+                        if (seat.Seat != 0)
+                        {
+                            <span class="result-divider-clip" aria-hidden="true">
+                                <img class="result-divider" src="img/result/divider.png" alt="" draggable="false" />
+                            </span>
+                        }
+                        <div class="result-hand @(seat.Winner ? "is-winner" : null)" aria-label="@ResultHandLabel(seat)">
+                            @if (seat.Winner)
                             {
-                                <img class="hud-card" src="@CardImage(card)" alt="" />
+                                <img class="result-crown" src="img/result/crown.png" alt="" aria-hidden="true" draggable="false" />
                             }
+                            else
+                            {
+                                <span class="result-crown-space" aria-hidden="true"></span>
+                            }
+                            <div class="result-hand-name"><span>@seat.Name</span></div>
+                            <div class="result-cards">
+                                @if (seat.Winner)
+                                {
+                                    <img class="result-glow" src="img/result/glow.png" alt="" aria-hidden="true" draggable="false" />
+                                    @* Sunshine only on the player's winning hand. An NPC win
+                                       keeps the crown and frame, without the spin or the music. *@
+                                    @if (seat.Seat == 0)
+                                    {
+                                        <img class="result-shine" src="img/result/shine.png" alt="" aria-hidden="true" draggable="false" />
+                                    }
+                                    <img class="result-frame" src="img/result/frame.png" alt="" aria-hidden="true" draggable="false" />
+                                }
+                                <div class="result-faces">
+                                    @if (seat.Cards != null)
+                                    {
+                                        @foreach (var card in seat.Cards)
+                                        {
+                                            <img class="hud-card" src="@CardImage(card)" alt="" />
+                                        }
+                                    }
+                                </div>
+                            </div>
+                            <div class="result-hand-rank">@seat.Rank</div>
                         </div>
                     }
-                    <div class="banner-result-text">
-                        @if (_bannerAmount.HasValue)
-                        {
-                            <div class="banner-amount">$@_bannerAmount.Value</div>
-                        }
-                        <div class="banner-line">@_banner</div>
-                        @if (!string.IsNullOrEmpty(_bannerReason))
-                        {
-                            <div class="banner-reason">@_bannerReason</div>
-                        }
-                    </div>
+                </div>
+                <div class="banner-result-copy">
+                    @if (ResultAmount is long resultAmount)
+                    {
+                        <div class="banner-amount">$@resultAmount</div>
+                    }
+                    @if (!string.IsNullOrEmpty(ResultHeadline))
+                    {
+                        <div class="banner-line">@ResultHeadline</div>
+                    }
+                    @if (!string.IsNullOrEmpty(ResultDetail))
+                    {
+                        <div class="banner-reason">@ResultDetail</div>
+                    }
                 </div>
                 @if (_shownBoard.Count > 0)
                 {
+                    HashSet<Card> usedBoard = ResultUsedBoardCards();
                     <div class="cert-board-label">ON THE BOARD</div>
                     <div class="cert-board" aria-label="Community cards">
                         @foreach (var card in _shownBoard)
                         {
-                            <img class="hud-card" src="@CardImage(card)" alt="" />
+                            bool used = usedBoard.Contains(card);
+                            <span class="result-board-card @(used ? "is-used" : null)">
+                                @if (used)
+                                {
+                                    <img class="result-board-glow" src="img/result/board-frame.png" alt=""
+                                         aria-hidden="true" draggable="false" />
+                                }
+                                <img class="hud-card" src="@CardImage(card)" alt="" />
+                            </span>
                         }
                     </div>
                 }
-            @if (CanReview || _resultPreview)
-            {
-                <button type="button" class="act ff review-hand cert-coach" @onclick="OpenCoachReview"
-                        @onclick:stopPropagation="true"
-                        title="Ask @CoachDisplayName what happened">
-                    Poker Coach Feedback
-                </button>
-            }
+                </div>
+                </div>
                 </div>
         </div>
         }
@@ -663,13 +705,23 @@
                 else
                 {
                     <div class="actionbar-right">
-                        @* Any result window covers this corner, so the coach
-                           control moves into that window. *@
-                        @if (CanReview && _banner == null)
+                        @* Certificate and coach sit in this row, beside
+                           NEXT HAND / CONTINUE, not inside the plaque. *@
+                        @if (_banner != null && !_viewingCertificate && _playerWonPot)
                         {
-                            <button class="act ff review-hand" @onclick="OpenCoachReview"
-                                    title="Ask @CoachDisplayName what happened">
-                                Poker Coach Feedback
+                            <button type="button" class="result-certificate act plaque" @onclick="ViewCertificate"
+                                    @onclick:stopPropagation="true"
+                                    title="View Certificate" aria-label="View Certificate">
+                                <img src="img/ui/btn-view-certificate.png" alt="" draggable="false" />
+                            </button>
+                        }
+                        @if (ShowResultCoachButton && !_viewingCertificate)
+                        {
+                            <button type="button" class="review-hand cert-coach act plaque" @onclick="OpenCoachReview"
+                                    @onclick:stopPropagation="true"
+                                    title="Ask @CoachDisplayName what happened"
+                                    aria-label="Poker Coach Feedback">
+                                <img src="img/ui/btn-poker-coach-feedback.png" alt="" draggable="false" />
                             </button>
                         }
                         @if (HumanIsBusted)
@@ -1614,6 +1666,7 @@
     private string _bannerReason;
     private long? _bannerAmount;
     private bool _playerWonPot;
+    private bool _viewingCertificate;
     private bool _shotBusy;
     private string _shotStatus;
 
@@ -2545,6 +2598,7 @@
         _bannerReason = null;
         _bannerAmount = null;
         _playerWonPot = false;
+        _viewingCertificate = false;
         _shotBusy = false;
         _shotStatus = null;
         _haulAnimToken++;
@@ -2681,6 +2735,7 @@
         _bannerReason = null;
         _bannerAmount = null;
         _playerWonPot = false;
+        _viewingCertificate = false;
         _shotBusy = false;
         _shotStatus = null;
         _haulAnimToken++;
@@ -2810,11 +2865,9 @@
                     _skipRequested = false;
                     _skipToNextHand = false;
                     _awaitingNextHand = true;
-                    _statusLine = HumanIsBusted
-                        ? "Tap CONTINUE when you've seen the result"
-                        : _game.HasHumanWon
-                        ? "Tap NEXT HAND to keep your stack"
-                        : "Tap NEXT HAND when you've seen the result";
+                    // The result plaque and NEXT HAND are enough. Do not
+                    // keep a pulsing "Tap NEXT HAND…" cue under the buttons.
+                    _statusLine = "";
                     StateHasChanged();
                     await OpenCoachAfterHand();
                     while (token == _loopToken && !_skipRequested)
@@ -4550,6 +4603,7 @@
         _bannerReason = null;
         _bannerAmount = null;
         _playerWonPot = false;
+        _viewingCertificate = false;
         _shotBusy = false;
         _shotStatus = null;
         _haulAnimToken++;
@@ -5274,6 +5328,7 @@
                 _bannerReason = null;
                 _bannerAmount = null;
                 _playerWonPot = false;
+                _viewingCertificate = false;
                 _shotBusy = false;
                 _shotStatus = null;
                 _pendingFocusSeat = -1;
@@ -5352,6 +5407,7 @@
                 // The player's own win gets the full show: fireworks + sparklers,
                 // and the dealer names the winning hand (full house, straight, …).
                 // Stay on the table camera so opponent hole cards remain in view.
+                // An NPC-only win stays quiet: no victory music and no celebrate.
                 if (award.WinnerSeats.Contains(0))
                 {
                     // Play once for any player win, including multiway/all-in
@@ -5468,6 +5524,19 @@
         _statusLine = _bannerAmount.HasValue
             ? $"{statusResult}  ·  ${_bannerAmount.Value}"
             : statusResult;
+
+        // A fold can end the hand before the river. The cards still in the
+        // deck are the runout that would have been dealt. Show them on the
+        // plaque so the winning hand, and the board cards in it, are visible.
+        if (Round is { WonByFolds: true, IsComplete: true }
+            && _shownBoard.Count < 5
+            && Round.Deck is Deck deck)
+        {
+            int pos = deck.Position;
+            IReadOnlyList<Card> cards = deck.Cards;
+            while (_shownBoard.Count < 5 && pos < cards.Count)
+                _shownBoard.Add(cards[pos++]);
+        }
 
         if (_playerWonPot)
             RecordPlayerVictory(humanPayout);
@@ -6289,10 +6358,21 @@
     // ?resultpreview=1 shows the opponent pot window (burgundy plaque, gold
     // frame) without playing a hand down. Same idea as ?showdownpreview=1.
     private bool _resultPreview;
+    // "loss" (default), "win", or "split". ?resultpreview=1 is the loss.
+    private string _resultPreviewMode;
 
     private void NoteResultPreviewFromUrl()
     {
-        _resultPreview = Nav.Uri.Contains("resultpreview=1", StringComparison.OrdinalIgnoreCase);
+        string uri = Nav.Uri ?? "";
+        if (uri.Contains("resultpreview=split", StringComparison.OrdinalIgnoreCase))
+            _resultPreviewMode = "split";
+        else if (uri.Contains("resultpreview=fold", StringComparison.OrdinalIgnoreCase))
+            _resultPreviewMode = "fold";
+        else if (uri.Contains("resultpreview=win", StringComparison.OrdinalIgnoreCase))
+            _resultPreviewMode = "win";
+        else if (uri.Contains("resultpreview=1", StringComparison.OrdinalIgnoreCase))
+            _resultPreviewMode = "loss";
+        _resultPreview = _resultPreviewMode != null;
         if (!_resultPreview) return;
         _introStarted = true;
         if (string.IsNullOrEmpty(_playerName))
@@ -6304,25 +6384,100 @@
         _awaitingNextHand = true;
         _awaitingHuman = false;
         _playerWonPot = false;
+        _viewingCertificate = false;
         _handHasCompleted = true;
-        _statusLine = "Tap NEXT HAND when you've seen the result";
-        _banner = "Billie Quickdraw takes the pot";
-        _bannerAmount = 399;
-        _bannerReason = "Everyone else folded";
+        _statusLine = "";
+        _awardsThisHand.Clear();
         _shownBoard.Clear();
-        _shownBoard.Add(Card.Parse("8h"));
-        _shownBoard.Add(Card.Parse("9d"));
-        _shownBoard.Add(Card.Parse("5d"));
-        _shownBoard.Add(Card.Parse("Js"));
-        _shownBoard.Add(Card.Parse("2c"));
         _showdownView.Clear();
+
+        if (_resultPreviewMode == "fold")
+        {
+            // Preflop folds have no dealt board. This fixture is the runout
+            // the plaque now shows: one ace plays, the low cards do not.
+            _playerWonPot = true;
+            _banner = $"{PlayerName} takes the pot";
+            _bannerAmount = 25;
+            _bannerReason = "Everyone else folded";
+            _shownBoard.Add(Card.Parse("Ah"));
+            _shownBoard.Add(Card.Parse("7c"));
+            _shownBoard.Add(Card.Parse("2s"));
+            _shownBoard.Add(Card.Parse("9h"));
+            _shownBoard.Add(Card.Parse("4d"));
+            _showdownView.Add(new ShowdownRow
+            {
+                Seat = 0,
+                Name = "You",
+                Cards = new[] { Card.Parse("As"), Card.Parse("Kd") },
+                HandName = "",
+                Winner = true
+            });
+            _showdownView.Add(new ShowdownRow
+            {
+                Seat = 2,
+                Name = "Sam Six-Shot",
+                Cards = new[] { Card.Parse("8d"), Card.Parse("6s") },
+                HandName = "Folded",
+                Winner = false
+            });
+            return;
+        }
+
+        if (_resultPreviewMode == "split")
+        {
+            // Both play the straight on the board, so both are winners.
+            _banner = "POT SPLIT";
+            _bannerAmount = 2005;
+            _bannerReason = "Split with a straight";
+            _shownBoard.Add(Card.Parse("Jh"));
+            _shownBoard.Add(Card.Parse("Td"));
+            _shownBoard.Add(Card.Parse("9c"));
+            _shownBoard.Add(Card.Parse("8d"));
+            _shownBoard.Add(Card.Parse("7s"));
+            _showdownView.Add(new ShowdownRow
+            {
+                Seat = 0,
+                Name = "You",
+                Cards = new[] { Card.Parse("As"), Card.Parse("Kc") },
+                HandName = "",
+                Winner = true
+            });
+            _showdownView.Add(new ShowdownRow
+            {
+                Seat = 3,
+                Name = "Billie Quickdraw",
+                Cards = new[] { Card.Parse("2c"), Card.Parse("3d") },
+                HandName = "",
+                Winner = true
+            });
+            return;
+        }
+
+        bool youWin = _resultPreviewMode == "win";
+        _playerWonPot = youWin;
+        _banner = youWin ? $"{PlayerName} takes the pot" : "Billie Quickdraw takes the pot";
+        _bannerAmount = 2005;
+        _bannerReason = "Won with a full house";
+        _shownBoard.Add(Card.Parse("Jh"));
+        _shownBoard.Add(Card.Parse("Ts"));
+        _shownBoard.Add(Card.Parse("Ac"));
+        _shownBoard.Add(Card.Parse("Qd"));
+        _shownBoard.Add(Card.Parse("As"));
+        _showdownView.Add(new ShowdownRow
+        {
+            Seat = 0,
+            Name = "You",
+            Cards = new[] { Card.Parse(youWin ? "Qc" : "5c"), Card.Parse(youWin ? "Ah" : "Kc") },
+            HandName = "",
+            Winner = youWin
+        });
         _showdownView.Add(new ShowdownRow
         {
             Seat = 3,
             Name = "Billie Quickdraw",
-            Cards = new[] { Card.Parse("Jh"), Card.Parse("Td") },
+            Cards = new[] { Card.Parse(youWin ? "5c" : "Qc"), Card.Parse(youWin ? "Kc" : "Ah") },
             HandName = "",
-            Winner = true
+            Winner = !youWin
         });
     }
 
@@ -6475,6 +6630,8 @@
 
     private void PlayVictory()
     {
+        // Called only when the human is among the award winners. An NPC-only
+        // pot never reaches this path, so the clip stays off for their wins.
         if (!_backgroundOn || _victoryPlayedThisHand) return;
         _victoryPlayedThisHand = true;
         try { _ = JS.InvokeVoidAsync("pokerAudio.victory"); }
@@ -6487,6 +6644,249 @@
         _playerLossPlayedThisHand = true;
         try { _ = JS.InvokeVoidAsync("pokerAudio.playerLoss"); }
         catch (JSException) { }
+    }
+
+    // One column on the end-of-hand plaque. YOU is always the left column.
+    private sealed class ResultSeat
+    {
+        public int Seat;
+        public string Name;
+        public IReadOnlyList<Card> Cards;
+        public string Rank;
+        public bool Winner;
+    }
+
+    // Chips each seat was paid this hand. A chopped pot and a side pot both
+    // land here, so a player who only won the side pot still counts.
+    private Dictionary<int, long> ResultPayouts()
+    {
+        var map = new Dictionary<int, long>();
+        foreach (PotAwarded award in _awardsThisHand)
+        {
+            if (award.WinnerSeats == null) continue;
+            foreach (int seat in award.WinnerSeats)
+            {
+                long pay = 0;
+                if (award.Payouts != null && award.Payouts.TryGetValue(seat, out long got))
+                    pay = got;
+                map.TryGetValue(seat, out long soFar);
+                map[seat] = soFar + pay;
+            }
+        }
+        return map;
+    }
+
+    private int ResultRivalSeat(Dictionary<int, long> payouts)
+    {
+        int best = -1;
+        long bestPay = -1;
+        foreach (KeyValuePair<int, long> kv in payouts)
+        {
+            if (kv.Key == 0 || kv.Value <= bestPay) continue;
+            bestPay = kv.Value;
+            best = kv.Key;
+        }
+        if (best >= 0) return best;
+
+        int shown = -1;
+        HandValue bestHand = default;
+        bool haveHand = false;
+        foreach (ShowdownRow row in _showdownView)
+        {
+            if (row.Seat == 0 || row.Cards is not { Count: >= 2 }) continue;
+            if (!TryRankHand(row.Cards, out HandValue value))
+            {
+                if (shown < 0) shown = row.Seat;
+                continue;
+            }
+            if (!haveHand || value.CompareTo(bestHand) > 0)
+            {
+                haveHand = true;
+                bestHand = value;
+                shown = row.Seat;
+            }
+        }
+        if (shown >= 0) return shown;
+
+        ShowdownRow flagged = _showdownView.Find(r => r.Seat != 0 && r.Winner && r.Cards is { Count: > 0 });
+        if (flagged != null) return flagged.Seat;
+        ShowdownRow any = _showdownView.Find(r => r.Seat != 0 && r.Cards is { Count: > 0 });
+        if (any != null) return any.Seat;
+
+        if (_game == null) return -1;
+        int richest = -1;
+        long committed = -1;
+        foreach (PokerPlayer player in _game.Players)
+        {
+            if (player.Seat == 0) continue;
+            if (HoleCardsOf(player.Seat) is not { Count: >= 2 }) continue;
+            long put = SeatOf(player.Seat)?.TotalCommitted ?? 0;
+            if (put <= committed) continue;
+            committed = put;
+            richest = player.Seat;
+        }
+        return richest;
+    }
+
+    private bool TryRankHand(IReadOnlyList<Card> hole, out HandValue value)
+    {
+        value = default;
+        if (hole == null || hole.Count + _shownBoard.Count < 5) return false;
+        try
+        {
+            value = HandEvaluator.Evaluate(hole, _shownBoard);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    private string ResultRank(int seat, IReadOnlyList<Card> cards, ShowdownRow row)
+    {
+        if (SeatOf(seat)?.Folded == true) return "Folded";
+        if (!string.IsNullOrEmpty(row?.HandName)) return row.HandName;
+        if (!TryRankHand(cards, out HandValue value)) return null;
+        return Pretty(value.Category);
+    }
+
+    private ResultSeat BuildResultSeat(int seat, bool winner)
+    {
+        ShowdownRow row = _showdownView.Find(r => r.Seat == seat);
+        IReadOnlyList<Card> cards = row?.Cards is { Count: > 0 }
+            ? row.Cards
+            : HoleCardsOf(seat);
+        if (cards == null) cards = Array.Empty<Card>();
+        return new ResultSeat
+        {
+            Seat = seat,
+            Name = seat == 0
+                ? "YOU"
+                : (!string.IsNullOrEmpty(row?.Name) ? row.Name : NameOf(seat)),
+            Cards = cards,
+            Rank = ResultRank(seat, cards, row),
+            Winner = winner
+        };
+    }
+
+    private static string ResultHandLabel(ResultSeat seat)
+    {
+        string rank = string.IsNullOrEmpty(seat.Rank) ? "" : ", " + seat.Rank;
+        return seat.Name + rank + (seat.Winner ? ", winner" : "");
+    }
+
+    // Left: the human. Right: the opponent who won, or the strongest
+    // opponent still in the hand when the human took it. Preview fixtures
+    // have no awards, so they follow the showdown winner flags.
+    private IReadOnlyList<ResultSeat> ResultHands()
+    {
+        Dictionary<int, long> payouts = ResultPayouts();
+        bool fromAwards = payouts.Count > 0;
+        int rival = ResultRivalSeat(payouts);
+        var hands = new List<ResultSeat>(2)
+        {
+            BuildResultSeat(0, fromAwards ? payouts.ContainsKey(0) : MarkedResultWinner(0))
+        };
+        if (rival >= 0)
+            hands.Add(BuildResultSeat(rival, fromAwards ? payouts.ContainsKey(rival) : MarkedResultWinner(rival)));
+        return hands;
+    }
+
+    // Board cards that belong to a winner's best five. A chop lights the
+    // cards from every winning hand. A fold with fewer than five cards
+    // has nothing to mark.
+    private HashSet<Card> ResultUsedBoardCards()
+    {
+        var used = new HashSet<Card>();
+        if (_shownBoard.Count == 0) return used;
+        foreach (ResultSeat seat in ResultHands())
+        {
+            if (!seat.Winner || seat.Cards == null || seat.Cards.Count == 0) continue;
+            if (string.Equals(seat.Rank, "Folded", StringComparison.Ordinal)) continue;
+            var all = new List<Card>(seat.Cards.Count + _shownBoard.Count);
+            all.AddRange(seat.Cards);
+            all.AddRange(_shownBoard);
+            foreach (Card card in BestFiveCards.Select(all))
+            {
+                if (_shownBoard.Contains(card)) used.Add(card);
+            }
+        }
+        return used;
+    }
+
+    // A loss still gets the coach. The button is part of the result
+    // plaque, including when the player is felted and the corner says
+    // CONTINUE.
+    private bool ShowResultCoachButton =>
+        !_isGuest && !_coachOpen && (_resultPreview || _handHasCompleted || CanReview);
+
+    private void ViewCertificate()
+    {
+        if (!_playerWonPot) return;
+        if (_winGallery.Count > 0)
+            _winGalleryIndex = _winGallery.Count - 1;
+        _viewingCertificate = true;
+    }
+
+    private bool MarkedResultWinner(int seat)
+    {
+        ShowdownRow row = _showdownView.Find(r => r.Seat == seat);
+        return row != null && row.Winner;
+    }
+
+    private string ResultHeadline
+    {
+        get
+        {
+            Dictionary<int, long> payouts = ResultPayouts();
+            if (payouts.Count == 0) return _banner;
+            if (payouts.Count == 1)
+            {
+                int seat = payouts.Keys.First();
+                string who = seat == 0 ? PlayerName : BuildResultSeat(seat, true).Name;
+                return $"{who} takes the pot";
+            }
+            if (payouts.ContainsKey(0)) return "POT SPLIT";
+            string names = string.Join(" & ",
+                payouts.Keys.OrderBy(s => s).Select(s => BuildResultSeat(s, true).Name));
+            return $"{names} split the pot";
+        }
+    }
+
+    private string ResultDetail
+    {
+        get
+        {
+            if (_awardsThisHand.Count == 0) return _bannerReason;
+            List<HandCategory> cats = _awardsThisHand
+                .Where(a => a.WinningHand.HasValue)
+                .Select(a => a.WinningHand.Value.Category)
+                .Distinct()
+                .ToList();
+            if (cats.Count == 0) return "Everyone else folded";
+            // Side pots can be won with different hands. The rank under
+            // each pair of cards is the specific one; a single line would lie.
+            if (cats.Count != 1) return null;
+            bool split = ResultPayouts().Count > 1;
+            return split ? $"Split with {Pretty(cats[0])}" : $"Won with {Pretty(cats[0])}";
+        }
+    }
+
+    private long? ResultAmount
+    {
+        get
+        {
+            if (_awardsThisHand.Count == 0) return _bannerAmount;
+            long total = _awardsThisHand.Sum(a => a.Amount);
+            Dictionary<int, long> payouts = ResultPayouts();
+            if (payouts.Count == 1)
+            {
+                long only = payouts.Values.First();
+                return only > 0 ? only : (total > 0 ? total : _bannerAmount);
+            }
+            return total > 0 ? total : _bannerAmount;
+        }
     }
 
     // Opponent hole cards shown in the top-right HUD after a loss. Prefer
@@ -6517,11 +6917,10 @@
         }
     }
 
-    // Multi-seat compares stay on screen. A fold-win that only lists the
-    // player is already shown on the victory banner, so skip the strip.
+    // Live play goes straight to the result plaque. The old YOU-vs-NPC
+    // compare strip stays only for ?showdownpreview= / ?showdownsolo=.
     private bool ShowShowdownCompare =>
-        _showdownView.Count > 0
-        && !(_playerWonPot && _showdownView.TrueForAll(r => r.Seat == 0));
+        _showdownPreview && _showdownView.Count > 0;
 
     private void RememberShownHand(int seat, IReadOnlyList<Card> hole, bool winner)
     {
