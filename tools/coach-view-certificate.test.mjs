@@ -92,5 +92,9 @@ assert(
   !/\.coach-corner \.coach-act-text\s*\{[^}]*15px/.test(css),
   'VIEW CERTIFICATE is not capped at the small panel label size',
 );
+assert(
+  /\.coach-layer:has\(\.coach-view-cert\):not\(\.key-open\) \.coach-panel\s*\{[^}]*min-width:\s*100%/.test(css),
+  'the review window stretches to the View Certificate left edge',
+);
 
 console.log('coach-view-certificate: OK');
