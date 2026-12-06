@@ -63,12 +63,16 @@ assert(
   'css: coach button is not stretched to the plaque width',
 );
 assert(
-  /\.banner\.banner-result\s*\{[\s\S]*?z-index:\s*9/.test(css),
-  'css: the result plaque paints over the action buttons',
+  /\.banner\.banner-result\s*\{[\s\S]*?z-index:\s*20/.test(css),
+  'css: the result plaque paints over the toolbar and the action buttons',
 );
 assert(
   /\.topbar\s*\{[\s\S]*?z-index:\s*10/.test(css),
-  'css: the toolbar stays above the result plaque',
+  'css: the toolbar stays under the result plaque',
+);
+assert(
+  home.includes('class="banner banner-result" @onclick:stopPropagation="true"'),
+  'Home.razor: a tap on the result plaque does not pass through',
 );
 assert(css.includes('img/result/name-pill.png'), 'css: names sit on the gold name pill');
 assert(
