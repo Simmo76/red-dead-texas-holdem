@@ -311,15 +311,12 @@ namespace CinematicPoker.Web.Pages
             _coachOffer = null;
         }
 
-        // Solo, on request: auto-open the review after the first two losses
-        // while the table holds for the next deal. A pot the player won never
-        // auto-opens. The win-amount certificate stays until they tap the
-        // coach or NEXT HAND. Opening the coach in this same turn would hide
-        // that certificate before it paints. The second visit tells the
-        // player how to call the coach themselves (POKER COACH button) or keep
-        // the automatic visits (EVERY HAND in settings). From the third hand
-        // on, the player decides. Closing does not reopen the same hand.
-        // Every-hand mode keeps auto-opening after a loss. Off stays quiet.
+        // The table is holding the result until NEXT HAND. Do not open the
+        // review in this turn. coach-open hides the win certificate and the
+        // opponent pot window, so an automatic visit replaces the screen the
+        // player has not left. Poker Coach Feedback on that window opens the
+        // review. NEXT HAND deals. MayAutoOpenCoach is the rule, including
+        // the old first-two-losses visit and EVERY HAND.
         private async Task OpenCoachAfterHand()
         {
             if (_isGuest || _coachPreview || _remote.Count > 0) return;

@@ -1,10 +1,10 @@
 namespace CinematicPoker.Engine.Coaching
 {
     /// <summary>
-    /// What replaces the hand-compare strip after a pot the player won.
-    /// The win-amount certificate is the screen they see, and it stays until
-    /// they leave it. The post-hand coach must not open on its own over that
-    /// certificate: coach-open hides it, so the amount never paints.
+    /// What stays on screen after the hand-compare strip. The win certificate
+    /// and the opponent pot window are that screen, and each stays until the
+    /// player leaves it. The post-hand coach must not open on its own over
+    /// either one: coach-open hides the window, so the result never paints.
     /// </summary>
     public static class PostHandWinScreen
     {
@@ -19,18 +19,16 @@ namespace CinematicPoker.Engine.Coaching
 
         /// <summary>
         /// Whether the review may open by itself while the table is holding
-        /// the result. A pot the player won never auto-opens: the certificate
-        /// stays until they tap it or NEXT HAND. Losses keep the intro rules
-        /// (first two hands on request, or every hand in that mode).
+        /// the result. It never may. A win certificate and a loss window both
+        /// stay until the player taps Poker Coach Feedback or NEXT HAND.
+        /// Opening here hid that window on the first two losses, and on every
+        /// loss when the coach was set to every hand.
         /// </summary>
         public static bool MayAutoOpenCoach(bool playerWonPot, CoachMode mode, int handNumber)
         {
-            if (playerWonPot)
-                return false;
-            if (mode == CoachMode.EveryHand)
-                return true;
-            if (mode == CoachMode.OnRequest)
-                return handNumber >= 1 && handNumber <= 2;
+            _ = playerWonPot;
+            _ = mode;
+            _ = handNumber;
             return false;
         }
     }
