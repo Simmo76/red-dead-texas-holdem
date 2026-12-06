@@ -44,6 +44,13 @@ assert(home.includes('POT SPLIT'), 'Home.razor: a shared pot says it was split')
 assert(css.includes('.banner.banner-result'), 'css: opponent result drops the dark panel');
 assert(css.includes('.banner-result-bg'), 'css: plaque fills the result window');
 assert(css.includes('.banner-result-stage'), 'css: result stage clips the zoomed sheet');
+assert(
+  !/banner-result-body \{ padding: 60px/.test(css)
+    && !/\.banner-result-body \{ padding: 70px/.test(css),
+  'css: the result sheet is not dropped below a tall top gap',
+);
+const zoomJs = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/js/poker-result-zoom.js'), 'utf8');
+assert(zoomJs.includes('function topTy()'), 'zoom: a short result sheet pins to the top of the window');
 const indexHtml = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/index.html'), 'utf8');
 assert(indexHtml.includes('poker-result-zoom.js'), 'index.html: result pinch zoom is loaded');
 assert(

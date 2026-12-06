@@ -54,6 +54,18 @@
         return overflow().y > 8;
     }
 
+    // Signed: positive when the sheet is taller than the stage.
+    function slackY() {
+        if (!stage || !sheet) return 0;
+        return sheet.offsetHeight * scale - stage.clientHeight;
+    }
+
+    // The sheet is centered. This shift puts its top on the stage's top,
+    // so a short hand does not float in a gap and a tall one is not clipped.
+    function topTy() {
+        return slackY() / 2;
+    }
+
     function reducedMotion() {
         return window.matchMedia &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,15 +74,19 @@
     function clampPan() {
         var o = overflow();
         var maxX = o.x / 2;
-        var maxY = o.y / 2;
         if (atFit()) {
             scale = fitScale;
             tx = 0;
-            ty = maxY < 0.5 ? 0 : Math.min(maxY, Math.max(-maxY, ty));
+        } else {
+            tx = maxX < 0.5 ? 0 : Math.min(maxX, Math.max(-maxX, tx));
+        }
+        var slack = slackY();
+        if (slack <= 0.5) {
+            ty = slack / 2;
             return;
         }
-        tx = maxX < 0.5 ? 0 : Math.min(maxX, Math.max(-maxX, tx));
-        ty = maxY < 0.5 ? 0 : Math.min(maxY, Math.max(-maxY, ty));
+        var maxY = slack / 2;
+        ty = Math.min(maxY, Math.max(-maxY, ty));
     }
 
     function stopScroll() {
@@ -130,14 +146,14 @@
         fitScale = Math.min(MAX_UPSCALE, aw / sw, Math.max(ah / sh, 1));
         if (fitScale < 0.2) fitScale = 0.2;
         scale = fitScale;
-        var maxY = overflow().y / 2;
-        var key = Math.round(maxY) + 'x' + Math.round(aw);
+        var top = topTy();
+        var key = Math.round(top) + 'x' + Math.round(aw);
         if (playedScroll === key) return;
         playedScroll = key;
         tx = 0;
-        ty = maxY;
+        ty = top;
         apply();
-        playScroll(maxY);
+        if (top > 6) playScroll(top);
     }
 
     function queueFit() {
@@ -283,7 +299,7 @@
             userAdjusted = false;
             scale = fitScale;
             tx = 0;
-            ty = 0;
+            ty = topTy();
             apply();
         }
     }

@@ -1780,9 +1780,9 @@ html.resume-play .boot-screen .intro-tap-mark {
     min-height: 0;
     width: 100%;
     box-sizing: border-box;
-    /* The rail starts at the screen edge, so this top pad keeps the
-       hands below the toolbar. The bottom pad clears the gold rail. */
-    padding: 60px 22px 14px;
+    /* Clear only the gold rail. A taller pad left an empty band and
+       the sheet's top slid under it. The bottom pad clears the lower rail. */
+    padding: 22px 22px 16px;
 }
 
 /* Hands, pot, and board. Pinch zooms this sheet. One finger pans once
@@ -5843,7 +5843,7 @@ html.notch-right .settings-overlay {
     .banner-cards .hud-card { width: 60px; }
     .banner.banner-result {
         /* A third narrower than the full-bleed plaque. The top rail
-           meets the screen edge; the hands stay below the toolbar. */
+           meets the screen edge; the hands sit just inside that rail. */
         --result-card-w: 100px;
         top: max(4px, env(safe-area-inset-top, 0px));
         bottom: calc(28px + var(--action-btn-h) * 1.15);
@@ -5853,7 +5853,7 @@ html.notch-right .settings-overlay {
         max-height: none;
         transform: translateX(-50%);
     }
-    .banner-result-body { padding: 70px 12px 8px; }
+    .banner-result-body { padding: 18px 12px 10px; }
     .banner-result-hands { gap: 6px; }
     .result-crown, .result-crown-space { height: 32px; }
     .result-hand { --result-hand-gap: 0px; --result-name-size: 24px; }
