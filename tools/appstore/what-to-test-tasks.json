@@ -3,6 +3,15 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "view-certificate",
+      "merge": "1c0e6e4",
+      "graphical": true,
+      "preview": "coachpreview=1&coachwin=1",
+      "ready": ".coach-view-cert",
+      "settleMs": 4500,
+      "mustInclude": ["VIEW CERTIFICATE", "NEXT HAND", "left edge", "lost"]
+    },
+    {
       "id": "settings-coach-row",
       "merge": "c3e8f35",
       "graphical": true,
@@ -79,15 +88,6 @@
       "ready": ".banner.banner-result",
       "settleMs": 800,
       "mustInclude": ["someone else", "burgundy", "gold trim", "Poker Coach Feedback"]
-    },
-    {
-      "id": "certified-victor-window",
-      "merge": "a3bf742",
-      "graphical": true,
-      "preview": "victorygallery=1",
-      "ready": ".cert-footer",
-      "settleMs": 800,
-      "mustInclude": ["certificate", "gold border", "date", "Export Certificate"]
     }
   ]
 }
