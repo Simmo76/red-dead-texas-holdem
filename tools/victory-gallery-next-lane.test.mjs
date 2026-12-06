@@ -60,7 +60,7 @@ assert(
   'certificate max size reserves space for the corner NEXT pill',
 );
 assert(
-  coverflowRule[0].includes('560px'),
+  coverflowRule[0].includes('440px'),
   'certificate width cap stays readable without spanning the whole table',
 );
 assert(
@@ -149,6 +149,10 @@ assert(
 assert(
   razor.includes('bool showCoach = _victoryGalleryPreview'),
   'gallery preview still shows Poker Coach Feedback without a saved hand',
+);
+assert(
+  !razor.includes('offset == 0);'),
+  'gallery slide markup must not emit a stray semicolon',
 );
 assert(
   razor.includes('SeedVictoryGalleryPreviewIfEmpty'),

@@ -1632,10 +1632,7 @@ html.scene-street.resume-play .boot-screen {
     --victory-cert-btn-h: min(34px, calc(var(--action-btn-h) * 0.92));
     --victory-stack-top: calc(
         var(--victory-plaque-reserve, 80px) + env(safe-area-inset-top, 0px) + 8px);
-    --victory-stack-bottom: calc(
-        max(var(--victory-next-plaque-h), var(--victory-cert-btn-h))
-        + env(safe-area-inset-bottom, 0px)
-        + 16px);
+    --victory-stack-bottom: env(safe-area-inset-bottom, 0px);
     --victory-cert-h-max-fit: calc(
         var(--victory-viewport-h) - var(--victory-stack-top) - var(--victory-stack-bottom));
 }
@@ -1709,14 +1706,14 @@ html.scene-street.resume-play .boot-screen {
 }
 
 .victory-carousel-coverflow {
-    --victory-cert-w: min(70vw, 560px);
+    --victory-cert-w: min(54vw, 440px);
     --victory-cert-h: clamp(320px, 68vh, 640px);
 }
 
 .game3d.banner-victory .victory-carousel-coverflow {
     --victory-cert-w: min(
-        70vw,
-        560px,
+        54vw,
+        440px,
         calc(
             100vw
             - env(safe-area-inset-left, 0px)
@@ -2101,7 +2098,7 @@ html.scene-street.resume-play .boot-screen {
         --victory-plaque-reserve: min(11vh, 90px, calc(min(48vw, 620px) / 7.675));
     }
     .victory-carousel-coverflow {
-        --victory-cert-w: min(64vw, 560px);
+        --victory-cert-w: min(50vw, 440px);
     }
     .game3d.banner-victory .victory-carousel-coverflow {
         --victory-cert-h: var(--victory-cert-h-max-fit);
