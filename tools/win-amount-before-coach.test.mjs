@@ -42,7 +42,7 @@ const hold = slice(
 );
 const autoOpen = slice(
   coach,
-  'private async Task OpenCoachAfterHand()',
+  'private Task OpenCoachAfterHand()',
   'private void NoteCoachHandReady()',
   'OpenCoachAfterHand',
 );
@@ -56,18 +56,12 @@ assert(
   'win certificate still renders the dollar amount',
 );
 
-// A win and a loss both stay on their result window. The coach button on
-// that window is how the player asks for the review.
-const refusesOpen =
-  /if\s*\(\s*!PostHandWinScreen\.MayAutoOpenCoach\s*\(/.test(autoOpen)
-  || /if\s*\(\s*PostHandWinScreen\.MayAutoOpenCoach\s*\(/.test(autoOpen);
-
+// The result hold must not open the review. Poker Coach Feedback is the
+// only way in, after the player taps it.
 assert(
-  refusesOpen,
-  'the result hold auto-opens the poker coach (OpenCoachAfterHand, ' +
-    'unconditional). The window is set in that same turn and .coach-open ' +
-    'hides .banner and .victory-carousel, so the result never appears. ' +
-    'Gate the open with PostHandWinScreen.MayAutoOpenCoach.',
+  !/OpenCoachReview\s*\(/.test(autoOpen),
+  'OpenCoachAfterHand still calls OpenCoachReview. The review must wait ' +
+    'for Poker Coach Feedback.',
 );
 
 const may = rule.match(/public static bool MayAutoOpenCoach[\s\S]*?return\s+false\s*;/);

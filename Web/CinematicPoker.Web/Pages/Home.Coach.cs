@@ -52,8 +52,6 @@ namespace CinematicPoker.Web.Pages
         private bool _coachKeyOpen;
         private bool _coachKeyTracked;
         private bool _coachHighlight;
-        private bool _coachIntroNote;
-        private bool _coachIntroNotePending;
         private bool _coachPreview;
         private bool _coachPreviewOpened;
         private bool _coachPreviewKey;
@@ -63,13 +61,11 @@ namespace CinematicPoker.Web.Pages
         private bool _coachFocusPending;
         private int _coachRequest;
         private long _coachSeq;
-        private string _coachAutoOpenedHandId;
         private DateTime _coachOpenedUtc;
 
         private bool CanReview =>
             !_isGuest
             && !_coachPreview
-            && _coachMode != CoachMode.Off
             && !_coachOpen
             // A result window is on screen only after the hand has ended, so a
             // stale "your turn" flag must not hide the coach button there.
@@ -107,14 +103,6 @@ namespace CinematicPoker.Web.Pages
 
         /// <summary>Off uses the burgundy Fold capsule; on uses the bronze Bet capsule.</summary>
         private string CoachHighlightSlice => _coachHighlight ? "bet" : "fold";
-
-        private string CoachModeLabel => _coachMode switch
-        {
-            CoachMode.Off => "OFF",
-            CoachMode.Notable => "NOTABLE",
-            CoachMode.EveryHand => "EVERY HAND",
-            _ => "ON REQUEST"
-        };
 
         private string CoachAdvanceLabel => "NEXT HAND";
 
@@ -203,14 +191,6 @@ namespace CinematicPoker.Web.Pages
             _coachLoaded = true;
             try
             {
-                string mode = await JS.InvokeAsync<string>("pokerCoachStore.loadMode");
-                _coachMode = mode switch
-                {
-                    "off" => CoachMode.Off,
-                    "notable" => CoachMode.Notable,
-                    "every" => CoachMode.EveryHand,
-                    _ => CoachMode.OnRequest
-                };
                 string historyJson = await JS.InvokeAsync<string>("pokerCoachStore.loadHistory");
                 if (!string.IsNullOrWhiteSpace(historyJson))
                 {
@@ -311,26 +291,9 @@ namespace CinematicPoker.Web.Pages
             _coachOffer = null;
         }
 
-        // The table is holding the result until NEXT HAND. Do not open the
-        // review in this turn. coach-open hides the win certificate and the
-        // opponent pot window, so an automatic visit replaces the screen the
-        // player has not left. Poker Coach Feedback on that window opens the
-        // review. NEXT HAND deals. MayAutoOpenCoach is the rule, including
-        // the old first-two-losses visit and EVERY HAND.
-        private async Task OpenCoachAfterHand()
-        {
-            if (_isGuest || _coachPreview || _remote.Count > 0) return;
-            if (_coachOpen || _awaitingHuman) return;
-            if (_coachMode != CoachMode.OnRequest && _coachMode != CoachMode.EveryHand) return;
-            CompletedHandRecord hand = ReviewableHand;
-            if (hand == null || !hand.Complete || hand.HandId == _coachAutoOpenedHandId) return;
-            if (!PostHandWinScreen.MayAutoOpenCoach(_playerWonPot, _coachMode, hand.HandNumber))
-                return;
-            bool intro = _coachMode == CoachMode.OnRequest;
-            _coachAutoOpenedHandId = hand.HandId;
-            _coachIntroNotePending = intro && hand.HandNumber == 2;
-            await OpenCoachReview();
-        }
+        // The review opens only when the player taps Poker Coach Feedback.
+        // A finished hand keeps its result window until that tap or NEXT HAND.
+        private Task OpenCoachAfterHand() => Task.CompletedTask;
 
         private void NoteCoachHandReady()
         {
@@ -338,31 +301,12 @@ namespace CinematicPoker.Web.Pages
             CompletedHandRecord hand = ReviewableHand;
             if (hand == null || !hand.Complete) return;
             _ = SaveCoachHistory();
-            if (_coachMode == CoachMode.Off) return;
             _ = TrackCoach(CoachAnalytics.Available("local", _coachSessionId, NextSeq(), hand.HandId, ModeKey(_coachMode)));
-        }
-
-        public async Task CycleCoachMode()
-        {
-            _coachMode = _coachMode switch
-            {
-                CoachMode.Off => CoachMode.OnRequest,
-                CoachMode.OnRequest => CoachMode.EveryHand,
-                CoachMode.EveryHand => CoachMode.Notable,
-                _ => CoachMode.Off
-            };
-            if (_coachMode == CoachMode.Off && (_coachOpen || _coachFlow.ReviewOpen))
-                await CloseCoach(false);
-            try { await JS.InvokeVoidAsync("pokerCoachStore.saveMode", ModeKey(_coachMode)); }
-            catch (JSException) { }
-            catch (InvalidOperationException) { }
-            _ = TrackCoach(CoachAnalytics.ModeChanged("local", _coachSessionId, NextSeq(), ModeKey(_coachMode)));
         }
 
         public async Task OpenCoachReview()
         {
             if (_isGuest) return;
-            if (!_coachPreview && _coachMode == CoachMode.Off) return;
             if (!_coachPreview && _awaitingHuman && _banner == null) return;
             if (!_coachPreview && _game?.Phase == GamePhase.HandInProgress && !_handHasCompleted) return;
 
@@ -390,8 +334,6 @@ namespace CinematicPoker.Web.Pages
             _coachSceneReason = "";
             _coachModel = null;
             _coachClip = null;
-            _coachIntroNote = _coachIntroNotePending;
-            _coachIntroNotePending = false;
             _coachUseScene = _remote.Count == 0;
             _coach3dOk = _coachUseScene ? (bool?)null : false;
             if (!_coachUseScene)
@@ -488,7 +430,6 @@ namespace CinematicPoker.Web.Pages
             _coachKeyOpen = false;
             _coachHighlight = false;
             _coachShownHand = null;
-            _coachIntroNote = false;
             _coachBoardFaces.Clear();
             _coachPlayerHands.Clear();
             ReplaceCts();
@@ -571,8 +512,6 @@ namespace CinematicPoker.Web.Pages
             _coachShownHand = null;
             _coachBoardFaces.Clear();
             _coachPlayerHands.Clear();
-            _coachIntroNote = false;
-            _coachIntroNotePending = false;
             _coachOffer = null;
             ReplaceCts();
             if (wasOpen)
@@ -882,7 +821,6 @@ namespace CinematicPoker.Web.Pages
         private bool CanReviewVictoryRecord(VictoryWinRecord record) =>
             !_isGuest
             && !_coachPreview
-            && _coachMode != CoachMode.Off
             && !_coachOpen
             && FindHandForVictory(record) != null;
 
