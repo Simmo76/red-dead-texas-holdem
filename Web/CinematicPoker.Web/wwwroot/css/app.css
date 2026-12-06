@@ -1474,12 +1474,13 @@ html.resume-play .boot-screen .intro-tap-mark {
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
 }
 
-/* End-of-hand plaque. Two thirds of the old full-bleed width, centered
-   between the toolbar and the bottom row. The sheet inside can be
-   pinched and panned. Certificate and coach live in that bottom row. */
+/* End-of-hand plaque. Two thirds of the old full-bleed width. The gold
+   top rail sits on the screen edge; the toolbar stays above it. The
+   sheet scrolls vertically and can be pinched. Certificate and coach
+   live in the bottom row. */
 .banner.banner-result {
     --result-card-w: clamp(58px, min(16vh, 11vw), 96px);
-    top: 48px;
+    top: max(4px, env(safe-area-inset-top, 0px));
     bottom: calc(8px + var(--action-btn-h) * 1.15);
     left: 50%;
     width: min(627px, calc((100vw - 16px) * 2 / 3));
@@ -1487,10 +1488,12 @@ html.resume-play .boot-screen .intro-tap-mark {
     max-width: none;
     max-height: none;
     height: auto;
-    transform: none;
     display: flex;
     flex-direction: column;
     pointer-events: auto;
+    /* Under the toolbar (8) so the rail can reach the screen edge
+       without covering Rules, Hands, or Settings. Above the dim veil. */
+    z-index: 7;
 }
 
 .banner-result-hands {
@@ -1691,8 +1694,9 @@ html.resume-play .boot-screen .intro-tap-mark {
     min-height: 0;
     width: 100%;
     box-sizing: border-box;
-    /* Clears the painted gold rail. The bottom rail is the thick one. */
-    padding: 16px 22px 14px;
+    /* The rail starts at the screen edge, so this top pad keeps the
+       hands below the toolbar. The bottom pad clears the gold rail. */
+    padding: 60px 22px 14px;
 }
 
 /* Hands, pot, and board. Pinch zooms this sheet. One finger pans once
@@ -1780,6 +1784,90 @@ html.resume-play .boot-screen .intro-tap-mark {
     z-index: 1;
 }
 
+/* Contributing cards deal in from the left, one after another, then a
+   gold sheen travels across them. The others only fade in. */
+@keyframes result-card-arrive {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes result-card-flow {
+    from { opacity: 0; transform: translateX(-36px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes result-contribute-glow {
+    0%, 100% {
+        box-shadow:
+            0 0 0 2px #ffe7a8,
+            0 0 6px 1px rgba(255, 170, 40, 0.45);
+    }
+    50% {
+        box-shadow:
+            0 0 0 2px #fff6d2,
+            0 0 16px 4px rgba(255, 196, 60, 0.95);
+    }
+}
+
+@keyframes result-sheen {
+    from { transform: translateX(-140%); }
+    to { transform: translateX(140%); }
+}
+
+.banner.banner-result .result-board-card {
+    animation: result-card-arrive 0.45s ease-out both;
+}
+
+.banner.banner-result .result-board-card.is-used {
+    animation:
+        result-card-flow 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+        result-contribute-glow 1.7s ease-in-out 0.7s infinite;
+}
+
+.banner.banner-result .result-board-card:nth-child(1) { animation-delay: 0.08s; }
+.banner.banner-result .result-board-card:nth-child(2) { animation-delay: 0.2s; }
+.banner.banner-result .result-board-card:nth-child(3) { animation-delay: 0.32s; }
+.banner.banner-result .result-board-card:nth-child(4) { animation-delay: 0.44s; }
+.banner.banner-result .result-board-card:nth-child(5) { animation-delay: 0.56s; }
+.banner.banner-result .result-board-card.is-used:nth-child(1) { animation-delay: 0.08s, 0.7s; }
+.banner.banner-result .result-board-card.is-used:nth-child(2) { animation-delay: 0.2s, 0.85s; }
+.banner.banner-result .result-board-card.is-used:nth-child(3) { animation-delay: 0.32s, 1s; }
+.banner.banner-result .result-board-card.is-used:nth-child(4) { animation-delay: 0.44s, 1.15s; }
+.banner.banner-result .result-board-card.is-used:nth-child(5) { animation-delay: 0.56s, 1.3s; }
+
+.banner.banner-result .result-board-card.is-used::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+        100deg,
+        transparent 30%,
+        rgba(255, 246, 210, 0.8) 50%,
+        transparent 70%
+    );
+    transform: translateX(-140%);
+    animation: result-sheen 1.6s ease-in-out 0.75s infinite;
+}
+
+.banner.banner-result .result-board-card.is-used:nth-child(1)::after { animation-delay: 0.7s; }
+.banner.banner-result .result-board-card.is-used:nth-child(2)::after { animation-delay: 0.9s; }
+.banner.banner-result .result-board-card.is-used:nth-child(3)::after { animation-delay: 1.1s; }
+.banner.banner-result .result-board-card.is-used:nth-child(4)::after { animation-delay: 1.3s; }
+.banner.banner-result .result-board-card.is-used:nth-child(5)::after { animation-delay: 1.5s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .banner.banner-result .result-board-card,
+    .banner.banner-result .result-board-card.is-used,
+    .banner.banner-result .result-board-card.is-used::after {
+        animation: none;
+    }
+}
+
+/* Same sliced plaques as the other windows: gold bet for View
+   Certificate, dark fold for Poker Coach Feedback. The art is the
+   fill and the border, so the flat panel and gold outline stay off. */
 .actionbar .cert-coach,
 .actionbar .result-certificate {
     width: fit-content;
@@ -1788,22 +1876,29 @@ html.resume-play .boot-screen .intro-tap-mark {
     align-self: flex-end;
     margin: 0;
     min-height: 0;
-    height: var(--action-btn-h);
-    padding: 0 14px;
+    --pill-h: calc(var(--action-btn-h) * 1.2);
+    height: var(--pill-h);
+    padding: 0;
+    font-family: Georgia, "Times New Roman", serif;
     font-size: 14px;
-    letter-spacing: 0.4px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
     line-height: 1.1;
     white-space: nowrap;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
     pointer-events: auto;
-    background: rgba(48, 8, 12, 0.72);
-    border: 2px solid #e6c36a;
-    border-radius: 14px;
-    color: #f3d48a;
-    text-shadow: 0 1px 0 rgba(60, 28, 8, 0.85);
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
+    cursor: pointer;
+}
+.actionbar .result-certificate { color: #fff8e8; }
+.actionbar .cert-coach { color: #f8e7c4; }
+.actionbar .result-certificate .v-pill-text,
+.actionbar .cert-coach .v-pill-text {
+    gap: 6px;
+    width: auto;
 }
 
 .actionbar .result-certificate-icon {
@@ -3811,7 +3906,8 @@ button.act.plaque.ff-next:hover {
 }
 .ai-advice-action.bet,
 .ai-advice-action.raise,
-.coach-act.bet {
+.coach-act.bet,
+.actionbar .result-certificate {
     --advice-cap-l: 161;
     --advice-cap-r: 160;
     --advice-cap-h: 178;
@@ -3822,27 +3918,32 @@ button.act.plaque.ff-next:hover {
     --advice-cap-h: 167;
 }
 .ai-advice-action.fold,
-.coach-act.fold {
+.coach-act.fold,
+.actionbar .cert-coach {
     --advice-cap-l: 181;
     --advice-cap-r: 180;
     --advice-cap-h: 240;
 }
 
 .ai-advice-action.v-pill-sliced .v-pill-cap-l,
-.coach-act.v-pill-sliced .v-pill-cap-l {
+.coach-act.v-pill-sliced .v-pill-cap-l,
+.actionbar .v-pill-sliced .v-pill-cap-l {
     width: calc(var(--pill-h) * var(--advice-cap-l) / var(--advice-cap-h));
 }
 .ai-advice-action.v-pill-sliced .v-pill-cap-r,
-.coach-act.v-pill-sliced .v-pill-cap-r {
+.coach-act.v-pill-sliced .v-pill-cap-r,
+.actionbar .v-pill-sliced .v-pill-cap-r {
     width: calc(var(--pill-h) * var(--advice-cap-r) / var(--advice-cap-h));
 }
 .ai-advice-action.v-pill-sliced .v-pill-mid,
-.coach-act.v-pill-sliced .v-pill-mid {
+.coach-act.v-pill-sliced .v-pill-mid,
+.actionbar .v-pill-sliced .v-pill-mid {
     /* Overlap the caps so the stretch strip cannot open a seam. */
     margin: 0 -2px;
 }
 .ai-advice-action.v-pill-sliced .v-pill-text,
-.coach-act.v-pill-sliced .v-pill-text {
+.coach-act.v-pill-sliced .v-pill-text,
+.actionbar .v-pill-sliced .v-pill-text {
     /* Clear the curved gold ends; the word stays in the coloured fill. */
     padding-left: calc(var(--pill-h) * var(--advice-cap-l) / var(--advice-cap-h) * 0.72);
     padding-right: calc(var(--pill-h) * var(--advice-cap-r) / var(--advice-cap-h) * 0.72);
@@ -5615,10 +5716,11 @@ html.notch-right .settings-overlay {
     .banner-cards .hud-card { width: 63px; }
     .banner-result-body { padding: 12px 16px 12px; }
     .banner.banner-result {
-        top: 46px;
+        top: max(4px, env(safe-area-inset-top, 0px));
         bottom: calc(8px + var(--action-btn-h) * 1.15);
         left: 8px;
         width: calc(100vw - 16px);
+        transform: none;
     }
     .banner-reason { font-size: 15px; }
     .banner-win { top: 10%; padding: 12px 22px 14px; }
@@ -5772,10 +5874,10 @@ html.notch-right .settings-overlay {
     .banner-cards { margin: 9px 0 3px; gap: 8px; }
     .banner-cards .hud-card { width: 60px; }
     .banner.banner-result {
-        /* A third narrower than the full-bleed plaque, still clear of
-           the toolbar and the bottom row. */
+        /* A third narrower than the full-bleed plaque. The top rail
+           meets the screen edge; the hands stay below the toolbar. */
         --result-card-w: 100px;
-        top: 74px;
+        top: max(4px, env(safe-area-inset-top, 0px));
         bottom: calc(28px + var(--action-btn-h) * 1.15);
         left: 50%;
         right: auto;
@@ -5783,7 +5885,7 @@ html.notch-right .settings-overlay {
         max-height: none;
         transform: translateX(-50%);
     }
-    .banner-result-body { padding: 6px 12px 8px; }
+    .banner-result-body { padding: 70px 12px 8px; }
     .banner-result-hands { gap: 6px; }
     .result-crown, .result-crown-space { height: 14px; }
     .result-hand { gap: 0; }
@@ -5798,8 +5900,7 @@ html.notch-right .settings-overlay {
     .banner.banner-result .banner-reason { font-size: 13px; line-height: 1.1; }
     .actionbar .cert-coach,
     .actionbar .result-certificate {
-        height: var(--action-btn-h);
-        padding: 0 12px;
+        --pill-h: var(--action-btn-h);
         font-size: 13px;
         letter-spacing: 0.2px;
     }

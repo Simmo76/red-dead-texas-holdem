@@ -25,6 +25,8 @@
     var userAdjusted = false;
     var ro = null;
     var fitQueued = false;
+    var scrollAnim = 0;
+    var playedScroll = null;
 
     function findStage() {
         return document.querySelector('.banner.banner-result .banner-result-stage');
@@ -48,18 +50,68 @@
         return Math.abs(scale - fitScale) < 0.03;
     }
 
+    function canScroll() {
+        return overflow().y > 8;
+    }
+
+    function reducedMotion() {
+        return window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
     function clampPan() {
-        if (atFit()) {
-            scale = fitScale;
-            tx = 0;
-            ty = 0;
-            return;
-        }
         var o = overflow();
         var maxX = o.x / 2;
         var maxY = o.y / 2;
+        if (atFit()) {
+            scale = fitScale;
+            tx = 0;
+            ty = maxY < 0.5 ? 0 : Math.min(maxY, Math.max(-maxY, ty));
+            return;
+        }
         tx = maxX < 0.5 ? 0 : Math.min(maxX, Math.max(-maxX, tx));
         ty = maxY < 0.5 ? 0 : Math.min(maxY, Math.max(-maxY, ty));
+    }
+
+    function stopScroll() {
+        if (scrollAnim) {
+            cancelAnimationFrame(scrollAnim);
+            scrollAnim = 0;
+        }
+    }
+
+    // The sheet is centered, so ty = +maxY shows its top and ty = -maxY
+    // shows its bottom. Travel top to bottom and back once.
+    function playScroll(maxY) {
+        stopScroll();
+        if (reducedMotion() || maxY < 6) {
+            ty = maxY;
+            apply();
+            return;
+        }
+        var down = 1100;
+        var up = 1000;
+        var t0 = performance.now();
+        function step(now) {
+            if (userAdjusted || pinching) return;
+            var elapsed = now - t0;
+            if (elapsed <= down) {
+                var p = elapsed / down;
+                var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+                ty = maxY - 2 * maxY * e;
+            } else if (elapsed <= down + up) {
+                var p2 = (elapsed - down) / up;
+                var e2 = 1 - Math.pow(1 - p2, 3);
+                ty = -maxY + 2 * maxY * e2;
+            } else {
+                ty = maxY;
+                apply();
+                return;
+            }
+            apply();
+            scrollAnim = requestAnimationFrame(step);
+        }
+        scrollAnim = requestAnimationFrame(step);
     }
 
     function fit() {
@@ -73,12 +125,19 @@
         var ah = stage.clientHeight;
         sheet.style.transform = prev;
         if (sw < 2 || sh < 2 || aw < 2 || ah < 2) return;
-        fitScale = Math.min(MAX_UPSCALE, aw / sw, ah / sh);
+        // Fit the width and let a taller sheet scroll. Height still caps
+        // an upscale so a short fold does not grow past the frame.
+        fitScale = Math.min(MAX_UPSCALE, aw / sw, Math.max(ah / sh, 1));
         if (fitScale < 0.2) fitScale = 0.2;
         scale = fitScale;
+        var maxY = overflow().y / 2;
+        var key = Math.round(maxY) + 'x' + Math.round(aw);
+        if (playedScroll === key) return;
+        playedScroll = key;
         tx = 0;
-        ty = 0;
+        ty = maxY;
         apply();
+        playScroll(maxY);
     }
 
     function queueFit() {
@@ -101,6 +160,8 @@
         panId = -1;
         pinching = false;
         userAdjusted = false;
+        playedScroll = null;
+        stopScroll();
         if (!stage || !sheet) return;
         if (typeof ResizeObserver === 'function') {
             ro = new ResizeObserver(queueFit);
@@ -153,6 +214,7 @@
         if (e.target.closest && e.target.closest('button, a')) return;
         if (next !== stage) watch(next);
         if (!stage) return;
+        stopScroll();
         pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (pointers.size >= 2) {
             pinching = true;
@@ -165,7 +227,7 @@
             pinchTx0 = tx;
             pinchTy0 = ty;
             try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-        } else if (!atFit()) {
+        } else if (!atFit() || canScroll()) {
             panId = e.pointerId;
             panLastX = e.clientX;
             panLastY = e.clientY;
@@ -189,7 +251,7 @@
             }
             return;
         }
-        if (panId === e.pointerId && !atFit()) {
+        if (panId === e.pointerId && (!atFit() || canScroll())) {
             e.preventDefault();
             tx += e.clientX - panLastX;
             ty += e.clientY - panLastY;
@@ -208,7 +270,7 @@
             try { stage.releasePointerCapture(e.pointerId); } catch (err) { /* already released */ }
         }
         if (pointers.size < 2) pinching = false;
-        if (pointers.size === 1 && stage && !atFit()) {
+        if (pointers.size === 1 && stage && (!atFit() || canScroll())) {
             var id = pointers.keys().next().value;
             var pt = pointers.get(id);
             panId = id;
@@ -217,7 +279,7 @@
         } else {
             panId = -1;
         }
-        if (pointers.size === 0 && atFit()) {
+        if (pointers.size === 0 && atFit() && !canScroll()) {
             userAdjusted = false;
             scale = fitScale;
             tx = 0;
@@ -231,6 +293,14 @@
         if (!next) return;
         if (next !== stage) watch(next);
         e.preventDefault();
+        if (canScroll() && !e.ctrlKey) {
+            stopScroll();
+            userAdjusted = true;
+            ty -= e.deltaY;
+            clampPan();
+            apply();
+            return;
+        }
         var factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
         setScaleAt(e.clientX, e.clientY, scale * factor);
     }
@@ -245,6 +315,8 @@
         panId = -1;
         pinching = false;
         userAdjusted = false;
+        playedScroll = null;
+        stopScroll();
         queueFit();
     }
 
