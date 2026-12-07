@@ -932,9 +932,11 @@ namespace CinematicPoker.Web.Pages
                 row.coachHandId = review.HandId;
             row.coachHeading = review.Heading ?? "";
             row.coachWhyWon = review.WhyWon ?? "";
-            // The certificate shows why the pot was won. The lesson (including
-            // the priced-call line "Reading the price you were offered.") stays
-            // in the Poker Coach panel, not on the plaque.
+            // The plaque does not print why the pot was won. That note, and
+            // the lesson (including the priced-call line "Reading the price
+            // you were offered."), stay in the Poker Coach panel. The heading
+            // and why-you-won copy stay on the record so a saved win still
+            // matches its review.
             row.coachLesson = "";
         }
 
