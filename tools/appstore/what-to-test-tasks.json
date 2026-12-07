@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "end-of-hand-result-restored",
+      "merge": "de7e37ad",
+      "graphical": false,
+      "mustInclude": [
+        "burgundy",
+        "river",
+        "crowns",
+        "Poker Coach Feedback"
+      ]
+    },
+    {
       "id": "certificate-no-why-won",
       "merge": "6ed2836",
       "graphical": true,
@@ -123,20 +134,6 @@
         "burgundy",
         "Export Certificate",
         "NEXT"
-      ]
-    },
-    {
-      "id": "victory-cert-actions-visible",
-      "merge": "3b73d8e",
-      "graphical": true,
-      "preview": "victorygallery=1",
-      "ready": ".victory-cert-actions-row",
-      "settleMs": 1200,
-      "mustInclude": [
-        "Export Certificate",
-        "Poker Coach Feedback",
-        "Gallery",
-        "sideways"
       ]
     }
   ]
