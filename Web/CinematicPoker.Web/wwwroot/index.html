@@ -67,38 +67,6 @@
         })();
     </script>
     <script>
-        // fullscreen.html sets dmh-want-fullscreen after a user gesture so
-        // branch previews can hide browser chrome where the API allows it.
-        (function () {
-            var KEY = 'dmh-want-fullscreen';
-            function want() {
-                try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; }
-            }
-            function clear() {
-                try { sessionStorage.removeItem(KEY); } catch (e) { }
-            }
-            function enter() {
-                var el = document.documentElement;
-                try {
-                    if (document.fullscreenElement || document.webkitFullscreenElement) return;
-                    if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' });
-                    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-                } catch (e) { }
-            }
-            if (!want()) return;
-            function onGesture() {
-                enter();
-                clear();
-                window.removeEventListener('pointerdown', onGesture, true);
-                window.removeEventListener('touchstart', onGesture, true);
-                window.removeEventListener('keydown', onGesture, true);
-            }
-            window.addEventListener('pointerdown', onGesture, true);
-            window.addEventListener('touchstart', onGesture, true);
-            window.addEventListener('keydown', onGesture, true);
-        })();
-    </script>
-    <script>
         // Desktop / Home Screen installs cache index.html hard. Each deploy
         // writes version.json with the git SHA; if that changes, drop Cache
         // Storage and reload once so the new ?v= pins actually load.
