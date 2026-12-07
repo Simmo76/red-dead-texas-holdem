@@ -62,8 +62,38 @@ const coverflowRule = /\.game3d\.banner-victory \.victory-carousel-coverflow \{[
 );
 assert(coverflowRule, 'banner-victory coverflow override present');
 assert(
-  coverflowRule[0].includes('--victory-next-plaque-w'),
-  'certificate max size reserves space for the corner NEXT pill',
+  coverflowRule[0].includes('2 * var(--victory-next-lane)'),
+  'certificate max size clears the NEXT lane on both orientations (incl. notch-right)',
+);
+assert(
+  /\.game3d\.banner-victory \.victory-carousel-slide \{[\s\S]*?width: var\(--victory-cert-w\)/.test(
+    css,
+  ),
+  'gallery slides hard-cap to the lane width (not min-content)',
+);
+assert(
+  /\.game3d\.banner-victory \.victory-carousel-track[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/.test(
+    css,
+  ),
+  'gallery track columns cannot grow past the viewport for wide action pills',
+);
+assert(
+  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide[\s\S]*?width: 100%/.test(
+    css,
+  ),
+  'gallery certificate frame cannot outgrow the lane-capped viewport',
+);
+assert(
+  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide \.cert-plaque-btn[\s\S]*?max-width:\s*calc\(\(100% - 8px\) \/ 2\)/.test(
+    css,
+  ),
+  'gallery Export / Coach pills share the capped card instead of stretching it',
+);
+assert(
+  /@media \(max-height: 500px\) and \(orientation: landscape\)[\s\S]*?\.game3d\.banner-victory \.victory-carousel-coverflow[\s\S]*?2 \* var\(--victory-next-lane\)/.test(
+    css,
+  ),
+  'short landscape keeps the NEXT-lane width cap',
 );
 assert(
   coverflowRule[0].includes('440px'),

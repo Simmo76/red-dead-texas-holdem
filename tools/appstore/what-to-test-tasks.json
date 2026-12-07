@@ -3,13 +3,32 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "gallery-next-notch-right",
+      "merge": "c1e9fab",
+      "graphical": true,
+      "preview": "victorygallery=quick",
+      "ready": ".game3d.banner-victory .act.ff-next",
+      "settleMs": 1200,
+      "mustInclude": [
+        "Gallery",
+        "upside down",
+        "NEXT HAND",
+        "Poker Coach Feedback"
+      ]
+    },
+    {
       "id": "view-certificate",
       "merge": "1c0e6e4",
       "graphical": true,
       "preview": "coachpreview=1&coachwin=1",
       "ready": ".coach-view-cert",
       "settleMs": 4500,
-      "mustInclude": ["VIEW CERTIFICATE", "NEXT HAND", "left edge", "lost"]
+      "mustInclude": [
+        "VIEW CERTIFICATE",
+        "NEXT HAND",
+        "left edge",
+        "lost"
+      ]
     },
     {
       "id": "settings-coach-row",
@@ -18,13 +37,23 @@
       "preview": "settingspreview=1",
       "ready": ".settings-panel",
       "settleMs": 800,
-      "mustInclude": ["SETTINGS", "PACE", "DIFFICULTY", "Poker Coach Feedback"]
+      "mustInclude": [
+        "SETTINGS",
+        "PACE",
+        "DIFFICULTY",
+        "Poker Coach Feedback"
+      ]
     },
     {
       "id": "loss-result-stays",
       "merge": "04333ca",
       "graphical": false,
-      "mustInclude": ["burgundy", "Hand Review", "Poker Coach Feedback", "NEXT HAND"]
+      "mustInclude": [
+        "burgundy",
+        "Hand Review",
+        "Poker Coach Feedback",
+        "NEXT HAND"
+      ]
     },
     {
       "id": "next-hand-button",
@@ -33,7 +62,12 @@
       "preview": "ffpreview=1",
       "ready": ".actionbar .ff-next",
       "settleMs": 800,
-      "mustInclude": ["NEXT HAND", "next icon", "middle", "SKIP"]
+      "mustInclude": [
+        "NEXT HAND",
+        "next icon",
+        "middle",
+        "SKIP"
+      ]
     },
     {
       "id": "gallery-next-right-edge",
@@ -42,7 +76,12 @@
       "preview": "victorygallery=quick",
       "ready": ".game3d.banner-victory .act.ff-next",
       "settleMs": 1200,
-      "mustInclude": ["Gallery", "NEXT HAND", "right edge", "sideways"]
+      "mustInclude": [
+        "Gallery",
+        "NEXT HAND",
+        "right edge",
+        "sideways"
+      ]
     },
     {
       "id": "victory-gallery-cert-size",
@@ -51,7 +90,12 @@
       "preview": "victorygallery=quick",
       "ready": ".victory-carousel-slide-active .cert-plaque-bg",
       "settleMs": 1200,
-      "mustInclude": ["Gallery", "gold border", "Export Certificate", "NEXT HAND"]
+      "mustInclude": [
+        "Gallery",
+        "gold border",
+        "Export Certificate",
+        "NEXT HAND"
+      ]
     },
     {
       "id": "victory-gallery-cert-clip",
@@ -60,7 +104,12 @@
       "preview": "victorygallery=quick",
       "ready": ".victory-carousel-slide-active .cert-plaque-bg",
       "settleMs": 1200,
-      "mustInclude": ["Gallery", "burgundy", "Export Certificate", "NEXT"]
+      "mustInclude": [
+        "Gallery",
+        "burgundy",
+        "Export Certificate",
+        "NEXT"
+      ]
     },
     {
       "id": "victory-cert-actions-visible",
@@ -69,7 +118,12 @@
       "preview": "victorygallery=1",
       "ready": ".victory-cert-actions-row",
       "settleMs": 1200,
-      "mustInclude": ["Export Certificate", "Poker Coach Feedback", "Gallery", "sideways"]
+      "mustInclude": [
+        "Export Certificate",
+        "Poker Coach Feedback",
+        "Gallery",
+        "sideways"
+      ]
     },
     {
       "id": "coach-key-highlight-buttons",
@@ -78,16 +132,11 @@
       "preview": "coachpreview=1",
       "ready": ".coach-actions button",
       "settleMs": 4500,
-      "mustInclude": ["SEE KEY DECISION", "HIGHLIGHT", "gold"]
-    },
-    {
-      "id": "opponent-pot-window",
-      "merge": "848d692",
-      "graphical": true,
-      "preview": "resultpreview=1",
-      "ready": ".banner.banner-result",
-      "settleMs": 800,
-      "mustInclude": ["someone else", "burgundy", "gold trim", "Poker Coach Feedback"]
+      "mustInclude": [
+        "SEE KEY DECISION",
+        "HIGHLIGHT",
+        "gold"
+      ]
     }
   ]
 }

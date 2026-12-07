@@ -25,26 +25,32 @@
          vendored in fonts/ so the game needs no network at all — the
          @font-face declarations live at the top of css/app.css. -->
     <link rel="preload" href="fonts/rye-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="css/app.css?v=125" />
+    <link rel="stylesheet" href="css/app.css?v=128" />
     <!-- Certified Victor window only. Selectors never leave .victory-cert-slide. -->
     <link rel="stylesheet" href="css/certified-victor.css?v=15" />
     <script>
         // iOS reports the landscape notch inset on both sides. The housing
         // is only on one edge: window.orientation 90 puts it on the left,
-        // -90 on the right. Mark that before first paint so the card window
-        // can sit on the clear edge. See the short-landscape rules in app.css.
+        // -90 (or 270) on the right — including upside-down landscape.
+        // Mark that before first paint so Gallery NEXT / HUD clear the
+        // sensor. See the short-landscape rules in app.css.
         (function () {
             function placeNotch() {
                 var root = document.documentElement;
                 var o = Number(window.orientation);
                 root.classList.remove('notch-left', 'notch-right');
                 if (o === 90) root.classList.add('notch-left');
-                else if (o === -90) root.classList.add('notch-right');
+                else if (o === -90 || o === 270) root.classList.add('notch-right');
             }
             placeNotch();
             window.addEventListener('orientationchange', function () {
                 setTimeout(placeNotch, 60);
             });
+            if (screen.orientation && screen.orientation.addEventListener) {
+                screen.orientation.addEventListener('change', function () {
+                    setTimeout(placeNotch, 60);
+                });
+            }
         })();
     </script>
     <script>

@@ -1845,18 +1845,14 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 .game3d.banner-victory .victory-carousel-coverflow {
-    /* Wide enough to read, narrow enough that the gold frame does not
-       span the whole table. NEXT sits under the card in the corner, so
-       only a slice of its plaque width is reserved. */
+    /* Certificate is centred; NEXT parks in the bottom-right lane. Cap
+       width so each side margin is at least that lane — when upside-down
+       landscape sets html.notch-right, --victory-next-edge grows and the
+       card shrinks with it instead of covering Poker Coach Feedback. */
     --victory-cert-w: min(
         54vw,
         440px,
-        calc(
-            100vw
-            - env(safe-area-inset-left, 0px)
-            - env(safe-area-inset-right, 0px)
-            - 168px
-            - var(--victory-next-plaque-w) * 0.12));
+        calc(100vw - 2 * var(--victory-next-lane)));
     /* Fill the plaque–NEXT band; clamp() here shrank the card and clipped the
        action row while the carousel still floated in the band. */
     --victory-cert-h: var(--victory-cert-h-max-fit);
@@ -1881,8 +1877,11 @@ html.resume-play .boot-screen .intro-tap-mark {
 .game3d.banner-victory .victory-carousel-slide {
     height: 100%;
     max-height: 100%;
-    width: 100%;
-    max-width: 100%;
+    /* Cap to the lane width — percentage 100% still let min-content
+       (Export / Coach pills) grow the grid column past the viewport. */
+    width: var(--victory-cert-w);
+    max-width: var(--victory-cert-w);
+    min-width: 0;
     overflow: visible;
 }
 
@@ -1897,6 +1896,9 @@ html.resume-play .boot-screen .intro-tap-mark {
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     height: 100%;
     max-height: 100%;
     min-height: 0;
@@ -1922,6 +1924,12 @@ html.resume-play .boot-screen .intro-tap-mark {
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-btn {
     height: var(--victory-cert-btn-h);
     max-height: var(--victory-cert-btn-h);
+    /* Two long labels must share the lane-capped card without blowing the
+       gold frame out over NEXT HAND (worse when html.notch-right insets it). */
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: calc((100% - 8px) / 2);
+    width: auto;
     /* The coach control also carries .act.ff, whose panel fill is a rectangle. */
     background: transparent;
     border: none;
@@ -1948,9 +1956,15 @@ html.resume-play .boot-screen .intro-tap-mark {
 .game3d.banner-victory .victory-carousel-track {
     height: 100%;
     max-height: 100%;
-    /* Default 1fr row min-size is min-content, which grew the certificate
-       past the plaque–NEXT band once the type got larger. */
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    /* Default 1fr min-size is min-content, which grew the certificate past
+       the plaque–NEXT band (height) and over NEXT HAND (width) when the
+       Export / Coach pills wanted more room than the lane-capped card. */
     grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
     align-items: stretch;
 }
 
@@ -2249,6 +2263,11 @@ html.resume-play .boot-screen .intro-tap-mark {
         --victory-cert-w: min(50vw, 440px);
     }
     .game3d.banner-victory .victory-carousel-coverflow {
+        /* Keep the NEXT-lane cap when short landscape tightens 50vw. */
+        --victory-cert-w: min(
+            50vw,
+            440px,
+            calc(100vw - 2 * var(--victory-next-lane)));
         --victory-cert-h: var(--victory-cert-h-max-fit);
     }
     .victory-gallery-plaque {
