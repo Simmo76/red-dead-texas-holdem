@@ -4,13 +4,13 @@
   "tasks": [
     {
       "id": "stats-export-adds-up",
-      "merge": "b61ffa2",
+      "merge": "7945699",
       "graphical": false,
       "mustInclude": [
+        "Hands Played",
         "Showdowns",
         "Split",
-        "current stack",
-        "chips outside"
+        "current stack"
       ]
     },
     {
