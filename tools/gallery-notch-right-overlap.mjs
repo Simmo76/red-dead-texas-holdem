@@ -1,5 +1,9 @@
-// Measure Gallery certificate vs NEXT HAND under upside-down landscape
-// (html.notch-right + sensor-width right inset). Expect no horizontal overlap.
+// Optional live check: Gallery certificate vs NEXT HAND under upside-down
+// landscape (html.notch-right + sensor-width right inset).
+//
+// CI coverage lives in tools/hud-edge-clearance.test.mjs (pure geometry + CSS
+// contracts for gallery, action bar, settings, and win overlays). Use this
+// script when the web app is already running and you want a DOM measurement.
 //
 // Requires the web app on --base (default http://127.0.0.1:5181).
 //   NODE_PATH=/tmp/pw/node_modules node tools/gallery-notch-right-overlap.mjs

@@ -1,5 +1,6 @@
 // Gallery of Wins: certificate centred on the viewport; NEXT HAND hugs the
-// bottom-right corner and stacks on top when a tight landscape forces overlap.
+// bottom-right corner. Layout math that forbids overlap under notch-right
+// (upside-down landscape) lives in tools/hud-edge-clearance.test.mjs.
 // Run: node tools/victory-gallery-next-lane.test.mjs
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
