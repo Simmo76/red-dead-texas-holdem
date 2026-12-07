@@ -166,16 +166,27 @@ namespace CinematicPoker.Web.Pages
 
         private string CoachAdviceIcon => $"{ActiveCoachPortrait.Icon128}?v=1";
 
-        private string GameRootClass =>
-            "game3d"
-            + (_victoryGalleryPreview ? " victory-gallery-preview" : "")
-            + (_hudBoardExpanded ? " board-expanded" : "")
-            + (_shotBusy ? " shot-busy" : "")
-            + (_banner != null && !_sessionOver && _playerWonPot ? " banner-victory" : "")
-            + (_banner != null && !_sessionOver && !_playerWonPot ? " banner-opponent" : "")
-            + (_coachOpen && _coachUseScene ? " coach-open" : "")
-            + (_coachOpen && !_coachUseScene ? " coach-panel-only" : "")
-            + (_coachOpen && _awaitingHuman ? " coach-live" : "");
+        private string GameRootClass
+        {
+            get
+            {
+                // The comparison plaque is the end-of-hand window for a win,
+                // a loss, and a split. Gallery of Wins keeps its own chrome
+                // on the preview hook only.
+                bool resultUp = _banner != null && !_sessionOver;
+                bool galleryUp = resultUp && _playerWonPot
+                    && (_victoryGalleryPreview || _viewingCertificate);
+                return "game3d"
+                    + (_victoryGalleryPreview ? " victory-gallery-preview" : "")
+                    + (_hudBoardExpanded ? " board-expanded" : "")
+                    + (_shotBusy ? " shot-busy" : "")
+                    + (galleryUp ? " banner-victory" : "")
+                    + (resultUp && !galleryUp ? " banner-opponent" : "")
+                    + (_coachOpen && _coachUseScene ? " coach-open" : "")
+                    + (_coachOpen && !_coachUseScene ? " coach-panel-only" : "")
+                    + (_coachOpen && _awaitingHuman ? " coach-live" : "");
+            }
+        }
 
         private static string ModeKey(CoachMode mode) => mode switch
         {
