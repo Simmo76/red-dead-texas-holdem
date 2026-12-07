@@ -5797,46 +5797,6 @@
         builder.AddContent(seq++, headline);
         builder.CloseElement();
 
-        string coachHeading = record?.coachHeading;
-        string coachWhyWon = record?.coachWhyWon;
-        if (record == null && ActiveVictoryRecord == null && _playerWonPot)
-        {
-            coachWhyWon = _coachReview?.WhyWon;
-            coachHeading = _coachReview?.Heading;
-        }
-        string coachHeadline = string.IsNullOrEmpty(record?.headline) ? headline : record.headline;
-        if (!VictoryCoachAlignment.CopyAgrees(coachHeadline, coachHeading, coachWhyWon))
-        {
-            coachHeading = "";
-            coachWhyWon = "";
-        }
-
-        builder.OpenElement(seq++, "div");
-        builder.AddAttribute(seq++, "class", "cert-coach-slot");
-        if (!string.IsNullOrWhiteSpace(coachWhyWon)
-            || !string.IsNullOrWhiteSpace(coachHeading))
-        {
-            builder.AddMarkupContent(seq++, "<div class=\"cert-coach-label\">POKER COACH</div>");
-            builder.OpenElement(seq++, "div");
-            builder.AddAttribute(seq++, "class", "cert-why");
-            if (!string.IsNullOrWhiteSpace(coachHeading))
-            {
-                builder.OpenElement(seq++, "div");
-                builder.AddAttribute(seq++, "class", "cert-coach-kicker");
-                builder.AddContent(seq++, coachHeading);
-                builder.CloseElement();
-            }
-            if (!string.IsNullOrWhiteSpace(coachWhyWon))
-            {
-                builder.OpenElement(seq++, "div");
-                builder.AddAttribute(seq++, "class", "cert-coach-copy");
-                builder.AddContent(seq++, coachWhyWon);
-                builder.CloseElement();
-            }
-            builder.CloseElement();
-        }
-        builder.CloseElement();
-
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class", "cert-board-slot");
         if (boardCards is { Count: > 0 })
@@ -6153,8 +6113,6 @@
             headline = "YOU WON with a flush.",
             holeCards = "Ac 6c",
             boardCards = "Qc Jc 3c 8c 2d",
-            coachHeading = "WHY YOU WON",
-            coachWhyWon = "You won because everyone else folded.",
         });
         _winGalleryIndex = _winGallery.Count - 1;
     }
