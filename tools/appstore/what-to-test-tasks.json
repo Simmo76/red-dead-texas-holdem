@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "stats-export-adds-up",
-      "merge": "7945699",
+      "merge": "48b7c0a",
       "graphical": false,
       "mustInclude": [
         "Hands Played",
