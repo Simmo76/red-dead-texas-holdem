@@ -165,6 +165,13 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual(HandSequenceLog.MaxArchivedHands, log.ArchivedHands.Count);
             Assert.AreEqual(6, log.ArchivedHands[0].Number);
             Assert.AreEqual(HandSequenceLog.MaxArchivedHands, log.CompletedHandCount);
+            // The file keeps 1000 rows, but hand 1005 was still the 1005th hand.
+            int lifetime = HandSequenceLog.MaxArchivedHands + 5;
+            Assert.AreEqual(lifetime, log.HandsPlayed);
+            string csv = log.BuildPlayerCsv(0);
+            Assert.That(csv, Does.Contain($"Hands Played,{lifetime}"));
+            Assert.That(csv, Does.Contain($"Hands In This File,{HandSequenceLog.MaxArchivedHands}"));
+            Assert.That(csv, Does.Contain("Earlier Hands Not In This File,5"));
         }
 
         private static HandSequenceLog LogWithOneWonHand()
@@ -294,6 +301,8 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(csv, Does.Contain("\n3354,Lost,"));
             Assert.That(csv, Does.Contain("\n3355,Split,"));
             Assert.That(csv, Does.Contain("\n3356,Won,"));
+            Assert.That(csv, Does.Contain("Hands Played,3356"));
+            Assert.That(csv, Does.Contain("Hands In This File,3"));
             Assert.That(csv, Does.Contain("Hands Won,1"));
             Assert.That(csv, Does.Contain("Showdowns,3"));
             Assert.That(csv, Does.Contain("Biggest Pot Won,25556"));
@@ -304,6 +313,7 @@ namespace CinematicPoker.Engine.Tests
             // 1000 + 12739 + outside = 240763
             Assert.That(csv, Does.Contain("Chips Outside These Hands,227024"));
             Assert.That(csv, Does.Contain("Coaching,Showdowns Won,1 of 3"));
+            Assert.That(csv, Does.Contain("of 3 in this file"));
         }
 
         [Test]
@@ -317,8 +327,11 @@ namespace CinematicPoker.Engine.Tests
             });
 
             Assert.That(csv, Does.Contain("Net Profit,10"));
+            Assert.That(csv, Does.Contain("Hands Played,1"));
+            Assert.That(csv, Does.Not.Contain("Hands In This File"));
             Assert.That(csv, Does.Not.Contain("Chips Outside These Hands"));
             Assert.That(csv, Does.Not.Contain("Earlier Hands Not In This File"));
+            Assert.That(csv, Does.Not.Contain("in this file"));
             Assert.That(csv, Does.Contain("First Hand,1"));
         }
 

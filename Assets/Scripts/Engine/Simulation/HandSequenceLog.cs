@@ -31,8 +31,9 @@ namespace CinematicPoker.Engine.Simulation
         /// earlier tables / page visits that the player CSV still exports).</summary>
         public IReadOnlyList<ArchivedHand> ArchivedHands => _archivedHands;
 
-        /// <summary>Hands that have reached HandCompleted (safe to export),
-        /// including hands already moved into the archive.</summary>
+        /// <summary>Settled hands still stored for export, including the
+        /// archive. This is capped at <see cref="MaxArchivedHands"/> and is
+        /// not the lifetime total — see <see cref="HandsPlayed"/>.</summary>
         public int CompletedHandCount
         {
             get
@@ -44,6 +45,33 @@ namespace CinematicPoker.Engine.Simulation
                         n++;
                 }
                 return n;
+            }
+        }
+
+        /// <summary>
+        /// Settled hands dealt on this device. Numbers start at 1 and are
+        /// never reused, so the highest number is the real total after the
+        /// archive drops hands older than <see cref="MaxArchivedHands"/>.
+        /// </summary>
+        public int HandsPlayed
+        {
+            get
+            {
+                int highest = 0;
+                foreach (ArchivedHand hand in _archivedHands)
+                {
+                    if (hand != null && hand.Number > highest)
+                        highest = hand.Number;
+                }
+                foreach (HandRecord hand in _hands)
+                {
+                    if (hand.StackChanges == null || hand.StackChanges.Count == 0)
+                        continue;
+                    if (hand.SequentialNumber > highest)
+                        highest = hand.SequentialNumber;
+                }
+                int stored = CompletedHandCount;
+                return highest > stored ? highest : stored;
             }
         }
 
@@ -228,13 +256,19 @@ namespace CinematicPoker.Engine.Simulation
 
             writer.WriteLine("Section,Metric,Value");
             writer.WriteLine(CsvRow("Summary", "Exported At (UTC)", DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss")));
-            writer.WriteLine(CsvRow("Summary", "Hands Played", rows.Count.ToString()));
+            // Lifetime total, not the 1000-row cap. Hand 4352 is still hand
+            // 4352 after the older rows have been dropped.
+            int handsPlayed = HandsPlayed;
+            writer.WriteLine(CsvRow("Summary", "Hands Played", handsPlayed.ToString()));
+            bool windowed = handsPlayed > rows.Count;
             if (rows.Count > 0)
             {
                 int firstHand = rows[0].Number;
                 int lastHand = rows[rows.Count - 1].Number;
                 writer.WriteLine(CsvRow("Summary", "First Hand", firstHand.ToString()));
                 writer.WriteLine(CsvRow("Summary", "Last Hand", lastHand.ToString()));
+                if (windowed)
+                    writer.WriteLine(CsvRow("Summary", "Hands In This File", rows.Count.ToString()));
                 // Hand numbers start at 1 and stay contiguous. A first number
                 // above 1 means the 1000-hand cap dropped the older ones.
                 if (firstHand > 1)
@@ -272,10 +306,15 @@ namespace CinematicPoker.Engine.Simulation
             // export reads like a session review rather than a bare ledger.
             // Built from the same merged rows so archived hands count too.
             PlayerCoachReport coach = PlayerCoachReport.BuildFromArchive(rows);
+            // Rates are only over the hands still in the file. Say so when
+            // that sample is shorter than the lifetime total above.
+            string analysedOf = windowed
+                ? $"{coach.HandsAnalysed} in this file"
+                : coach.HandsAnalysed.ToString();
             writer.WriteLine(CsvRow("Coaching", "Preflop Hands Played (VPIP)",
-                $"{(int)Math.Round(coach.VpipPercent)}% ({coach.VoluntaryPreflopHands} of {coach.HandsAnalysed})"));
+                $"{(int)Math.Round(coach.VpipPercent)}% ({coach.VoluntaryPreflopHands} of {analysedOf})"));
             writer.WriteLine(CsvRow("Coaching", "Preflop Raise Rate (PFR)",
-                $"{(int)Math.Round(coach.PfrPercent)}% ({coach.PreflopRaiseHands} of {coach.HandsAnalysed})"));
+                $"{(int)Math.Round(coach.PfrPercent)}% ({coach.PreflopRaiseHands} of {analysedOf})"));
             writer.WriteLine(CsvRow("Coaching", "Postflop Bets+Raises vs Calls",
                 $"{coach.PostflopAggressiveActions} vs {coach.PostflopCalls}"));
             writer.WriteLine(CsvRow("Coaching", "Showdowns Won",
