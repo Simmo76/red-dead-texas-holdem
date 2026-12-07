@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "bet-slider-left-quarter-right",
+      "merge": "da78ffa",
+      "graphical": false,
+      "mustInclude": [
+        "bet slider",
+        "left edge",
+        "quarter",
+        "CONFIRM"
+      ]
+    },
+    {
       "id": "stats-export-adds-up",
       "merge": "48b7c0a",
       "graphical": false,
@@ -117,20 +128,6 @@
         "NEXT HAND",
         "right edge",
         "sideways"
-      ]
-    },
-    {
-      "id": "victory-gallery-cert-size",
-      "merge": "ff0f7dc",
-      "graphical": true,
-      "preview": "victorygallery=quick",
-      "ready": ".victory-carousel-slide-active .cert-plaque-bg",
-      "settleMs": 1200,
-      "mustInclude": [
-        "Gallery",
-        "gold border",
-        "Export Certificate",
-        "NEXT HAND"
       ]
     }
   ]
