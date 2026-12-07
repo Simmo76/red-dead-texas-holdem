@@ -165,6 +165,13 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual(HandSequenceLog.MaxArchivedHands, log.ArchivedHands.Count);
             Assert.AreEqual(6, log.ArchivedHands[0].Number);
             Assert.AreEqual(HandSequenceLog.MaxArchivedHands, log.CompletedHandCount);
+            // The file keeps 1000 rows, but hand 1005 was still the 1005th hand.
+            int lifetime = HandSequenceLog.MaxArchivedHands + 5;
+            Assert.AreEqual(lifetime, log.HandsPlayed);
+            string csv = log.BuildPlayerCsv(0);
+            Assert.That(csv, Does.Contain($"Hands Played,{lifetime}"));
+            Assert.That(csv, Does.Contain($"Hands In This File,{HandSequenceLog.MaxArchivedHands}"));
+            Assert.That(csv, Does.Contain("Earlier Hands Not In This File,5"));
         }
 
         private static HandSequenceLog LogWithOneWonHand()
@@ -204,6 +211,129 @@ namespace CinematicPoker.Engine.Tests
 
         private static string StripTimestamp(string csv) =>
             string.Join("\n", csv.Split('\n').Where(l => !l.Contains("Exported At")));
+
+        // A real 1000-hand export reported Showdowns 484 beside "212 of 401",
+        // and Starting Stack 1000 + Net Profit 65175 against a stack of 240763.
+        // The summary counted other players' showdowns, and the buy-in is not
+        // the stack those retained hands began from.
+        [Test]
+        public void BuildPlayerCsv_ShowdownsAreHandsThePlayerStayedIn()
+        {
+            var log = new HandSequenceLog();
+            log.LoadArchive(new[]
+            {
+                new HandSequenceLog.ArchivedHand
+                {
+                    Number = 1,
+                    Result = "Folded",
+                    StackChange = -10,
+                    WentToShowdown = true,
+                    ReachedShowdown = false,
+                    Analysed = true
+                },
+                new HandSequenceLog.ArchivedHand
+                {
+                    Number = 2,
+                    Result = "Lost",
+                    StackChange = -40,
+                    WentToShowdown = true,
+                    ReachedShowdown = true,
+                    Analysed = true
+                }
+            });
+
+            string csv = log.BuildPlayerCsv(0);
+
+            Assert.That(csv, Does.Contain("Showdowns,1"));
+            Assert.That(csv, Does.Contain("Coaching,Showdowns Won,0 of 1"));
+        }
+
+        [Test]
+        public void BuildPlayerCsv_SidePotLossIsLostAndChopIsSplit()
+        {
+            var log = new HandSequenceLog();
+            log.LoadArchive(new[]
+            {
+                // Won a side pot, lost the main. Paid 535, received 496.
+                new HandSequenceLog.ArchivedHand
+                {
+                    Number = 3354,
+                    Result = "Won",
+                    Won = true,
+                    WonAmount = 496,
+                    StackChange = -39,
+                    WinningHand = "Pair",
+                    ReachedShowdown = true,
+                    WentToShowdown = true,
+                    Analysed = true
+                },
+                new HandSequenceLog.ArchivedHand
+                {
+                    Number = 3355,
+                    Result = "Won",
+                    Won = true,
+                    WonAmount = 197,
+                    StackChange = 0,
+                    WinningHand = "FullHouse",
+                    ReachedShowdown = true,
+                    WentToShowdown = true,
+                    Analysed = true
+                },
+                new HandSequenceLog.ArchivedHand
+                {
+                    Number = 3356,
+                    Result = "Won",
+                    Won = true,
+                    WonAmount = 25556,
+                    StackChange = 12778,
+                    ReachedShowdown = true,
+                    WentToShowdown = true,
+                    Analysed = true
+                }
+            });
+
+            string csv = log.BuildPlayerCsv(0, new HandSequenceLog.PlayerExportMeta
+            {
+                StartingStack = 1000,
+                CurrentStack = 240763
+            });
+
+            Assert.That(csv, Does.Contain("\n3354,Lost,"));
+            Assert.That(csv, Does.Contain("\n3355,Split,"));
+            Assert.That(csv, Does.Contain("\n3356,Won,"));
+            Assert.That(csv, Does.Contain("Hands Played,3356"));
+            Assert.That(csv, Does.Contain("Hands In This File,3"));
+            Assert.That(csv, Does.Contain("Hands Won,1"));
+            Assert.That(csv, Does.Contain("Showdowns,3"));
+            Assert.That(csv, Does.Contain("Biggest Pot Won,25556"));
+            Assert.That(csv, Does.Contain("Net Profit,12739"));
+            Assert.That(csv, Does.Contain("First Hand,3354"));
+            Assert.That(csv, Does.Contain("Last Hand,3356"));
+            Assert.That(csv, Does.Contain("Earlier Hands Not In This File,3353"));
+            // 1000 + 12739 + outside = 240763
+            Assert.That(csv, Does.Contain("Chips Outside These Hands,227024"));
+            Assert.That(csv, Does.Contain("Coaching,Showdowns Won,1 of 3"));
+            Assert.That(csv, Does.Contain("of 3 in this file"));
+        }
+
+        [Test]
+        public void BuildPlayerCsv_OmitsOutsideChipsWhenBuyInPlusProfitMatchesStack()
+        {
+            HandSequenceLog log = LogWithOneWonHand();
+            string csv = log.BuildPlayerCsv(0, new HandSequenceLog.PlayerExportMeta
+            {
+                StartingStack = 1000,
+                CurrentStack = 1010
+            });
+
+            Assert.That(csv, Does.Contain("Net Profit,10"));
+            Assert.That(csv, Does.Contain("Hands Played,1"));
+            Assert.That(csv, Does.Not.Contain("Hands In This File"));
+            Assert.That(csv, Does.Not.Contain("Chips Outside These Hands"));
+            Assert.That(csv, Does.Not.Contain("Earlier Hands Not In This File"));
+            Assert.That(csv, Does.Not.Contain("in this file"));
+            Assert.That(csv, Does.Contain("First Hand,1"));
+        }
 
         [Test]
         public void BuildPlayerCsv_SkipsIncompleteInProgressHand()

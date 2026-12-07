@@ -1069,11 +1069,14 @@
             <div class="overlay-box export-box" @onclick:stopPropagation="true">
                 <div class="overlay-title">EXPORT STATS</div>
                 <p class="export-blurb">
-                    Send your full hand history and coaching notes — every session saved on this
-                    device — as a .csv file via email or text
-                    @if (_handLog.CompletedHandCount > 0)
+                    Send your coaching notes and saved hands as a .csv file via email or text
+                    @if (_handLog.HandsPlayed > 0)
                     {
-                        <text> · @_handLog.CompletedHandCount hand@(_handLog.CompletedHandCount == 1 ? "" : "s")</text>
+                        <text> · @_handLog.HandsPlayed hand@(_handLog.HandsPlayed == 1 ? "" : "s") played</text>
+                        @if (_handLog.CompletedHandCount < _handLog.HandsPlayed)
+                        {
+                            <text> · latest @_handLog.CompletedHandCount in the file</text>
+                        }
                     }
                     else
                     {
