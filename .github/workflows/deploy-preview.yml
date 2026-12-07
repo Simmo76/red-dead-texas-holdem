@@ -167,7 +167,7 @@ jobs:
 
       - name: Summary
         run: |
-          echo "Preview will be served at: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/preview/${{ needs.build.outputs.slug }}/" >> "$GITHUB_STEP_SUMMARY"
+          echo "Preview will be served at: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/preview/${{ needs.build.outputs.slug }}/fullscreen.html" >> "$GITHUB_STEP_SUMMARY"
           echo "Previews on the site:" >> "$GITHUB_STEP_SUMMARY"
           ls site/preview | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
 
@@ -210,8 +210,8 @@ jobs:
           script: |
             const marker = '<!-- branch-preview-url -->';
             const slug = '${{ needs.build.outputs.slug }}';
-            const previewUrl = `https://${context.repo.owner.toLowerCase()}.github.io/${context.repo.repo}/preview/${slug}/`;
-            const body = `${marker}\nPreview: [Open the branch build](${previewUrl})`;
+            const previewUrl = `https://${context.repo.owner.toLowerCase()}.github.io/${context.repo.repo}/preview/${slug}/fullscreen.html`;
+            const body = `${marker}\nPreview (fullscreen): [Open the branch build](${previewUrl})`;
             const commitSha = '${{ needs.build.outputs.deploy_sha }}';
             const { data: prs } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
               owner: context.repo.owner,

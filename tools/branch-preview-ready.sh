@@ -20,7 +20,9 @@ if [[ "$branch" != cursor/* ]]; then
 fi
 
 slug="${branch//\//-}"
-preview_url="https://simmo76.github.io/red-dead-texas-holdem/preview/$slug/"
+preview_root="https://simmo76.github.io/red-dead-texas-holdem/preview/$slug/"
+# Prefer the fullscreen gate so phone playtests are not under Safari/Chrome chrome.
+preview_url="${preview_root}fullscreen.html"
 
 fail_behind() {
   echo "branch-preview-ready: FAIL — $branch is behind origin/main." >&2

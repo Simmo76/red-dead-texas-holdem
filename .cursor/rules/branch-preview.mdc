@@ -12,8 +12,10 @@ When the user asks for a **preview link** (or "branch build", "try on Pages") fo
 1. **`git fetch origin main`** then **`git rebase origin/main`** on the work branch (resolve conflicts, run targeted tests if needed).
 2. **`git push --force-with-lease`** so CI deploys the rebased head.
 3. Run **`bash tools/branch-preview-ready.sh`** (or full **`tools/run-harness.sh`**, which includes it) and only share the URL when it passes.
-4. Share the preview URL from the script output:
-   `https://simmo76.github.io/red-dead-texas-holdem/preview/<branch-with-slashes-as-dashes>/`
-   Deploy runs after regression via `deploy-preview.yml` (~2–5 minutes); mention that wait if CI is still running.
+4. Share the **fullscreen** preview URL from the script output (not the bare folder URL):
+   `https://simmo76.github.io/red-dead-texas-holdem/preview/<branch-with-slashes-as-dashes>/fullscreen.html`
+   That gate hides browser chrome where the Fullscreen API allows it, and on iPhone points testers at Add to Home Screen for a true toolbar-free preview. Deploy runs after regression via `deploy-preview.yml` (~2–5 minutes); mention that wait if CI is still running.
 
 Do **not** publish a branch preview link on a `cursor/*` tip that is behind `origin/main` — the UI will look stale (e.g. old HUD stack pill instead of `stack-plaque.png`).
+
+Do **not** share only the directory URL (`.../preview/<slug>/`) when asking someone to playtest layout on a phone — always use `fullscreen.html` so the browser toolbar is not part of the first viewport.
