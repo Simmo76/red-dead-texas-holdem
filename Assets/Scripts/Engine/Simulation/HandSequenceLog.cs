@@ -213,18 +213,33 @@ namespace CinematicPoker.Engine.Simulation
             foreach (ArchivedHand row in rows)
             {
                 netProfit += row.StackChange;
-                if (row.Won)
+                // A side pot you were paid, or a chopped pot, is not a win
+                // when the hand cost you chips or broke even.
+                if (row.StackChange > 0)
                 {
                     handsWon++;
                     if (row.WonAmount > biggestPotWon) biggestPotWon = row.WonAmount;
                 }
-                if (row.WentToShowdown)
+                // Showdowns you stayed in for. WentToShowdown also counts
+                // hands you had already folded.
+                if (row.ReachedShowdown)
                     showdowns++;
             }
 
             writer.WriteLine("Section,Metric,Value");
             writer.WriteLine(CsvRow("Summary", "Exported At (UTC)", DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss")));
             writer.WriteLine(CsvRow("Summary", "Hands Played", rows.Count.ToString()));
+            if (rows.Count > 0)
+            {
+                int firstHand = rows[0].Number;
+                int lastHand = rows[rows.Count - 1].Number;
+                writer.WriteLine(CsvRow("Summary", "First Hand", firstHand.ToString()));
+                writer.WriteLine(CsvRow("Summary", "Last Hand", lastHand.ToString()));
+                // Hand numbers start at 1 and stay contiguous. A first number
+                // above 1 means the 1000-hand cap dropped the older ones.
+                if (firstHand > 1)
+                    writer.WriteLine(CsvRow("Summary", "Earlier Hands Not In This File", (firstHand - 1).ToString()));
+            }
             writer.WriteLine(CsvRow("Summary", "Hands Won", handsWon.ToString()));
             writer.WriteLine(CsvRow("Summary", "Showdowns", showdowns.ToString()));
             writer.WriteLine(CsvRow("Summary", "Biggest Pot Won", biggestPotWon.ToString()));
@@ -235,6 +250,15 @@ namespace CinematicPoker.Engine.Simulation
                     writer.WriteLine(CsvRow("Summary", "Starting Stack", meta.StartingStack.Value.ToString()));
                 if (meta.CurrentStack.HasValue)
                     writer.WriteLine(CsvRow("Summary", "Current Stack", meta.CurrentStack.Value.ToString()));
+                // Buy-in + profit in this file + this row = current stack.
+                // The gap is hands the export cap dropped, rebuys after a
+                // bust, and chips already in a hand that has not settled.
+                if (meta.StartingStack.HasValue && meta.CurrentStack.HasValue)
+                {
+                    long outside = (meta.CurrentStack.Value - meta.StartingStack.Value) - netProfit;
+                    if (outside != 0)
+                        writer.WriteLine(CsvRow("Summary", "Chips Outside These Hands", outside.ToString()));
+                }
                 if (!string.IsNullOrEmpty(meta.Difficulty))
                     writer.WriteLine(CsvRow("Summary", "Difficulty", meta.Difficulty));
                 if (!string.IsNullOrEmpty(meta.PlayMode))
@@ -268,7 +292,7 @@ namespace CinematicPoker.Engine.Simulation
             {
                 writer.WriteLine(string.Join(",",
                     row.Number.ToString(),
-                    CsvEscape(row.Result),
+                    CsvEscape(DisplayResult(row)),
                     CsvEscape(row.YourCards),
                     CsvEscape(row.Board),
                     row.WonAmount.ToString(),
@@ -291,7 +315,8 @@ namespace CinematicPoker.Engine.Simulation
             if (hand == null) throw new ArgumentNullException(nameof(hand));
 
             Func<int, string> nameOf = PlayerNameFor(hand);
-            bool won = PlayerWonHand(hand, humanSeat);
+            bool awarded = PlayerWonHand(hand, humanSeat);
+            bool folded = PlayerFoldedHand(hand, humanSeat);
             long stackChange = 0;
             hand.StackChanges?.TryGetValue(humanSeat, out stackChange);
             string winningHand = "";
@@ -313,7 +338,7 @@ namespace CinematicPoker.Engine.Simulation
             return new ArchivedHand
             {
                 Number = hand.SequentialNumber,
-                Result = won ? "Won" : PlayerFoldedHand(hand, humanSeat) ? "Folded" : "Lost",
+                Result = ResultLabel(stackChange, awarded, folded),
                 YourCards = hand.HoleCards.TryGetValue(humanSeat, out List<Card> hole)
                     ? FormatCards(hole)
                     : "",
@@ -324,7 +349,7 @@ namespace CinematicPoker.Engine.Simulation
                 WonByFolds = hand.WonByFolds,
                 Actions = string.Join("; ", DescribeActions(hand.Events, nameOf)),
                 WentToShowdown = !hand.WonByFolds && hand.PotAwards.Count > 0,
-                Won = won,
+                Won = stackChange > 0,
                 Analysed = coach.HandsAnalysed > 0,
                 Vpip = coach.VoluntaryPreflopHands > 0,
                 Pfr = coach.PreflopRaiseHands > 0,
@@ -369,6 +394,35 @@ namespace CinematicPoker.Engine.Simulation
                     return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// Won means the hand paid you. A chopped pot is Split. Being dealt
+        /// a side pot you still lost money on is a loss.
+        /// </summary>
+        private static string ResultLabel(long stackChange, bool awardedPot, bool folded)
+        {
+            if (stackChange > 0) return "Won";
+            if (folded) return "Folded";
+            if (stackChange == 0 && awardedPot) return "Split";
+            return "Lost";
+        }
+
+        /// <summary>
+        /// Same labels for a stored row. Older exports marked a side-pot
+        /// payout "Won" even when the stack change was negative or zero.
+        /// </summary>
+        private static string DisplayResult(ArchivedHand row)
+        {
+            if (row.StackChange > 0) return "Won";
+            if (string.Equals(row.Result, "Folded", StringComparison.OrdinalIgnoreCase))
+                return "Folded";
+            if (row.StackChange == 0 && (row.Won
+                || string.Equals(row.Result, "Won", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(row.Result, "Split", StringComparison.OrdinalIgnoreCase)))
+                return "Split";
+            if (row.StackChange < 0) return "Lost";
+            return string.IsNullOrEmpty(row.Result) ? "Lost" : row.Result;
         }
 
         private static string CsvRow(string section, string metric, string value) =>
@@ -628,7 +682,7 @@ namespace CinematicPoker.Engine.Simulation
             public string WinningHand;
             public bool WonByFolds;
             public string Actions;
-            /// <summary>Anyone reached showdown (summary "Showdowns" metric).</summary>
+            /// <summary>Anyone reached showdown, including after this player folded.</summary>
             public bool WentToShowdown;
             public bool Won;
             /// <summary>The player was dealt into this hand (coach sample).</summary>

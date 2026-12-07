@@ -84,6 +84,62 @@ namespace CinematicPoker.Engine.Tests
             Assert.LessOrEqual(report.Advice.Count, 4);
         }
 
+        // Winning a side pot while losing the main used to count as a win
+        // because any pot award set Won, even when the stack went down.
+        [Test]
+        public void Build_SidePotPayoutWithANetLossIsNotAWin()
+        {
+            HandSequenceLog log = NewLog();
+            log.OnEvent(new HandStarted
+            {
+                DealerSeat = 2,
+                SmallBlindSeat = 0,
+                BigBlindSeat = 1,
+                SeatsInHand = new List<int> { 0, 1, 2 }
+            });
+            log.OnEvent(new BlindPosted { Seat = 0, Amount = 5 });
+            log.OnEvent(new BlindPosted { Seat = 1, Amount = 10, IsBigBlind = true });
+            log.OnEvent(new PlayerCalled { Seat = 2, AddedAmount = 10 });
+            log.OnEvent(new PlayerCalled { Seat = 0, AddedAmount = 5 });
+            log.OnEvent(new PlayerChecked { Seat = 1 });
+            log.OnEvent(new FlopDealt { Card1 = Card.Parse("Kh"), Card2 = Card.Parse("7d"), Card3 = Card.Parse("2c") });
+            log.OnEvent(new PotAwarded
+            {
+                PotIndex = 0,
+                Amount = 20,
+                WinnerSeats = new List<int> { 1 },
+                Payouts = new Dictionary<int, long> { [1] = 20 }
+            });
+            log.OnEvent(new PotAwarded
+            {
+                PotIndex = 1,
+                Amount = 10,
+                WinnerSeats = new List<int> { 0 },
+                Payouts = new Dictionary<int, long> { [0] = 10 },
+                WinningHand = HandEvaluator.Evaluate(new List<Card>
+                {
+                    Card.Parse("Ah"), Card.Parse("Ad"), Card.Parse("Kh"),
+                    Card.Parse("7d"), Card.Parse("2c")
+                })
+            });
+            log.OnEvent(new HandCompleted
+            {
+                WonByFolds = false,
+                StackChanges = new Dictionary<int, long> { [0] = -39, [1] = 50, [2] = -11 }
+            });
+
+            PlayerCoachReport report = log.BuildCoachReport(0);
+
+            Assert.AreEqual(0, report.HandsWon);
+            Assert.AreEqual(1, report.ShowdownsReached);
+            Assert.AreEqual(0, report.ShowdownsWon);
+            Assert.AreEqual(-39, report.NetProfit);
+
+            string csv = log.BuildPlayerCsv(0);
+            Assert.That(csv, Does.Contain("Hands Won,0"));
+            Assert.That(csv, Does.Contain(",Lost,"));
+        }
+
         [Test]
         public void Build_SmallSampleGetsSingleCaveatNote()
         {

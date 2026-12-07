@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using CinematicPoker.Engine.Poker;
 
 namespace CinematicPoker.Engine.Simulation
@@ -65,12 +64,15 @@ namespace CinematicPoker.Engine.Simulation
                 if (hand.Pfr) report.PreflopRaiseHands++;
                 report.PostflopAggressiveActions += hand.PostflopAggressive;
                 report.PostflopCalls += hand.PostflopCalls;
-                if (hand.Won) report.HandsWon++;
-                if (hand.Won && hand.WonByFolds) report.PotsWonWithoutShowdown++;
+                // Paid chips only. A side-pot payout or a chop can leave the
+                // stack flat or down; those are not wins.
+                bool madeMoney = hand.StackChange > 0;
+                if (madeMoney) report.HandsWon++;
+                if (madeMoney && hand.WonByFolds) report.PotsWonWithoutShowdown++;
                 if (hand.ReachedShowdown)
                 {
                     report.ShowdownsReached++;
-                    if (hand.Won) report.ShowdownsWon++;
+                    if (madeMoney) report.ShowdownsWon++;
                 }
                 report.NetProfit += hand.StackChange;
                 if (hand.StackChange < report.BiggestLoss)
@@ -148,24 +150,25 @@ namespace CinematicPoker.Engine.Simulation
             if (vpip) VoluntaryPreflopHands++;
             if (pfr) PreflopRaiseHands++;
 
-            bool won = hand.PotAwards.Any(pa => pa.WinnerSeats != null && pa.WinnerSeats.Contains(seat));
-            if (won) HandsWon++;
-            if (won && hand.WonByFolds) PotsWonWithoutShowdown++;
-
-            if (!hand.WonByFolds && hand.PotAwards.Count > 0 && !folded)
-            {
-                ShowdownsReached++;
-                if (won) ShowdownsWon++;
-            }
-
+            bool madeMoney = false;
             if (hand.StackChanges.TryGetValue(seat, out long delta))
             {
+                madeMoney = delta > 0;
                 NetProfit += delta;
                 if (delta < BiggestLoss)
                 {
                     BiggestLoss = delta;
                     BiggestLossHand = hand.SequentialNumber;
                 }
+            }
+
+            if (madeMoney) HandsWon++;
+            if (madeMoney && hand.WonByFolds) PotsWonWithoutShowdown++;
+
+            if (!hand.WonByFolds && hand.PotAwards.Count > 0 && !folded)
+            {
+                ShowdownsReached++;
+                if (madeMoney) ShowdownsWon++;
             }
         }
 
