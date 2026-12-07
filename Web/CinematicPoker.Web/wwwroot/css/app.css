@@ -3878,11 +3878,10 @@ button.act.plaque.ff-next:hover {
 .slider-control {
     position: absolute;
     /* Action bar is the containing block (full viewport width). Absolute
-       children ignore the bar's padding, so mirror that inset here: a
-       small side buffer keeps the rail near the left edge instead of a
-       centred two-thirds band. */
+       children ignore the bar's padding: small left inset hugs the left
+       edge; the right end stops a quarter-screen short of the right edge. */
     left: calc(18px + env(safe-area-inset-left, 0px));
-    right: calc(18px + env(safe-area-inset-right, 0px));
+    right: calc(100% / 4);
     top: var(--actionbar-pad-top);
     width: auto;
     max-width: none;
@@ -5588,11 +5587,9 @@ html.notch-right .settings-overlay {
         --slider-track-gap: 4px;
         gap: 4px;
     }
-    /* Match the tighter phone action-bar side pads so the rail still
-       hugs the left with only a small buffer. */
+    /* Tighter left pad on phone; keep the quarter-screen right gap. */
     .slider-control {
         left: max(4px, env(safe-area-inset-left, 0px));
-        right: max(10px, env(safe-area-inset-right, 0px));
     }
     /* Keep a readable bet-size row on phones (taller than the clamped
        Fold/Call height), and let the stack track the same token. */
