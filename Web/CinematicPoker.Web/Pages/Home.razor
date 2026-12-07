@@ -6058,6 +6058,9 @@
     // ?victorygallery=1 opens the stored victory certificate carousel from
     // localStorage without finishing a live pot win — for preview QA.
     // ?victorygallery=quick skips the 3D table boot and always seeds sample wins.
+    // ?certexport=1 is that quick gallery, then the page shows the exported
+    // PNG so the gold frame (including the bottom rail) can be checked
+    // without tapping Export Certificate.
     private bool _victoryGalleryPreview;
     private bool _victoryGalleryQuick;
     private bool _victoryGalleryPreviewOpened;
@@ -6065,7 +6068,9 @@
     private void NoteVictoryGalleryPreviewFromUrl()
     {
         string uri = Nav.Uri ?? string.Empty;
-        _victoryGalleryQuick = uri.Contains("victorygallery=quick", StringComparison.OrdinalIgnoreCase);
+        bool certExport = uri.Contains("certexport=1", StringComparison.OrdinalIgnoreCase);
+        _victoryGalleryQuick = certExport
+            || uri.Contains("victorygallery=quick", StringComparison.OrdinalIgnoreCase);
         _victoryGalleryPreview = _victoryGalleryQuick
             || uri.Contains("victorygallery=1", StringComparison.OrdinalIgnoreCase);
         if (!_victoryGalleryPreview) return;

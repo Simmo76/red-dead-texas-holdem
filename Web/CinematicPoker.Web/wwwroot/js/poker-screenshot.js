@@ -342,17 +342,62 @@ window.pokerShot = (function () {
     root.style.height = Math.ceil(h) + 'px';
   }
 
-  async function save() {
+  function frameImage(root) {
+    if (!root) return null;
+    return root.querySelector('.cert-plaque-bg') || root.querySelector('.win-plaque-bg');
+  }
+
+  // background.png paints its thickest gold along the bottom (~28px on the
+  // 1377px-wide frame). Export used to end on the date, so that rail was
+  // either sliced off or, once the frame was refit, sat on the name.
+  function reserveRailPadding(root) {
+    const target = root.querySelector('.cert-sheet') ||
+      root.querySelector('.win-celebration-scroll');
+    if (!target) return null;
+    const bag = stashStyle(target, ['paddingBottom']);
+    const width = root.offsetWidth || target.offsetWidth || 400;
+    const rail = Math.ceil(width * (28 / 1377));
+    const current = parseFloat(getComputedStyle(target).paddingBottom) || 0;
+    target.style.paddingBottom = Math.max(current, rail + 16) + 'px';
+    return bag;
+  }
+
+  // The plaque bitmap is stretched over the whole card, including Export
+  // Certificate and Poker Coach Feedback. The PNG stops above those buttons,
+  // which sliced off the bottom gold rail. Size the bitmap to the capture
+  // box first so that rail sits on the bottom edge of the picture.
+  function fitFrameToCapture(root, captureHeight) {
+    const bg = frameImage(root);
+    if (!bg || !(captureHeight > 0)) return null;
+    const scale = cumulativeScale(root) || 1;
+    const bag = stashStyle(bg, [
+      'position', 'top', 'left', 'right', 'bottom', 'width', 'height', 'maxHeight', 'objectFit',
+    ]);
+    bg.style.position = 'absolute';
+    bg.style.top = '0px';
+    bg.style.left = '0px';
+    bg.style.right = 'auto';
+    bg.style.bottom = 'auto';
+    bg.style.width = root.offsetWidth + 'px';
+    bg.style.maxHeight = 'none';
+    bg.style.objectFit = 'fill';
+    bg.style.height = (captureHeight / scale) + 'px';
+    return bag;
+  }
+
+  async function paintCertificate() {
     // A pinch-zoomed plaque would export as a cropped close-up. The PNG is
     // always the whole certificate, at the size it has on the layout.
     if (window.pokerCertZoom) window.pokerCertZoom.reset();
     const root = exportRoot();
-    if (!root) return 'failed';
+    if (!root) return null;
 
     const layout = beginFullCertLayout(root);
-    let canvas;
+    let frameBag = null;
+    let railBag = null;
     try {
       await afterLayoutPaint();
+      railBag = reserveRailPadding(root);
       stretchCertFrame(root);
       growPlaqueForExport(root, layout);
       await afterLayoutPaint();
@@ -377,12 +422,30 @@ window.pokerShot = (function () {
           captureHeight = Math.min(captureHeight, Math.max(1, actionCap));
         }
       }
-      canvas = capture(root, captureHeight);
+      frameBag = fitFrameToCapture(root, captureHeight);
+      if (frameBag) {
+        void root.offsetHeight;
+        const fittedRoot = root.getBoundingClientRect();
+        const bg = frameImage(root);
+        const bottom = Math.ceil(bg.getBoundingClientRect().bottom - fittedRoot.top);
+        captureHeight = Math.max(1, bottom);
+        if (actions) {
+          const actionTop = Math.floor(actions.getBoundingClientRect().top - fittedRoot.top);
+          captureHeight = Math.min(captureHeight, Math.max(1, actionTop));
+        }
+      }
+      return capture(root, captureHeight);
     } catch (e) {
-      return 'failed';
+      return null;
     } finally {
+      restoreStyle(frameBag);
+      restoreStyle(railBag);
       endFullCertLayout(layout);
     }
+  }
+
+  async function save() {
+    const canvas = await paintCertificate();
     if (!canvas || isBlank(canvas)) return 'failed';
 
     let blob;
@@ -494,6 +557,61 @@ window.pokerShot = (function () {
   }
 
   installVictoryFit();
+
+  // ?certexport=1 paints the exported PNG over the page so a preview link
+  // opens on the certificate picture, bottom rail included.
+  function installExportPreview() {
+    let on = false;
+    try {
+      on = new URLSearchParams(window.location.search).get('certexport') === '1';
+    } catch (e) {
+      return;
+    }
+    if (!on) return;
+
+    let tries = 0;
+    const attempt = async function () {
+      if (document.getElementById('cert-export-preview')) return;
+      tries += 1;
+      const root = exportRoot();
+      const bg = frameImage(root);
+      if (!root || !bg || root.getBoundingClientRect().height < 40) {
+        if (tries < 50) setTimeout(attempt, 250);
+        return;
+      }
+      const imgs = root.querySelectorAll('img');
+      for (let i = 0; i < imgs.length; i++) {
+        if (!imgs[i].complete) {
+          if (tries < 50) setTimeout(attempt, 250);
+          return;
+        }
+      }
+      const canvas = await paintCertificate();
+      if (!canvas || canvas.height < 40 || isBlank(canvas)) {
+        if (tries < 50) setTimeout(attempt, 250);
+        return;
+      }
+      if (document.getElementById('cert-export-preview')) return;
+      const wrap = document.createElement('div');
+      wrap.id = 'cert-export-preview';
+      wrap.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#140a08;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+      const img = document.createElement('img');
+      img.alt = 'Exported victory certificate';
+      img.src = canvas.toDataURL('image/png');
+      img.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;';
+      wrap.appendChild(img);
+      document.body.appendChild(wrap);
+    };
+
+    const start = function () { setTimeout(attempt, 300); };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+    } else {
+      start();
+    }
+  }
+
+  installExportPreview();
 
   return { save: save, fitVictoryBanner: fitVictoryBanner };
 })();
