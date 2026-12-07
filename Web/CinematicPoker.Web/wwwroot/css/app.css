@@ -3877,10 +3877,11 @@ button.act.plaque.ff-next:hover {
 
 .slider-control {
     position: absolute;
-    /* Action bar is the containing block (full viewport width). The track
-       is two-thirds of that width, centred with equal 1/6 margins. */
-    left: calc(100% / 6);
-    right: calc(100% / 6);
+    /* Action bar is the containing block (full viewport width). Absolute
+       children ignore the bar's padding: small left inset hugs the left
+       edge; the right end stops a quarter-screen short of the right edge. */
+    left: calc(18px + env(safe-area-inset-left, 0px));
+    right: calc(100% / 4);
     top: var(--actionbar-pad-top);
     width: auto;
     max-width: none;
@@ -5585,6 +5586,10 @@ html.notch-right .settings-overlay {
     .slider-panel {
         --slider-track-gap: 4px;
         gap: 4px;
+    }
+    /* Tighter left pad on phone; keep the quarter-screen right gap. */
+    .slider-control {
+        left: max(4px, env(safe-area-inset-left, 0px));
     }
     /* Keep a readable bet-size row on phones (taller than the clamped
        Fold/Call height), and let the stack track the same token. */
