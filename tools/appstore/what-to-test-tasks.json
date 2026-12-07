@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "certificate-no-why-won",
-      "merge": "c48e94a",
+      "merge": "6ed2836",
       "graphical": true,
       "preview": "coachpreview=1&coachwin=1",
       "ready": ".victory-carousel-slide-active .cert-sheet",
