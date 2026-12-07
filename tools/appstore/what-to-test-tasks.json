@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "end-of-hand-result-restored",
-      "merge": "de7e37ad",
+      "merge": "b6ea22a9",
       "graphical": false,
       "mustInclude": [
         "burgundy",
