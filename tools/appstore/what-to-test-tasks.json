@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "end-of-hand-result-hands",
-      "merge": "45d1ba6",
+      "merge": "de7e37ad",
       "graphical": true,
       "preview": "resultpreview=win",
       "ready": ".banner.banner-result",
