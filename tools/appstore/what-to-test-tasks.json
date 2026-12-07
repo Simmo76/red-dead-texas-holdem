@@ -3,16 +3,13 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
-      "id": "end-of-hand-result-hands",
-      "merge": "45d1ba6",
-      "graphical": true,
-      "preview": "resultpreview=win",
-      "ready": ".banner.banner-result",
-      "settleMs": 1200,
+      "id": "end-of-hand-result-restored",
+      "merge": "de7e37ad",
+      "graphical": false,
       "mustInclude": [
         "burgundy",
         "river",
-        "View Certificate",
+        "crowns",
         "Poker Coach Feedback"
       ]
     },

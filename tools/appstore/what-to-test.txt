@@ -1,11 +1,10 @@
 What to test in this build:
 
-1. End-of-hand result hands
+1. End-of-hand result window
 Finish a hand that goes to showdown, or one you lose.
-The burgundy window should show your cards beside everyone who stayed past the river, with a crown on the winner.
-View Certificate (when you win) and Poker Coach Feedback should sit beside NEXT HAND at the same height.
-The camera should stay on the table instead of flying onto someone's cards.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#1
+The burgundy window should name who took the pot and stay on the table with NEXT HAND in the corner.
+It should not line up every river survivor's cards with crowns on the winners.
+Poker Coach Feedback still opens Hand Review from that window.
 
 2. Certificate explanation
 Win a pot so the certificate opens.
