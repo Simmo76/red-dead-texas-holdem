@@ -3967,24 +3967,20 @@ button.act.plaque.ff-next:hover {
 }
 
 .ai-advice-action.v-pill-sliced .v-pill-cap-l,
-.coach-act.v-pill-sliced .v-pill-cap-l,
-.actionbar .v-pill-sliced .v-pill-cap-l {
+.coach-act.v-pill-sliced .v-pill-cap-l {
     width: calc(var(--pill-h) * var(--advice-cap-l) / var(--advice-cap-h));
 }
 .ai-advice-action.v-pill-sliced .v-pill-cap-r,
-.coach-act.v-pill-sliced .v-pill-cap-r,
-.actionbar .v-pill-sliced .v-pill-cap-r {
+.coach-act.v-pill-sliced .v-pill-cap-r {
     width: calc(var(--pill-h) * var(--advice-cap-r) / var(--advice-cap-h));
 }
 .ai-advice-action.v-pill-sliced .v-pill-mid,
-.coach-act.v-pill-sliced .v-pill-mid,
-.actionbar .v-pill-sliced .v-pill-mid {
+.coach-act.v-pill-sliced .v-pill-mid {
     /* Overlap the caps so the stretch strip cannot open a seam. */
     margin: 0 -2px;
 }
 .ai-advice-action.v-pill-sliced .v-pill-text,
-.coach-act.v-pill-sliced .v-pill-text,
-.actionbar .v-pill-sliced .v-pill-text {
+.coach-act.v-pill-sliced .v-pill-text {
     /* Clear the curved gold ends; the word stays in the coloured fill. */
     padding-left: calc(var(--pill-h) * var(--advice-cap-l) / var(--advice-cap-h) * 0.72);
     padding-right: calc(var(--pill-h) * var(--advice-cap-r) / var(--advice-cap-h) * 0.72);
