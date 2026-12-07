@@ -1930,11 +1930,26 @@ html.resume-play .boot-screen .intro-tap-mark {
     min-width: 0;
     max-width: calc((100% - 8px) / 2);
     width: auto;
+    container-type: inline-size;
+    /* Scale the type to the pill width so "Poker Coach Feedback" stays
+       inside the nine-slice art when the card is lane-capped. */
+    font-size: clamp(8px, 6.6cqi, calc(var(--victory-cert-btn-h) * 0.32));
+    letter-spacing: 0.01em;
+    padding-left: calc(var(--victory-cert-btn-h) * var(--cap-l, 0.75) * 0.42);
+    padding-right: calc(var(--victory-cert-btn-h) * var(--cap-r, 0.75) * 0.42);
+    overflow: hidden;
     /* The coach control also carries .act.ff, whose panel fill is a rectangle. */
     background: transparent;
     border: none;
     box-shadow: none;
     animation: none;
+}
+
+.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-btn-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: clip;
 }
 
 /* Plaque bg is a direct child of .banner (not inside the scrolling body). */

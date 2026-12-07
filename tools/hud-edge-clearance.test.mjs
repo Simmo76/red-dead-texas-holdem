@@ -89,6 +89,18 @@ assert(
   'Export / Coach pills share the capped card',
 );
 assert(
+  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide \.cert-plaque-btn[\s\S]*?font-size:\s*clamp\(8px,\s*6\.6cqi/.test(
+    css,
+  ),
+  'gallery pill labels scale down so long text stays inside the plaque art',
+);
+assert(
+  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide \.cert-btn-label[\s\S]*?max-width:\s*100%/.test(
+    css,
+  ),
+  'gallery cert label cannot paint past the pill frame',
+);
+assert(
   /@media \(max-height: 500px\) and \(orientation: landscape\)[\s\S]*?\.game3d\.banner-victory \.victory-carousel-coverflow[\s\S]*?2 \* var\(--victory-next-lane\)/.test(
     css,
   ),
