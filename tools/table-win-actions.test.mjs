@@ -31,8 +31,20 @@ assert(
 );
 
 assert(
-  /\.win-plaque-body > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*height:\s*13\.5cqh/s.test(css),
-  'css: win-action buttons are slightly taller than 11cqh stat pills',
+  /\.win-plaque-body > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*height:\s*calc\(var\(--plaque-u\) \* 13\.5\)/s.test(css),
+  'css: win-action buttons use the plaque unit',
+);
+assert(
+  /background_slices\/top\.png/.test(home) &&
+    /background_slices\/middle\.png/.test(home) &&
+    /background_slices\/bottom\.png/.test(home),
+  'Home.razor: plaque frame is a vertical three-slice so it can grow',
+);
+assert(
+  /\.win-plaque:has\(\.win-plaque-bg\)\s*\{[^}]*aspect-ratio:\s*auto/s.test(css) &&
+    /\.win-plaque:has\(\.win-plaque-bg\)\s*\{[^}]*height:\s*auto/s.test(css) &&
+    /\.win-plaque:has\(\.win-plaque-bg\) \.win-plaque-body\s*\{[^}]*calc\(var\(--plaque-u\) \* 5\)/s.test(css),
+  'css: plaque height follows the column and the bottom rail clears the last line',
 );
 assert(
   /\.win-plaque-body > \.win-actions-slot > \.win-actions-bar \.act\.win-action\s*\{[^}]*flex:\s*1 1 0/s.test(css),

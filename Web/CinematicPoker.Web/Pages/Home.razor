@@ -733,7 +733,11 @@
                     <div class="win-plaque">
                         @if (_victoryBackground)
                         {
-                            <img class="win-plaque-bg" src="img/victory/ui/background.png" alt="" />
+                            <div class="win-plaque-bg" aria-hidden="true">
+                                <img class="win-plaque-bg-cap" src="img/victory/ui/background_slices/top.png" alt="" />
+                                <img class="win-plaque-bg-mid" src="img/victory/ui/background_slices/middle.png" alt="" />
+                                <img class="win-plaque-bg-cap" src="img/victory/ui/background_slices/bottom.png" alt="" />
+                            </div>
                         }
                         else
                         {
