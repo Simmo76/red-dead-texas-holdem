@@ -1797,11 +1797,9 @@ html.scene-street.resume-play .boot-screen {
     max-width: calc((100% - 8px) / 2);
     width: auto;
     container-type: inline-size;
-    font-size: clamp(8px, 6.6cqi, calc(var(--victory-cert-btn-h) * 0.32));
     letter-spacing: 0.01em;
-    padding-left: calc(var(--victory-cert-btn-h) * var(--cap-l, 0.75) * 0.42);
-    padding-right: calc(var(--victory-cert-btn-h) * var(--cap-r, 0.75) * 0.42);
-    overflow: hidden;
+    padding-left: calc(var(--victory-cert-btn-h) * var(--cap-l, 0.75) * 0.34);
+    padding-right: calc(var(--victory-cert-btn-h) * var(--cap-r, 0.75) * 0.34);
     background: transparent;
     border: none;
     box-shadow: none;
@@ -1811,8 +1809,10 @@ html.scene-street.resume-play .boot-screen {
 .game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-btn-label {
     display: block;
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: clip;
+    font-size: clamp(6.5px, 8cqi, calc(var(--victory-cert-btn-h) * 0.32));
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: visible;
 }
 
 /* Plaque bg is a direct child of .banner (not inside the scrolling body). */

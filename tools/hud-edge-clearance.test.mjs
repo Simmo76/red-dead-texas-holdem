@@ -89,17 +89,25 @@ assert(
   'Export / Coach pills share the capped card',
 );
 assert(
-  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide \.cert-plaque-btn[\s\S]*?font-size:\s*clamp\(8px,\s*6\.6cqi/.test(
+  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide \.cert-plaque-btn[\s\S]*?container-type:\s*inline-size/.test(
     css,
   ),
-  'gallery pill labels scale down so long text stays inside the plaque art',
+  'gallery pills are size containers; cqi type lives on the label child',
 );
-assert(
-  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide \.cert-btn-label[\s\S]*?max-width:\s*100%/.test(
+{
+  const galleryLabel = rule(
     css,
-  ),
-  'gallery cert label cannot paint past the pill frame',
-);
+    '.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-btn-label',
+  );
+  assert(
+    /font-size:\s*clamp\(6\.5px,\s*8cqi/.test(galleryLabel),
+    'gallery pill labels scale on the child so long text fits without clipping',
+  );
+  assert(
+    !/text-overflow:\s*(clip|ellipsis)/.test(galleryLabel),
+    'gallery cert labels must not ellipsize / clip "Poker Coach Feedback"',
+  );
+}
 assert(
   /@media \(max-height: 500px\) and \(orientation: landscape\)[\s\S]*?\.game3d\.banner-victory \.victory-carousel-coverflow[\s\S]*?2 \* var\(--victory-next-lane\)/.test(
     css,

@@ -7,7 +7,8 @@ alwaysApply: true
 
 When a control paints a **label on nine-slice or plaque art** (Gallery Export / Coach, Hand Review coach acts, sliced advice capsules, similar):
 
-- If the pill can **shrink** (`flex: 1 1 0`, `max-width`, fixed width narrower than the words), the label must **scale or clip inside the art** — typically `container-type: inline-size` plus `font-size: clamp(..., cqi, ...)` and `overflow: hidden` / label `max-width: 100%`.
+- If the pill can **shrink** (`flex: 1 1 0`, `max-width`, fixed width narrower than the words), the label must **scale to fit inside the art** — `container-type: inline-size` on the pill, and `font-size: clamp(..., cqi, ...)` on the **label child** (not on the size container itself; that cycles and the type never shrinks).
+- Do **not** “fix” overflow with `text-overflow: ellipsis` / clipping on player-facing verbs like Poker Coach Feedback — scale until the full phrase fits.
 - If the pill always **grows with the words** (`width: max-content`, no flex-shrink), a fixed font-size is fine.
 - Do **not** add a width cap to clear another control (e.g. NEXT HAND) without also fitting the longest label on that pill.
 

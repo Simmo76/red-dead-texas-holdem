@@ -6,10 +6,11 @@
 //
 // Contract for every text-on-art pill that can shrink below its intrinsic
 // label width:
-//   1. container-type: inline-size (or an equivalent size container), AND
-//   2. label font-size uses cqi (usually via clamp), AND
-//   3. the label (or pill) cannot paint past the frame (max-width: 100% /
-//      overflow: hidden on the label box).
+//   1. container-type: inline-size on the pill (size container), AND
+//   2. label-child font-size uses cqi (usually via clamp) — not on the
+//      size container itself (cyclic; type never shrinks), AND
+//   3. no text-overflow ellipsis/clip on player-facing verbs — scale until
+//      the full phrase fits (max-width: 100% on the label is fine).
 //
 // Pills that always size to content (width: max-content, no shrink) are OK
 // without cqi — the art grows with the words.
@@ -65,14 +66,28 @@ assert(
   /container-type:\s*inline-size/.test(galleryBtn),
   'gallery cert pills are size containers for cqi type',
 );
-assert(hasCqiFont(galleryBtn), 'gallery cert pills scale type with cqi when capped');
-assert(/overflow:\s*hidden/.test(galleryBtn), 'gallery cert pills clip label paint to the art');
 assert(
-  /\.game3d\.banner-victory[\s\S]*?\.cert-btn-label[\s\S]*?max-width:\s*100%/.test(css),
-  'gallery cert labels are capped to the pill width',
+  !hasCqiFont(galleryBtn),
+  'cqi font-size must not sit on the size container (cyclic; type never shrinks)',
+);
+const galleryLabel = ruleBody(
+  css,
+  '.game3d.banner-victory .victory-carousel-slide .banner.victory-cert-slide .cert-btn-label',
 );
 assert(
-  previewCss.includes('6.6cqi') && previewCss.includes('cert-btn-label'),
+  /font-size:\s*clamp\(6\.5px,\s*8cqi/.test(galleryLabel),
+  'gallery cert labels scale with cqi on the child so the full phrase fits',
+);
+assert(
+  !/text-overflow:\s*(clip|ellipsis)/.test(galleryLabel),
+  'gallery cert labels must fit by scaling, not by clipping Feedback',
+);
+assert(
+  /overflow:\s*visible/.test(galleryLabel),
+  'gallery cert labels stay visible (no clip box hiding Feedback)',
+);
+assert(
+  previewCss.includes('8cqi') && previewCss.includes('cert-btn-label'),
   'settings-preview CSS keeps gallery pill label fit in sync',
 );
 

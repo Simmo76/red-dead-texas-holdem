@@ -91,10 +91,10 @@ assert(
   'gallery Export / Coach pills share the capped card instead of stretching it',
 );
 assert(
-  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide \.cert-plaque-btn[\s\S]*?6\.6cqi/.test(
+  /\.game3d\.banner-victory \.victory-carousel-slide \.banner\.victory-cert-slide \.cert-btn-label[\s\S]*?8cqi/.test(
     css,
   ),
-  'gallery pill type scales with pill width (Poker Coach Feedback stays in art)',
+  'gallery pill type scales on the label child (Poker Coach Feedback fits, not clipped)',
 );
 assert(
   /@media \(max-height: 500px\) and \(orientation: landscape\)[\s\S]*?\.game3d\.banner-victory \.victory-carousel-coverflow[\s\S]*?2 \* var\(--victory-next-lane\)/.test(
