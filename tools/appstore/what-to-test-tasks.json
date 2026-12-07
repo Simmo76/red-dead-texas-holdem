@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "winner-plaque-frame",
-      "merge": "a63a3c0",
+      "merge": "e673266",
       "graphical": true,
       "preview": "winpreview=1",
       "ready": ".win-plaque-bg",
