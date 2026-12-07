@@ -6406,6 +6406,9 @@ button.coach-act.on:hover {
     max-height: 100%;
     overflow: visible;
     align-items: stretch;
+    /* Width query for --plaque-u. Inline-size only, so 100cqh above still
+       reads the celebration overlay. */
+    container-type: inline-size;
 }
 
 .win-plaque {
@@ -6429,25 +6432,53 @@ button.coach-act.on:hover {
         inset 0 0 70px rgba(0, 0, 0, 0.28);
 }
 
+/* Vertical three-slice of background.png (1377×1053, caps 128px). The
+   middle leather and side rails stretch so the gold edge and burgundy
+   follow the labels when the column is taller than the art. */
 .win-plaque-bg {
     position: absolute;
     inset: 0;
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
-    object-fit: fill;
     border-radius: inherit;
+    overflow: hidden;
     z-index: 0;
     pointer-events: none;
 }
 
+.win-plaque-bg-cap {
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+}
+
+.win-plaque-bg-mid {
+    display: block;
+    flex: 1 1 0;
+    width: 100%;
+    height: 0;
+    min-height: 0;
+    object-fit: fill;
+}
+
 /* The pack panel already has the gold frame. The CSS double border
-   was the stand-in and would sit on top of that art. */
+   was the stand-in and would sit on top of that art. Height follows the
+   column (capped to the overlay) instead of the bitmap's aspect ratio,
+   which left the stat labels and roster on the black past the rail. */
 .win-plaque:has(.win-plaque-bg) {
-    container-type: size;
+    /* 1% of the art height at this width. Type stays stable while the
+       frame grows; cqh would loop if the plaque were a size container. */
+    --plaque-u: calc(1cqi * 1053 / 1377);
     display: flex;
     flex-direction: column;
     width: 100%;
-    aspect-ratio: 1377 / 1053;
+    height: auto;
+    max-height: 100cqh;
+    min-height: 0;
+    aspect-ratio: auto;
     padding: 0;
     border: none;
     background: none;
@@ -6456,12 +6487,17 @@ button.coach-act.on:hover {
 
 .win-plaque:has(.win-plaque-bg) .win-plaque-content {
     padding: 0;
-    gap: 0.8cqh;
+    gap: calc(var(--plaque-u) * 0.8);
 }
 
 .win-plaque:has(.win-plaque-bg) .win-plaque-body {
-    /* Inset below the top gold rail so cards and title stay inside the frame. */
-    padding: 7cqh 7.5cqh 2.2cqh;
+    /* Top inset clears the gold rail. Bottom inset clears the lower rail
+       so the edge sits past the last line, not through it. */
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: calc(var(--plaque-u) * 7) calc(var(--plaque-u) * 7.5) calc(var(--plaque-u) * 5);
+    gap: calc(var(--plaque-u) * 1.2);
 }
 
 /* Export pass: one tall column, no clipped scroll slice. */
@@ -6530,12 +6566,12 @@ button.coach-act.on:hover {
     align-items: flex-end;
     justify-content: center;
     width: 100%;
-    gap: 0.4cqh;
+    gap: calc(var(--plaque-u) * 0.4);
     overflow: visible;
 }
 
 .win-trophy {
-    width: 15cqh;
+    width: calc(var(--plaque-u) * 15);
     height: auto;
     flex: 0 0 auto;
     object-fit: contain;
@@ -6549,17 +6585,17 @@ button.coach-act.on:hover {
     margin: 0;
     /* Cards fan with transform-origin at the bottom; headroom keeps the
        rotated tops inside the plaque (and inside the export canvas). */
-    padding: 1.5cqh 0 0.4cqh;
+    padding: calc(var(--plaque-u) * 1.5) 0 calc(var(--plaque-u) * 0.4);
     align-items: flex-end;
     overflow: hidden;
 }
 
 .win-plaque .win-card {
-    width: 13.5cqh;
+    width: calc(var(--plaque-u) * 13.5);
     height: auto;
     aspect-ratio: auto;
     object-fit: contain;
-    margin: 0 -2.4cqh;
+    margin: 0 calc(var(--plaque-u) * -2.4);
     padding: 0;
     display: block;
     background: transparent;
@@ -6628,9 +6664,9 @@ button.coach-act.on:hover {
 
 /* Height follows the screen; width follows the art so the gold
    banners are not squashed into strips. */
-.win-plaque .win-banner-img { height: 9.6cqh; }
-.win-plaque .win-divider-img { height: 2.8cqh; }
-.win-plaque .win-rides-img { height: 9cqh; }
+.win-plaque .win-banner-img { height: calc(var(--plaque-u) * 9.6); }
+.win-plaque .win-divider-img { height: calc(var(--plaque-u) * 2.8); }
+.win-plaque .win-rides-img { height: calc(var(--plaque-u) * 9); }
 
 .win-plaque .overlay-title {
     font-family: "Rye", Georgia, "Times New Roman", serif;
@@ -6713,7 +6749,7 @@ button.coach-act.on:hover {
 }
 
 .v-pill-winnings {
-    --pill-h: 22.5cqh;
+    --pill-h: calc(var(--plaque-u) * 22.5);
     width: 100%;
     height: var(--pill-h);
     min-height: 0;
@@ -6805,10 +6841,10 @@ button.coach-act.on:hover {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 0.12cqh;
+    gap: calc(var(--plaque-u) * 0.12);
     height: 100%;
     box-sizing: border-box;
-    padding: 0.55cqh 10px 0.6cqh;
+    padding: calc(var(--plaque-u) * 0.55) 10px calc(var(--plaque-u) * 0.6);
 }
 
 .v-pill .win-amount {
@@ -6832,9 +6868,9 @@ button.coach-act.on:hover {
 
 .v-pill .win-stat-label {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 5.1cqh;
+    font-size: calc(var(--plaque-u) * 5.1);
     line-height: 1.05;
-    letter-spacing: 0.12cqh;
+    letter-spacing: calc(var(--plaque-u) * 0.12);
     color: #e6d3a4;
     white-space: nowrap;
 }
@@ -6853,7 +6889,7 @@ button.coach-act.on:hover {
     width: auto;
     min-width: 0;
     /* Taller pill so doubled stat labels stay inside the gold frame. */
-    --pill-h: 16cqh;
+    --pill-h: calc(var(--plaque-u) * 16);
 }
 
 .win-copy {
@@ -6866,8 +6902,8 @@ button.coach-act.on:hover {
 
 .win-table-panel {
     width: 100%;
-    margin-top: 0.55cqh;
-    padding: 0.85cqh 1.4cqh 0.95cqh;
+    margin-top: calc(var(--plaque-u) * 0.55);
+    padding: calc(var(--plaque-u) * 0.85) calc(var(--plaque-u) * 1.4) calc(var(--plaque-u) * 0.95);
     border: 2px solid #e6c36a;
     border-radius: 14px;
     background-color: #140a08;
@@ -6879,22 +6915,22 @@ button.coach-act.on:hover {
 }
 
 .win-table-heading {
-    margin: 0 0 0.45cqh;
+    margin: 0 0 calc(var(--plaque-u) * 0.45);
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 5.3cqh;
+    font-size: calc(var(--plaque-u) * 5.3);
     font-weight: 700;
-    letter-spacing: 0.35cqh;
+    letter-spacing: calc(var(--plaque-u) * 0.35);
     text-align: center;
     color: #f0d48a;
 }
 
 .win-table-line {
     margin: 0;
-    padding: 0.12cqh 0;
+    padding: calc(var(--plaque-u) * 0.12) 0;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 4.7cqh;
+    font-size: calc(var(--plaque-u) * 4.7);
     line-height: 1.28;
-    letter-spacing: 0.04cqh;
+    letter-spacing: calc(var(--plaque-u) * 0.04);
     text-align: center;
     color: #e6d3a4;
 }
@@ -6907,7 +6943,7 @@ button.coach-act.on:hover {
 }
 
 .win-plaque .vg-fit.overlay-title {
-    height: 11cqh;
+    height: calc(var(--plaque-u) * 11);
     width: 96%;
 }
 
@@ -7000,9 +7036,9 @@ button.coach-act.on:hover {
         align-items: stretch;
         gap: 6px;
     }
-    .win-plaque-body {
-        padding: 3.5cqh 5.5cqh 3cqh;
-        gap: 0.8cqh;
+    .win-plaque:has(.win-plaque-bg) .win-plaque-body {
+        padding: calc(var(--plaque-u) * 3.5) calc(var(--plaque-u) * 5.5) calc(var(--plaque-u) * 5);
+        gap: calc(var(--plaque-u) * 0.8);
     }
 }
 
@@ -7013,7 +7049,7 @@ button.coach-act.on:hover {
     flex: 1 1 0;
     min-width: 0;
     width: auto;
-    height: 13.5cqh;
+    height: calc(var(--plaque-u) * 13.5);
     min-height: 0;
     margin: 0;
     padding: 0;
