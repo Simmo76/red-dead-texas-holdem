@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "coach-lesson-scroll",
-      "merge": "a19d679",
+      "merge": "62f71b8",
       "graphical": false,
       "mustInclude": [
         "What would AI do",
