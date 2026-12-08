@@ -1,0 +1,42 @@
+// Poker Coach Advice lesson is a secondary collapsible group. Tapping it
+// expands/collapses the why-copy without closing the plate; a tap outside
+// the plate still collapses the whole window via the game-root dismiss.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const home = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
+const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
+
+assert(
+  home.includes('ai-advice-lesson') && home.includes('ToggleAdviceLesson'),
+  'Home.razor: lesson group uses ToggleAdviceLesson',
+);
+assert(
+  home.includes('WHY THIS PLAY'),
+  'Home.razor: lesson group has a WHY THIS PLAY head',
+);
+assert(
+  /ai-advice-lesson[\s\S]*@onclick:stopPropagation="true"/.test(home),
+  'Home.razor: lesson tap does not bubble into ToggleAdvice',
+);
+assert(
+  /class="ai-advice[^"]*"[\s\S]*@onclick:stopPropagation="true"/.test(home),
+  'Home.razor: plate tap does not also hit the root dismiss',
+);
+assert(
+  /CollapseHudBoard\([\s\S]*_adviceCollapsed\s*=\s*true/.test(home),
+  'Home.razor: outside tap collapses open coach advice',
+);
+assert(
+  css.includes('.ai-advice-lesson') && css.includes('.ai-advice-lesson-head'),
+  'css: lesson group box styles present',
+);
+assert(
+  css.includes('.ai-advice-lesson.collapsed .ai-advice-lesson-chevron'),
+  'css: collapsed lesson rotates the chevron',
+);
+
+console.log('coach-advice-lesson-toggle: ok');

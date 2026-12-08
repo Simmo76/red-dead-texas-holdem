@@ -3707,6 +3707,55 @@ button.act.plaque.ff-next:hover {
     user-select: none;
 }
 
+/* Secondary collapsible under the stats: tap the head to show/hide the
+   plain-English lesson without closing the whole coach plate. */
+.ai-advice-lesson {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 2px;
+    padding: 8px 10px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(212, 175, 80, 0.35);
+    background: rgba(18, 8, 6, 0.35);
+    cursor: pointer;
+}
+
+.ai-advice-lesson-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 22px;
+}
+
+.ai-advice-lesson-label {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    color: #f0c850;
+    text-shadow: 0 1px 0 rgba(74, 48, 12, 0.85);
+}
+
+.ai-advice-lesson-chevron {
+    flex: 0 0 auto;
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid #f0c850;
+    transition: transform 0.18s ease;
+}
+
+.ai-advice-lesson.collapsed .ai-advice-lesson-chevron {
+    transform: rotate(-90deg);
+}
+
+.ai-advice-lesson.collapsed {
+    padding-bottom: 8px;
+}
+
 /* Lead + detail lesson. The open plate-body is the scrollport, so this
    block grows with the copy and the player pans the whole plaque. */
 .ai-advice-why {
@@ -3730,7 +3779,7 @@ button.act.plaque.ff-next:hover {
 }
 
 .ai-advice-sig {
-    margin: 4px 0 0;
+    margin: 0;
     font-size: 14px;
     font-style: italic;
     letter-spacing: 0.5px;

@@ -53,5 +53,9 @@ assert(
     && home.includes('@onwheel:stopPropagation'),
   'Home.razor: plate-body keeps wheel pan from bubbling while open',
 );
+assert(
+  home.includes('ai-advice-lesson') && home.includes('ToggleAdviceLesson'),
+  'Home.razor: why-copy lives in a secondary collapsible lesson group',
+);
 
 console.log('coach-advice-viewport: ok');
