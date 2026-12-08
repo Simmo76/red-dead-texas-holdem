@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-lesson-scroll",
+      "merge": "a19d679",
+      "graphical": false,
+      "mustInclude": [
+        "What would AI do",
+        "second paragraph",
+        "scroll",
+        "beginner"
+      ]
+    },
+    {
       "id": "coach-practical-rationale",
       "merge": "67b8871",
       "graphical": false,
@@ -114,20 +125,6 @@
         "certificate",
         "Poker Coach Feedback",
         "Hand Review"
-      ]
-    },
-    {
-      "id": "gallery-next-notch-right",
-      "merge": "f2f2d04",
-      "graphical": true,
-      "preview": "victorygallery=quick",
-      "ready": ".game3d.banner-victory .act.ff-next",
-      "settleMs": 1200,
-      "mustInclude": [
-        "Gallery",
-        "upside down",
-        "NEXT HAND",
-        "Poker Coach Feedback"
       ]
     }
   ]
