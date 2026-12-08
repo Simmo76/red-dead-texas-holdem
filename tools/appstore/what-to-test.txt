@@ -1,65 +1,66 @@
 What to test in this build:
 
-1. Winner plaque frame
+1. Stack dollar nest
+When it is your turn and Call or All-in is available, look at your name plaque on the left.
+Your chip amount should sit in a small dark gold-rimmed nest, matching the dollar nests on Call and All-in.
+The name should still read as chrome gold on the green plaque.
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#1
+
+2. Winner plaque frame
 Win the table so the winner plaque opens.
 The gold edge and the burgundy background should reach the bottom of the labels and the names under THE TABLE.
 HANDS, RIVALS, and BIG POT should sit inside the frame, with the gold rail under the last line.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#1
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#2
 
-2. Certificate export edge
+3. Certificate export edge
 Win a pot so the certificate opens.
 Tap Export Certificate and save the picture.
 The gold border should go all the way around, with a full bottom edge under your name and the date.
 Your name should sit above that gold edge.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#2
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#3
 
-3. Bet slider reach
+4. Bet slider reach
 When it is your turn to bet or raise, open the bet slider.
 The gold track should start near the left edge of the screen, with only a small gap.
 The right end of the track should leave about a quarter of the screen empty before the right edge.
 CONFIRM and BACK should still sit on the right under the track.
 
-4. Stats export adds up
+5. Stats export adds up
 Open SETTINGS and export your stats.
 Hands Played should count every hand you have finished on this device, including hands older than the list in the file. The export window should show that same total.
 Showdowns should match the hands you stayed in for, the same number as in the coaching lines.
 A hand that cost you chips should read Lost. A pot you chopped should read Split.
 Starting stack, the profit listed for these hands, and chips outside these hands should add up to your current stack.
 
-5. End-of-hand result window
+6. End-of-hand result window
 Finish a hand that goes to showdown, or one you lose.
 The burgundy window should name who took the pot and stay on the table with NEXT HAND in the corner.
 It should not line up every river survivor's cards with crowns on the winners.
 Poker Coach Feedback still opens Hand Review from that window.
 
-6. Certificate explanation
+7. Certificate explanation
 Win a pot so the certificate opens.
 The plaque should show your cards, the hand you won with, and the board.
 It should not show a Why you won window or a paragraph explaining the pot.
 Poker Coach Feedback should still open Hand Review.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#6
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#7
 
-7. Gallery upside-down NEXT
+8. Gallery upside-down NEXT
 Win a pot and open Gallery of Wins. Turn the phone sideways, then flip it the other way (upside down).
 NEXT HAND should stay fully visible in the bottom-right corner, clear of Poker Coach Feedback and the certificate's gold border.
 Export Certificate and Poker Coach Feedback should stay inside the certificate.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#7
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#8
 
-8. View Certificate
+9. View Certificate
 Win a pot and open Hand Review.
 VIEW CERTIFICATE should sit outside the review, immediately left of NEXT HAND, with large gold letters you can read.
 The left edge of the review window should line up with the left edge of VIEW CERTIFICATE.
 Tap VIEW CERTIFICATE. Hand Review should close and the win certificate should return, without dealing the next hand.
 If you lost the hand, VIEW CERTIFICATE should not appear.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#8
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#9
 
-9. Settings rows
+10. Settings rows
 Open SETTINGS from the top bar.
 PACE should sit directly above DIFFICULTY.
 After a hand, tap Poker Coach Feedback on the result window to open Hand Review.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#9
-
-10. Lost pot stays on screen
-Fold, or play a hand someone else wins.
-The burgundy window that names who took the pot should stay in the middle of the table, with NEXT HAND in the corner.
-Hand Review opens when you tap Poker Coach Feedback on that window. Until then the window stays up.
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#10

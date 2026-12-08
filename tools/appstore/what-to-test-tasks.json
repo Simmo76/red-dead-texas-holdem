@@ -3,6 +3,20 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "stack-amt-capsule",
+      "merge": "a858e27",
+      "graphical": true,
+      "preview": "play:advice",
+      "ready": ".hud-stack-amt",
+      "settleMs": 0,
+      "mustInclude": [
+        "name plaque",
+        "dark gold-rimmed",
+        "Call",
+        "All-in"
+      ]
+    },
+    {
       "id": "winner-plaque-frame",
       "merge": "e673266",
       "graphical": true,
@@ -117,17 +131,6 @@
         "PACE",
         "DIFFICULTY",
         "Poker Coach Feedback"
-      ]
-    },
-    {
-      "id": "loss-result-stays",
-      "merge": "04333ca",
-      "graphical": false,
-      "mustInclude": [
-        "burgundy",
-        "Hand Review",
-        "Poker Coach Feedback",
-        "NEXT HAND"
       ]
     }
   ]

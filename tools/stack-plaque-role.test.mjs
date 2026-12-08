@@ -119,8 +119,8 @@ assert(/max-width:\s*none\s*!important/.test(nameRule[1]), 'css: player name is 
 const stackAmtRule = css.match(/\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-amt\s*\{([^}]+)\}/);
 assert(stackAmtRule, 'css: stack $ capsule rule present');
 assert(
-  /background:\s*rgba\(8,\s*3,\s*1,\s*0\.62\)/.test(stackAmtRule[1]),
-  'css: stack $ uses the same dark capsule fill as Call/All-in',
+  /background:\s*rgba\(8,\s*3,\s*1,\s*0\.88\)/.test(stackAmtRule[1]),
+  'css: stack $ nest is dense enough to read dark on the green plaque',
 );
 assert(
   /border:\s*1px\s+solid\s+#e8c56a/.test(stackAmtRule[1]),
