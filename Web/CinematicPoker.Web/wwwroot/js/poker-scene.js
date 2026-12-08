@@ -1447,14 +1447,27 @@ function characterMaterial(material, shirt, meshName, hatTint, mul) {
   return m;
 }
 
-// Depth-only front peel for order-independent transparency. Shared by folded
-// body ghosts and folded chairs: an opaque colour-less copy writes nearest
-// surface depth; the semi-transparent colour pass then depth-tests against it
-// with depthWrite off so interior / unsorted layers never blend (no x-ray).
-function ghostDepthMaterial(srcMat) {
+// Ghost OIT draw order (Three.js: all opaque, then transparent by renderOrder):
+//   1 chair peels (opaque) → 2 chair colour → 3 body peels → 4 body colour.
+// Body peels are deferred into the transparent queue so chair colour is already
+// in the framebuffer; an opaque body peel used to win the shared depth buffer
+// and erase seats, leaving floating grey sitters (PR #277 / #319).
+const GHOST_CHAIR_PEEL_ORDER = 1;
+const GHOST_CHAIR_COLOR_ORDER = 2;
+const GHOST_BODY_PEEL_ORDER = 3;
+const GHOST_BODY_COLOR_ORDER = 4;
+
+// Depth-only front peel for order-independent transparency. Colour-less copy
+// writes nearest surface depth; the semi-transparent colour pass then
+// depth-tests against it with depthWrite off (no x-ray interiors).
+// deferToTransparent: put the peel in the transparent queue (still depthWrite)
+// so earlier transparent colour — folded chairs — can land first.
+function ghostDepthMaterial(srcMat, { deferToTransparent = false } = {}) {
   const m = new THREE.MeshBasicMaterial({
     colorWrite: false,
-    transparent: false,
+    // Opacity 1 keeps Three.js from dropping the draw; colour is off anyway.
+    transparent: deferToTransparent,
+    opacity: 1,
     depthWrite: true,
     depthTest: true,
     side: THREE.FrontSide,
@@ -1476,36 +1489,57 @@ function ghostDepthMaterial(srcMat) {
   return m;
 }
 
-// Folded players keep their chair as part of the muted ghost. Chairs use
-// ordinary furniture materials, so give each clone the same lightweight
-// grayscale treatment as the character without changing the shared GLB.
-// When folded, updateChairFold also runs the same OIT front peel as the body.
-function chairMaterial(material) {
-  const m = material.clone();
-  m.userData.baseOpacity = m.opacity;
-  m.userData.keepTransparent = !!(m.transparent || m.alphaTest > 0);
-  m.userData.foldChairShader = null;
-  m.onBeforeCompile = (shader) => {
-    shader.uniforms.uChairGrey = { value: m.userData.foldGrey || 0 };
+// Folded players keep their chair in the same OIT grey ghost as the body.
+// Chairs use ordinary furniture materials, so give each clone a lightweight
+// grayscale wash without changing the shared GLB. updateChairFold runs the
+// chair peel + soft alpha; body peels draw later (see GHOST_*_ORDER).
+//
+// Matching the body's 45% fade on the chair as well made seats vanish: the
+// body then blends over that already-faded furniture (~0.45×0.55 ≈ 25%
+// signal), which disappears against the dark saloon bar — especially on
+// far seats where only the backrest shows through the torso. An opaque
+// grey underlay keeps a solid chair in the framebuffer; the OIT colour
+// pass still softens the silhouette so furniture stays in the ghost pipe.
+function installChairGrey(material) {
+  material.userData.foldChairShader = null;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uChairGrey = { value: material.userData.foldGrey || 0 };
     shader.fragmentShader = 'uniform float uChairGrey;\n' +
       shader.fragmentShader.replace('#include <dithering_fragment>', `
         float chairLuma = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
         gl_FragColor.rgb = mix(gl_FragColor.rgb,
           vec3(chairLuma * 0.6 + 0.3), uChairGrey);
         #include <dithering_fragment>`);
-    m.userData.foldChairShader = shader;
+    material.userData.foldChairShader = shader;
   };
-  return m;
+  return material;
+}
+
+function chairMaterial(material) {
+  const m = material.clone();
+  m.userData.baseOpacity = m.opacity;
+  m.userData.keepTransparent = !!(m.transparent || m.alphaTest > 0);
+  return installChairGrey(m);
+}
+
+// Opaque greyscale twin drawn under the OIT chair colour while folded.
+function chairUnderlayMaterial(material) {
+  const m = material.clone();
+  m.transparent = false;
+  m.depthWrite = true;
+  m.userData.baseOpacity = 1;
+  m.userData.keepTransparent = false;
+  m.opacity = 1;
+  return installChairGrey(m);
 }
 
 function updateChairFold(chair, weight) {
   if (!chair) return;
   const w = Math.max(0, Math.min(1, weight));
-  // Match the body fold fade (45%) so the chair does not read heavier than
-  // the ghost sitting in it. Own depth peels keep the chair from being
-  // erased by the body's opaque prepass (see PR #277).
+  // Mild OIT fade only — underlay carries the readable grey seat through the
+  // body. Peels + colour at order 2 still land before deferred body peels.
   const ghost = w > 0.001;
-  const fade = w * 0.45;
+  const fade = w * 0.2;
   const materials = chair.userData.foldMaterials || [];
   for (const m of materials) {
     const wantTransparent = ghost || m.userData.keepTransparent;
@@ -1523,10 +1557,21 @@ function updateChairFold(chair, weight) {
       m.userData.foldChairShader.uniforms.uChairGrey.value = w;
     }
   }
+  const underlays = chair.userData.underlays || [];
+  for (const u of underlays) {
+    u.mesh.visible = ghost;
+    for (const m of u.materials) {
+      m.userData.foldGrey = w;
+      if (m.userData.foldChairShader) {
+        m.userData.foldChairShader.uniforms.uChairGrey.value = w;
+      }
+    }
+  }
   const ghostParts = chair.userData.ghostParts || [];
   for (const p of ghostParts) {
     p.depthMesh.visible = ghost;
-    p.src.renderOrder = ghost ? 2 : 0;
+    p.depthMesh.renderOrder = GHOST_CHAIR_PEEL_ORDER;
+    p.src.renderOrder = ghost ? GHOST_CHAIR_COLOR_ORDER : 0;
     p.src.castShadow = w < 0.5;
   }
 }
@@ -1729,11 +1774,11 @@ function makeCharacter(gltf, spec, extraClips) {
   // Plain alpha on a multi-part character shows its own insides (the far
   // side of the head, the eyes from behind) — the x-ray look. Fix: order-
   // independent transparency via depth peeling, keeping only the front peel.
-  // While ghosted, depth-only copies of every mesh run in the opaque queue
-  // and record the nearest body surface per pixel; the semi-transparent
-  // colour pass then depth-tests (LessEqual) against that peel with
-  // depthWrite off, so exactly one layer — the outer shell — blends over the
-  // scene and interior surfaces are rejected.
+  // While ghosted, depth-only copies of every mesh record the nearest body
+  // surface per pixel; the semi-transparent colour pass then depth-tests
+  // (LessEqual) against that peel with depthWrite off, so exactly one layer
+  // — the outer shell — blends over the scene and interior surfaces are
+  // rejected.
   //
   // The prepass must keep depthTest ENABLED: WebGL skips depth *writes*
   // whenever the test is disabled, so a depthTest:false prepass writes
@@ -1742,27 +1787,27 @@ function makeCharacter(gltf, spec, extraClips) {
   // parts genuinely hidden behind the rail stay hidden, same as when the
   // character renders opaque.
   //
-  // The prepass stays in the *opaque* queue (transparent: false); skinning is
-  // automatic because the clones are SkinnedMesh sharing the source skeleton,
-  // so the peel follows the animated pose exactly.
+  // Body peels use transparent:true + colorWrite:false so they run in the
+  // transparent queue *after* folded chair colour (see GHOST_*_ORDER).
+  // Skinning is automatic because the clones are SkinnedMesh sharing the
+  // source skeleton, so the peel follows the animated pose exactly.
   //
   // FrontSide everywhere to match the colour pass, which forces FrontSide
   // while ghosted — a double-sided peel would write back-face depth the
   // front-only colour pass can never match, punching holes in the body.
-  // Depth peel materials come from the shared ghostDepthMaterial() helper
-  // (also used by folded chairs).
+  // Body peels defer into the transparent queue so folded chair colour
+  // (order 2) is already composited before body depth is written (order 3).
   const ghostParts = [];
   for (const src of bodyMeshes) {
     const depthMesh = src.clone();
     depthMesh.material = Array.isArray(src.material)
-      ? src.material.map(ghostDepthMaterial)
-      : ghostDepthMaterial(src.material);
+      ? src.material.map((mat) => ghostDepthMaterial(mat, { deferToTransparent: true }))
+      : ghostDepthMaterial(src.material, { deferToTransparent: true });
     depthMesh.castShadow = false;
     depthMesh.receiveShadow = false;
     depthMesh.frustumCulled = false;
     depthMesh.visible = false;
-    // Opaque pass: after the table (0), before the transparent ghost body (2).
-    depthMesh.renderOrder = 1;
+    depthMesh.renderOrder = GHOST_BODY_PEEL_ORDER;
     src.parent.add(depthMesh);
     ghostParts.push({ src, depthMesh });
   }
@@ -1849,7 +1894,8 @@ function makeCharacter(gltf, spec, extraClips) {
       const depthMats = Array.isArray(p.depthMesh.material) ? p.depthMesh.material : [p.depthMesh.material];
       for (const m of depthMats) setHeldCardMask(m, maskHeldCards);
       p.depthMesh.visible = ghost;
-      p.src.renderOrder = ghost ? 2 : 0;
+      p.depthMesh.renderOrder = GHOST_BODY_PEEL_ORDER;
+      p.src.renderOrder = ghost ? GHOST_BODY_COLOR_ORDER : 0;
       p.src.castShadow = w < 0.5;
     }
   };
@@ -2611,9 +2657,11 @@ async function buildScene(canvas) {
         foldMaterials.push(...madeMaterials);
         chairMeshes.push(m);
       });
-      // Collect meshes first, then attach peels — adding during traverse would
-      // visit the new depth meshes and nest peel-of-peel copies.
+      // Collect meshes first, then attach peels/underlays — adding during
+      // traverse would visit the new meshes and nest peel-of-peel copies.
+      // Chair peels stay opaque (order 1); body peels defer to order 3.
       const ghostParts = [];
+      const underlays = [];
       for (const src of chairMeshes) {
         const depthMesh = src.clone();
         depthMesh.material = Array.isArray(src.material)
@@ -2623,14 +2671,27 @@ async function buildScene(canvas) {
         depthMesh.receiveShadow = false;
         depthMesh.frustumCulled = false;
         depthMesh.visible = false;
-        // Opaque pass: after the table (0), with body peels (1), before the
-        // transparent colour pass (2). Closest surface wins the shared peel.
-        depthMesh.renderOrder = 1;
+        depthMesh.renderOrder = GHOST_CHAIR_PEEL_ORDER;
         src.parent.add(depthMesh);
         ghostParts.push({ src, depthMesh });
+
+        // Opaque grey twin so the seat stays readable through the body ghost
+        // (OIT colour alone is too faint after the body blends over it).
+        const underMesh = src.clone();
+        const underMats = (Array.isArray(src.material) ? src.material : [src.material])
+          .map(chairUnderlayMaterial);
+        underMesh.material = underMats.length === 1 ? underMats[0] : underMats;
+        underMesh.castShadow = true;
+        underMesh.receiveShadow = true;
+        underMesh.frustumCulled = false;
+        underMesh.visible = false;
+        underMesh.renderOrder = 0;
+        src.parent.add(underMesh);
+        underlays.push({ mesh: underMesh, materials: underMats });
       }
       chair.userData.foldMaterials = foldMaterials;
       chair.userData.ghostParts = ghostParts;
+      chair.userData.underlays = underlays;
       scene.add(chair);
       seat.chair = chair;
     }
@@ -4598,8 +4659,8 @@ window.pokerScene = {
       // Folded players (the human included) sit out the rest of the hand as
       // grey ghosts with arms folded; the flag clears when the next hand
       // deals, so colour and the thinking idle come back on their own.
-      // Their chair stays and uses the same OIT grey ghost as the body
-      // (see updateChairFold).
+      // Their chair stays in the same OIT grey ghost (see updateChairFold);
+      // body peels defer so chair colour is not erased from the framebuffer.
       const foldedOut = (!!data.folded || !!data.out);
       if (seat.char) {
         seat.char.setOut(!!data.out);
