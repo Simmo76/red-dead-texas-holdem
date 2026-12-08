@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "hide-pot-goes-to-line",
-      "merge": "f342ae1",
+      "merge": "dd1c21a",
       "graphical": true,
       "preview": "showdownpreview=1",
       "ready": ".showdown-strip",
