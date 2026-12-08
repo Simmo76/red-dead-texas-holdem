@@ -1547,6 +1547,8 @@ html.resume-play .boot-screen .intro-tap-mark {
     box-shadow: none;
     color: inherit;
     text-shadow: none;
+    /* No board-hint glow — the fold rails already carry the gold trim. */
+    animation: none;
 }
 
 .banner.banner-result .cert-coach .coach-act-text {
@@ -5734,10 +5736,9 @@ html.notch-right .settings-overlay {
     min-height: 44px;
 }
 
-/* Same gold pulse as the board expand hint icon, so the coach
-   control still reads as the next thing to try after a hand. */
-.actionbar .review-hand,
-.banner .cert-coach {
+/* Action-bar coach (no result plaque) still pulses like the board hint.
+   Banner / result Coach Feedback uses the fold capsule — no edge glow. */
+.actionbar .review-hand {
     animation: board-hint-pulse 2s ease-in-out infinite;
 }
 

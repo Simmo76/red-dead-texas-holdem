@@ -22,6 +22,15 @@ assert(
   'css: result coach uses a content-sized sliced pill',
 );
 assert(
+  /\.banner\.banner-result \.cert-coach\.coach-act[\s\S]*?animation:\s*none/.test(css),
+  'css: result coach must not pulse a glow around the gold rails',
+);
+assert(
+  !/\.banner \.cert-coach\s*\{[^}]*board-hint-pulse/.test(css)
+    && !/\.actionbar \.review-hand,\s*\n\.banner \.cert-coach/.test(css),
+  'css: banner coach is no longer on the board-hint pulse rule',
+);
+assert(
   home.includes('v-pill-sliced fold')
     && home.includes('coach-act-text">Poker Coach Feedback<'),
   'Home.razor: result coach uses fold plaque chrome + shiny gold label',
