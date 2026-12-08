@@ -3976,11 +3976,12 @@ function focusWinCelebration(seatIndex) {
   state.zoom.pos.copy(target.pos);
   state.zoom.look.copy(target.look);
   const gen = ++_winZoomGen;
-  // Hold through the yeehaw (≈2.4s) plus a short settle, then ease home.
+  // Hold for the table's celebration dwell (5s cinematic / 3s quick), then
+  // ease home just as the result banner comes up.
   setTimeout(() => {
     if (gen !== _winZoomGen) return;
     if (state.zoom.active && state.zoom.kind === 'win') state.zoom.active = false;
-  }, 3000);
+  }, 5200);
   return true;
 }
 
@@ -4688,6 +4689,13 @@ window.pokerScene = {
       };
       strike();
     }
+  },
+
+  // Result banner is up: drop the win close-up so the table eases home.
+  endWinCelebration() {
+    if (!state.ready) return;
+    _winZoomGen++;
+    if (state.zoom.active && state.zoom.kind === 'win') state.zoom.active = false;
   },
 
   // mood is win | lose | wait | neutral. intensity 0..1 picks the size of

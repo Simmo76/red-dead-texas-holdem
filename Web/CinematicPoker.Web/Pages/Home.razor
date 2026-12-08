@@ -1698,6 +1698,9 @@
     private bool _skipToNextHand;
     private bool _awaitingNextHand;
     private bool _handHasCompleted;
+    // After the hand-compare strip has been read, hide it and hold a
+    // camera close-up on the winner's yeehaw before the result banner.
+    private bool _celebrateCloseup;
 
     private bool HumanIsBusted => _game != null && _game.HasHumanLost;
 
@@ -2560,6 +2563,7 @@
         _victorySample = false;
         ClearVictoryCards();
         _pendingFocusSeat = -1;
+        _celebrateCloseup = false;
         _sessionOver = false;
         _humanLost = false;
         _humanWon = false;
@@ -2696,6 +2700,7 @@
         _victorySample = false;
         ClearVictoryCards();
         _pendingFocusSeat = -1;
+        _celebrateCloseup = false;
         _showdownView.Clear();
         _statusLine = "Dealing…";
         try { _ = JS.InvokeVoidAsync("pokerAudio.setAwaitingHuman", false); }
@@ -4565,6 +4570,7 @@
         _victorySample = false;
         ClearVictoryCards();
         _pendingFocusSeat = -1;
+        _celebrateCloseup = false;
         _sessionOver = false;
         _humanLost = false;
         _humanWon = false;
@@ -5205,19 +5211,16 @@
     };
 
     // Extra dwell AFTER the current event is on screen. ShowdownStarted is
-    // the time to read every revealed hand. A showdown pot award keeps that
-    // same strip up (winners marked) until HandCompleted brings the result
-    // banner, which hides the strip; both of those dwells are scaled.
-    // The banner itself then holds until NEXT HAND is tapped.
+    // the time to read every revealed hand. PotAwarded then hides that strip
+    // and holds a yeehaw close-up before HandCompleted brings the result
+    // banner. The banner itself then holds until NEXT HAND is tapped.
+    private const int WinCelebrateMs = 5000;
+    private const int WinCelebrateQuickMs = 3000;
+
     private int PauseAfter(PokerEvent evt) => evt switch
     {
         ShowdownStarted => (_quickMode ? 1400 : 2200) * ShowdownReadScale,
-        PotAwarded award when award.WinningHand.HasValue => (award.WinnerSeats.Contains(0)
-            ? (_quickMode ? 1600 : 2400)
-            : (_quickMode ? 1200 : 1800)) * ShowdownReadScale,
-        PotAwarded award => award.WinnerSeats.Contains(0)
-            ? (_quickMode ? 1600 : 2400)
-            : (_quickMode ? 1200 : 1800),
+        PotAwarded => _quickMode ? WinCelebrateQuickMs : WinCelebrateMs,
         _ => 0
     };
 
@@ -5284,6 +5287,7 @@
                 _shotBusy = false;
                 _shotStatus = null;
                 _pendingFocusSeat = -1;
+                _celebrateCloseup = false;
                 _handHasCompleted = false;
                 if (_sceneReady)
                 {
@@ -5356,12 +5360,12 @@
                         if (speak) spoken = true;
                     }
                 }
-                // The player's own win plays the yeehaw (camera flies in on
-                // seat 0), and the dealer names the winning hand. NPC wins
-                // already kicked off their yeehaw + close-up via SceneEmotion.
-                // Cancel any pending card close-up so it does not yank the
-                // camera off the celebrating seat mid-take.
+                // Hide the hand-compare strip and fly the camera onto the
+                // winner for the PauseAfter dwell, then HandCompleted brings
+                // the result banner. Cancel any pending card close-up so it
+                // does not yank the camera off the celebrating seat.
                 _pendingFocusSeat = -1;
+                _celebrateCloseup = true;
                 if (award.WinnerSeats.Contains(0))
                 {
                     // Play once for any player win, including multiway/all-in
@@ -5418,6 +5422,14 @@
 
     private void PresentHandResult(HandCompleted completed)
     {
+        // Close-up dwell is over — restore the normal result UI (banner +
+        // optional compare strip) exactly as before the celebration beat.
+        _celebrateCloseup = false;
+        if (_sceneReady)
+        {
+            try { _ = JS.InvokeVoidAsync("pokerScene.endWinCelebration"); }
+            catch (JSException) { }
+        }
         long stackChange = completed.StackChanges != null
             && completed.StackChanges.TryGetValue(0, out long change)
             ? change
@@ -6490,8 +6502,11 @@
 
     // Multi-seat compares stay on screen. A fold-win that only lists the
     // player is already shown on the victory banner, so skip the strip.
+    // During the yeehaw close-up the strip is hidden so the camera shot
+    // is not covered by the compare window.
     private bool ShowShowdownCompare =>
-        _showdownView.Count > 0
+        !_celebrateCloseup
+        && _showdownView.Count > 0
         && !(_playerWonPot && _showdownView.TrueForAll(r => r.Seat == 0));
 
     private void RememberShownHand(int seat, IReadOnlyList<Card> hole, bool winner)
