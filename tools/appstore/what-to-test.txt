@@ -1,64 +1,64 @@
 What to test in this build:
 
-1. Coach window and why box
+1. Coach outside tap closes only
+On your turn, tap What would AI do? so Poker Coach Advice opens.
+Tap the green table felt outside the plaque. The advice window should close.
+The camera should stay at your seat — it should not jump to the overhead table view.
+You can still open overhead from the View button in the toolbar.
+
+2. Coach window and why box
 On your turn, tap What would AI do? so Poker Coach Advice opens with a long lesson.
 The gold top of the plaque should sit a little below the top of the screen — never cut off.
 Tap WHY THIS PLAY to hide or show the reason. Burgundy fill and gold border should wrap the full explanation — not float over the table.
 Tap the title, action, or stats in the upper plaque to close the whole advice window — same as tapping outside the plaque.
 Scroll inside the plaque if you need the rest of the text.
 
-2. Coach lesson scrolls
+3. Coach lesson scrolls
 On your turn, tap What would AI do? so Poker Coach Advice opens.
 The first sentence should still say what to do in plain words.
 A second paragraph under it should explain the equity and pot-odds idea in beginner language.
 If the text is long, scroll inside the plaque to read it all. Scrolling should not close the advice.
 
-3. Coach practical reason
+4. Coach practical reason
 On your turn, tap What would AI do? so Poker Coach Advice opens.
 Equity and pot odds can stay on the plaque; the sentence under them should say what to do in plain words (fold a thin spot, call when the pot covers the price, or raise for value).
 When equity is only a little above pot odds and the coach still says fold, that sentence should call it too thin — not a bad price.
 
-4. Poker Coach Feedback pill
+5. Poker Coach Feedback pill
 Finish a hand someone else wins so the burgundy result window opens.
 Poker Coach Feedback should look like the other gold action pills: thick gold rails and shiny gold letters, not a thin flat outline.
 The gold edge should stay still — it should not pulse or flash around the pill.
 Tap it to open Hand Review.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#4
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#5
 
-5. Stack dollar capsule
+6. Stack dollar capsule
 Sit at the table and look at your name plaque in the bottom-left corner.
 Your chip amount should sit in a small dark capsule with a thin gold edge, the same style as the amount on Call and All-in.
 Your name should still read as shiny gold on the green plaque, not inside that capsule.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#5
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#6
 
-6. Winner plaque frame
+7. Winner plaque frame
 Win the table so the winner plaque opens.
 The gold edge and the burgundy background should reach the bottom of the labels and the names under THE TABLE.
 HANDS, RIVALS, and BIG POT should sit inside the frame, with the gold rail under the last line.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#6
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#7
 
-7. Certificate export edge
+8. Certificate export edge
 Win a pot so the certificate opens.
 Tap Export Certificate and save the picture.
 The gold border should go all the way around, with a full bottom edge under your name and the date.
 Your name should sit above that gold edge.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#7
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#8
 
-8. Bet slider reach
+9. Bet slider reach
 When it is your turn to bet or raise, open the bet slider.
 The gold track should start near the left edge of the screen, with only a small gap.
 The right end of the track should leave about a quarter of the screen empty before the right edge.
 CONFIRM and BACK should still sit on the right under the track.
 
-9. Stats export adds up
+10. Stats export adds up
 Open SETTINGS and export your stats.
 Hands Played should count every hand you have finished on this device, including hands older than the list in the file. The export window should show that same total.
 Showdowns should match the hands you stayed in for, the same number as in the coaching lines.
 A hand that cost you chips should read Lost. A pot you chopped should read Split.
 Starting stack, the profit listed for these hands, and chips outside these hands should add up to your current stack.
-
-10. End-of-hand result window
-Finish a hand that goes to showdown, or one you lose.
-The burgundy window should name who took the pot and stay on the table with NEXT HAND in the corner.
-It should not line up every river survivor's cards with crowns on the winners.
-Poker Coach Feedback still opens Hand Review from that window.
