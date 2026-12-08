@@ -28,6 +28,15 @@ assert(scene.includes('deferToTransparent: true'),
   'body peels join the transparent queue so chair colour can land first');
 assert(scene.includes('chair.userData.ghostParts'),
   'folded chairs keep OIT depth peels');
+// Chair peels must stay opaque (default ghostDepthMaterial). Only body peels
+// pass deferToTransparent: true — deferring chairs would put peels after colour.
+const chairPeelBlock = scene.match(
+  /for \(const src of chairMeshes\) \{[\s\S]*?ghostParts\.push/);
+assert(chairPeelBlock, 'chair peel setup loop is present');
+assert(!chairPeelBlock[0].includes('deferToTransparent'),
+  'chair peels must not defer into the transparent queue');
+assert((scene.match(/deferToTransparent:\s*true/g) || []).length >= 1,
+  'at least one deferred body peel call site');
 
 const foldFn = scene.match(/function updateChairFold\(chair, weight\) \{[\s\S]*?\n\}/);
 assert(foldFn, 'updateChairFold is defined');
