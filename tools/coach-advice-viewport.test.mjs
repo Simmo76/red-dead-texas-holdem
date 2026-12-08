@@ -1,6 +1,5 @@
 // Open Poker Coach Advice must never clip under the top of the screen.
-// The plate-body owns a definite max-height scrollport so finger-pan works
-// (max-height on a row-flex parent alone does not create a scroll child).
+// The plate itself is the finger-pan scrollport for the entire coach content.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,39 +27,41 @@ assert(
   'css: open advice defines --ai-advice-scroll-max for the scrollport',
 );
 
+const openPlate = css.match(
+  /\.ai-advice:not\(\.collapsed\)\s+\.ai-advice-plate\s*\{([\s\S]*?)\n\}/,
+);
+assert(openPlate, 'css: open plate rule missing');
+assert(
+  /overflow-y:\s*scroll/.test(openPlate[1]),
+  'css: open plate is the vertical scrollport (entire coach content)',
+);
+assert(
+  /max-height:\s*var\(--ai-advice-scroll-max\)/.test(openPlate[1]),
+  'css: open plate has a definite max-height (required for touch scroll)',
+);
+assert(
+  /touch-action:\s*pan-y/.test(openPlate[1]),
+  'css: open plate allows finger pan',
+);
+assert(
+  /-webkit-overflow-scrolling:\s*touch/.test(openPlate[1]),
+  'css: open plate uses momentum scrolling on iOS',
+);
+
 const openBody = css.match(
   /\.ai-advice:not\(\.collapsed\)\s+\.ai-advice-plate-body\s*\{([\s\S]*?)\n\}/,
 );
 assert(openBody, 'css: open plate-body rule missing');
 assert(
-  /overflow-y:\s*auto/.test(openBody[1]),
-  'css: open plate-body is the vertical scrollport',
-);
-assert(
-  /max-height:\s*(var\(--ai-advice-scroll-max\)|calc\(100(?:dv|v)h)/.test(openBody[1]),
-  'css: open plate-body has a definite max-height (required for touch scroll)',
-);
-assert(
-  /touch-action:\s*pan-y/.test(openBody[1]),
-  'css: open plate-body allows finger pan',
-);
-assert(
-  /-webkit-overflow-scrolling:\s*touch/.test(openBody[1]),
-  'css: open plate-body uses momentum scrolling on iOS',
-);
-
-const why = css.match(/\.ai-advice-why\s*\{([\s\S]*?)\n\}/);
-assert(why, 'css: .ai-advice-why rule missing');
-assert(
-  !/max-height:/.test(why[1]) && !/overflow-y:\s*auto/.test(why[1]),
-  'css: why-block no longer owns a nested max-height scroll (plate-body scrolls)',
+  /overflow:\s*visible/.test(openBody[1]) || !/overflow-y:\s*(auto|scroll)/.test(openBody[1]),
+  'css: plate-body is not a nested scrollport (plate scrolls as one)',
 );
 
 assert(
   home.includes('ai-advice-plate-body')
     && home.includes('@onwheel:stopPropagation')
-    && home.includes('@onpointerdown:stopPropagation'),
-  'Home.razor: plate-body keeps wheel/pointer pan from bubbling while open',
+    && home.includes('@ontouchstart:stopPropagation'),
+  'Home.razor: plate keeps touch/wheel from bubbling to the canvas',
 );
 assert(
   home.includes('OnAdviceChipClick'),
