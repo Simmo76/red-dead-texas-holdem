@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "coach-feedback-gold-pill",
-      "merge": "0759c06",
+      "merge": "2b8d415",
       "graphical": true,
       "preview": "resultpreview=1",
       "ready": ".banner.banner-result .cert-coach",
