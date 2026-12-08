@@ -70,8 +70,8 @@ assert(
   'LiveCoachRationale: never claims bad price on a thin fold',
 );
 assert(
-  /\.ai-advice:not\(\.collapsed\)\s+\.ai-advice-plate-body\s*\{[^}]*overflow-y:\s*auto/.test(css),
-  'css: open plate-body is the vertical scrollport',
+  /\.ai-advice:not\(\.collapsed\)\s+\.ai-advice-plate\s*\{[^}]*overflow-y:\s*scroll/.test(css),
+  'css: open plate is the vertical scrollport for the whole coach window',
 );
 assert(
   /\.ai-advice:not\(\.collapsed\)\s*\{[^}]*--ai-advice-top-gap/.test(css),

@@ -523,11 +523,11 @@
                     <img class="ai-advice-plate-bg" src="img/victory/ui/background.png" alt=""
                          draggable="false" aria-hidden="true" />
                 }
-                @* Open: plate-body is the scrollport (definite max-height +
-                   touch-action: pan-y). Stop pointer/wheel bubble so the
-                   3D canvas does not eat the drag. *@
+                @* Open: the plate is the scrollport. Stop pointer/wheel
+                   bubble so the 3D canvas does not eat the finger drag. *@
                 <div class="ai-advice-plate-body"
                      @onwheel:stopPropagation="true"
+                     @ontouchstart:stopPropagation="true"
                      @onpointerdown:stopPropagation="true">
                     <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
                     @if (!_adviceCollapsed && _advice != null)

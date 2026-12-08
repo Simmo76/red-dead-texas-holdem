@@ -3430,9 +3430,9 @@ button.act.plaque.ff-next:hover {
     animation: fadein-plain 0.3s ease-out;
 }
 
-/* Open plate grows up from the action bar. The plate-body owns the
-   viewport max-height (max-height on a row-flex parent does not give
-   children a definite scrollport), so finger-pan can scroll the lesson. */
+/* Open plate grows up from the action bar. The plate itself is the
+   finger-pan scrollport (entire coach content scrolls as one). Use
+   100svh when available so Safari's URL chrome does not inflate the cap. */
 .ai-advice:not(.collapsed) {
     --ai-advice-top-gap: calc(10px + env(safe-area-inset-top, 0px));
     --ai-advice-actionbar-reserve: calc(
@@ -3443,6 +3443,12 @@ button.act.plaque.ff-next:hover {
     );
     --ai-advice-scroll-max: calc(
         100vh - var(--ai-advice-top-gap) - var(--ai-advice-actionbar-reserve)
+    );
+    --ai-advice-scroll-max: calc(
+        100dvh - var(--ai-advice-top-gap) - var(--ai-advice-actionbar-reserve)
+    );
+    --ai-advice-scroll-max: calc(
+        100svh - var(--ai-advice-top-gap) - var(--ai-advice-actionbar-reserve)
     );
     min-height: 0;
 }
@@ -3486,7 +3492,8 @@ button.act.plaque.ff-next:hover {
     min-width: 0;
 }
 
-/* Open card: victory plaque bitmap carries the gold frame + burgundy fill. */
+/* Open card: victory plaque bitmap carries the gold frame + burgundy fill.
+   The plate is the only scrollport — title through WHY THIS PLAY all pan. */
 .ai-advice:not(.collapsed) .ai-advice-plate {
     border: none;
     border-radius: 18px;
@@ -3494,43 +3501,37 @@ button.act.plaque.ff-next:hover {
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
     padding: 0;
     max-height: var(--ai-advice-scroll-max);
-    max-height: calc(100dvh - var(--ai-advice-top-gap) - var(--ai-advice-actionbar-reserve));
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-}
-
-.ai-advice:not(.collapsed) .ai-advice-plate-body {
-    padding: 16px 22px 18px 52px;
-    gap: 8px;
-    flex: 1 1 auto;
-    min-height: 0;
-    max-height: var(--ai-advice-scroll-max);
-    max-height: calc(100dvh - var(--ai-advice-top-gap) - var(--ai-advice-actionbar-reserve));
     overflow-x: hidden;
-    overflow-y: auto;
+    overflow-y: scroll;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
-    /* pan-y wins over body { touch-action: manipulation } so a finger
-       drag scrolls this plate instead of being treated as a tap. */
+    /* pan-y wins over body { touch-action: manipulation } and the WebGL
+       canvas touch-action: none underneath. */
     touch-action: pan-y;
     scrollbar-width: thin;
     scrollbar-color: rgba(212, 175, 80, 0.7) rgba(40, 18, 14, 0.55);
 }
 
-.ai-advice:not(.collapsed) .ai-advice-plate-body::-webkit-scrollbar {
+.ai-advice:not(.collapsed) .ai-advice-plate::-webkit-scrollbar {
     width: 7px;
 }
 
-.ai-advice:not(.collapsed) .ai-advice-plate-body::-webkit-scrollbar-thumb {
+.ai-advice:not(.collapsed) .ai-advice-plate::-webkit-scrollbar-thumb {
     background: rgba(212, 175, 80, 0.7);
     border-radius: 6px;
 }
 
-.ai-advice:not(.collapsed) .ai-advice-plate-body::-webkit-scrollbar-track {
+.ai-advice:not(.collapsed) .ai-advice-plate::-webkit-scrollbar-track {
     background: rgba(40, 18, 14, 0.55);
     border-radius: 6px;
+}
+
+.ai-advice:not(.collapsed) .ai-advice-plate-body {
+    padding: 16px 22px 18px 52px;
+    gap: 8px;
+    /* Content sizes naturally; the plate scrolls when it overflows. */
+    overflow: visible;
+    max-height: none;
 }
 
 /* Collapsed title bar: same stadium plaque art as the pot chip. */
