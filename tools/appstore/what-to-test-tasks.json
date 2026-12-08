@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "coach-practical-rationale",
-      "merge": "9c44246",
+      "merge": "67b8871",
       "graphical": false,
       "mustInclude": [
         "What would AI do",
