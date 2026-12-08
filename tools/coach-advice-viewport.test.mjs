@@ -64,6 +64,15 @@ assert(
   'Home.razor: plate keeps touch/wheel from bubbling to the canvas',
 );
 assert(
+  /ai-advice-plate-body[\s\S]*ai-advice-plate-bg[\s\S]*ai-advice-summary/.test(home),
+  'Home.razor: plaque art sits inside the body so it stretches behind the lesson',
+);
+assert(
+  /\.ai-advice-lesson\s*\{[^}]*background:\s*rgba\(42,\s*14,\s*12,\s*0\.92\)/.test(css)
+    && /\.ai-advice-lesson\s*\{[^}]*border:\s*1\.5px\s+solid\s+rgba\(212,\s*175,\s*80/.test(css),
+  'css: why-box burgundy fill + gold border wrap the full explanation',
+);
+assert(
   home.includes('OnAdviceChipClick'),
   'Home.razor: only the collapsed chip opens advice (open plate stays scrollable)',
 );

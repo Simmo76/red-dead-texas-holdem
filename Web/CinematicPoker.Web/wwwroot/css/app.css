@@ -3492,12 +3492,14 @@ button.act.plaque.ff-next:hover {
     min-width: 0;
 }
 
-/* Open card: victory plaque bitmap carries the gold frame + burgundy fill.
-   The plate is the only scrollport — title through WHY THIS PLAY all pan. */
+/* Open card: victory plaque bitmap on the body stretches with the full
+   content height so burgundy + gold stay behind the lesson text. The plate
+   itself is the only scrollport — title through WHY THIS PLAY all pan. */
 .ai-advice:not(.collapsed) .ai-advice-plate {
     border: none;
     border-radius: 18px;
-    background: none;
+    /* Fallback fill if the bitmap lags; matches the plaque burgundy. */
+    background: #3a1410;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
     padding: 0;
     max-height: var(--ai-advice-scroll-max);
@@ -3529,13 +3531,18 @@ button.act.plaque.ff-next:hover {
 .ai-advice:not(.collapsed) .ai-advice-plate-body {
     padding: 16px 22px 18px 52px;
     gap: 8px;
-    /* Content sizes naturally; the plate scrolls when it overflows. */
+    /* Content sizes naturally; the plate scrolls when it overflows.
+       position:relative so the plaque bitmap (inset:0) covers this whole
+       block — including WHY THIS PLAY and the explanation below it. */
     overflow: visible;
     max-height: none;
+    isolation: isolate;
 }
 
 /* Title / action / stats: tap closes the whole open plate. */
 .ai-advice-summary {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -3724,18 +3731,23 @@ button.act.plaque.ff-next:hover {
 }
 
 /* Secondary collapsible under the stats: tap the head to show/hide the
-   plain-English lesson without closing the whole coach plate. */
+   plain-English lesson without closing the whole coach plate. Burgundy
+   fill + gold rail wrap the head and the full explanation together. */
 .ai-advice-lesson {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
     margin-top: 2px;
-    padding: 8px 10px 10px;
+    padding: 10px 12px 12px;
     border-radius: 12px;
-    border: 1px solid rgba(212, 175, 80, 0.35);
-    background: rgba(18, 8, 6, 0.35);
-    cursor: pointer;
+    border: 1.5px solid rgba(212, 175, 80, 0.72);
+    background: rgba(42, 14, 12, 0.92);
+    box-shadow:
+        inset 0 0 0 1px rgba(74, 40, 18, 0.55),
+        0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 .ai-advice-lesson-head {
@@ -3744,6 +3756,7 @@ button.act.plaque.ff-next:hover {
     justify-content: space-between;
     gap: 10px;
     min-height: 22px;
+    cursor: pointer;
 }
 
 .ai-advice-lesson-label {
