@@ -89,10 +89,16 @@ assert(
   'Home.razor: stack name uses shiny plaque CSS, not seat-color inline',
 );
 
-const shinyRule = css.match(
-  /\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*,\s*\.actionbar\s*>\s*\.hud-stack\s+b(?:\s*,\s*[^,{]+)*\s*\{([^}]+)\}/,
+assert(home.includes('hud-stack-amt'), 'Home.razor: stack $ uses hud-stack-amt capsule');
+assert(
+  !/<div class="hud-stack[^"]*"[^>]*>[\s\S]*?<b>\$@ShownStack/.test(home),
+  'Home.razor: stack $ is no longer bare <b> chrome type',
 );
-assert(shinyRule, 'css: shared shiny name/$ rule (stack plaque + actor card)');
+
+const shinyRule = css.match(
+  /\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*,\s*\.actor-card\s+\.actor-name\s*,\s*\.actor-card\s+\.actor-stack-amt\s*\{([^}]+)\}/,
+);
+assert(shinyRule, 'css: shared shiny name rule (stack plaque name + actor card)');
 assert(css.includes('.actor-card .actor-stack-amt'), 'css: actor stack uses chrome-gold plaque type');
 assert(
   !/actor-name" style="color:@SeatColor/.test(home),
@@ -104,11 +110,30 @@ assert(/linear-gradient/.test(shinyRule[1]), 'css: chrome-gold vertical gradient
 assert(/background-clip:\s*text/.test(shinyRule[1]), 'css: gradient clipped to letter shapes');
 assert(/font-weight:\s*800/.test(shinyRule[1]), 'css: plaque type is extra bold');
 assert(/drop-shadow/.test(shinyRule[1]), 'css: emboss drop under chrome fill');
-assert(/-webkit-text-stroke:/.test(shinyRule[1]), 'css: dark gold edge bevel on name/$');
+assert(/-webkit-text-stroke:/.test(shinyRule[1]), 'css: dark gold edge bevel on name');
 
 const nameRule = css.match(/\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*\{([^}]+)\}/);
 assert(nameRule, 'css: actionbar hud-stack-name rule');
 assert(/max-width:\s*none\s*!important/.test(nameRule[1]), 'css: player name is not capped at 9em');
+
+const stackAmtRule = css.match(/\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-amt\s*\{([^}]+)\}/);
+assert(stackAmtRule, 'css: stack $ capsule rule present');
+assert(
+  /background:\s*rgba\(8,\s*3,\s*1,\s*0\.62\)/.test(stackAmtRule[1]),
+  'css: stack $ uses the same dark capsule fill as Call/All-in',
+);
+assert(
+  /border:\s*1px\s+solid\s+#e8c56a/.test(stackAmtRule[1]),
+  'css: stack $ uses the same gold rim as Call/All-in',
+);
+assert(
+  /border-radius:\s*999px/.test(stackAmtRule[1]),
+  'css: stack $ capsule is fully rounded',
+);
+assert(
+  /font-size:\s*calc\(var\(--stack-h\)\s*\*\s*0\.38\)/.test(stackAmtRule[1]),
+  'css: stack $ type tracks plaque height like slice-amt',
+);
 
 for (const name of [
   'chip-dealer.png',
