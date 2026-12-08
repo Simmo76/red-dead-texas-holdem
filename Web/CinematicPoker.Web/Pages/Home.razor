@@ -639,8 +639,8 @@
         {
             @* Blank while an opponent is on the clock: the actor plaque
                already reads THINKING, so the old faded "{name} is thinking…"
-               line only covered the felt. Other beats (dealing, showdown,
-               results) still use this line. *@
+               line only covered the felt. Dealing and showdown beats still
+               use this line; pot awards stay quiet. *@
             @if (!string.IsNullOrWhiteSpace(_statusLine))
             {
                 <div class="waiting">@_statusLine</div>
@@ -5233,13 +5233,13 @@
     // What the status line says while the table holds its breath before a
     // dramatic beat. The action bar stays blank while an opponent is on the
     // clock — the actor plaque already says THINKING — so these lines are
-    // what fills that pause. Without them the dwell looks like the game has
-    // stalled computing the result.
+    // what fills that pause. Pot awards stay quiet: the showdown strip and
+    // result banner already carry that beat, so "And the pot goes to…" only
+    // cluttered the felt.
     private static string PendingBeatStatus(PokerEvent next) => next switch
     {
         FlopDealt or TurnDealt or RiverDealt => "Dealing…",
         ShowdownStarted => "Showdown!",
-        PotAwarded => "And the pot goes to…",
         _ => null
     };
 
@@ -6334,7 +6334,7 @@
         _awaitingNextHand = false;
         _awaitingHuman = false;
         _playerWonPot = false;
-        _statusLine = "Preview — showdown hand compare";
+        _statusLine = "";
         _showdownView.Clear();
         _showdownView.Add(new ShowdownRow
         {
