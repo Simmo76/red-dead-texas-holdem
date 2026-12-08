@@ -1608,7 +1608,9 @@ function makeCharacter(gltf, spec, extraClips) {
     'IdleTableObserveLeftRight01', 'IdleTableProtectCards01',
   ];
   const FOLDED_IDLE = 'IdleSitArmsFolded01';
-  const WIN_CLIPS = ['Win01', 'Win02', 'Win03'];
+  // Yeehaw Fluid Recoil, retargeted onto the seated rig. One take for every
+  // winner — the player and every NPC — instead of the old Mighty Cat wins.
+  const WIN_CLIPS = ['Yeehaw'];
   const LOSE_CLIPS = ['Lose01', 'Lose02', 'Lose03', 'Lose04'];
 
   const pickFallbackIdle = () => (
@@ -2438,7 +2440,7 @@ async function buildScene(canvas) {
   const sheriffModel = (streetScene || GFX_ULTRA_LITE) ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Sheriff.glb?v=10');
   const banditModel = (streetScene || GFX_ULTRA_LITE) ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Bandit.glb?v=10');
   const girlModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/CowboyGirl.glb?v=1');
-  const mightyCatModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/mighty-cat.glb?v=9');
+  const mightyCatModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/mighty-cat.glb?v=10');
   jacobModel.then((g) => { state.jacobGltf = g; });
   banditModel.then((g) => { state.banditGltf = g; });
   mightyCatModel.then((g) => { state.mightyCatGltf = g; });
@@ -3242,98 +3244,6 @@ function pickCardZoomTarget(canvas, x, y) {
   };
 }
 
-// ------------------------------------------------------------------ celebration fx
-
-const FX_COLORS = [0xffd27a, 0xff6a5e, 0x7ae0ff, 0xfff6d8, 0xc7ff7a, 0xff9df2];
-
-let _fxTex = null;
-function fxTexture() {
-  if (_fxTex) return _fxTex;
-  const c = document.createElement('canvas');
-  c.width = c.height = 32;
-  const g = c.getContext('2d');
-  const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-  grad.addColorStop(0, 'rgba(255,255,255,1)');
-  grad.addColorStop(0.4, 'rgba(255,255,255,0.55)');
-  grad.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 32, 32);
-  _fxTex = new THREE.CanvasTexture(c);
-  return _fxTex;
-}
-
-function fxMaterial(color, size) {
-  return new THREE.PointsMaterial({
-    color, size, map: fxTexture(), transparent: true, opacity: 1,
-    blending: THREE.AdditiveBlending, depthWrite: false,
-  });
-}
-
-// One firework explosion: a shell of sparks flying out from a point,
-// pulled down by gravity and fading over its life.
-function spawnBurst(pos, color, count = 130, speed = 2.4, life = 1.6, size = 0.05) {
-  const positions = new Float32Array(count * 3);
-  const vels = [];
-  for (let i = 0; i < count; i++) {
-    positions.set([pos.x, pos.y, pos.z], i * 3);
-    vels.push(new THREE.Vector3().randomDirection()
-      .multiplyScalar(speed * (0.35 + Math.random() * 0.65)));
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  const pts = new THREE.Points(geo, fxMaterial(color, size));
-  pts.frustumCulled = false;
-  state.scene.add(pts);
-  state.fx.push({ kind: 'burst', mesh: pts, vels, life, age: 0 });
-}
-
-// A sparkler: a fountain that keeps respawning short-lived sparks at its
-// base while the emitter is alive.
-function spawnSparkler(pos, color, duration = 3.6) {
-  const count = 180;
-  const positions = new Float32Array(count * 3);
-  const parts = [];
-  for (let i = 0; i < count; i++) {
-    positions.set([pos.x, pos.y, pos.z], i * 3);
-    parts.push({
-      vel: new THREE.Vector3(),
-      life: 0.001,
-      age: Math.random() * 0.5, // stagger the first wave
-    });
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  const pts = new THREE.Points(geo, fxMaterial(color, 0.034));
-  pts.frustumCulled = false;
-  state.scene.add(pts);
-  state.fx.push({ kind: 'sparkler', mesh: pts, parts, origin: pos.clone(), duration, age: 0 });
-}
-
-// The full player-win show, staged at the player's own seat (seat 0, the
-// +Z side): staggered fireworks over his head and his edge of the felt,
-// plus a pair of sparklers crackling on the rail either side of his cards.
-function launchCelebration() {
-  if (!state.ready) return;
-  const rockets = 7;
-  for (let i = 0; i < rockets; i++) {
-    setTimeout(() => {
-      if (!state.scene) return;
-      // Alternate: low over the player's edge of the felt and higher over
-      // his head. Both stay on his side of the table and inside the frame
-      // of the seated camera, so the win clearly erupts where he sits.
-      const high = i % 2 === 1;
-      const pos = new THREE.Vector3(
-        (Math.random() - 0.5) * 1.1,
-        high ? 1.55 + Math.random() * 0.3 : 1.25 + Math.random() * 0.25,
-        high ? 1.05 + Math.random() * 0.35 : 0.65 + Math.random() * 0.35);
-      spawnBurst(pos, FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)]);
-    }, i * 380 + Math.random() * 120);
-  }
-  // Sparklers flank the player's hole-card fan on the rail in front of him.
-  spawnSparkler(new THREE.Vector3(-0.42, TABLE_TOP + 0.03, 1.0), 0xffe9b0);
-  spawnSparkler(new THREE.Vector3(0.42, TABLE_TOP + 0.03, 1.0), 0xffe9b0);
-}
-
 // A few chips arcing from a seat's rail into the pot whenever that player
 // puts chips in the middle.
 const POT_POS = new THREE.Vector3(-0.06, TABLE_TOP, -0.18);
@@ -3359,67 +3269,24 @@ function spawnChipToss(seatIndex, count = 3) {
   }
 }
 
-const FX_GRAVITY = 2.6;
-
 function updateFx(dt) {
   // Clamp the step: one huge frame (slow device, tab switch) must age the
-  // show a little, not fast-forward it past its whole lifetime.
+  // toss a little, not fast-forward it past its whole lifetime.
   dt = Math.min(dt, 0.05);
   for (let i = state.fx.length - 1; i >= 0; i--) {
     const fx = state.fx[i];
     fx.age += dt;
-    const attr = fx.mesh.geometry.getAttribute('position');
-    if (fx.kind === 'burst') {
-      for (let p = 0; p < fx.vels.length; p++) {
-        const v = fx.vels[p];
-        v.y -= FX_GRAVITY * dt;
-        attr.setXYZ(p, attr.getX(p) + v.x * dt, attr.getY(p) + v.y * dt, attr.getZ(p) + v.z * dt);
-      }
-      fx.mesh.material.opacity = Math.max(0, 1 - fx.age / fx.life);
-      attr.needsUpdate = true;
-      if (fx.age < fx.life) continue;
-    } else if (fx.kind === 'chip') {
-      // Parabolic arc from the rail into the pot, spinning end over end,
-      // then a short rest on the felt before despawning.
-      const t = THREE.MathUtils.clamp(fx.age / fx.life, 0, 1);
-      fx.mesh.visible = fx.age >= 0;
-      fx.mesh.position.lerpVectors(fx.start, fx.end, t);
-      fx.mesh.position.y += Math.sin(t * Math.PI) * fx.arc;
-      if (t < 1) fx.mesh.rotation.x += fx.spin * dt;
-      if (fx.age < fx.life + 0.35) continue;
-    } else {
-      const emitting = fx.age < fx.duration;
-      let alive = false;
-      for (let p = 0; p < fx.parts.length; p++) {
-        const part = fx.parts[p];
-        part.age += dt;
-        if (part.age >= part.life) {
-          if (!emitting) continue;
-          // Respawn at the emitter: a narrow upward cone of sparks.
-          part.age = 0;
-          part.life = 0.35 + Math.random() * 0.4;
-          part.vel.set((Math.random() - 0.5) * 0.7,
-            0.9 + Math.random() * 0.9,
-            (Math.random() - 0.5) * 0.7);
-          attr.setXYZ(p, fx.origin.x, fx.origin.y, fx.origin.z);
-          alive = true;
-          continue;
-        }
-        alive = true;
-        part.vel.y -= FX_GRAVITY * dt;
-        attr.setXYZ(p, attr.getX(p) + part.vel.x * dt,
-          attr.getY(p) + part.vel.y * dt, attr.getZ(p) + part.vel.z * dt);
-      }
-      attr.needsUpdate = true;
-      if (alive) continue;
-    }
+    // Parabolic arc from the rail into the pot, spinning end over end,
+    // then a short rest on the felt before despawning.
+    const t = THREE.MathUtils.clamp(fx.age / fx.life, 0, 1);
+    fx.mesh.visible = fx.age >= 0;
+    fx.mesh.position.lerpVectors(fx.start, fx.end, t);
+    fx.mesh.position.y += Math.sin(t * Math.PI) * fx.arc;
+    if (t < 1) fx.mesh.rotation.x += fx.spin * dt;
+    if (fx.age < fx.life + 0.35) continue;
     state.scene.remove(fx.mesh);
     // Chip tosses borrow the shared pooled chip geometry/material — disposing
     // those would tear the buffers out from under every chip on the table.
-    if (fx.kind !== 'chip') {
-      fx.mesh.geometry.dispose();
-      fx.mesh.material.dispose();
-    }
     state.fx.splice(i, 1);
   }
 }
@@ -4716,12 +4583,11 @@ window.pokerScene = {
     return true;
   },
 
-  // Fireworks and sparklers when the player takes a pot. Stay on the
-  // seated table camera so opponent hole cards remain readable.
+  // Yeehaw when the player takes a pot. Stay on the seated table camera
+  // so opponent hole cards remain readable.
   celebrate() {
     if (!state.ready) return;
     markActivity();
-    launchCelebration();
     const char = state.seats[0] && state.seats[0].char;
     if (char) {
       // The gesture may be blocked by one still playing (e.g. the chip
