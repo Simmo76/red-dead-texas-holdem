@@ -1526,12 +1526,33 @@ html.resume-play .boot-screen .intro-tap-mark {
     padding: 26px 40px 32px;
 }
 
-.banner.banner-result .cert-coach {
-    background: rgba(48, 8, 12, 0.45);
-    border: 2px solid #e6c36a;
-    border-radius: 14px;
-    color: #f3d48a;
-    text-shadow: 0 1px 0 rgba(60, 28, 8, 0.85);
+/* Opponent result coach: nine-slice fold plaque (gold rails) + shiny gold
+   label — same chrome as Hand Review capsules / gallery Poker Coach Feedback.
+   Grows with the words; no flex-shrink width cap on this single control. */
+.banner.banner-result .cert-coach.coach-act {
+    /* Beat .banner .cert-coach { display: block } so the slice frame lays out. */
+    display: flex;
+    flex: 0 0 auto;
+    width: max-content;
+    max-width: 100%;
+    min-width: 0;
+    margin: 12px auto 0;
+    --pill-h: 48px;
+    height: var(--pill-h);
+    min-height: var(--pill-h);
+    container-type: normal;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    color: inherit;
+    text-shadow: none;
+}
+
+.banner.banner-result .cert-coach .coach-act-text {
+    /* Standalone plaque sizes to the label; fixed type fills the dark fill. */
+    font-size: calc(var(--pill-h) * 0.34);
+    letter-spacing: 0.04em;
 }
 
 /* WHY the pot moved: "Won with a pair" / "Everyone else folded". */
