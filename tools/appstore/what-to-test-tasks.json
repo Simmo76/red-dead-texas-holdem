@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "folded-ghost-chairs",
-      "merge": "35f2dcd",
+      "merge": "fe53198",
       "graphical": false,
       "mustInclude": [
         "grey ghost",
