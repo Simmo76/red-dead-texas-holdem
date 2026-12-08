@@ -1,6 +1,7 @@
 // Poker Coach Advice lesson is a secondary collapsible group. Tapping the
 // head expands/collapses the why-copy without closing the plate; a tap
-// outside the plate still collapses the whole window via the game-root dismiss.
+// outside the plate still collapses the whole window via the game-root dismiss
+// (and a felt tap must not also switch into the overhead camera).
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +10,10 @@ import assert from 'node:assert/strict';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const home = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
 const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
+const scene = readFileSync(
+  join(root, 'Web/CinematicPoker.Web/wwwroot/js/poker-scene.js'),
+  'utf8',
+);
 
 assert(
   home.includes('ai-advice-lesson') && home.includes('ToggleAdviceLesson'),
@@ -42,8 +47,19 @@ assert(
   'Home.razor: plate tap does not also hit the root dismiss',
 );
 assert(
-  /CollapseHudBoard\([\s\S]*_adviceCollapsed\s*=\s*true/.test(home),
+  /CollapseHudBoard\([\s\S]*SetAdviceCollapsed\(true\)/.test(home),
   'Home.razor: outside tap collapses open coach advice',
+);
+assert(
+  home.includes('DismissCoachAdviceFromFelt')
+    && home.includes('setCoachAdviceOpen')
+    && home.includes('SyncCoachAdviceOpenToScene'),
+  'Home.razor: syncs open advice to the scene and accepts felt dismiss',
+);
+assert(
+  scene.includes('setCoachAdviceOpen')
+    && /coachAdviceOpen[\s\S]*DismissCoachAdviceFromFelt[\s\S]*setOverhead\(true\)/.test(scene),
+  'poker-scene: felt tap dismisses open coach advice instead of entering overhead',
 );
 assert(
   css.includes('.ai-advice-lesson') && css.includes('.ai-advice-lesson-head'),

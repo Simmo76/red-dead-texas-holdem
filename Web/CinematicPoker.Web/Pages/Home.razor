@@ -509,8 +509,9 @@
     {
         @* Collapsed chip opens on tap. Open plate: tap the upper summary
            (title / action / stats) to close the whole window; WHY THIS PLAY
-           stays a secondary toggle; outside tap still closes via
-           CollapseHudBoard. No full-plate click — that steals finger-pan. *@
+           stays a secondary toggle; outside / felt tap still closes via
+           CollapseHudBoard / DismissCoachAdviceFromFelt — without switching
+           to the overhead camera. No full-plate click — that steals finger-pan. *@
         <div class="ai-advice @(_adviceCollapsed ? "collapsed" : "")"
              @onclick="OnAdviceChipClick" @onclick:stopPropagation="true"
              title="Tap and @CoachDisplayName counts the cards and tells you what he'd do">
@@ -2616,7 +2617,7 @@
         _humanWon = false;
         _awaitingHuman = false;
         _showSlider = false;
-        _advice = null;
+        ClearAdvice();
         _skipRequested = false;
         _skipToNextHand = false;
         _awaitingNextHand = false;
@@ -2729,7 +2730,7 @@
         _humanWon = false;
         _awaitingHuman = false;
         _showSlider = false;
-        _advice = null;
+        ClearAdvice();
         _skipRequested = false;
         _skipToNextHand = false;
         _awaitingNextHand = false;
@@ -2947,9 +2948,7 @@
         _sliderValue = _legal.MinBetOrRaiseTo;
         _sliderPosition = BetAmountToSliderPosition(_sliderValue);
         _showSlider = false;
-        _advice = null;           // computed on demand when the button is tapped
-        _adviceCollapsed = true;  // every turn starts as just the button
-        _adviceLessonCollapsed = false;
+        ClearAdvice();            // computed on demand when the button is tapped
         _awaitingHuman = true;
         try { _ = JS.InvokeVoidAsync("pokerAudio.setAwaitingHuman", true); }
         catch (JSException) { }
@@ -2965,7 +2964,7 @@
             SendToHost(new MpMessage { t = "act", a = action.Type.ToString(), amt = action.Amount });
             _awaitingHuman = false;
             _showSlider = false;
-            _advice = null;
+            ClearAdvice();
             try { _ = JS.InvokeVoidAsync("pokerAudio.setAwaitingHuman", false); }
             catch (JSException) { }
             StateHasChanged();
@@ -2977,7 +2976,7 @@
             AcceptCoachAction(action);
             _awaitingHuman = false;
             _showSlider = false;
-            _advice = null;
+            ClearAdvice();
             try { _ = JS.InvokeVoidAsync("pokerAudio.setAwaitingHuman", false); }
             catch (JSException) { }
         }
@@ -3142,13 +3141,14 @@
     // puts the window back to its normal corner size. Taps on the window
     // itself stop propagation, so this never fights the toggle below. The
     // camera is left alone: this is a dismiss, not "back to my seat".
-    // Same outside tap collapses an open Poker Coach Advice plate.
+    // Same outside tap collapses an open Poker Coach Advice plate (and the
+    // scene skips felt→overhead while that plate is open).
     private void CollapseHudBoard()
     {
         _hudBoardExpanded = false;
         _toolbarMoreOpen = false;
         if (!_adviceCollapsed)
-            _adviceCollapsed = true;
+            SetAdviceCollapsed(true);
     }
 
     private bool _toolbarMoreOpen;
@@ -3230,9 +3230,15 @@
     private void SuppressAdviceForCompany()
     {
         if (!AnotherHumanSeated) return;
+        ClearAdvice();
+    }
+
+    /// <summary>Drop the live advice plate and tell the scene felt taps may overhead again.</summary>
+    private void ClearAdvice()
+    {
         _advice = null;
-        _adviceCollapsed = true;
         _adviceLessonCollapsed = false;
+        SetAdviceCollapsed(true);
     }
 
     /// <summary>
@@ -3255,7 +3261,36 @@
     private void CloseOpenAdvice()
     {
         if (_adviceCollapsed) return;
-        _adviceCollapsed = true;
+        SetAdviceCollapsed(true);
+    }
+
+    /// <summary>
+    /// Felt tap while advice is open: scene skips overhead and asks the HUD
+    /// to fold the plaque. Same end state as <see cref="CollapseHudBoard"/>.
+    /// </summary>
+    [JSInvokable]
+    public void DismissCoachAdviceFromFelt()
+    {
+        if (_adviceCollapsed) return;
+        SetAdviceCollapsed(true);
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Keep the 3D scene's coachAdviceOpen flag in sync so a baize tap
+    /// dismisses advice without switching to the overhead camera.
+    /// </summary>
+    private void SetAdviceCollapsed(bool collapsed)
+    {
+        _adviceCollapsed = collapsed;
+        SyncCoachAdviceOpenToScene();
+    }
+
+    private void SyncCoachAdviceOpenToScene()
+    {
+        bool open = !_adviceCollapsed && _advice != null;
+        try { _ = JS.InvokeVoidAsync("pokerScene.setCoachAdviceOpen", open); }
+        catch (JSException) { /* scene not ready; next open/close retries */ }
     }
 
     private void ToggleAdvice()
@@ -3269,7 +3304,7 @@
         _ = JS.InvokeVoidAsync("pokerAudio.button");
         if (!_adviceCollapsed)
         {
-            _adviceCollapsed = true;
+            SetAdviceCollapsed(true);
             return;
         }
         // First tap this turn: run the count now, not before.
@@ -3277,7 +3312,7 @@
         if (_advice != null)
         {
             _adviceLessonCollapsed = false;
-            _adviceCollapsed = false;
+            SetAdviceCollapsed(false);
         }
     }
 
@@ -4675,7 +4710,7 @@
         _humanWon = false;
         _awaitingHuman = false;
         _showSlider = false;
-        _advice = null;
+        ClearAdvice();
         _skipRequested = false;
         _skipToNextHand = false;
         _awaitingNextHand = false;
