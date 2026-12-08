@@ -1,7 +1,5 @@
-// Live "What would AI do?" why-lines must teach the decision in plain
-// English. The thin-fold bug claimed a "bad price" while equity sat above
-// pot odds — learners who know the math get confused, and everyone else
-// only sees opaque percentages.
+// Live "What would AI do?" why-block: skim lead + teaching detail, scrollable
+// so longer copy fits the plaque. Thin folds must not claim a "bad price".
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +7,7 @@ import assert from 'node:assert/strict';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const home = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
+const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
 const rationale = readFileSync(
   join(root, 'Assets/Scripts/Engine/Coaching/LiveCoachRationale.cs'),
   'utf8',
@@ -35,12 +34,28 @@ assert(
   'Home.razor: unopened bet uses LiveCoachRationale',
 );
 assert(
+  home.includes('RationaleLead') && home.includes('RationaleDetail'),
+  'Home.razor: advice stores lead + detail paragraphs',
+);
+assert(
+  home.includes('ai-advice-why-lead') && home.includes('ai-advice-why-detail'),
+  'Home.razor: renders lead and detail paragraphs',
+);
+assert(
+  home.includes('@onclick:stopPropagation'),
+  'Home.razor: scrolling the why-block does not collapse the plate',
+);
+assert(
   !home.includes('bad price, let it go'),
   'Home.razor: must not keep the contradictory thin-fold copy',
 );
 assert(
   !home.includes('needs better than'),
   'Home.razor: must not compare percentages as the only fold reason',
+);
+assert(
+  rationale.includes('struct CoachLesson') || rationale.includes('readonly struct CoachLesson'),
+  'LiveCoachRationale: CoachLesson carries lead + detail',
 );
 assert(
   rationale.includes('barely clears break-even'),
@@ -51,12 +66,24 @@ assert(
   'LiveCoachRationale: short fold explains the pot price',
 );
 assert(
+  rationale.includes('cushion'),
+  'LiveCoachRationale: thin fold detail teaches the pro cushion',
+);
+assert(
   !rationale.includes('bad price'),
   'LiveCoachRationale: never claims bad price on a thin fold',
 );
 assert(
-  preview.includes('pot covers the price') || preview.includes('worth it'),
-  'coach advice preview shows a practical call reason',
+  /\.ai-advice-why\s*\{[^}]*overflow-y:\s*auto/.test(css),
+  'css: advice why-block is vertically scrollable',
+);
+assert(
+  /\.ai-advice-why\s*\{[^}]*max-height:/.test(css),
+  'css: advice why-block caps height so the plaque does not grow forever',
+);
+assert(
+  preview.includes('ai-advice-why-lead') && preview.includes('ai-advice-why-detail'),
+  'coach advice preview shows lead + detail paragraphs',
 );
 
 console.log('coach-practical-rationale: ok');
