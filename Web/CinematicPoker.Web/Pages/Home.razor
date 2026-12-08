@@ -519,7 +519,11 @@
                     <img class="ai-advice-plate-bg" src="img/victory/ui/background.png" alt=""
                          draggable="false" aria-hidden="true" />
                 }
-                <div class="ai-advice-plate-body">
+                @* Open: plate-body is the scrollport. Wheel stop keeps a
+                   trackpad/mouse pan from bubbling; finger pans use
+                   touch-action: pan-y on the body. Tap still toggles. *@
+                <div class="ai-advice-plate-body"
+                     @onwheel:stopPropagation="true">
                     <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
                     @if (!_adviceCollapsed && _advice != null)
                     {
@@ -541,11 +545,7 @@
                         </div>
                         <img class="ai-advice-divider" src="img/victory/ui/title_divider.png" alt=""
                              draggable="false" aria-hidden="true" />
-                        @* Scrollable lesson body: lead on top, detail below.
-                           Stop propagation so dragging the scroll does not
-                           collapse the whole coach plate. *@
-                        <div class="ai-advice-why" @onclick:stopPropagation="true"
-                             @onwheel:stopPropagation="true">
+                        <div class="ai-advice-why">
                             <p class="ai-advice-why-lead">@_advice.RationaleLead</p>
                             @if (!string.IsNullOrEmpty(_advice.RationaleDetail))
                             {
