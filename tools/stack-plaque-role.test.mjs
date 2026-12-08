@@ -90,9 +90,22 @@ assert(
 );
 
 const shinyRule = css.match(
-  /\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*,\s*\.actionbar\s*>\s*\.hud-stack\s+b(?:\s*,\s*[^,{]+)*\s*\{([^}]+)\}/,
+  /\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-name\s*(?:\s*,\s*[^,{]+)*\s*\{([^}]+)\}/,
 );
-assert(shinyRule, 'css: shared shiny name/$ rule (stack plaque + actor card)');
+assert(shinyRule, 'css: shiny name rule on stack plaque (amount uses dark pill)');
+assert(home.includes('hud-stack-amt'), 'Home.razor: stack amount uses hud-stack-amt pill');
+assert(
+  /\.actionbar\s*>\s*\.hud-stack\s+\.hud-stack-amt\s*\{[^}]*font-size:\s*calc\(var\(--stack-h\)/.test(css),
+  'css: stack amount pill scales with plaque height',
+);
+const stackAmtShared = css.match(
+  /button\.act\.slice-btn \.slice-amt,\s*\n\.actionbar\s*>\s*\.hud-stack \.hud-stack-amt\s*\{([^}]+)\}/,
+);
+assert(stackAmtShared, 'css: stack $ shares slice-amt dark capsule');
+assert(
+  /border-radius:/.test(stackAmtShared[1]) && /background:\s*rgba\(8,\s*3,\s*1,\s*0\.62\)/.test(stackAmtShared[1]),
+  'css: stack $ pill matches Call / All-in capsule',
+);
 assert(css.includes('.actor-card .actor-stack-amt'), 'css: actor stack uses chrome-gold plaque type');
 assert(
   !/actor-name" style="color:@SeatColor/.test(home),
