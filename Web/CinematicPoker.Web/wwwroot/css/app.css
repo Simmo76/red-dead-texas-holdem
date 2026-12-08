@@ -2701,7 +2701,9 @@ html.notch-right .game3d.banner-victory {
     padding: 0.08em 0.55em;
     border-radius: 999px;
     border: 1px solid #e8c56a;
-    background: rgba(8, 3, 1, 0.62);
+    /* Stack mid is brighter green than Call's stretch tile, so the nest
+       needs a denser fill to read as the same near-black capsule. */
+    background: rgba(8, 3, 1, 0.88);
     color: #f4d48a;
     font-family: Georgia, "Times New Roman", serif;
     font-size: calc(var(--stack-h) * 0.38);
