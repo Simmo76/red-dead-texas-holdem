@@ -12,46 +12,69 @@ namespace CinematicPoker.Engine.Tests
         [Test]
         public void ThinFoldDoesNotClaimABadPrice()
         {
-            string why = LiveCoachRationale.FacingFold(42, 40, 2);
+            CoachLesson why = LiveCoachRationale.FacingFold(42, 40, 2);
 
-            Assert.That(why, Does.Contain("barely clears").IgnoreCase);
-            Assert.That(why, Does.Contain("too thin").IgnoreCase);
-            Assert.That(why, Does.Contain("2 players"));
-            Assert.That(why, Does.Not.Contain("bad price").IgnoreCase);
-            Assert.That(why, Does.Not.Contain("only win").IgnoreCase);
-            Assert.That(why, Does.Not.Contain("needs better").IgnoreCase);
+            Assert.That(why.Lead, Does.Contain("barely clears").IgnoreCase);
+            Assert.That(why.Lead, Does.Contain("too thin").IgnoreCase);
+            Assert.That(why.Lead, Does.Contain("2 players"));
+            Assert.That(why.Detail, Does.Contain("cushion").IgnoreCase);
+            Assert.That(why.Detail, Does.Contain("40%"));
+            Assert.That(why.Detail, Does.Contain("42%"));
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("bad price").IgnoreCase);
+            Assert.That(why.Lead, Does.Not.Contain("only win").IgnoreCase);
+            Assert.That(why.Lead, Does.Not.Contain("needs better").IgnoreCase);
         }
 
         [Test]
         public void ShortFoldExplainsThePotDoesNotPayBack()
         {
-            string why = LiveCoachRationale.FacingFold(29, 38, 1);
+            CoachLesson why = LiveCoachRationale.FacingFold(29, 38, 1);
 
-            Assert.That(why, Does.Contain("paying you back").IgnoreCase);
-            Assert.That(why, Does.Contain("one player").IgnoreCase);
-            Assert.That(why, Does.Contain("fold").IgnoreCase);
-            Assert.That(why, Does.Not.Contain("barely clears").IgnoreCase);
-            Assert.That(why, Does.Not.Contain("%"));
+            Assert.That(why.Lead, Does.Contain("paying you back").IgnoreCase);
+            Assert.That(why.Lead, Does.Contain("one player").IgnoreCase);
+            Assert.That(why.Lead, Does.Contain("fold").IgnoreCase);
+            Assert.That(why.Detail, Does.Contain("38%"));
+            Assert.That(why.Detail, Does.Contain("29%"));
+            Assert.That(why.Lead, Does.Not.Contain("barely clears").IgnoreCase);
         }
 
         [Test]
-        public void CallNamesTheChipsAndSkipsPercentCompare()
+        public void CallLeadNamesChipsAndDetailTeachesPotOdds()
         {
-            string why = LiveCoachRationale.FacingCall(22);
+            CoachLesson why = LiveCoachRationale.FacingCall(22, 33, 30);
 
-            Assert.That(why, Does.Contain("Calling $22"));
-            Assert.That(why, Does.Contain("pot covers the price").IgnoreCase);
-            Assert.That(why, Does.Not.Contain("%"));
+            Assert.That(why.Lead, Does.Contain("Calling $22"));
+            Assert.That(why.Lead, Does.Contain("pot covers the price").IgnoreCase);
+            Assert.That(why.Detail, Does.Contain("30%"));
+            Assert.That(why.Detail, Does.Contain("33%"));
+            Assert.That(why.Detail, Does.Contain("break even").IgnoreCase);
         }
 
         [Test]
-        public void RaiseAndUnopenedLinesStayPractical()
+        public void RaiseAndUnopenedLessonsHaveLeadAndDetail()
         {
-            Assert.That(LiveCoachRationale.FacingRaise(), Does.Contain("Raise for value"));
-            Assert.That(LiveCoachRationale.UnopenedBet(70), Does.Contain("bet for value"));
-            Assert.That(LiveCoachRationale.UnopenedCheck(45), Does.Contain("free card"));
-            Assert.That(LiveCoachRationale.UnopenedCheck(20), Does.Contain("Weak hand"));
-            Assert.That(LiveCoachRationale.NoPrice(true), Does.Contain("check"));
+            CoachLesson raise = LiveCoachRationale.FacingRaise(70, 26);
+            Assert.That(raise.Lead, Does.Contain("Raise for value"));
+            Assert.That(raise.Detail, Does.Contain("70%"));
+            Assert.That(raise.Detail, Does.Contain("26%"));
+            Assert.That(raise.Detail, Does.Contain("drawing").IgnoreCase);
+
+            CoachLesson bet = LiveCoachRationale.UnopenedBet(83);
+            Assert.That(bet.Lead, Does.Contain("bet for value"));
+            Assert.That(bet.Detail, Does.Contain("83%"));
+            Assert.That(bet.Detail, Does.Contain("Checking would gift").IgnoreCase);
+
+            CoachLesson free = LiveCoachRationale.UnopenedCheck(45);
+            Assert.That(free.Lead, Does.Contain("free card"));
+            Assert.That(free.Detail, Does.Contain("45%"));
+
+            CoachLesson weak = LiveCoachRationale.UnopenedCheck(20);
+            Assert.That(weak.Lead, Does.Contain("Weak hand"));
+            Assert.That(weak.Detail, Does.Contain("20%"));
+
+            CoachLesson check = LiveCoachRationale.NoPrice(true);
+            Assert.That(check.Lead, Does.Contain("check"));
+            Assert.That(check.Detail, Is.Not.Empty);
         }
     }
 }

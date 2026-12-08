@@ -3662,12 +3662,49 @@ button.act.plaque.ff-next:hover {
     user-select: none;
 }
 
+/* Lead + detail lesson. Cap the height so longer teaching copy scrolls
+   inside the plaque instead of stretching the gold frame off-screen. */
 .ai-advice-why {
     margin: 0;
+    max-height: 9.6em;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
     font-size: 19px;
     line-height: 1.45;
     color: #f0e2c8;
-    text-align: center;
+    text-align: left;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 80, 0.7) rgba(40, 18, 14, 0.55);
+}
+
+.ai-advice-why::-webkit-scrollbar {
+    width: 7px;
+}
+
+.ai-advice-why::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 80, 0.7);
+    border-radius: 6px;
+}
+
+.ai-advice-why::-webkit-scrollbar-track {
+    background: rgba(40, 18, 14, 0.55);
+    border-radius: 6px;
+}
+
+.ai-advice-why-lead,
+.ai-advice-why-detail {
+    margin: 0;
+}
+
+.ai-advice-why-detail {
+    margin-top: 0.7em;
+    color: #e4d4b2;
+    font-size: 0.92em;
+    line-height: 1.5;
 }
 
 .ai-advice-sig {

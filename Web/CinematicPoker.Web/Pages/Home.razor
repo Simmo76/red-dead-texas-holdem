@@ -541,7 +541,17 @@
                         </div>
                         <img class="ai-advice-divider" src="img/victory/ui/title_divider.png" alt=""
                              draggable="false" aria-hidden="true" />
-                        <div class="ai-advice-why">@_advice.Rationale</div>
+                        @* Scrollable lesson body: lead on top, detail below.
+                           Stop propagation so dragging the scroll does not
+                           collapse the whole coach plate. *@
+                        <div class="ai-advice-why" @onclick:stopPropagation="true"
+                             @onwheel:stopPropagation="true">
+                            <p class="ai-advice-why-lead">@_advice.RationaleLead</p>
+                            @if (!string.IsNullOrEmpty(_advice.RationaleDetail))
+                            {
+                                <p class="ai-advice-why-detail">@_advice.RationaleDetail</p>
+                            }
+                        </div>
                         <div class="ai-advice-sig">— @CoachDisplayName, card counter</div>
                     }
                 </div>
@@ -3212,7 +3222,16 @@
         public int WinPercent;
         public int? PotOddsPercent;
         public string Opponents;
-        public string Rationale;
+        /// <summary>Short skim line — what to do.</summary>
+        public string RationaleLead;
+        /// <summary>Beginner teaching paragraph under the lead.</summary>
+        public string RationaleDetail;
+    }
+
+    private static void ApplyLesson(MaxAdvice advice, CoachLesson lesson)
+    {
+        advice.RationaleLead = lesson.Lead;
+        advice.RationaleDetail = lesson.Detail;
     }
 
     private MaxAdvice ComputeAdvice()
@@ -3264,18 +3283,18 @@
                 0.4 + MaxAggression * 0.5 + (equity - 0.5) * 0.5));
             long desired = Math.Max(ctx.BigBlind, (long)(ctx.Pot * fraction));
             SetAggressiveLabel(ctx, advice, desired);
-            advice.Rationale = LiveCoachRationale.UnopenedBet(advice.WinPercent);
+            ApplyLesson(advice, LiveCoachRationale.UnopenedBet(advice.WinPercent));
             return;
         }
 
         advice.ActionLabel = "CHECK";
-        advice.Rationale = LiveCoachRationale.UnopenedCheck(advice.WinPercent);
+        ApplyLesson(advice, LiveCoachRationale.UnopenedCheck(advice.WinPercent));
     }
 
     // Facing a bet: compare counted equity against the pot odds plus the
     // Professional's required edge. Clearly ahead raises, ahead calls,
-    // behind folds. The why-line is practical English for learners; the
-    // percentages stay in the stats row above.
+    // behind folds. The why-block is a skim lead plus a teaching paragraph;
+    // percentages stay in the stats row above and are explained in detail.
     private void AdviseFacingBet(DecisionContext ctx, MaxAdvice advice, double equity)
     {
         LegalActions legal = ctx.Legal;
@@ -3283,7 +3302,7 @@
         if (price == null)
         {
             advice.ActionLabel = legal.CanCheck ? "CHECK" : "FOLD";
-            advice.Rationale = LiveCoachRationale.NoPrice(legal.CanCheck);
+            ApplyLesson(advice, LiveCoachRationale.NoPrice(legal.CanCheck));
             return;
         }
         double potOdds = price.Value;
@@ -3291,12 +3310,13 @@
         double margin = equity - (potOdds + requiredEdge);
         advice.PotOddsPercent = (int)Math.Round(potOdds * 100);
         int opponents = Math.Max(1, ctx.OpponentsInHand);
+        int potOddsPct = advice.PotOddsPercent.Value;
 
         if (margin < 0)
         {
             advice.ActionLabel = legal.CanCheck ? "CHECK" : "FOLD";
-            advice.Rationale = LiveCoachRationale.FacingFold(
-                advice.WinPercent, advice.PotOddsPercent.Value, opponents);
+            ApplyLesson(advice, LiveCoachRationale.FacingFold(
+                advice.WinPercent, potOddsPct, opponents));
             return;
         }
 
@@ -3304,12 +3324,13 @@
         {
             long desired = (long)(ctx.CurrentBet * (2.2 + MaxAggression * 1.3));
             SetAggressiveLabel(ctx, advice, desired);
-            advice.Rationale = LiveCoachRationale.FacingRaise();
+            ApplyLesson(advice, LiveCoachRationale.FacingRaise(advice.WinPercent, potOddsPct));
             return;
         }
 
         advice.ActionLabel = legal.CanCall ? $"CALL ${legal.CallAmount}" : "CHECK";
-        advice.Rationale = LiveCoachRationale.FacingCall(legal.CallAmount);
+        ApplyLesson(advice, LiveCoachRationale.FacingCall(
+            legal.CallAmount, advice.WinPercent, potOddsPct));
     }
 
     // Same clamping the NPC brain uses: an aggressive amount becomes a legal
