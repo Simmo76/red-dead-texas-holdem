@@ -507,7 +507,10 @@
        hand for you. *@
     @if (ShowAiAdvice && !_overheadView)
     {
-        <div class="ai-advice @(_adviceCollapsed ? "collapsed" : "")" @onclick="ToggleAdvice"
+        @* stopPropagation so a tap on the plate does not also hit the root
+           dismiss (outside taps still close via CollapseHudBoard). *@
+        <div class="ai-advice @(_adviceCollapsed ? "collapsed" : "")"
+             @onclick="ToggleAdvice" @onclick:stopPropagation="true"
              title="Tap and @CoachDisplayName counts the cards and tells you what he'd do">
             <img class="ai-advice-icon" @key="@($"{_tableScene}:{ActiveCoachPortrait.Id}")"
                  src="@CoachAdviceIcon" alt="" aria-hidden="true" />
@@ -521,7 +524,7 @@
                 }
                 @* Open: plate-body is the scrollport. Wheel stop keeps a
                    trackpad/mouse pan from bubbling; finger pans use
-                   touch-action: pan-y on the body. Tap still toggles. *@
+                   touch-action: pan-y on the body. *@
                 <div class="ai-advice-plate-body"
                      @onwheel:stopPropagation="true">
                     <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
@@ -545,14 +548,29 @@
                         </div>
                         <img class="ai-advice-divider" src="img/victory/ui/title_divider.png" alt=""
                              draggable="false" aria-hidden="true" />
-                        <div class="ai-advice-why">
-                            <p class="ai-advice-why-lead">@_advice.RationaleLead</p>
-                            @if (!string.IsNullOrEmpty(_advice.RationaleDetail))
+                        @* Secondary group: tap to expand/collapse the lesson
+                           without closing the whole coach plate. *@
+                        <div class="ai-advice-lesson @(_adviceLessonCollapsed ? "collapsed" : "")"
+                             @onclick="ToggleAdviceLesson" @onclick:stopPropagation="true"
+                             role="button"
+                             aria-expanded="@(!_adviceLessonCollapsed)"
+                             title="@(_adviceLessonCollapsed ? "Show why" : "Hide why")">
+                            <div class="ai-advice-lesson-head">
+                                <span class="ai-advice-lesson-label">WHY THIS PLAY</span>
+                                <span class="ai-advice-lesson-chevron" aria-hidden="true"></span>
+                            </div>
+                            @if (!_adviceLessonCollapsed)
                             {
-                                <p class="ai-advice-why-detail">@_advice.RationaleDetail</p>
+                                <div class="ai-advice-why">
+                                    <p class="ai-advice-why-lead">@_advice.RationaleLead</p>
+                                    @if (!string.IsNullOrEmpty(_advice.RationaleDetail))
+                                    {
+                                        <p class="ai-advice-why-detail">@_advice.RationaleDetail</p>
+                                    }
+                                </div>
+                                <div class="ai-advice-sig">— @CoachDisplayName, card counter</div>
                             }
                         </div>
-                        <div class="ai-advice-sig">— @CoachDisplayName, card counter</div>
                     }
                 </div>
             </div>
@@ -2917,6 +2935,7 @@
         _showSlider = false;
         _advice = null;           // computed on demand when the button is tapped
         _adviceCollapsed = true;  // every turn starts as just the button
+        _adviceLessonCollapsed = false;
         _awaitingHuman = true;
         try { _ = JS.InvokeVoidAsync("pokerAudio.setAwaitingHuman", true); }
         catch (JSException) { }
@@ -3109,10 +3128,13 @@
     // puts the window back to its normal corner size. Taps on the window
     // itself stop propagation, so this never fights the toggle below. The
     // camera is left alone: this is a dismiss, not "back to my seat".
+    // Same outside tap collapses an open Poker Coach Advice plate.
     private void CollapseHudBoard()
     {
         _hudBoardExpanded = false;
         _toolbarMoreOpen = false;
+        if (!_adviceCollapsed)
+            _adviceCollapsed = true;
     }
 
     private bool _toolbarMoreOpen;
@@ -3168,6 +3190,8 @@
 
     private MaxAdvice _advice;
     private bool _adviceCollapsed = true;
+    /// <summary>Secondary group under the stats: the plain-English lesson.</summary>
+    private bool _adviceLessonCollapsed;
 
     // Solo aid. The host counts connected friends; a guest counts every
     // other human the roster marked, which still includes them while the
@@ -3194,6 +3218,7 @@
         if (!AnotherHumanSeated) return;
         _advice = null;
         _adviceCollapsed = true;
+        _adviceLessonCollapsed = false;
     }
 
     private void ToggleAdvice()
@@ -3211,7 +3236,18 @@
         }
         // First tap this turn: run the count now, not before.
         _advice ??= ComputeAdvice();
-        if (_advice != null) _adviceCollapsed = false;
+        if (_advice != null)
+        {
+            _adviceLessonCollapsed = false;
+            _adviceCollapsed = false;
+        }
+    }
+
+    private void ToggleAdviceLesson()
+    {
+        if (_adviceCollapsed || _advice == null) return;
+        _ = JS.InvokeVoidAsync("pokerAudio.button");
+        _adviceLessonCollapsed = !_adviceLessonCollapsed;
     }
 
     private sealed class MaxAdvice
