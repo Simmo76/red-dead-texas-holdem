@@ -3430,9 +3430,9 @@ button.act.plaque.ff-next:hover {
     animation: fadein-plain 0.3s ease-out;
 }
 
-/* Open plate grows up from the action bar. Cap it so the gold top edge
-   stays ~10px under the screen top (plus notch); the plate body scrolls
-   for anything that would otherwise run off the bottom. */
+/* Open plate grows up from the action bar. The plate-body owns the
+   viewport max-height (max-height on a row-flex parent does not give
+   children a definite scrollport), so finger-pan can scroll the lesson. */
 .ai-advice:not(.collapsed) {
     --ai-advice-top-gap: calc(10px + env(safe-area-inset-top, 0px));
     --ai-advice-actionbar-reserve: calc(
@@ -3441,10 +3441,10 @@ button.act.plaque.ff-next:hover {
         + max(var(--actionbar-bottom-pad), env(safe-area-inset-bottom, 0px))
         + 14px
     );
-    max-height: calc(100vh - var(--ai-advice-top-gap) - var(--ai-advice-actionbar-reserve));
-    max-height: calc(100dvh - var(--ai-advice-top-gap) - var(--ai-advice-actionbar-reserve));
+    --ai-advice-scroll-max: calc(
+        100vh - var(--ai-advice-top-gap) - var(--ai-advice-actionbar-reserve)
+    );
     min-height: 0;
-    overflow: hidden;
 }
 
 /* The coach medallion anchors the advisor: the framed plate with the
@@ -3493,11 +3493,12 @@ button.act.plaque.ff-next:hover {
     background: none;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
     padding: 0;
-    max-height: 100%;
+    max-height: var(--ai-advice-scroll-max);
+    max-height: calc(100dvh - var(--ai-advice-top-gap) - var(--ai-advice-actionbar-reserve));
     display: flex;
     flex-direction: column;
     min-height: 0;
-    flex: 1 1 auto;
+    overflow: hidden;
 }
 
 .ai-advice:not(.collapsed) .ai-advice-plate-body {
@@ -3505,10 +3506,14 @@ button.act.plaque.ff-next:hover {
     gap: 8px;
     flex: 1 1 auto;
     min-height: 0;
+    max-height: var(--ai-advice-scroll-max);
+    max-height: calc(100dvh - var(--ai-advice-top-gap) - var(--ai-advice-actionbar-reserve));
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    /* pan-y wins over body { touch-action: manipulation } so a finger
+       drag scrolls this plate instead of being treated as a tap. */
     touch-action: pan-y;
     scrollbar-width: thin;
     scrollbar-color: rgba(212, 175, 80, 0.7) rgba(40, 18, 14, 0.55);

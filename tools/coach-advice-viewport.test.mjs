@@ -1,6 +1,6 @@
 // Open Poker Coach Advice must never clip under the top of the screen.
-// Cap height so the gold top sits ~10px below the top (plus safe-area);
-// the plate body scrolls for content that would run off the bottom.
+// The plate-body owns a definite max-height scrollport so finger-pan works
+// (max-height on a row-flex parent alone does not create a scroll child).
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,13 +19,13 @@ assert(
   'css: open advice keeps a ~10px (+ safe-area) gap under the screen top',
 );
 assert(
-  /max-height:\s*calc\(100(?:dv|v)h/.test(openAdvice[1]),
-  'css: open advice max-height is viewport-relative',
-);
-assert(
   openAdvice[1].includes('--ai-advice-actionbar-reserve')
     && openAdvice[1].includes('--action-btn-h'),
   'css: open advice reserves space for the action bar below',
+);
+assert(
+  openAdvice[1].includes('--ai-advice-scroll-max'),
+  'css: open advice defines --ai-advice-scroll-max for the scrollport',
 );
 
 const openBody = css.match(
@@ -37,8 +37,16 @@ assert(
   'css: open plate-body is the vertical scrollport',
 );
 assert(
+  /max-height:\s*(var\(--ai-advice-scroll-max\)|calc\(100(?:dv|v)h)/.test(openBody[1]),
+  'css: open plate-body has a definite max-height (required for touch scroll)',
+);
+assert(
   /touch-action:\s*pan-y/.test(openBody[1]),
   'css: open plate-body allows finger pan',
+);
+assert(
+  /-webkit-overflow-scrolling:\s*touch/.test(openBody[1]),
+  'css: open plate-body uses momentum scrolling on iOS',
 );
 
 const why = css.match(/\.ai-advice-why\s*\{([\s\S]*?)\n\}/);
@@ -50,12 +58,21 @@ assert(
 
 assert(
   home.includes('ai-advice-plate-body')
-    && home.includes('@onwheel:stopPropagation'),
-  'Home.razor: plate-body keeps wheel pan from bubbling while open',
+    && home.includes('@onwheel:stopPropagation')
+    && home.includes('@onpointerdown:stopPropagation'),
+  'Home.razor: plate-body keeps wheel/pointer pan from bubbling while open',
+);
+assert(
+  home.includes('OnAdviceChipClick'),
+  'Home.razor: only the collapsed chip opens advice (open plate stays scrollable)',
 );
 assert(
   home.includes('ai-advice-lesson') && home.includes('ToggleAdviceLesson'),
   'Home.razor: why-copy lives in a secondary collapsible lesson group',
+);
+assert(
+  /ai-advice-lesson-head[\s\S]*ToggleAdviceLesson/.test(home),
+  'Home.razor: only the lesson head toggles collapse so text can finger-pan',
 );
 
 console.log('coach-advice-viewport: ok');

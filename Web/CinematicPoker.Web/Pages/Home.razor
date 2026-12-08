@@ -507,10 +507,11 @@
        hand for you. *@
     @if (ShowAiAdvice && !_overheadView)
     {
-        @* stopPropagation so a tap on the plate does not also hit the root
-           dismiss (outside taps still close via CollapseHudBoard). *@
+        @* Collapsed chip opens on tap. Open plate does not use a full-plate
+           click handler — that steals finger-pan scroll on iOS; outside tap
+           still closes via CollapseHudBoard. *@
         <div class="ai-advice @(_adviceCollapsed ? "collapsed" : "")"
-             @onclick="ToggleAdvice" @onclick:stopPropagation="true"
+             @onclick="OnAdviceChipClick" @onclick:stopPropagation="true"
              title="Tap and @CoachDisplayName counts the cards and tells you what he'd do">
             <img class="ai-advice-icon" @key="@($"{_tableScene}:{ActiveCoachPortrait.Id}")"
                  src="@CoachAdviceIcon" alt="" aria-hidden="true" />
@@ -522,11 +523,12 @@
                     <img class="ai-advice-plate-bg" src="img/victory/ui/background.png" alt=""
                          draggable="false" aria-hidden="true" />
                 }
-                @* Open: plate-body is the scrollport. Wheel stop keeps a
-                   trackpad/mouse pan from bubbling; finger pans use
-                   touch-action: pan-y on the body. *@
+                @* Open: plate-body is the scrollport (definite max-height +
+                   touch-action: pan-y). Stop pointer/wheel bubble so the
+                   3D canvas does not eat the drag. *@
                 <div class="ai-advice-plate-body"
-                     @onwheel:stopPropagation="true">
+                     @onwheel:stopPropagation="true"
+                     @onpointerdown:stopPropagation="true">
                     <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
                     @if (!_adviceCollapsed && _advice != null)
                     {
@@ -548,14 +550,14 @@
                         </div>
                         <img class="ai-advice-divider" src="img/victory/ui/title_divider.png" alt=""
                              draggable="false" aria-hidden="true" />
-                        @* Secondary group: tap to expand/collapse the lesson
-                           without closing the whole coach plate. *@
+                        @* Secondary group: only the head toggles collapse so
+                           a finger-pan on the lesson text can scroll. *@
                         <div class="ai-advice-lesson @(_adviceLessonCollapsed ? "collapsed" : "")"
-                             @onclick="ToggleAdviceLesson" @onclick:stopPropagation="true"
-                             role="button"
-                             aria-expanded="@(!_adviceLessonCollapsed)"
-                             title="@(_adviceLessonCollapsed ? "Show why" : "Hide why")">
-                            <div class="ai-advice-lesson-head">
+                             aria-expanded="@(!_adviceLessonCollapsed)">
+                            <div class="ai-advice-lesson-head"
+                                 @onclick="ToggleAdviceLesson" @onclick:stopPropagation="true"
+                                 role="button"
+                                 title="@(_adviceLessonCollapsed ? "Show why" : "Hide why")">
                                 <span class="ai-advice-lesson-label">WHY THIS PLAY</span>
                                 <span class="ai-advice-lesson-chevron" aria-hidden="true"></span>
                             </div>
@@ -3219,6 +3221,17 @@
         _advice = null;
         _adviceCollapsed = true;
         _adviceLessonCollapsed = false;
+    }
+
+    /// <summary>
+    /// Collapsed chip only. An open plate must not sit under a full-plate
+    /// click handler — that fights finger-pan scrolling on touch devices.
+    /// Outside taps close via <see cref="CollapseHudBoard"/>.
+    /// </summary>
+    private void OnAdviceChipClick()
+    {
+        if (!_adviceCollapsed) return;
+        ToggleAdvice();
     }
 
     private void ToggleAdvice()
