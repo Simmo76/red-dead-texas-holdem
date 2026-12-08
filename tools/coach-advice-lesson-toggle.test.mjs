@@ -1,6 +1,6 @@
-// Poker Coach Advice lesson is a secondary collapsible group. Tapping it
-// expands/collapses the why-copy without closing the plate; a tap outside
-// the plate still collapses the whole window via the game-root dismiss.
+// Poker Coach Advice lesson is a secondary collapsible group. Tapping the
+// head expands/collapses the why-copy without closing the plate; a tap
+// outside the plate still collapses the whole window via the game-root dismiss.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,8 +19,8 @@ assert(
   'Home.razor: lesson group has a WHY THIS PLAY head',
 );
 assert(
-  /ai-advice-lesson[\s\S]*@onclick:stopPropagation="true"/.test(home),
-  'Home.razor: lesson tap does not bubble into ToggleAdvice',
+  /ai-advice-lesson-head[\s\S]*@onclick:stopPropagation="true"/.test(home),
+  'Home.razor: lesson head tap does not bubble into the chip click',
 );
 assert(
   /class="ai-advice[^"]*"[\s\S]*@onclick:stopPropagation="true"/.test(home),
