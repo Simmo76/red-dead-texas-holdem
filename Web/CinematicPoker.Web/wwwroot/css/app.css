@@ -3534,6 +3534,16 @@ button.act.plaque.ff-next:hover {
     max-height: none;
 }
 
+/* Title / action / stats: tap closes the whole open plate. */
+.ai-advice-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 0;
+    cursor: pointer;
+}
+
 /* Collapsed title bar: same stadium plaque art as the pot chip. */
 .ai-advice.collapsed { align-items: center; }
 

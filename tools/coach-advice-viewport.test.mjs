@@ -68,6 +68,10 @@ assert(
   'Home.razor: only the collapsed chip opens advice (open plate stays scrollable)',
 );
 assert(
+  home.includes('ai-advice-summary') && home.includes('CloseOpenAdvice'),
+  'Home.razor: open upper chrome closes the whole window on tap',
+);
+assert(
   home.includes('ai-advice-lesson') && home.includes('ToggleAdviceLesson'),
   'Home.razor: why-copy lives in a secondary collapsible lesson group',
 );

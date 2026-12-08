@@ -19,6 +19,21 @@ assert(
   'Home.razor: lesson group has a WHY THIS PLAY head',
 );
 assert(
+  home.includes('ai-advice-summary') && home.includes('CloseOpenAdvice'),
+  'Home.razor: upper summary tap closes the whole open coach window',
+);
+assert(
+  /private void ToggleAdviceLesson\(\)\s*\{[^}]*\}/s.test(home)
+    && !/private void ToggleAdviceLesson\(\)\s*\{[^}]*pokerAudio\.button[^}]*\}/s.test(home),
+  'Home.razor: lesson toggle does not double the global role=button click sound',
+);
+assert(
+  /private void CloseOpenAdvice\(\)\s*\{[^}]*\}/s.test(home)
+    && !/private void CloseOpenAdvice\(\)\s*\{[^}]*pokerAudio\.button[^}]*\}/s.test(home)
+    && !/private void CloseOpenAdvice\(\)\s*\{[^}]*ToggleAdvice\(\)[^}]*\}/s.test(home),
+  'Home.razor: upper-summary close does not double the global role=button click sound',
+);
+assert(
   /ai-advice-lesson-head[\s\S]*@onclick:stopPropagation="true"/.test(home),
   'Home.razor: lesson head tap does not bubble into the chip click',
 );
