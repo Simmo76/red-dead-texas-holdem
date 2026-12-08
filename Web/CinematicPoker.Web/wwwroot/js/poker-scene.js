@@ -1492,32 +1492,54 @@ function ghostDepthMaterial(srcMat, { deferToTransparent = false } = {}) {
 // Folded players keep their chair in the same OIT grey ghost as the body.
 // Chairs use ordinary furniture materials, so give each clone a lightweight
 // grayscale wash without changing the shared GLB. updateChairFold runs the
-// chair peel + alpha fade; body peels draw later (see GHOST_*_ORDER).
-function chairMaterial(material) {
-  const m = material.clone();
-  m.userData.baseOpacity = m.opacity;
-  m.userData.keepTransparent = !!(m.transparent || m.alphaTest > 0);
-  m.userData.foldChairShader = null;
-  m.onBeforeCompile = (shader) => {
-    shader.uniforms.uChairGrey = { value: m.userData.foldGrey || 0 };
+// chair peel + soft alpha; body peels draw later (see GHOST_*_ORDER).
+//
+// Matching the body's 45% fade on the chair as well made seats vanish: the
+// body then blends over that already-faded furniture (~0.45×0.55 ≈ 25%
+// signal), which disappears against the dark saloon bar — especially on
+// far seats where only the backrest shows through the torso. An opaque
+// grey underlay keeps a solid chair in the framebuffer; the OIT colour
+// pass still softens the silhouette so furniture stays in the ghost pipe.
+function installChairGrey(material) {
+  material.userData.foldChairShader = null;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uChairGrey = { value: material.userData.foldGrey || 0 };
     shader.fragmentShader = 'uniform float uChairGrey;\n' +
       shader.fragmentShader.replace('#include <dithering_fragment>', `
         float chairLuma = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
         gl_FragColor.rgb = mix(gl_FragColor.rgb,
           vec3(chairLuma * 0.6 + 0.3), uChairGrey);
         #include <dithering_fragment>`);
-    m.userData.foldChairShader = shader;
+    material.userData.foldChairShader = shader;
   };
-  return m;
+  return material;
+}
+
+function chairMaterial(material) {
+  const m = material.clone();
+  m.userData.baseOpacity = m.opacity;
+  m.userData.keepTransparent = !!(m.transparent || m.alphaTest > 0);
+  return installChairGrey(m);
+}
+
+// Opaque greyscale twin drawn under the OIT chair colour while folded.
+function chairUnderlayMaterial(material) {
+  const m = material.clone();
+  m.transparent = false;
+  m.depthWrite = true;
+  m.userData.baseOpacity = 1;
+  m.userData.keepTransparent = false;
+  m.opacity = 1;
+  return installChairGrey(m);
 }
 
 function updateChairFold(chair, weight) {
   if (!chair) return;
   const w = Math.max(0, Math.min(1, weight));
-  // Same 45% fade as the body ghost. Own opaque peels + colour at order 2
-  // land before deferred body peels (order 3), so seats stay under the sitter.
+  // Mild OIT fade only — underlay carries the readable grey seat through the
+  // body. Peels + colour at order 2 still land before deferred body peels.
   const ghost = w > 0.001;
-  const fade = w * 0.45;
+  const fade = w * 0.2;
   const materials = chair.userData.foldMaterials || [];
   for (const m of materials) {
     const wantTransparent = ghost || m.userData.keepTransparent;
@@ -1533,6 +1555,16 @@ function updateChairFold(chair, weight) {
     m.userData.foldGrey = w;
     if (m.userData.foldChairShader) {
       m.userData.foldChairShader.uniforms.uChairGrey.value = w;
+    }
+  }
+  const underlays = chair.userData.underlays || [];
+  for (const u of underlays) {
+    u.mesh.visible = ghost;
+    for (const m of u.materials) {
+      m.userData.foldGrey = w;
+      if (m.userData.foldChairShader) {
+        m.userData.foldChairShader.uniforms.uChairGrey.value = w;
+      }
     }
   }
   const ghostParts = chair.userData.ghostParts || [];
@@ -2625,10 +2657,11 @@ async function buildScene(canvas) {
         foldMaterials.push(...madeMaterials);
         chairMeshes.push(m);
       });
-      // Collect meshes first, then attach peels — adding during traverse would
-      // visit the new depth meshes and nest peel-of-peel copies. Chair peels
-      // stay opaque (order 1); body peels defer to transparent order 3.
+      // Collect meshes first, then attach peels/underlays — adding during
+      // traverse would visit the new meshes and nest peel-of-peel copies.
+      // Chair peels stay opaque (order 1); body peels defer to order 3.
       const ghostParts = [];
+      const underlays = [];
       for (const src of chairMeshes) {
         const depthMesh = src.clone();
         depthMesh.material = Array.isArray(src.material)
@@ -2641,9 +2674,24 @@ async function buildScene(canvas) {
         depthMesh.renderOrder = GHOST_CHAIR_PEEL_ORDER;
         src.parent.add(depthMesh);
         ghostParts.push({ src, depthMesh });
+
+        // Opaque grey twin so the seat stays readable through the body ghost
+        // (OIT colour alone is too faint after the body blends over it).
+        const underMesh = src.clone();
+        const underMats = (Array.isArray(src.material) ? src.material : [src.material])
+          .map(chairUnderlayMaterial);
+        underMesh.material = underMats.length === 1 ? underMats[0] : underMats;
+        underMesh.castShadow = true;
+        underMesh.receiveShadow = true;
+        underMesh.frustumCulled = false;
+        underMesh.visible = false;
+        underMesh.renderOrder = 0;
+        src.parent.add(underMesh);
+        underlays.push({ mesh: underMesh, materials: underMats });
       }
       chair.userData.foldMaterials = foldMaterials;
       chair.userData.ghostParts = ghostParts;
+      chair.userData.underlays = underlays;
       scene.add(chair);
       seat.chair = chair;
     }

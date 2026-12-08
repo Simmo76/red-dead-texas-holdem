@@ -1,5 +1,5 @@
-// Folded chairs stay in the OIT ghost pipeline, but body depth peels must
-// defer until after chair colour so seats are not erased (floating sitters).
+// Folded chairs stay in the OIT ghost pipeline with an opaque grey underlay
+// so seats still read through the body (double-fade was washing them out).
 // Run: node tools/folded-chair-visible.test.mjs
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -28,6 +28,11 @@ assert(scene.includes('deferToTransparent: true'),
   'body peels join the transparent queue so chair colour can land first');
 assert(scene.includes('chair.userData.ghostParts'),
   'folded chairs keep OIT depth peels');
+assert(scene.includes('chair.userData.underlays'),
+  'folded chairs keep an opaque grey underlay for through-body readability');
+assert(scene.includes('function chairUnderlayMaterial'),
+  'underlay materials are defined');
+
 // Chair peels must stay opaque (default ghostDepthMaterial). Only body peels
 // pass deferToTransparent: true — deferring chairs would put peels after colour.
 const chairPeelBlock = scene.match(
@@ -35,22 +40,21 @@ const chairPeelBlock = scene.match(
 assert(chairPeelBlock, 'chair peel setup loop is present');
 assert(!chairPeelBlock[0].includes('deferToTransparent'),
   'chair peels must not defer into the transparent queue');
-assert((scene.match(/deferToTransparent:\s*true/g) || []).length >= 1,
-  'at least one deferred body peel call site');
 
 const foldFn = scene.match(/function updateChairFold\(chair, weight\) \{[\s\S]*?\n\}/);
 assert(foldFn, 'updateChairFold is defined');
 const body = foldFn[0];
-assert(body.includes('fade = w * 0.45'),
-  'folded chairs use the same 45% alpha fade as the body');
+assert(body.includes('fade = w * 0.2'),
+  'chair OIT fade stays milder than the body (avoid double-fade washout)');
+assert(!body.includes('fade = w * 0.45'),
+  'chair must not reuse the full body 45% fade');
 assert(body.includes('m.depthWrite = !ghost'),
   'chair colour yields depthWrite to its peel while ghosted');
 assert(body.includes('GHOST_CHAIR_COLOR_ORDER'),
   'chair colour uses the shared OIT render order');
+assert(body.includes('underlays'),
+  'updateChairFold toggles the opaque underlay');
 assert(body.includes('uChairGrey'),
   'folded chairs still get the greyscale mute');
-
-assert(!/Stay opaque — translucent chairs lose/.test(scene),
-  'opaque-only chair fallback comment should be gone');
 
 console.log('folded-chair-visible.test.mjs: ok');
