@@ -42,10 +42,6 @@ assert(
   'Home.razor: renders lead and detail paragraphs',
 );
 assert(
-  home.includes('@onclick:stopPropagation'),
-  'Home.razor: scrolling the why-block does not collapse the plate',
-);
-assert(
   !home.includes('bad price, let it go'),
   'Home.razor: must not keep the contradictory thin-fold copy',
 );
@@ -74,12 +70,12 @@ assert(
   'LiveCoachRationale: never claims bad price on a thin fold',
 );
 assert(
-  /\.ai-advice-why\s*\{[^}]*overflow-y:\s*auto/.test(css),
-  'css: advice why-block is vertically scrollable',
+  /\.ai-advice:not\(\.collapsed\)\s+\.ai-advice-plate-body\s*\{[^}]*overflow-y:\s*auto/.test(css),
+  'css: open plate-body is the vertical scrollport',
 );
 assert(
-  /\.ai-advice-why\s*\{[^}]*max-height:/.test(css),
-  'css: advice why-block caps height so the plaque does not grow forever',
+  /\.ai-advice:not\(\.collapsed\)\s*\{[^}]*--ai-advice-top-gap/.test(css),
+  'css: open advice keeps a top safe gap under the screen edge',
 );
 assert(
   preview.includes('ai-advice-why-lead') && preview.includes('ai-advice-why-detail'),
