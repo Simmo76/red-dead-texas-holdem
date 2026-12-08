@@ -517,19 +517,19 @@
             <img class="ai-advice-icon" @key="@($"{_tableScene}:{ActiveCoachPortrait.Id}")"
                  src="@CoachAdviceIcon" alt="" aria-hidden="true" />
             <div class="ai-advice-plate">
-                @* Open card reuses the victory/settings plaque art; collapsed
-                   title bar uses the pot stadium plaque via CSS border-image. *@
-                @if (!_adviceCollapsed)
-                {
-                    <img class="ai-advice-plate-bg" src="img/victory/ui/background.png" alt=""
-                         draggable="false" aria-hidden="true" />
-                }
                 @* Open: the plate is the scrollport. Stop pointer/wheel
-                   bubble so the 3D canvas does not eat the finger drag. *@
+                   bubble so the 3D canvas does not eat the finger drag.
+                   Plaque art lives inside the body so burgundy + gold stretch
+                   behind the full lesson, not only the visible scrollport. *@
                 <div class="ai-advice-plate-body"
                      @onwheel:stopPropagation="true"
                      @ontouchstart:stopPropagation="true"
                      @onpointerdown:stopPropagation="true">
+                    @if (!_adviceCollapsed)
+                    {
+                        <img class="ai-advice-plate-bg" src="img/victory/ui/background.png" alt=""
+                             draggable="false" aria-hidden="true" />
+                    }
                     @if (_adviceCollapsed)
                     {
                         <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>

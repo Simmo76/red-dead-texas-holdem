@@ -50,6 +50,11 @@ assert(
   'css: lesson group box styles present',
 );
 assert(
+  /\.ai-advice-lesson\s*\{[^}]*background:\s*rgba\(42,\s*14,\s*12,\s*0\.92\)/.test(css)
+    && /\.ai-advice-lesson\s*\{[^}]*border:\s*1\.5px\s+solid\s+rgba\(212,\s*175,\s*80/.test(css),
+  'css: lesson group keeps burgundy + gold around the full explanation',
+);
+assert(
   css.includes('.ai-advice-lesson.collapsed .ai-advice-lesson-chevron'),
   'css: collapsed lesson rotates the chevron',
 );
