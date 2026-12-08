@@ -443,6 +443,10 @@ const state = {
   lastActorSeat: -2,
   overhead: false,      // bird's-eye table view with per-seat stack plates
   felt: null,           // the green baize mesh; a tap on it opens that view
+  // Live Poker Coach Advice HUD is open. Felt taps dismiss that plate (via
+  // the Blazor root / DismissCoachAdviceFromFelt) and must not also lift
+  // the camera into overhead — that read as "switch views" while coaching.
+  coachAdviceOpen: false,
   lastActivity: 0       // performance.now() of the last input/game-state event
 };
 
@@ -3151,8 +3155,17 @@ function setupLookControls(canvas, view) {
     // From the normal seated view, a tap that lands on the green baize
     // itself (cards already had their chance above; HUD buttons and panels
     // are DOM overlays whose taps never reach the canvas) lifts the camera
-    // into the overhead table view.
+    // into the overhead table view — unless Poker Coach Advice is open.
+    // Then the same outside-the-plate gesture only folds the advice away.
     if (pickFelt(canvas, e)) {
+      if (state.coachAdviceOpen) {
+        if (state.overheadRef) {
+          try {
+            state.overheadRef.invokeMethodAsync('DismissCoachAdviceFromFelt');
+          } catch (err) { /* HUD already torn down */ }
+        }
+        return;
+      }
       window.pokerScene.setOverhead(true);
       return;
     }
@@ -4358,6 +4371,12 @@ window.pokerScene = {
   },
 
   overheadActive() { return !!state.overhead; },
+
+  // Blazor sets this while the live Poker Coach Advice plaque is open so a
+  // felt tap dismisses the plaque without switching to the overhead camera.
+  setCoachAdviceOpen(on) {
+    state.coachAdviceOpen = !!on;
+  },
 
   // Scripted close-up on an opponent's revealed hole cards (showdown wins).
   // Player taps no longer zoom here; only the game UI triggers this flight.
