@@ -1145,7 +1145,7 @@ html.resume-play .boot-screen .intro-tap-mark {
     white-space: nowrap;
 }
 
-.hud-stack b {
+.hud-stack-amt {
     color: var(--green);
     font-size: 1.05em;
 }
@@ -2647,7 +2647,6 @@ html.notch-right .game3d.banner-victory {
 /* Shiny plaque type — chrome-gold like the baked Fold/Call glyphs:
    pale top → warm gold → specular mid band → burnished base. */
 .actionbar > .hud-stack .hud-stack-name,
-.actionbar > .hud-stack b,
 .actor-card .actor-name,
 .actor-card .actor-stack-amt {
     position: relative;
@@ -2690,8 +2689,31 @@ html.notch-right .game3d.banner-victory {
     font-size: 1em;
 }
 
-.actionbar > .hud-stack b {
-    font-size: 1.04em;
+/* Stack $ matches Call / All-in: dark gold-rimmed capsule on the plate. */
+.actionbar > .hud-stack .hud-stack-amt {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 0.08em 0.55em;
+    border-radius: 999px;
+    border: 1px solid #e8c56a;
+    background: rgba(8, 3, 1, 0.62);
+    color: #f4d48a;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: calc(var(--stack-h) * 0.38);
+    font-weight: 700;
+    -webkit-text-stroke: 0.45px currentColor;
+    paint-order: stroke fill;
+    letter-spacing: 0.2px;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow:
+        0 1px 0 rgba(74, 48, 12, 0.95),
+        0 1px 1px rgba(0, 0, 0, 0.55);
 }
 
 /* The bet track is taken out of the column and anchored to this bar so
