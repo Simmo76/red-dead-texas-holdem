@@ -1,9 +1,10 @@
 What to test in this build:
 
-1. Coach window top clearance
+1. Coach window and why box
 On your turn, tap What would AI do? so Poker Coach Advice opens with a long lesson.
-The gold top of the plaque should sit a little below the top of the screen — about the width of a fingertip — never cut off.
-Scroll or finger-pan inside the plaque to read the rest of the advice. The action buttons at the bottom should stay clear.
+The gold top of the plaque should sit a little below the top of the screen — never cut off.
+Tap WHY THIS PLAY to hide or show the written reason without closing the plaque.
+Tap outside the plaque to close the whole advice window. Scroll inside the plaque if you need the rest of the text.
 
 2. Coach lesson scrolls
 On your turn, tap What would AI do? so Poker Coach Advice opens.

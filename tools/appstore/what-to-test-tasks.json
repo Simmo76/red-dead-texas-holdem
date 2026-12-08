@@ -4,13 +4,13 @@
   "tasks": [
     {
       "id": "coach-window-top-safe",
-      "merge": "3031f27",
+      "merge": "f6e3833",
       "graphical": false,
       "mustInclude": [
-        "gold top",
+        "WHY THIS PLAY",
+        "outside the plaque",
         "top of the screen",
-        "finger-pan",
-        "action buttons"
+        "gold top"
       ]
     },
     {
