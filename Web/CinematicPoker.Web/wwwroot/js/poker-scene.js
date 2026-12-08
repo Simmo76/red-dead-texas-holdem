@@ -381,6 +381,33 @@ function stripClipPositions(clips) {
   });
 }
 
+// Replace or append named clips from `extra` onto `base`. Branch previews
+// load character meshes from the live site (no Yeehaw yet), so the win take
+// ships as a small clip-only GLB under clips/ that is not rewritten away.
+function mergeNamedClips(base, extra, names) {
+  const out = (base || []).slice();
+  for (const name of names) {
+    const clip = THREE.AnimationClip.findByName(extra || [], name);
+    if (!clip) continue;
+    const i = out.findIndex((c) => c.name === name);
+    if (i >= 0) out[i] = clip;
+    else out.push(clip);
+  }
+  return out;
+}
+
+// Per-fighter yeehaw retargets (same order as FIGHTER_URLS). Variations reuse
+// the base fighter's bone axes.
+const YEEHAW_WESTERN_URL = 'clips/yeehaw-western.glb?v=1';
+const YEEHAW_FIGHTER_URLS = [
+  'clips/yeehaw-fighter1.glb?v=1',
+  'clips/yeehaw-female1.glb?v=1',
+  'clips/yeehaw-fighter2.glb?v=1',
+  'clips/yeehaw-female2.glb?v=1',
+  'clips/yeehaw-fighter1.glb?v=1',
+  'clips/yeehaw-fighter2.glb?v=1',
+];
+
 function westernMeshNames(look) {
   const names = new Set(['Boots', 'Hands_Optimized', 'Hair_cap']);
   names.add(`Pants__${look.pants}`);
@@ -2440,7 +2467,10 @@ async function buildScene(canvas) {
   const sheriffModel = (streetScene || GFX_ULTRA_LITE) ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Sheriff.glb?v=10');
   const banditModel = (streetScene || GFX_ULTRA_LITE) ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Bandit.glb?v=10');
   const girlModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/CowboyGirl.glb?v=1');
-  const mightyCatModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/mighty-cat.glb?v=10');
+  const mightyCatModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/mighty-cat.glb?v=11');
+  const yeehawWesternModel = streetScene
+    ? Promise.resolve(null)
+    : loadGlb(loader, YEEHAW_WESTERN_URL);
   jacobModel.then((g) => { state.jacobGltf = g; });
   banditModel.then((g) => { state.banditGltf = g; });
   mightyCatModel.then((g) => { state.mightyCatGltf = g; });
@@ -2448,6 +2478,9 @@ async function buildScene(canvas) {
   // distinct body per chair, so no fighter model ever sits twice.
   const fighterUrls = FIGHTER_URLS;
   const fighterModels = streetScene ? fighterUrls.map((url) => loadGlb(loader, url)) : [];
+  const yeehawFighterModels = streetScene
+    ? YEEHAW_FIGHTER_URLS.map((url) => loadGlb(loader, url))
+    : [];
   if (streetScene && fighterModels[0]) {
     fighterModels[0].then((g) => { state.fighterGltf = g; });
   }
@@ -2652,7 +2685,9 @@ async function buildScene(canvas) {
     };
     charPromises.push(Promise.all([
       jacobModel, sheriffModel, banditModel, girlModel, mightyCatModel, idleDeal,
-      ...(streetScene ? fighterModels : [])
+      yeehawWesternModel,
+      ...(streetScene ? fighterModels : []),
+      ...(streetScene ? yeehawFighterModels : []),
     ]).then((loaded) => {
       const jacob = loaded[0];
       const sheriff = loaded[1];
@@ -2660,7 +2695,11 @@ async function buildScene(canvas) {
       const girl = loaded[3];
       const mc = loaded[4];
       const deal = loaded[5];
-      const fighters = loaded.slice(6);
+      const yeehawWestern = loaded[6];
+      const fighters = streetScene ? loaded.slice(7, 7 + fighterModels.length) : [];
+      const yeehawFighters = streetScene
+        ? loaded.slice(7 + fighterModels.length)
+        : [];
       spec.idleName = deal[i];
       const gltf = pick.kind === 'sheriff' ? sheriff
         : pick.kind === 'bandit' ? bandit
@@ -2670,8 +2709,14 @@ async function buildScene(canvas) {
       // Fighters carry the retargeted poker catalogue on their own bones.
       // Cowboys keep playing the shared mighty-cat clips; the girl plays
       // them with Jacob's male bone positions stripped so her female
-      // proportions survive (see stripClipPositions).
+      // proportions survive (see stripClipPositions). Overlay the yeehaw
+      // clip from clips/ so branch previews still celebrate even when the
+      // body GLB is fetched from the live site.
       let clips = fighterRig ? (gltf && gltf.animations) : (mc && mc.animations);
+      const yeehawPack = fighterRig
+        ? (yeehawFighters[pick.model] && yeehawFighters[pick.model].animations)
+        : (yeehawWestern && yeehawWestern.animations);
+      clips = mergeNamedClips(clips, yeehawPack, ['Yeehaw']);
       if (pick.kind === 'girl') clips = stripClipPositions(clips);
       const character = makeCharacter(gltf, spec, clips);
       if (!character) return;

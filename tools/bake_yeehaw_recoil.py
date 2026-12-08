@@ -1,4 +1,4 @@
-"""Retarget Yeehaw_Fluid_Recoil.fbx onto the seated poker rigs.
+"""Retarget Yeehaw_Alternating_Recoil.fbx onto the seated poker rigs.
 
 The take is rotation-only on a Unity-style humanoid (Hips / Spine / Chest /
 UpperChest / arms). Hips and legs stay on each character's authored sit so
