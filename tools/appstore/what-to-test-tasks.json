@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-practical-rationale",
+      "merge": "9c44246",
+      "graphical": false,
+      "mustInclude": [
+        "What would AI do",
+        "plain words",
+        "too thin",
+        "bad price"
+      ]
+    },
+    {
       "id": "coach-feedback-gold-pill",
       "merge": "2b8d415",
       "graphical": true,
@@ -117,20 +128,6 @@
         "upside down",
         "NEXT HAND",
         "Poker Coach Feedback"
-      ]
-    },
-    {
-      "id": "view-certificate",
-      "merge": "1c0e6e4",
-      "graphical": true,
-      "preview": "coachpreview=1&coachwin=1",
-      "ready": ".coach-view-cert",
-      "settleMs": 4500,
-      "mustInclude": [
-        "VIEW CERTIFICATE",
-        "NEXT HAND",
-        "left edge",
-        "lost"
       ]
     }
   ]

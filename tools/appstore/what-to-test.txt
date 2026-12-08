@@ -1,67 +1,64 @@
 What to test in this build:
 
-1. Poker Coach Feedback pill
+1. Coach practical reason
+On your turn, tap What would AI do? so Poker Coach Advice opens.
+Equity and pot odds can stay on the plaque; the sentence under them should say what to do in plain words (fold a thin spot, call when the pot covers the price, or raise for value).
+When equity is only a little above pot odds and the coach still says fold, that sentence should call it too thin — not a bad price.
+
+2. Poker Coach Feedback pill
 Finish a hand someone else wins so the burgundy result window opens.
 Poker Coach Feedback should look like the other gold action pills: thick gold rails and shiny gold letters, not a thin flat outline.
 The gold edge should stay still — it should not pulse or flash around the pill.
 Tap it to open Hand Review.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#1
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#2
 
-2. Stack dollar capsule
+3. Stack dollar capsule
 Sit at the table and look at your name plaque in the bottom-left corner.
 Your chip amount should sit in a small dark capsule with a thin gold edge, the same style as the amount on Call and All-in.
 Your name should still read as shiny gold on the green plaque, not inside that capsule.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#2
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#3
 
-3. Winner plaque frame
+4. Winner plaque frame
 Win the table so the winner plaque opens.
 The gold edge and the burgundy background should reach the bottom of the labels and the names under THE TABLE.
 HANDS, RIVALS, and BIG POT should sit inside the frame, with the gold rail under the last line.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#3
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#4
 
-4. Certificate export edge
+5. Certificate export edge
 Win a pot so the certificate opens.
 Tap Export Certificate and save the picture.
 The gold border should go all the way around, with a full bottom edge under your name and the date.
 Your name should sit above that gold edge.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#4
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#5
 
-5. Bet slider reach
+6. Bet slider reach
 When it is your turn to bet or raise, open the bet slider.
 The gold track should start near the left edge of the screen, with only a small gap.
 The right end of the track should leave about a quarter of the screen empty before the right edge.
 CONFIRM and BACK should still sit on the right under the track.
 
-6. Stats export adds up
+7. Stats export adds up
 Open SETTINGS and export your stats.
 Hands Played should count every hand you have finished on this device, including hands older than the list in the file. The export window should show that same total.
 Showdowns should match the hands you stayed in for, the same number as in the coaching lines.
 A hand that cost you chips should read Lost. A pot you chopped should read Split.
 Starting stack, the profit listed for these hands, and chips outside these hands should add up to your current stack.
 
-7. End-of-hand result window
+8. End-of-hand result window
 Finish a hand that goes to showdown, or one you lose.
 The burgundy window should name who took the pot and stay on the table with NEXT HAND in the corner.
 It should not line up every river survivor's cards with crowns on the winners.
 Poker Coach Feedback still opens Hand Review from that window.
 
-8. Certificate explanation
+9. Certificate explanation
 Win a pot so the certificate opens.
 The plaque should show your cards, the hand you won with, and the board.
 It should not show a Why you won window or a paragraph explaining the pot.
 Poker Coach Feedback should still open Hand Review.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#8
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#9
 
-9. Gallery upside-down NEXT
+10. Gallery upside-down NEXT
 Win a pot and open Gallery of Wins. Turn the phone sideways, then flip it the other way (upside down).
 NEXT HAND should stay fully visible in the bottom-right corner, clear of Poker Coach Feedback and the certificate's gold border.
 Export Certificate and Poker Coach Feedback should stay inside the certificate.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#9
-
-10. View Certificate
-Win a pot and open Hand Review.
-VIEW CERTIFICATE should sit outside the review, immediately left of NEXT HAND, with large gold letters you can read.
-The left edge of the review window should line up with the left edge of VIEW CERTIFICATE.
-Tap VIEW CERTIFICATE. Hand Review should close and the win certificate should return, without dealing the next hand.
-If you lost the hand, VIEW CERTIFICATE should not appear.
 Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#10
