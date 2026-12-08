@@ -5356,9 +5356,12 @@
                         if (speak) spoken = true;
                     }
                 }
-                // The player's own win plays the yeehaw, and the dealer names the
-                // winning hand (full house, straight, …). Stay on the table
-                // camera so opponent hole cards remain in view.
+                // The player's own win plays the yeehaw (camera flies in on
+                // seat 0), and the dealer names the winning hand. NPC wins
+                // already kicked off their yeehaw + close-up via SceneEmotion.
+                // Cancel any pending card close-up so it does not yank the
+                // camera off the celebrating seat mid-take.
+                _pendingFocusSeat = -1;
                 if (award.WinnerSeats.Contains(0))
                 {
                     // Play once for any player win, including multiway/all-in
@@ -5383,8 +5386,6 @@
                     foreach (int seatIdx in award.WinnerSeats)
                         RememberShownHand(seatIdx, HoleCardsOf(seatIdx), winner: true);
                 }
-                if (!award.WinnerSeats.Contains(0))
-                    _pendingFocusSeat = FirstOpponentRevealSeat(award.WinnerSeats);
                 break;
             }
 

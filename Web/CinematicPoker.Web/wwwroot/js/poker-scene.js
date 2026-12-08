@@ -2837,6 +2837,15 @@ async function buildScene(canvas) {
         _lookTarget.y + dist,
         _lookTarget.z + dist * 0.08);
     } else if (state.zoom.active) {
+      // Track the winner's head while the yeehaw plays so the frame stays
+      // on their face as the arms go up.
+      if (state.zoom.kind === 'win' && Number.isInteger(state.zoom.seat)) {
+        const live = seatWinZoom(state.zoom.seat);
+        if (live) {
+          state.zoom.pos.copy(live.pos);
+          state.zoom.look.copy(live.look);
+        }
+      }
       _desiredPos.copy(state.zoom.pos);
       _lookTarget.copy(state.zoom.look);
     } else {
@@ -2850,10 +2859,11 @@ async function buildScene(canvas) {
       _lookTarget.copy(state.pivot);
     }
     if (!state.intro.active) {
-      if (state.zoom.active && state.zoom.kind === 'board') {
+      if (state.zoom.active && (state.zoom.kind === 'board' || state.zoom.kind === 'win')) {
         // Position and orientation travel toward the same final pose at the
-        // same rate, keeping the cards level with the camera as it arrives.
-        const zoomEase = Math.min(1, dt * 2.4);
+        // same rate — board cards stay level, and the win close-up eases in
+        // as a short cinematic instead of snapping.
+        const zoomEase = Math.min(1, dt * (state.zoom.kind === 'win' ? 2.0 : 2.4));
         camera.position.lerp(_desiredPos, zoomEase);
         _lookMat.lookAt(_desiredPos, _lookTarget, _upVec);
         _desiredQuat.setFromRotationMatrix(_lookMat);
@@ -3895,6 +3905,85 @@ function seatCardZoom(seatIndex) {
   };
 }
 
+// Low-angle medium shot of a winner throwing the yeehaw: sit between the
+// table centre and their seat so we look at their face while the arms go up.
+const _winLook = new THREE.Vector3();
+const _winChest = new THREE.Vector3();
+const _winIn = new THREE.Vector3();
+function seatWinZoom(seatIndex) {
+  const seat = state.seats[seatIndex];
+  if (!seat || !seat.char) return null;
+  let head = null;
+  let chest = null;
+  seat.char.root.traverse((o) => {
+    if (!o.isBone) return;
+    if (!head && (o.name === 'head' || o.name === 'Head')) head = o;
+    if (!chest && (o.name === 'spine_03' || o.name === 'spine_02')) chest = o;
+  });
+  if (head) {
+    head.getWorldPosition(_winLook);
+    if (chest) {
+      chest.getWorldPosition(_winChest);
+      _winLook.lerp(_winChest, 0.32);
+    } else {
+      _winLook.y -= 0.12;
+    }
+  } else {
+    seat.char.root.getWorldPosition(_winLook);
+    _winLook.y += 1.05;
+  }
+  const rail = seatPos(seatIndex, SEAT_RADIUS - 0.02);
+  _winIn.set(-rail.x, 0, -rail.z);
+  if (_winIn.lengthSq() < 1e-6) _winIn.set(0, 0, -1);
+  _winIn.normalize();
+  return {
+    pos: new THREE.Vector3(
+      _winLook.x + _winIn.x * 1.18,
+      _winLook.y - 0.22,
+      _winLook.z + _winIn.z * 1.18),
+    look: _winLook.clone(),
+    kind: 'win',
+    seat: seatIndex,
+  };
+}
+
+// Generation counter so an older win-zoom timeout cannot kill a newer one.
+let _winZoomGen = 0;
+function focusWinCelebration(seatIndex) {
+  if (!state.ready) return false;
+  // Multiway pots fire a win take per winner — keep the first close-up.
+  if (state.zoom.active && state.zoom.kind === 'win') return true;
+  const target = seatWinZoom(seatIndex);
+  if (!target) return false;
+  markActivity();
+  if (state.overhead) {
+    state.overhead = false;
+    hideOverheadLabels();
+    if (state.overheadRef) {
+      try { state.overheadRef.invokeMethodAsync('OnOverheadChanged', false); } catch (e) { }
+    }
+  }
+  // Drop bet-sizing / card close-ups so the yeehaw owns the frame.
+  if (state.betPreview && state.betPreview.group) {
+    state.scene.remove(state.betPreview.group);
+    state.betPreview = null;
+  }
+  const seat0 = state.seats && state.seats[0];
+  if (seat0 && seat0.chips) seat0.chips.visible = true;
+  state.zoom.active = true;
+  state.zoom.kind = 'win';
+  state.zoom.seat = seatIndex;
+  state.zoom.pos.copy(target.pos);
+  state.zoom.look.copy(target.look);
+  const gen = ++_winZoomGen;
+  // Hold through the yeehaw (≈2.4s) plus a short settle, then ease home.
+  setTimeout(() => {
+    if (gen !== _winZoomGen) return;
+    if (state.zoom.active && state.zoom.kind === 'win') state.zoom.active = false;
+  }, 3000);
+  return true;
+}
+
 // Each player's remaining stack sits on the rail in front of them, so the
 // table reads like a live cash game rather than a bare felt.
 function updateStackChips(seat, i, data) {
@@ -4583,11 +4672,11 @@ window.pokerScene = {
     return true;
   },
 
-  // Yeehaw when the player takes a pot. Stay on the seated table camera
-  // so opponent hole cards remain readable.
+  // Yeehaw when the player takes a pot: fly in on seat 0 while the arms go up.
   celebrate() {
     if (!state.ready) return;
     markActivity();
+    focusWinCelebration(0);
     const char = state.seats[0] && state.seats[0].char;
     if (char) {
       // The gesture may be blocked by one still playing (e.g. the chip
@@ -4611,6 +4700,7 @@ window.pokerScene = {
     if (seat && seat.char && !seat.char.dead && seat.char.playEmotion) {
       markActivity();
       seat.char.playEmotion(mood, intensity);
+      if (mood === 'win') focusWinCelebration(seatIndex);
     }
     if (speak && window.pokerAudio && (mood === 'win' || mood === 'lose')) {
       window.pokerAudio.voice(seatIndex, mood);
