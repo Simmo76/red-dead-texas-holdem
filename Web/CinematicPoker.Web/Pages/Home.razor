@@ -380,10 +380,19 @@
                 }
             @if (CanReview || _resultPreview)
             {
-                <button type="button" class="act ff review-hand cert-coach" @onclick="OpenCoachReview"
+                @* Same dark fold capsule + shiny gold type as Hand Review
+                   (SEE KEY DECISION / HIGHLIGHT) and the gallery coach pill. *@
+                <button type="button"
+                        class="act ff review-hand cert-coach coach-act v-pill v-pill-sliced fold"
+                        @onclick="OpenCoachReview"
                         @onclick:stopPropagation="true"
                         title="Ask @CoachDisplayName what happened">
-                    Poker Coach Feedback
+                    <span class="v-pill-frame" aria-hidden="true">
+                        <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/fold_left_cap.png?v=3" alt="" draggable="false" />
+                        <img class="v-pill-mid" src="img/ui/buttons/fold_stretch_middle.png?v=3" alt="" draggable="false" />
+                        <img class="v-pill-cap v-pill-cap-r" src="img/ui/buttons/fold_right_cap.png?v=3" alt="" draggable="false" />
+                    </span>
+                    <span class="v-pill-text coach-act-text">Poker Coach Feedback</span>
                 </button>
             }
                 </div>
@@ -5896,7 +5905,7 @@
                 builder.AddAttribute(seq++, "title", $"Ask {CoachDisplayName} what happened");
                 CertButtonArt("fold");
                 builder.OpenElement(seq++, "span");
-                builder.AddAttribute(seq++, "class", "cert-btn-label");
+                builder.AddAttribute(seq++, "class", "cert-btn-label cert-btn-label-gold");
                 builder.AddContent(seq++, "Poker Coach Feedback");
                 builder.CloseElement();
                 builder.CloseElement();

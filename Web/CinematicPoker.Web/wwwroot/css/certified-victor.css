@@ -408,7 +408,31 @@
 .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-btn-dark {
     --cap-l: 0.754;
     --cap-r: 0.750;
-    color: #f8e7c4;
+    color: #f0c850;
+}
+
+/* Shiny gold label on Poker Coach Feedback — matches Hand Review
+   SEE KEY DECISION / HIGHLIGHT type, not flat cream. */
+.victory-carousel-slide .banner.victory-cert-slide .cert-btn-label-gold {
+    color: #f0c850;
+    background-image: linear-gradient(
+        180deg,
+        #fff8d8 0%,
+        #f4de9a 22%,
+        #f2cc55 42%,
+        #fff6d0 50%,
+        #e8b830 58%,
+        #d09020 82%,
+        #a06014 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0.4px #5a3810;
+    paint-order: stroke fill;
+    filter:
+        drop-shadow(0 -1px 0 rgba(255, 250, 230, 0.85))
+        drop-shadow(0 1px 0 #6a4010);
 }
 
 .victory-carousel-slide .banner.victory-cert-slide .cert-plaque-btn:disabled {
