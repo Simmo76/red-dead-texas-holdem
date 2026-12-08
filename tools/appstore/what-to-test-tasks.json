@@ -3,6 +3,20 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-feedback-gold-pill",
+      "merge": "0759c06",
+      "graphical": true,
+      "preview": "resultpreview=1",
+      "ready": ".banner.banner-result .cert-coach",
+      "settleMs": 800,
+      "mustInclude": [
+        "Poker Coach Feedback",
+        "gold rails",
+        "shiny gold",
+        "not pulse"
+      ]
+    },
+    {
       "id": "stack-amt-capsule",
       "merge": "a858e27",
       "graphical": true,
@@ -117,20 +131,6 @@
         "NEXT HAND",
         "left edge",
         "lost"
-      ]
-    },
-    {
-      "id": "settings-coach-row",
-      "merge": "c3e8f35",
-      "graphical": true,
-      "preview": "settingspreview=1",
-      "ready": ".settings-panel",
-      "settleMs": 800,
-      "mustInclude": [
-        "SETTINGS",
-        "PACE",
-        "DIFFICULTY",
-        "Poker Coach Feedback"
       ]
     }
   ]
