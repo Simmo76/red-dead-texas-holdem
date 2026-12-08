@@ -507,9 +507,10 @@
        hand for you. *@
     @if (ShowAiAdvice && !_overheadView)
     {
-        @* Collapsed chip opens on tap. Open plate does not use a full-plate
-           click handler — that steals finger-pan scroll on iOS; outside tap
-           still closes via CollapseHudBoard. *@
+        @* Collapsed chip opens on tap. Open plate: tap the upper summary
+           (title / action / stats) to close the whole window; WHY THIS PLAY
+           stays a secondary toggle; outside tap still closes via
+           CollapseHudBoard. No full-plate click — that steals finger-pan. *@
         <div class="ai-advice @(_adviceCollapsed ? "collapsed" : "")"
              @onclick="OnAdviceChipClick" @onclick:stopPropagation="true"
              title="Tap and @CoachDisplayName counts the cards and tells you what he'd do">
@@ -529,27 +530,38 @@
                      @onwheel:stopPropagation="true"
                      @ontouchstart:stopPropagation="true"
                      @onpointerdown:stopPropagation="true">
-                    <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
-                    @if (!_adviceCollapsed && _advice != null)
+                    @if (_adviceCollapsed)
                     {
-                        <div class="ai-advice-action v-pill v-pill-sliced @_advice.ActionKind">
-                            <span class="v-pill-frame" aria-hidden="true">
-                                <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/@(_advice.ActionKind)_left_cap.png?v=3" alt="" draggable="false" />
-                                <img class="v-pill-mid" src="img/ui/buttons/@(_advice.ActionKind)_stretch_middle.png?v=3" alt="" draggable="false" />
-                                <img class="v-pill-cap v-pill-cap-r" src="img/ui/buttons/@(_advice.ActionKind)_right_cap.png?v=3" alt="" draggable="false" />
-                            </span>
-                            <span class="v-pill-text ai-advice-action-text">@_advice.ActionLabel</span>
+                        <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
+                    }
+                    else if (_advice != null)
+                    {
+                        @* Main upper chrome: same close gesture as the old
+                           full-plate tap — put the window away. *@
+                        <div class="ai-advice-summary"
+                             @onclick="CloseOpenAdvice" @onclick:stopPropagation="true"
+                             role="button"
+                             title="Close coach advice">
+                            <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
+                            <div class="ai-advice-action v-pill v-pill-sliced @_advice.ActionKind">
+                                <span class="v-pill-frame" aria-hidden="true">
+                                    <img class="v-pill-cap v-pill-cap-l" src="img/ui/buttons/@(_advice.ActionKind)_left_cap.png?v=3" alt="" draggable="false" />
+                                    <img class="v-pill-mid" src="img/ui/buttons/@(_advice.ActionKind)_stretch_middle.png?v=3" alt="" draggable="false" />
+                                    <img class="v-pill-cap v-pill-cap-r" src="img/ui/buttons/@(_advice.ActionKind)_right_cap.png?v=3" alt="" draggable="false" />
+                                </span>
+                                <span class="v-pill-text ai-advice-action-text">@_advice.ActionLabel</span>
+                            </div>
+                            <div class="ai-advice-stats">
+                                <span class="ai-stat">EST. EQUITY <b>@_advice.WinPercent%</b></span>
+                                @if (_advice.PotOddsPercent.HasValue)
+                                {
+                                    <span class="ai-stat">POT ODDS <b>@_advice.PotOddsPercent%</b></span>
+                                }
+                                <span class="ai-stat">VS <b>@_advice.Opponents</b></span>
+                            </div>
+                            <img class="ai-advice-divider" src="img/victory/ui/title_divider.png" alt=""
+                                 draggable="false" aria-hidden="true" />
                         </div>
-                        <div class="ai-advice-stats">
-                            <span class="ai-stat">EST. EQUITY <b>@_advice.WinPercent%</b></span>
-                            @if (_advice.PotOddsPercent.HasValue)
-                            {
-                                <span class="ai-stat">POT ODDS <b>@_advice.PotOddsPercent%</b></span>
-                            }
-                            <span class="ai-stat">VS <b>@_advice.Opponents</b></span>
-                        </div>
-                        <img class="ai-advice-divider" src="img/victory/ui/title_divider.png" alt=""
-                             draggable="false" aria-hidden="true" />
                         @* Secondary group: only the head toggles collapse so
                            a finger-pan on the lesson text can scroll. *@
                         <div class="ai-advice-lesson @(_adviceLessonCollapsed ? "collapsed" : "")"
@@ -3224,14 +3236,26 @@
     }
 
     /// <summary>
-    /// Collapsed chip only. An open plate must not sit under a full-plate
-    /// click handler — that fights finger-pan scrolling on touch devices.
+    /// Collapsed chip only. Open-plate dismiss lives on the upper summary
+    /// (<see cref="CloseOpenAdvice"/>) so finger-pan scroll still works.
     /// Outside taps close via <see cref="CollapseHudBoard"/>.
     /// </summary>
     private void OnAdviceChipClick()
     {
         if (!_adviceCollapsed) return;
         ToggleAdvice();
+    }
+
+    /// <summary>
+    /// Tap the open plate's upper chrome (title / action / stats) to put
+    /// the whole coach window away — same as the old full-plate close.
+    /// Click sound comes from the global <c>[role="button"]</c> pointerdown
+    /// handler; do not also call <c>pokerAudio.button</c> here.
+    /// </summary>
+    private void CloseOpenAdvice()
+    {
+        if (_adviceCollapsed) return;
+        _adviceCollapsed = true;
     }
 
     private void ToggleAdvice()
@@ -3241,6 +3265,7 @@
             SuppressAdviceForCompany();
             return;
         }
+        // Collapsed chip has no role=button — play the click here.
         _ = JS.InvokeVoidAsync("pokerAudio.button");
         if (!_adviceCollapsed)
         {
@@ -3256,10 +3281,14 @@
         }
     }
 
+    /// <summary>
+    /// WHY THIS PLAY head. Sound is already played by the document
+    /// pointerdown hook for <c>[role="button"]</c> — calling
+    /// <c>pokerAudio.button</c> again doubles the click.
+    /// </summary>
     private void ToggleAdviceLesson()
     {
         if (_adviceCollapsed || _advice == null) return;
-        _ = JS.InvokeVoidAsync("pokerAudio.button");
         _adviceLessonCollapsed = !_adviceLessonCollapsed;
     }
 
