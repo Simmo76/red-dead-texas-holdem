@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "poker-coach-label-short",
+      "merge": "3b7b017",
+      "graphical": false,
+      "mustInclude": [
+        "POKER COACH",
+        "not POKER COACH ADVICE",
+        "coach window",
+        "title at the top"
+      ]
+    },
+    {
       "id": "coach-felt-dismiss-no-overhead",
       "merge": "3465077",
       "graphical": false,
@@ -111,17 +122,6 @@
         "left edge",
         "quarter",
         "CONFIRM"
-      ]
-    },
-    {
-      "id": "stats-export-adds-up",
-      "merge": "48b7c0a",
-      "graphical": false,
-      "mustInclude": [
-        "Hands Played",
-        "Showdowns",
-        "Split",
-        "current stack"
       ]
     }
   ]
