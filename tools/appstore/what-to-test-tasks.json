@@ -3,6 +3,7 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+<<<<<<< HEAD
       "id": "poker-coach-label-short",
       "merge": "3b7b017",
       "graphical": false,
@@ -11,6 +12,16 @@
         "not POKER COACH ADVICE",
         "coach window",
         "title at the top"
+=======
+      "id": "coach-value-raise-floor",
+      "merge": "93e0639",
+      "graphical": false,
+      "mustInclude": [
+        "What would AI do",
+        "55%",
+        "Call",
+        "Raise for value"
+>>>>>>> 773b5c3 (TestFlight notes: coach value-raise floor merge SHA.)
       ]
     },
     {
