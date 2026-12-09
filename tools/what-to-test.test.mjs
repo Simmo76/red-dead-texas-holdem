@@ -102,6 +102,8 @@ const playerLines = git('%h|%s', '-n 60')
     if (/^Fix TestFlight what-to-test/i.test(subject)) return false;
     if (/^Fix TestFlight manifest/i.test(subject)) return false;
     if (/^Fix what-to-test manifest/i.test(subject)) return false;
+    // Tester handouts / docs PDFs are not player-facing gameplay changes.
+    if (/player handout pdf/i.test(subject)) return false;
     return true;
   });
 
