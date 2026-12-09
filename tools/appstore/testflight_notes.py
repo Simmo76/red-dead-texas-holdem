@@ -124,16 +124,20 @@ def distribute_to_internal_groups(build: dict, bearer: str) -> None:
     """
     build_id = build["id"]
     number = build["attributes"].get("version")
+    # ASC rejects filter[isInternalGroup] on this collection — list then filter.
     status, groups = api(
         "GET",
         f"/v1/apps/{app_id(bearer)}/betaGroups"
-        "?filter[isInternalGroup]=true&limit=50"
-        "&fields[betaGroups]=name,isInternalGroup",
+        "?limit=200&fields[betaGroups]=name,isInternalGroup",
         bearer=bearer,
     )
     if status != 200:
-        raise SystemExit(f"Could not list Internal beta groups: HTTP {status} {groups}")
-    internal = groups.get("data") or []
+        raise SystemExit(f"Could not list beta groups: HTTP {status} {groups}")
+    internal = [
+        group
+        for group in (groups.get("data") or [])
+        if group.get("attributes", {}).get("isInternalGroup")
+    ]
     if not internal:
         print(
             "No Internal Testing beta groups found — add App Store Connect Users "

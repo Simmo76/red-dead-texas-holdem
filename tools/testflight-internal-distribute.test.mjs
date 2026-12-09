@@ -15,8 +15,13 @@ assert(
   'testflight_notes.py: distributes VALID builds to Internal groups',
 );
 assert(
-  notes.includes('filter[isInternalGroup]=true'),
-  'testflight_notes.py: discovers Internal Testing groups via ASC API',
+  notes.includes('isInternalGroup')
+    && notes.includes('fields[betaGroups]=name,isInternalGroup'),
+  'testflight_notes.py: loads beta groups and filters Internal client-side',
+);
+assert(
+  !notes.includes('filter[isInternalGroup]=true'),
+  'testflight_notes.py: must not use illegal ASC filter[isInternalGroup]',
 );
 assert(
   notes.includes('distribute_to_internal_groups(build, bearer)'),
