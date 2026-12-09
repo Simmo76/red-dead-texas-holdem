@@ -25,70 +25,54 @@
     <h1>What to test — before and after</h1>
     <p class="lead">Each pair matches a numbered item in this TestFlight build. Before is the screen just before that change. After is the change itself.</p>
     <article id="1">
-<<<<<<< HEAD
-      <h2 id="poker-coach-label-short">1. Poker Coach label</h2>
-      <p class="steps">On your turn, look at the gold plaque by your action buttons.
-It should read POKER COACH — not POKER COACH ADVICE.
-Tap it so the coach window opens; the title at the top should still say POKER COACH.</p>
-=======
       <h2 id="coach-value-raise-floor">1. Coach value raise only when ahead</h2>
       <p class="steps">On your turn facing a bet, tap What would AI do?
 If estimated equity is under about 55% but still beats the pot odds, the coach should say Call — not Raise for value.
 A weak hand like Ten-Five with roughly coin-flip equity and a cheap call should get Call, with a reason about the pot covering the price.
 Only when equity is clearly ahead (about 55% or more) should it say Raise for value.</p>
->>>>>>> 773b5c3 (TestFlight notes: coach value-raise floor merge SHA.)
       <p class="nopic">No picture for this item.</p>
     </article>
     <article id="2">
-      <h2 id="coach-felt-dismiss-no-overhead">2. Coach outside tap closes only</h2>
-<<<<<<< HEAD
+      <h2 id="poker-coach-label-short">2. Poker Coach label</h2>
+      <p class="steps">On your turn, look at the gold plaque by your action buttons.
+It should read POKER COACH — not POKER COACH ADVICE.
+Tap it so the coach window opens; the title at the top should still say POKER COACH.</p>
+      <p class="nopic">No picture for this item.</p>
+    </article>
+    <article id="3">
+      <h2 id="coach-felt-dismiss-no-overhead">3. Coach outside tap closes only</h2>
       <p class="steps">On your turn, tap What would AI do? so Poker Coach opens.
-=======
-      <p class="steps">On your turn, tap What would AI do? so Poker Coach Advice opens.
->>>>>>> 773b5c3 (TestFlight notes: coach value-raise floor merge SHA.)
 Tap the green table felt outside the plaque. The advice window should close.
 The camera should stay at your seat — it should not jump to the overhead table view.
 You can still open overhead from the View button in the toolbar.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="3">
-      <h2 id="coach-window-top-safe">3. Coach window and why box</h2>
-<<<<<<< HEAD
+    <article id="4">
+      <h2 id="coach-window-top-safe">4. Coach window and why box</h2>
       <p class="steps">On your turn, tap What would AI do? so Poker Coach opens with a long lesson.
-=======
-      <p class="steps">On your turn, tap What would AI do? so Poker Coach Advice opens with a long lesson.
->>>>>>> 773b5c3 (TestFlight notes: coach value-raise floor merge SHA.)
 The gold top of the plaque should sit a little below the top of the screen — never cut off.
 Tap WHY THIS PLAY to hide or show the reason. Burgundy fill and gold border should wrap the full explanation — not float over the table.
 Tap the title, action, or stats in the upper plaque to close the whole advice window — same as tapping outside the plaque.
 Scroll inside the plaque if you need the rest of the text.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="4">
-      <h2 id="coach-lesson-scroll">4. Coach lesson scrolls</h2>
-<<<<<<< HEAD
+    <article id="5">
+      <h2 id="coach-lesson-scroll">5. Coach lesson scrolls</h2>
       <p class="steps">On your turn, tap What would AI do? so Poker Coach opens.
-=======
-      <p class="steps">On your turn, tap What would AI do? so Poker Coach Advice opens.
->>>>>>> 773b5c3 (TestFlight notes: coach value-raise floor merge SHA.)
 The first sentence should still say what to do in plain words.
 A second paragraph under it should explain the equity and pot-odds idea in beginner language.
 If the text is long, scroll inside the plaque to read it all. Scrolling should not close the advice.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="5">
-      <h2 id="coach-practical-rationale">5. Coach practical reason</h2>
-<<<<<<< HEAD
+    <article id="6">
+      <h2 id="coach-practical-rationale">6. Coach practical reason</h2>
       <p class="steps">On your turn, tap What would AI do? so Poker Coach opens.
-=======
-      <p class="steps">On your turn, tap What would AI do? so Poker Coach Advice opens.
->>>>>>> 773b5c3 (TestFlight notes: coach value-raise floor merge SHA.)
 Equity and pot odds can stay on the plaque; the sentence under them should say what to do in plain words (fold a thin spot, call when the pot covers the price, or raise for value).
 When equity is only a little above pot odds and the coach still says fold, that sentence should call it too thin — not a bad price.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="6">
-      <h2 id="coach-feedback-gold-pill">6. Poker Coach Feedback pill</h2>
+    <article id="7">
+      <h2 id="coach-feedback-gold-pill">7. Poker Coach Feedback pill</h2>
       <p class="steps">Finish a hand someone else wins so the burgundy result window opens.
 Poker Coach Feedback should look like the other gold action pills: thick gold rails and shiny gold letters, not a thin flat outline.
 The gold edge should stay still — it should not pulse or flash around the pill.
@@ -104,8 +88,8 @@ Tap it to open Hand Review.</p>
         </figure>
       </div>
     </article>
-    <article id="7">
-      <h2 id="stack-amt-capsule">7. Stack dollar capsule</h2>
+    <article id="8">
+      <h2 id="stack-amt-capsule">8. Stack dollar capsule</h2>
       <p class="steps">Sit at the table and look at your name plaque in the bottom-left corner.
 Your chip amount should sit in a small dark capsule with a thin gold edge, the same style as the amount on Call and All-in.
 Your name should still read as shiny gold on the green plaque, not inside that capsule.</p>
@@ -120,8 +104,8 @@ Your name should still read as shiny gold on the green plaque, not inside that c
         </figure>
       </div>
     </article>
-    <article id="8">
-      <h2 id="winner-plaque-frame">8. Winner plaque frame</h2>
+    <article id="9">
+      <h2 id="winner-plaque-frame">9. Winner plaque frame</h2>
       <p class="steps">Win the table so the winner plaque opens.
 The gold edge and the burgundy background should reach the bottom of the labels and the names under THE TABLE.
 HANDS, RIVALS, and BIG POT should sit inside the frame, with the gold rail under the last line.</p>
@@ -136,8 +120,8 @@ HANDS, RIVALS, and BIG POT should sit inside the frame, with the gold rail under
         </figure>
       </div>
     </article>
-    <article id="9">
-      <h2 id="cert-export-bottom-rail">9. Certificate export edge</h2>
+    <article id="10">
+      <h2 id="cert-export-bottom-rail">10. Certificate export edge</h2>
       <p class="steps">Win a pot so the certificate opens.
 Tap Export Certificate and save the picture.
 The gold border should go all the way around, with a full bottom edge under your name and the date.
@@ -152,14 +136,6 @@ Your name should sit above that gold edge.</p>
           <img src="shots/cert-export-bottom-rail/after.jpg" alt="After: Certificate export edge">
         </figure>
       </div>
-    </article>
-    <article id="10">
-      <h2 id="bet-slider-left-quarter-right">10. Bet slider reach</h2>
-      <p class="steps">When it is your turn to bet or raise, open the bet slider.
-The gold track should start near the left edge of the screen, with only a small gap.
-The right end of the track should leave about a quarter of the screen empty before the right edge.
-CONFIRM and BACK should still sit on the right under the track.</p>
-      <p class="nopic">No picture for this item.</p>
     </article>
   </main>
 </body>
