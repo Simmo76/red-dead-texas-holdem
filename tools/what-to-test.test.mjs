@@ -89,11 +89,35 @@ for (const merge of manifestMerges) {
 
 const skipSubject =
   /^(TestFlight:|TestFlight notes:|Trim TestFlight|Merge pull request #|Merge branch|Docs:|CI:)/i;
+
+/** Paths that change what the player sees or how the coach advises. */
+function isPlayerFacingPath(file) {
+  if (file.startsWith('Web/CinematicPoker.Web/')) return true;
+  if (file.startsWith('Assets/Scripts/Engine/') && !file.includes('/Tests/')) return true;
+  if (file.startsWith('Assets/') && !file.startsWith('Assets/Tests/') && !file.startsWith('Assets/Scripts/Editor/')) {
+    // Art / scenes that ship in the game (not EditMode tests).
+    if (/\.(unity|prefab|png|jpg|jpeg|wav|mp3|controller)$/i.test(file)) return true;
+  }
+  return false;
+}
+
+function commitTouchesPlayerFacing(sha) {
+  const files = execSync(
+    `git -C ${JSON.stringify(root)} show ${sha} --name-only --pretty=format:`,
+    { encoding: 'utf8' },
+  )
+    .split('\n')
+    .map((f) => f.trim())
+    .filter(Boolean);
+  return files.some(isPlayerFacingPath);
+}
+
 const playerLines = git('%h|%s', '-n 60')
   .split('\n')
   .filter(Boolean)
   .filter((line) => {
-    const subject = line.split('|').slice(1).join('|');
+    const [sha, ...rest] = line.split('|');
+    const subject = rest.join('|');
     if (skipSubject.test(subject)) return false;
     if (/algorithm logistics|test harness/i.test(subject)) return false;
     if (/TestFlight task/i.test(subject)) return false;
@@ -104,6 +128,8 @@ const playerLines = git('%h|%s', '-n 60')
     if (/^Fix what-to-test manifest/i.test(subject)) return false;
     // Tester handouts / docs PDFs are not player-facing gameplay changes.
     if (/player handout pdf/i.test(subject)) return false;
+    // CI / agent / Fastlane / notes plumbing — use paths, not subject whack-a-mole.
+    if (!commitTouchesPlayerFacing(sha)) return false;
     return true;
   });
 
