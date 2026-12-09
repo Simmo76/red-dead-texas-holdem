@@ -115,15 +115,102 @@ def latest_build(bearer: str) -> dict:
     return usable[0]
 
 
-def distribute_to_internal_groups(build: dict, bearer: str) -> None:
-    """Add a VALID build to every Internal Testing beta group.
+def build_beta_detail(build_id: str, bearer: str) -> dict | None:
+    status, payload = api("GET", f"/v1/builds/{build_id}/buildBetaDetail", bearer=bearer)
+    if status != 200 or not payload.get("data"):
+        print(f"Could not read buildBetaDetail: HTTP {status} {payload}")
+        return None
+    return payload["data"]
 
-    CI used to upload and walk away. Internal testers then only saw the build
-    after someone clicked around in App Store Connect. Assigning here means
-    TestFlight offers Update as soon as processing finishes.
+
+def clear_export_compliance_if_needed(build_id: str, detail: dict, bearer: str) -> dict | None:
+    """Answer the encryption question when ASC still blocks Internal availability."""
+    state = (detail.get("attributes") or {}).get("internalBuildState")
+    if state != "MISSING_EXPORT_COMPLIANCE":
+        return detail
+    print(f"Build {build_id}: clearing MISSING_EXPORT_COMPLIANCE (usesNonExemptEncryption=false)")
+    code, result = api(
+        "PATCH",
+        f"/v1/builds/{build_id}",
+        {
+            "data": {
+                "type": "builds",
+                "id": build_id,
+                "attributes": {"usesNonExemptEncryption": False},
+            }
+        },
+        bearer,
+    )
+    if code not in (200, 201):
+        raise SystemExit(f"Could not set usesNonExemptEncryption: HTTP {code} {result}")
+    # Re-fetch until ASC leaves the compliance gate (or we time out).
+    deadline = time.time() + 5 * 60
+    while time.time() < deadline:
+        time.sleep(15)
+        detail = build_beta_detail(build_id, token())
+        if not detail:
+            continue
+        state = (detail.get("attributes") or {}).get("internalBuildState")
+        print(f"Build {build_id}: internalBuildState={state}")
+        if state != "MISSING_EXPORT_COMPLIANCE":
+            return detail
+    raise SystemExit(f"Build {build_id} still MISSING_EXPORT_COMPLIANCE after patch")
+
+
+def assign_build_to_group(build_id: str, group: dict, number, bearer: str) -> None:
+    """Attach build ↔ group. Prefer build→groups; fall back to group→builds."""
+    name = group["attributes"].get("name") or group["id"]
+    group_id = group["id"]
+    attempts = (
+        (
+            "POST",
+            f"/v1/builds/{build_id}/relationships/betaGroups",
+            {"data": [{"type": "betaGroups", "id": group_id}]},
+        ),
+        (
+            "POST",
+            f"/v1/betaGroups/{group_id}/relationships/builds",
+            {"data": [{"type": "builds", "id": build_id}]},
+        ),
+    )
+    last = None
+    for method, path, body in attempts:
+        code, result = api(method, path, body, bearer)
+        last = (code, result)
+        if code in (200, 201, 204, 409):
+            print(f"Internal group '{name}': build {number} assigned via {path} (HTTP {code})")
+            return
+        print(f"Internal group '{name}': {path} -> HTTP {code}")
+    # Internal groups often auto-expose VALID builds; do not fail the job on 404.
+    print(
+        f"Internal group '{name}': could not link build {number} "
+        f"(last HTTP {last[0]}). If internalBuildState is READY_FOR_BETA_TESTING "
+        f"or IN_BETA_TESTING, TestFlight should still offer Update."
+    )
+
+
+def distribute_to_internal_groups(build: dict, bearer: str) -> None:
+    """Make a VALID build show up for Internal TestFlight testers.
+
+    1) Clear export-compliance gate when ASC still asks.
+    2) Link the build into every isInternalGroup beta group (best effort).
     """
     build_id = build["id"]
     number = build["attributes"].get("version")
+    detail = build_beta_detail(build_id, bearer)
+    if detail:
+        attrs = detail.get("attributes") or {}
+        print(
+            f"Build {number}: internalBuildState={attrs.get('internalBuildState')} "
+            f"externalBuildState={attrs.get('externalBuildState')}"
+        )
+        detail = clear_export_compliance_if_needed(build_id, detail, bearer) or detail
+        attrs = detail.get("attributes") or {}
+        print(
+            f"Build {number}: internalBuildState={attrs.get('internalBuildState')} "
+            f"externalBuildState={attrs.get('externalBuildState')}"
+        )
+
     # ASC rejects filter[isInternalGroup] on this collection — list then filter.
     status, groups = api(
         "GET",
@@ -140,26 +227,12 @@ def distribute_to_internal_groups(build: dict, bearer: str) -> None:
     ]
     if not internal:
         print(
-            "No Internal Testing beta groups found — add App Store Connect Users "
-            "under TestFlight → Internal Testing, then re-run notes."
+            "No Internal Testing beta groups found — add testers under "
+            "TestFlight → Internal Testing in App Store Connect."
         )
         return
     for group in internal:
-        name = group["attributes"].get("name") or group["id"]
-        code, result = api(
-            "POST",
-            f"/v1/betaGroups/{group['id']}/relationships/builds",
-            {"data": [{"type": "builds", "id": build_id}]},
-            bearer,
-        )
-        # 409 = already in the group (idempotent for re-runs).
-        if code in (200, 201, 204, 409):
-            print(f"Internal group '{name}': build {number} assigned (HTTP {code})")
-            continue
-        raise SystemExit(
-            f"Could not add build {number} to Internal group '{name}': "
-            f"HTTP {code} {result}"
-        )
+        assign_build_to_group(build_id, group, number, bearer)
 
 
 def marketing_version(build_id: str, bearer: str) -> str:

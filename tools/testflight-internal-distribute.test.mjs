@@ -15,6 +15,17 @@ assert(
   'testflight_notes.py: distributes VALID builds to Internal groups',
 );
 assert(
+  notes.includes('buildBetaDetail')
+    && notes.includes('MISSING_EXPORT_COMPLIANCE')
+    && notes.includes('usesNonExemptEncryption'),
+  'testflight_notes.py: clears export-compliance gate when ASC blocks Internal',
+);
+assert(
+  notes.includes('/relationships/betaGroups')
+    && notes.includes('/relationships/builds'),
+  'testflight_notes.py: tries both build↔group relationship directions',
+);
+assert(
   notes.includes('isInternalGroup')
     && notes.includes('fields[betaGroups]=name,isInternalGroup'),
   'testflight_notes.py: loads beta groups and filters Internal client-side',

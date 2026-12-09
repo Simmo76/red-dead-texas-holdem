@@ -122,10 +122,12 @@ macOS runner — trigger it from the repo's **Actions** tab. One-time setup:
    a signed `.ipa` (build number = run number), and uploads it to
    TestFlight via **Fastlane** (`fastlane ios beta` in this folder — the
    existing CI signing/upload path, not a new toolchain). After Apple's
-   processing finishes, CI posts What to Test **and** assigns the build to
-   every **Internal Testing** beta group automatically, so Internal testers
-   get an Update in the TestFlight app without a manual ASC click. External
-   groups are unchanged (still managed in App Store Connect).
+   processing finishes, CI posts What to Test, clears the export-compliance
+   gate when App Store Connect still asks, and links the build into every
+   **Internal Testing** beta group (best-effort both relationship
+   directions). Internal testers should then get an Update in the TestFlight
+   app without a manual ASC click. External groups are unchanged (still
+   managed in App Store Connect).
 
 **What to Test** text for each upload lives in
 [`tools/appstore/what-to-test.txt`](../../tools/appstore/what-to-test.txt)
