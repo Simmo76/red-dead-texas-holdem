@@ -1,0 +1,28 @@
+# Fast path: merge approval → TestFlight
+
+When the user says a change is **good to merge**, **merge it**, or **ship to TestFlight**, speed wins.
+
+## Do this immediately
+
+1. **`git fetch origin main`** and **rebase** the work branch onto `origin/main` (fix conflicts; run only the targeted tests that the rebase risk needs — not a full leisurely suite).
+2. **Push** the branch (`--force-with-lease` after rebase).
+3. **Land on `main` now** — fast-forward merge + **`git push origin main`** (or merge the PR the same minute). Do **not** wait on:
+   - Android APK / Unity license
+   - Branch preview Pages deploy
+   - Full harness beyond what already passed for the change
+   - Extra polish PRs or “one more screenshot”
+4. **Confirm** the **iOS TestFlight Build** workflow started on `main` and give the Actions URL + expected build number (`GITHUB_RUN_NUMBER`).
+5. Remind them: after Apple marks the build **VALID**, CI assigns **Internal Testing** groups automatically (`tools/appstore/testflight_notes.py`). Pull-to-refresh in TestFlight for **Update**.
+
+## Do not
+
+- Hold the merge for unrelated red checks.
+- Open a follow-up “notes only” PR before merging the real fix.
+- Re-litigate Fastlane vs something else — Fastlane is the existing upload path; Internal assign runs after upload on Ubuntu.
+
+## Path filters (binary rebuild)
+
+A push to `main` uploads a new IPA when it touches any of:
+`Web/CinematicPoker.Web/**`, `Mobile/ios-wrapper/**`, `Assets/Scripts/Engine/Coaching/**`, `DotNet/CinematicPoker.Engine/**`, or the TestFlight workflow / notes script / `what-to-test.txt`.
+
+If the approved change is outside those paths but must hit TestFlight, say so and bump a triggering path (or `workflow_dispatch`) in the same merge.
