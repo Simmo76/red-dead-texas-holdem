@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coach value-raise floor — call vs raise</title>
+  <link rel="stylesheet" href="../../Web/CinematicPoker.Web/wwwroot/css/app.css" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 30% 40%, #5a1e1a 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 60%, #3a2818 0%, transparent 45%),
+        #1a100c;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding: 28px 24px 40px;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--text);
+      box-sizing: border-box;
+    }
+    h1 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 1.5px;
+      color: var(--text-dim);
+      font-weight: normal;
+      text-transform: uppercase;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: flex-start;
+    }
+    .case {
+      width: 392px;
+    }
+    .case .label {
+      margin: 0 0 10px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: #d4b483;
+    }
+    .case .ai-advice { position: relative; left: 0; bottom: 0; }
+  </style>
+</head>
+<body>
+  <h1>Live coach — value raise only when equity ≥ 55%</h1>
+  <div class="row">
+    <div class="case" id="spot-t5o-call">
+      <p class="label">T5o spot (reported bug): CALL — not raise</p>
+      <div class="ai-advice">
+        <img class="ai-advice-icon"
+             src="../../Web/CinematicPoker.Web/wwwroot/img/ui/coach-saloon-marcus-128.png"
+             alt="" />
+        <div class="ai-advice-plate">
+          <img class="ai-advice-plate-bg"
+               src="../../Web/CinematicPoker.Web/wwwroot/img/victory/ui/background.png"
+               alt="" draggable="false" />
+          <div class="ai-advice-plate-body">
+            <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
+            <div class="ai-advice-action v-pill v-pill-sliced call">
+              <span class="v-pill-frame" aria-hidden="true">
+                <img class="v-pill-cap v-pill-cap-l"
+                     src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_left_cap.png?v=3" alt="" />
+                <img class="v-pill-mid"
+                     src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_stretch_middle.png?v=3" alt="" />
+                <img class="v-pill-cap v-pill-cap-r"
+                     src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/call_right_cap.png?v=3" alt="" />
+              </span>
+              <span class="v-pill-text ai-advice-action-text">CALL $16</span>
+            </div>
+            <div class="ai-advice-stats">
+              <span class="ai-stat">EST. EQUITY <b>47%</b></span>
+              <span class="ai-stat">POT ODDS <b>31%</b></span>
+              <span class="ai-stat">VS <b>1 PLAYER</b></span>
+            </div>
+            <img class="ai-advice-divider"
+                 src="../../Web/CinematicPoker.Web/wwwroot/img/victory/ui/title_divider.png"
+                 alt="" draggable="false" />
+            <div class="ai-advice-why">
+              <p class="ai-advice-why-lead">Calling $16 is worth it — you win often enough that the pot covers the price. Put the chips in.</p>
+              <p class="ai-advice-why-detail">Pot odds say you need about 31% to break even on this call; your equity is about 47%. That surplus is your expected profit if the betting stopped here. Call to realise it — folding would throw away a favourable price.</p>
+            </div>
+            <div class="ai-advice-sig">— Marcus, card counter</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="case" id="spot-value-raise">
+      <p class="label">True favourite: RAISE for value</p>
+      <div class="ai-advice">
+        <img class="ai-advice-icon"
+             src="../../Web/CinematicPoker.Web/wwwroot/img/ui/coach-saloon-marcus-128.png"
+             alt="" />
+        <div class="ai-advice-plate">
+          <img class="ai-advice-plate-bg"
+               src="../../Web/CinematicPoker.Web/wwwroot/img/victory/ui/background.png"
+               alt="" draggable="false" />
+          <div class="ai-advice-plate-body">
+            <div class="ai-advice-title">POKER <span>COACH</span> ADVICE</div>
+            <div class="ai-advice-action v-pill v-pill-sliced raise">
+              <span class="v-pill-frame" aria-hidden="true">
+                <img class="v-pill-cap v-pill-cap-l"
+                     src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/raise_left_cap.png?v=3" alt="" />
+                <img class="v-pill-mid"
+                     src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/raise_stretch_middle.png?v=3" alt="" />
+                <img class="v-pill-cap v-pill-cap-r"
+                     src="../../Web/CinematicPoker.Web/wwwroot/img/ui/buttons/raise_right_cap.png?v=3" alt="" />
+              </span>
+              <span class="v-pill-text ai-advice-action-text">RAISE TO $80</span>
+            </div>
+            <div class="ai-advice-stats">
+              <span class="ai-stat">EST. EQUITY <b>70%</b></span>
+              <span class="ai-stat">POT ODDS <b>26%</b></span>
+              <span class="ai-stat">VS <b>1 PLAYER</b></span>
+            </div>
+            <img class="ai-advice-divider"
+                 src="../../Web/CinematicPoker.Web/wwwroot/img/victory/ui/title_divider.png"
+                 alt="" draggable="false" />
+            <div class="ai-advice-why">
+              <p class="ai-advice-why-lead">You're ahead often enough to charge them. Raise for value and get paid when they call.</p>
+              <p class="ai-advice-why-detail">Around 70% equity clears the 26% break-even for a call by a wide margin — you are not just good enough to continue, you are good enough to make them pay more. Raising builds a bigger pot with the best of it and denies cheap cards to drawing hands.</p>
+            </div>
+            <div class="ai-advice-sig">— Marcus, card counter</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

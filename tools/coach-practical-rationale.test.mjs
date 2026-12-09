@@ -30,6 +30,14 @@ assert(
   'Home.razor: facing-bet raise uses LiveCoachRationale',
 );
 assert(
+  home.includes('LiveCoachFacingPolicy.Decide'),
+  'Home.razor: facing-bet action uses LiveCoachFacingPolicy',
+);
+assert(
+  home.includes('LiveCoachFacingPolicy.ValueRaiseEquityFloor'),
+  'Home.razor: documents the value-raise equity floor',
+);
+assert(
   home.includes('LiveCoachRationale.UnopenedBet'),
   'Home.razor: unopened bet uses LiveCoachRationale',
 );
