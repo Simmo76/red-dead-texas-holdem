@@ -120,8 +120,12 @@ macOS runner — trigger it from the repo's **Actions** tab. One-time setup:
 6. Run the workflow. It publishes the Blazor app, syncs the iOS project,
    fetches/creates the App Store provisioning profile automatically, builds
    a signed `.ipa` (build number = run number), and uploads it to
-   TestFlight. After Apple's processing (minutes to an hour), add testers
-   in App Store Connect → TestFlight and install via the TestFlight app.
+   TestFlight via **Fastlane** (`fastlane ios beta` in this folder — the
+   existing CI signing/upload path, not a new toolchain). After Apple's
+   processing finishes, CI posts What to Test **and** assigns the build to
+   every **Internal Testing** beta group automatically, so Internal testers
+   get an Update in the TestFlight app without a manual ASC click. External
+   groups are unchanged (still managed in App Store Connect).
 
 **What to Test** text for each upload lives in
 [`tools/appstore/what-to-test.txt`](../../tools/appstore/what-to-test.txt)

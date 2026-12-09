@@ -151,9 +151,29 @@ platform :ios do
       }
     )
 
-    upload_to_testflight(
-      api_key: api_key,
-      skip_waiting_for_build_processing: true
-    )
+    # Upload only here. Waiting + assigning Internal Testing groups happens in
+    # tools/appstore/testflight_notes.py on the cheap Ubuntu job after the
+    # build reaches VALID — that script discovers every isInternalGroup beta
+    # group so we do not need hard-coded ASC group names on the Mac runner.
+    # Optional: set TESTFLIGHT_GROUPS (comma-separated) to also ask Fastlane
+    # to distribute once processing finishes (extra Mac minutes).
+    groups = (ENV["TESTFLIGHT_GROUPS"] || "")
+      .split(",")
+      .map(&:strip)
+      .reject(&:empty?)
+    if groups.empty?
+      upload_to_testflight(
+        api_key: api_key,
+        skip_waiting_for_build_processing: true
+      )
+    else
+      upload_to_testflight(
+        api_key: api_key,
+        skip_waiting_for_build_processing: false,
+        distribute_external: false,
+        notify_external_testers: false,
+        groups: groups
+      )
+    end
   end
 end

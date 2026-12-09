@@ -84,7 +84,7 @@ def notes_text() -> str:
     return text
 
 
-def latest_build(bearer: str) -> dict:
+def app_id(bearer: str) -> str:
     status, apps = api(
         "GET",
         f"/v1/apps?filter[bundleId]={BUNDLE_ID}&limit=1",
@@ -92,10 +92,13 @@ def latest_build(bearer: str) -> dict:
     )
     if status != 200 or not apps.get("data"):
         raise SystemExit(f"Could not find {BUNDLE_ID}: HTTP {status} {apps}")
-    app_id = apps["data"][0]["id"]
+    return apps["data"][0]["id"]
+
+
+def latest_build(bearer: str) -> dict:
     status, builds = api(
         "GET",
-        f"/v1/builds?filter[app]={app_id}&sort=-uploadedDate&limit=10"
+        f"/v1/builds?filter[app]={app_id(bearer)}&sort=-uploadedDate&limit=10"
         "&fields[builds]=version,uploadedDate,processingState,expired",
         bearer=bearer,
     )
@@ -110,6 +113,49 @@ def latest_build(bearer: str) -> dict:
     if not usable:
         raise SystemExit("No usable TestFlight build")
     return usable[0]
+
+
+def distribute_to_internal_groups(build: dict, bearer: str) -> None:
+    """Add a VALID build to every Internal Testing beta group.
+
+    CI used to upload and walk away. Internal testers then only saw the build
+    after someone clicked around in App Store Connect. Assigning here means
+    TestFlight offers Update as soon as processing finishes.
+    """
+    build_id = build["id"]
+    number = build["attributes"].get("version")
+    status, groups = api(
+        "GET",
+        f"/v1/apps/{app_id(bearer)}/betaGroups"
+        "?filter[isInternalGroup]=true&limit=50"
+        "&fields[betaGroups]=name,isInternalGroup",
+        bearer=bearer,
+    )
+    if status != 200:
+        raise SystemExit(f"Could not list Internal beta groups: HTTP {status} {groups}")
+    internal = groups.get("data") or []
+    if not internal:
+        print(
+            "No Internal Testing beta groups found — add App Store Connect Users "
+            "under TestFlight → Internal Testing, then re-run notes."
+        )
+        return
+    for group in internal:
+        name = group["attributes"].get("name") or group["id"]
+        code, result = api(
+            "POST",
+            f"/v1/betaGroups/{group['id']}/relationships/builds",
+            {"data": [{"type": "builds", "id": build_id}]},
+            bearer,
+        )
+        # 409 = already in the group (idempotent for re-runs).
+        if code in (200, 201, 204, 409):
+            print(f"Internal group '{name}': build {number} assigned (HTTP {code})")
+            continue
+        raise SystemExit(
+            f"Could not add build {number} to Internal group '{name}': "
+            f"HTTP {code} {result}"
+        )
 
 
 def marketing_version(build_id: str, bearer: str) -> str:
@@ -200,25 +246,25 @@ def wait_for_ready(bearer: str, minimum_build: int, deadline: float) -> tuple[di
         time.sleep(30)
 
 
+def publish_notes_and_distribute(text: str, minimum_build: int, deadline: float) -> None:
+    build, bearer = wait_for_ready(token(), minimum_build, deadline)
+    upsert_notes(build["id"], text, bearer)
+    distribute_to_internal_groups(build, bearer)
+    attrs = build["attributes"]
+    version = marketing_version(build["id"], bearer)
+    label = f"{version} ({attrs.get('version')})" if version else str(attrs.get("version"))
+    print(f"What to Test is posted on {label}")
+
+
 def main() -> None:
     text = notes_text()
     minimum_build = int(os.environ.get("MIN_BUILD", "0"))
     deadline = time.time() + 20 * 60
-    build, bearer = wait_for_ready(token(), minimum_build, deadline)
-    upsert_notes(build["id"], text, bearer)
-    attrs = build["attributes"]
-    version = marketing_version(build["id"], bearer)
-    label = f"{version} ({attrs.get('version')})" if version else str(attrs.get("version"))
-    print(f"What to Test is posted on {label}")
+    publish_notes_and_distribute(text, minimum_build, deadline)
     # An earlier run can still be writing the previous notes. Post again
     # after it has had time to finish so this text is the one that remains.
     time.sleep(90)
-    build, bearer = wait_for_ready(token(), minimum_build, deadline)
-    upsert_notes(build["id"], text, bearer)
-    attrs = build["attributes"]
-    version = marketing_version(build["id"], bearer)
-    label = f"{version} ({attrs.get('version')})" if version else str(attrs.get("version"))
-    print(f"What to Test is posted on {label}")
+    publish_notes_and_distribute(text, minimum_build, deadline)
 
 
 if __name__ == "__main__":
