@@ -174,5 +174,24 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(shape.BoardPaired, Is.True);
             Assert.That(shape.FacingRaise, Is.True);
         }
+
+        // Completing the big blind is not "facing a raise" — pocket pairs may
+        // still clear the open one-pair value-raise path when shape says so.
+        [Test]
+        public void OnePairOpenOnDryBoardMayValueRaise()
+        {
+            var shape = new LiveCoachFacingPolicy.RaiseShape(
+                HandCategory.Pair, boardPaired: false, boardWet: false, facingRaise: false);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.72,
+                potOdds: 0.25,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Raise));
+        }
     }
 }

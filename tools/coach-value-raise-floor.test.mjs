@@ -41,7 +41,7 @@ assert(
   'NUnit: T5o-style cheap call must assert Call',
 );
 assert(
-  tests.includes('StrongEquityWithPriceSurplusRaisesForValue'),
+  tests.includes('StrongTwoPairWithPriceSurplusRaisesForValue'),
   'NUnit: true favourite must still raise',
 );
 assert(

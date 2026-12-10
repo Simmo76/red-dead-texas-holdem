@@ -3410,8 +3410,9 @@
 
     // Facing a bet: compare counted equity against the pot odds plus the
     // Professional's required edge. Raise for value only when equity clears
-    // the floor AND the hand/board shape allows it — one pair into a raise,
-    // or on wet/paired boards, stays a call even when uniform equity looks fat.
+    // LiveCoachFacingPolicy.ValueRaiseEquityFloor AND the hand/board shape
+    // allows it — one pair into a raise, or on wet/paired boards, stays a
+    // call even when uniform equity looks fat.
     private void AdviseFacingBet(DecisionContext ctx, MaxAdvice advice, double equity)
     {
         LegalActions legal = ctx.Legal;
@@ -3427,9 +3428,14 @@
         int opponents = Math.Max(1, ctx.OpponentsInHand);
         int potOddsPct = advice.PotOddsPercent.Value;
 
-        // Already committed this street and facing more chips = facing a raise.
+        // Facing a raise — not merely the big blind or an open postflop bet.
+        // Preflop: CurrentBet above the big blind. Postflop: we already put
+        // chips in this street and still owe more.
         long committed = ctx.CurrentBet - ctx.ToCall;
-        bool facingRaise = committed > 0 && ctx.ToCall > 0;
+        bool facingRaise = ctx.ToCall > 0 && (
+            ctx.Street == HandPhase.Preflop
+                ? ctx.CurrentBet > ctx.BigBlind
+                : committed > 0);
         var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(
             ctx.HoleCards, ctx.Board, facingRaise);
 
