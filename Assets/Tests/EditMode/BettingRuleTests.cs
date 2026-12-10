@@ -240,5 +240,44 @@ namespace CinematicPoker.Engine.Tests
             // Others must still call the full big blind amount.
             Assert.AreEqual(10, game.GetLegalActions().CallAmount);
         }
+
+        // Regression: hand #3772 river — covering an all-in must not offer Raise
+        // (excess comes straight back as UncalledBetReturned; coach used CanRaise).
+        [Test]
+        public void FacingOpponentAllInCannotRaise()
+        {
+            var game = CreateGame(new long[] { 5000, 800 });
+            game.StartHand();
+
+            // Heads-up: dealer/SB acts first preflop; BB acts first postflop.
+            Assert.AreEqual(0, game.CurrentSeat);
+            game.SubmitAction(PlayerAction.Call());
+            game.SubmitAction(PlayerAction.Check());
+
+            Assert.AreEqual(HandPhase.Flop, game.CurrentRound.Phase);
+            Assert.AreEqual(1, game.CurrentSeat, "HU big blind acts first postflop.");
+            game.SubmitAction(PlayerAction.Check());
+            game.SubmitAction(PlayerAction.Bet(50));
+            game.SubmitAction(PlayerAction.Call());
+
+            Assert.AreEqual(HandPhase.Turn, game.CurrentRound.Phase);
+            game.SubmitAction(PlayerAction.Check());
+            game.SubmitAction(PlayerAction.Bet(100));
+            game.SubmitAction(PlayerAction.Call());
+
+            Assert.AreEqual(HandPhase.River, game.CurrentRound.Phase);
+            game.SubmitAction(PlayerAction.Check()); // BB
+            game.SubmitAction(PlayerAction.Bet(150)); // SB
+            Assert.AreEqual(1, game.CurrentSeat);
+            game.SubmitAction(PlayerAction.AllIn()); // short BB shoves
+
+            Assert.AreEqual(0, game.CurrentSeat);
+            Assert.IsTrue(game.CurrentRound.GetSeat(1).AllIn);
+            LegalActions legal = game.GetLegalActions();
+            Assert.IsTrue(legal.CanCall, "Covering stack may call the all-in.");
+            Assert.IsFalse(legal.CanRaise, "Cannot raise when the only opponent is all-in.");
+            Assert.IsFalse(legal.CanAllIn, "All-in for more than the call must not be offered.");
+            Assert.Throws<IllegalActionException>(() => game.SubmitAction(PlayerAction.Raise(4200)));
+        }
     }
 }

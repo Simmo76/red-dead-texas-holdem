@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-trust-value-raise-shape",
+      "merge": "PENDING",
+      "graphical": false,
+      "mustInclude": [
+        "one pair",
+        "Call",
+        "Raise for value",
+        "all-in"
+      ]
+    },
+    {
       "id": "coach-value-raise-floor",
       "merge": "bf5d0d1",
       "graphical": false,
@@ -108,20 +119,6 @@
         "THE TABLE",
         "HANDS",
         "gold rail"
-      ]
-    },
-    {
-      "id": "cert-export-bottom-rail",
-      "merge": "f27fda0",
-      "graphical": true,
-      "preview": "certexport=1",
-      "ready": "#cert-export-preview img",
-      "settleMs": 2500,
-      "mustInclude": [
-        "Export Certificate",
-        "gold border",
-        "bottom edge",
-        "name"
       ]
     }
   ]

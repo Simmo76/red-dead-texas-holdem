@@ -3383,14 +3383,18 @@
     }
 
     // Nothing to call: bet for value past the Professional's threshold,
-    // otherwise take the free card.
+    // otherwise take the free card. Uniform equity still may not bet one
+    // pair on wet or paired boards (LiveCoachFacingPolicy gate).
     private void AdviseUnopened(DecisionContext ctx, MaxAdvice advice, double equity)
     {
         LegalActions legal = ctx.Legal;
         bool canOpen = legal.CanBet || legal.CanRaise;
         double betThreshold = 0.5 + MaxTightness * 0.15 - MaxAggression * 0.12;
+        var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(
+            ctx.HoleCards, ctx.Board, facingRaise: false);
 
-        if (canOpen && equity > betThreshold)
+        if (canOpen
+            && LiveCoachFacingPolicy.AllowsUnopenedValueBet(equity, betThreshold, shape))
         {
             double fraction = Math.Max(0.3, Math.Min(1.2,
                 0.4 + MaxAggression * 0.5 + (equity - 0.5) * 0.5));
@@ -3406,10 +3410,8 @@
 
     // Facing a bet: compare counted equity against the pot odds plus the
     // Professional's required edge. Raise for value only when equity clears
-    // LiveCoachFacingPolicy.ValueRaiseEquityFloor (a real favourite) — a
-    // cheap call with ~coin-flip equity must stay a call, not a "value" raise.
-    // The why-block is a skim lead plus a teaching paragraph; percentages
-    // stay in the stats row above and are explained in detail.
+    // the floor AND the hand/board shape allows it — one pair into a raise,
+    // or on wet/paired boards, stays a call even when uniform equity looks fat.
     private void AdviseFacingBet(DecisionContext ctx, MaxAdvice advice, double equity)
     {
         LegalActions legal = ctx.Legal;
@@ -3425,8 +3427,14 @@
         int opponents = Math.Max(1, ctx.OpponentsInHand);
         int potOddsPct = advice.PotOddsPercent.Value;
 
+        // Already committed this street and facing more chips = facing a raise.
+        long committed = ctx.CurrentBet - ctx.ToCall;
+        bool facingRaise = committed > 0 && ctx.ToCall > 0;
+        var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(
+            ctx.HoleCards, ctx.Board, facingRaise);
+
         var choice = LiveCoachFacingPolicy.Decide(
-            equity, potOdds, MaxTightness, MaxRiskTolerance, legal.CanRaise);
+            equity, potOdds, MaxTightness, MaxRiskTolerance, legal.CanRaise, shape);
 
         if (choice == LiveCoachFacingPolicy.Action.Fold)
         {

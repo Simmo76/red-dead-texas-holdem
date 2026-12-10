@@ -960,6 +960,45 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual(2, selected.Spot.DecisionId);
         }
 
+        // Regression: after a stack-off, do not headline a tiny preflop call.
+        [Test]
+        public void LargeRiverRaiseOutranksASmallPreflopCall()
+        {
+            CompletedHandRecord hand = CoachFixtures.Kicker();
+            hand.HandId = "money-decision";
+            hand.HeroFolded = false;
+            hand.FinalBoard = new List<Card>
+            {
+                Card.Parse("Jd"), Card.Parse("2h"), Card.Parse("5h"), Card.Parse("3h"), Card.Parse("8c")
+            };
+
+            HeroDecisionSnapshot preflop = CoachFixtures.PricedCall(20, 10);
+            preflop.DecisionId = 1;
+            preflop.Street = CoachStreet.Preflop;
+            preflop.HandId = hand.HandId;
+
+            HeroDecisionSnapshot river = CoachFixtures.PricedCall(2000, 200);
+            river.DecisionId = 2;
+            river.Street = CoachStreet.River;
+            river.HandId = hand.HandId;
+            river.VisibleBoard = hand.FinalBoard;
+
+            hand.Decisions.Add(preflop);
+            hand.Decisions.Add(river);
+            hand.HeroActions.Add(new AcceptedHeroAction { DecisionId = 1, Action = "call", AddedAmount = 10 });
+            hand.HeroActions.Add(new AcceptedHeroAction
+            {
+                DecisionId = 2,
+                Action = "raise",
+                AddedAmount = 3050,
+                RaiseTo = 4200
+            });
+
+            LessonSelection selected = DecisionCoach.Select(hand);
+            Assert.AreEqual(LessonKind.UnpricedRaise, selected.Kind);
+            Assert.AreEqual(2, selected.Spot.DecisionId);
+        }
+
         [Test]
         public async Task FoldedHandWithAFlushBoardDoesNotRepeatTheFavourableCallLine()
         {

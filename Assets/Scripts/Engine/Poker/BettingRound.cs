@@ -163,16 +163,36 @@ namespace CinematicPoker.Engine.Poker
                 MaxBetOrRaiseTo = maxTo
             };
 
+            // A raise needs someone who can still put chips in. Heads-up
+            // against an all-in, the only legal continues are call / fold —
+            // excess "raises" come straight back as uncalled bets and the
+            // live coach must not recommend them.
+            bool opponentCanStillAct = false;
+            foreach (SeatState other in _seats)
+            {
+                if (other == seat) continue;
+                if (other.CanStillAct)
+                {
+                    opponentCanStillAct = true;
+                    break;
+                }
+            }
+
             if (CurrentBet == 0)
             {
-                legal.CanBet = seat.Stack > 0;
+                legal.CanBet = seat.Stack > 0 && opponentCanStillAct;
                 legal.MinBetOrRaiseTo = Math.Min(_bigBlind, maxTo);
             }
             else
             {
-                legal.CanRaise = maxTo > CurrentBet;
+                legal.CanRaise = opponentCanStillAct && maxTo > CurrentBet;
                 legal.MinBetOrRaiseTo = Math.Min(CurrentBet + MinRaiseIncrement, maxTo);
             }
+
+            // Covering an all-in: do not offer All-In for more than the call.
+            // Short all-in calls still use the All-In button (stack <= toCall).
+            if (!opponentCanStillAct && toCall > 0 && seat.Stack > toCall)
+                legal.CanAllIn = false;
 
             return legal;
         }
@@ -234,15 +254,23 @@ namespace CinematicPoker.Engine.Poker
                 case ActionType.AllIn:
                 {
                     if (!legal.CanAllIn)
-                        throw new IllegalActionException($"Seat {seat.Seat} has no chips.");
+                        throw new IllegalActionException($"Seat {seat.Seat} cannot move all-in.");
                     long target = seat.CommittedThisStreet + seat.Stack;
-                    if (target > CurrentBet)
+                    // When raises are illegal (everyone else all-in), an
+                    // all-in is only a call for the shorter stack.
+                    if (target > CurrentBet && legal.CanRaise)
                     {
                         ApplyAggression(seat, target, isBet: CurrentBet == 0);
                     }
+                    else if (target > CurrentBet && legal.CanBet)
+                    {
+                        ApplyAggression(seat, target, isBet: true);
+                    }
                     else
                     {
-                        long added = seat.Commit(seat.Stack);
+                        long call = Math.Min(CurrentBet - seat.CommittedThisStreet, seat.Stack);
+                        if (call < 0) call = 0;
+                        long added = seat.Commit(call > 0 ? call : seat.Stack);
                         seat.HasActedThisStreet = true;
                         _emit(new PlayerAllIn { Seat = seat.Seat, ToAmount = seat.CommittedThisStreet, AddedAmount = added });
                     }

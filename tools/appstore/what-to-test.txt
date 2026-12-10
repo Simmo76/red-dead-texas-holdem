@@ -1,62 +1,61 @@
 What to test in this build:
 
-1. Coach value raise only when ahead
+1. Coach stays conservative on thin value
+On your turn facing a bet, tap What would AI do?
+If you only have one pair and they have already raised, the coach should say Call — not Raise for value — even when estimated equity looks high.
+On a paired board (for example two jacks out), two pair should usually get Call, not Raise for value.
+When the only opponent left is all-in, you should see Call or Fold — not Raise — and the coach should match that.
+
+2. Coach value raise only when ahead
 On your turn facing a bet, tap What would AI do?
 If estimated equity is under about 55% but still beats the pot odds, the coach should say Call — not Raise for value.
 A weak hand like Ten-Five with roughly coin-flip equity and a cheap call should get Call, with a reason about the pot covering the price.
-Only when equity is clearly ahead (about 55% or more) should it say Raise for value.
+Only when equity is clearly ahead (about 55% or more) and the hand shape is strong enough should it say Raise for value.
 
-2. Poker Coach label
+3. Poker Coach label
 On your turn, look at the gold plaque by your action buttons.
 It should read POKER COACH — not POKER COACH ADVICE.
 Tap it so the coach window opens; the title at the top should still say POKER COACH.
 
-3. Coach outside tap closes only
+4. Coach outside tap closes only
 On your turn, tap What would AI do? so Poker Coach opens.
 Tap the green table felt outside the plaque. The advice window should close.
 The camera should stay at your seat — it should not jump to the overhead table view.
 You can still open overhead from the View button in the toolbar.
 
-4. Coach window and why box
+5. Coach window and why box
 On your turn, tap What would AI do? so Poker Coach opens with a long lesson.
 The gold top of the plaque should sit a little below the top of the screen — never cut off.
 Tap WHY THIS PLAY to hide or show the reason. Burgundy fill and gold border should wrap the full explanation — not float over the table.
 Tap the title, action, or stats in the upper plaque to close the whole advice window — same as tapping outside the plaque.
 Scroll inside the plaque if you need the rest of the text.
 
-5. Coach lesson scrolls
+6. Coach lesson scrolls
 On your turn, tap What would AI do? so Poker Coach opens.
 The first sentence should still say what to do in plain words.
 A second paragraph under it should explain the equity and pot-odds idea in beginner language.
 If the text is long, scroll inside the plaque to read it all. Scrolling should not close the advice.
 
-6. Coach practical reason
+7. Coach practical reason
 On your turn, tap What would AI do? so Poker Coach opens.
 Equity and pot odds can stay on the plaque; the sentence under them should say what to do in plain words (fold a thin spot, call when the pot covers the price, or raise for value).
 When equity is only a little above pot odds and the coach still says fold, that sentence should call it too thin — not a bad price.
 
-7. Poker Coach Feedback pill
+8. Poker Coach Feedback pill
 Finish a hand someone else wins so the burgundy result window opens.
 Poker Coach Feedback should look like the other gold action pills: thick gold rails and shiny gold letters, not a thin flat outline.
 The gold edge should stay still — it should not pulse or flash around the pill.
 Tap it to open Hand Review.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#7
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#8
 
-8. Stack dollar capsule
+9. Stack dollar capsule
 Sit at the table and look at your name plaque in the bottom-left corner.
 Your chip amount should sit in a small dark capsule with a thin gold edge, the same style as the amount on Call and All-in.
 Your name should still read as shiny gold on the green plaque, not inside that capsule.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#8
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#9
 
-9. Winner plaque frame
+10. Winner plaque frame
 Win the table so the winner plaque opens.
 The gold edge and the burgundy background should reach the bottom of the labels and the names under THE TABLE.
 HANDS, RIVALS, and BIG POT should sit inside the frame, with the gold rail under the last line.
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#9
-
-10. Certificate export edge
-Win a pot so the certificate opens.
-Tap Export Certificate and save the picture.
-The gold border should go all the way around, with a full bottom edge under your name and the date.
-Your name should sit above that gold edge.
 Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#10

@@ -165,58 +165,78 @@ namespace CinematicPoker.Engine.Coaching
             foreach (AcceptedHeroAction action in hand.HeroActions)
                 actions[action.DecisionId] = action;
 
-            LessonSelection terminal = null;
-            LessonSelection large = null;
-            LessonSelection priced = null;
-            LessonSelection pricedFold = null;
+            // Free-check folds are a clear teaching miss — keep them first.
+            // Everything else is scored by chips at risk × street so a $10
+            // preflop call cannot headline a multi-street stack-off.
             LessonSelection freeCheck = null;
-            LessonSelection raise = null;
+            LessonSelection best = null;
+            long bestScore = -1;
 
             foreach (HeroDecisionSnapshot spot in hand.Decisions)
             {
                 if (!actions.TryGetValue(spot.DecisionId, out AcceptedHeroAction action)) continue;
                 if (IsFreeCheckFold(spot, action))
-                    freeCheck = Qualitative(spot, action, LessonKind.FreeCheckFold, FreeCheckLesson());
-                else if (IsPricedCall(spot, action))
                 {
-                    var pick = Qualitative(spot, action, LessonKind.PricedCall, "Reading the price you were offered.");
-                    if (IsTerminal(spot, action) && (terminal == null || spot.IncrementalCall > terminal.Spot.IncrementalCall))
-                    {
+                    freeCheck = Qualitative(spot, action, LessonKind.FreeCheckFold, FreeCheckLesson());
+                    continue;
+                }
+
+                LessonSelection pick = null;
+                if (IsPricedCall(spot, action))
+                {
+                    pick = Qualitative(spot, action, LessonKind.PricedCall, "Reading the price you were offered.");
+                    if (IsTerminal(spot, action))
                         pick.Kind = LessonKind.TerminalAllInCall;
-                        terminal = pick;
-                    }
-                    else if (IsLarge(spot, action) && (large == null || spot.IncrementalCall > large.Spot.IncrementalCall))
-                    {
+                    else if (IsLarge(spot, action))
                         pick.Kind = LessonKind.LargeCall;
-                        large = pick;
-                    }
-                    else if (priced == null || spot.IncrementalCall > priced.Spot.IncrementalCall)
-                    {
-                        priced = pick;
-                    }
                 }
                 else if (IsPricedFold(spot, action))
                 {
-                    // A fold for a price is the decision the result describes.
-                    // An earlier routine call must not replace it with the same
-                    // "the call was fine" line on every folded hand.
-                    var pick = Qualitative(spot, action, LessonKind.PricedFold, "Reading the price you folded.");
-                    if (pricedFold == null || spot.IncrementalCall > pricedFold.Spot.IncrementalCall)
-                        pricedFold = pick;
+                    pick = Qualitative(spot, action, LessonKind.PricedFold, "Reading the price you folded.");
                 }
                 else if (IsUnpricedRaise(action))
                 {
-                    raise = Qualitative(spot, action, LessonKind.UnpricedRaise, RaiseLesson());
+                    pick = Qualitative(spot, action, LessonKind.UnpricedRaise, RaiseLesson());
+                }
+
+                if (pick == null) continue;
+                long score = StakeScore(spot, action);
+                if (score > bestScore)
+                {
+                    best = pick;
+                    bestScore = score;
                 }
             }
 
-            if (terminal != null) return terminal;
-            if (large != null) return large;
             if (freeCheck != null) return freeCheck;
-            if (pricedFold != null) return pricedFold;
-            if (priced != null) return priced;
-            if (raise != null && !BoardHasFlushTexture(hand)) return raise;
+            if (best != null) return best;
             return BoardOrNeutral(hand);
+        }
+
+        /// <summary>
+        /// Prefer the decision where the most chips were at stake, weighted
+        /// toward later streets (river stack-offs beat preflop completes).
+        /// </summary>
+        private static long StakeScore(HeroDecisionSnapshot spot, AcceptedHeroAction action)
+        {
+            if (spot == null || action == null) return 0;
+            int streetWeight = spot.Street switch
+            {
+                CoachStreet.River => 4,
+                CoachStreet.Turn => 3,
+                CoachStreet.Flop => 2,
+                _ => 1
+            };
+
+            long chips = 0;
+            if (action.Action == "call" || action.Action == "fold")
+                chips = spot.IncrementalCall;
+            else if (action.AddedAmount > 0)
+                chips = action.AddedAmount;
+            else if (action.RaiseTo > 0)
+                chips = action.RaiseTo;
+
+            return chips * streetWeight;
         }
 
         public async Task<DecisionAdvice> AnalyseAsync(
