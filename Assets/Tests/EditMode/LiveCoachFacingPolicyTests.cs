@@ -193,5 +193,38 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Raise));
         }
+
+        // Regression: Rank is 2–14; indexing a length-13 array with (int)Rank
+        // crashed the live coach whenever a King or Ace hit the board.
+        [Test]
+        public void BoardHelpersTolerateKingAndAce()
+        {
+            var withKing = new[]
+            {
+                Card.Parse("Kh"), Card.Parse("9d"), Card.Parse("3c")
+            };
+            var withAcePair = new[]
+            {
+                Card.Parse("As"), Card.Parse("Ad"), Card.Parse("7h"), Card.Parse("2c")
+            };
+            var wheelish = new[]
+            {
+                Card.Parse("Ah"), Card.Parse("2d"), Card.Parse("3c"), Card.Parse("9s")
+            };
+
+            Assert.DoesNotThrow(() => LiveCoachBoard.IsPaired(withKing));
+            Assert.DoesNotThrow(() => LiveCoachBoard.IsConnected(withKing));
+            Assert.DoesNotThrow(() => LiveCoachBoard.IsWet(withKing));
+            Assert.IsFalse(LiveCoachBoard.IsPaired(withKing));
+
+            Assert.IsTrue(LiveCoachBoard.IsPaired(withAcePair));
+            Assert.IsTrue(LiveCoachBoard.IsConnected(wheelish));
+
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(
+                new[] { Card.Parse("Qs"), Card.Parse("Jd") },
+                withKing,
+                facingRaise: false);
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.HighCard));
+        }
     }
 }

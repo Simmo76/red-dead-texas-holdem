@@ -9,6 +9,9 @@ namespace CinematicPoker.Engine.Coaching
     /// </summary>
     public static class LiveCoachBoard
     {
+        /// <summary>Map <see cref="Rank"/> (2–14) onto a dense 0–12 index.</summary>
+        private static int RankIndex(Rank rank) => (int)rank - 2;
+
         /// <summary>Three or more of one suit on the board.</summary>
         public static bool IsFlushHeavy(IReadOnlyList<Card> board)
         {
@@ -28,7 +31,7 @@ namespace CinematicPoker.Engine.Coaching
             var ranks = new int[13];
             foreach (Card card in board)
             {
-                int r = (int)card.Rank;
+                int r = RankIndex(card.Rank);
                 ranks[r]++;
                 if (ranks[r] >= 2) return true;
             }
@@ -47,14 +50,14 @@ namespace CinematicPoker.Engine.Coaching
             int distinct = 0;
             foreach (Card card in board)
             {
-                int r = (int)card.Rank;
+                int r = RankIndex(card.Rank);
                 if (present[r]) continue;
                 present[r] = true;
                 distinct++;
             }
             if (distinct < 3) return false;
 
-            // Wheel: A-2-3 counts as connected.
+            // Wheel: A-2-3 counts as connected (Ace = index 12).
             if (present[12] && present[0] && present[1]) return true;
 
             int bestRun = 0;
