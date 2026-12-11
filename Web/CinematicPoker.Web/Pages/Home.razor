@@ -3407,7 +3407,8 @@
         }
 
         advice.ActionLabel = "CHECK";
-        ApplyLesson(advice, LiveCoachRationale.UnopenedCheck(advice.WinPercent, boardCards));
+        ApplyLesson(advice, LiveCoachRationale.UnopenedCheck(
+            advice.WinPercent, boardCards, shape.HeroCategory));
     }
 
     // Facing a bet: compare counted equity against the pot odds plus the

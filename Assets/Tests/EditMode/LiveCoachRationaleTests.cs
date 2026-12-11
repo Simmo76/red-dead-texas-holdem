@@ -1,4 +1,5 @@
 using CinematicPoker.Engine.Coaching;
+using CinematicPoker.Engine.Poker;
 using NUnit.Framework;
 
 namespace CinematicPoker.Engine.Tests
@@ -84,6 +85,7 @@ namespace CinematicPoker.Engine.Tests
             CoachLesson decent = LiveCoachRationale.UnopenedCheck(48, boardCards: 5);
             Assert.That(decent.Lead + decent.Detail, Does.Not.Contain("free card").IgnoreCase);
             Assert.That(decent.Lead + decent.Detail, Does.Contain("showdown").IgnoreCase);
+            Assert.That(decent.Detail, Does.Contain("no next card").IgnoreCase);
 
             CoachLesson weak = LiveCoachRationale.UnopenedCheck(22, boardCards: 5);
             Assert.That(weak.Lead + weak.Detail, Does.Not.Contain("free card").IgnoreCase);
@@ -92,6 +94,21 @@ namespace CinematicPoker.Engine.Tests
             CoachLesson priced = LiveCoachRationale.NoPrice(true, boardCards: 5);
             Assert.That(priced.Lead + priced.Detail, Does.Not.Contain("free card").IgnoreCase);
             Assert.That(priced.Lead, Does.Contain("showdown").IgnoreCase);
+        }
+
+        // Hand #3853: board 2-3-4-5-6 straight, ATo — must not say "weak" or
+        // invent a next card while equity sits around a chop (~40%).
+        [Test]
+        public void RiverStraightCheckDoesNotCallTheHandWeakOrInventACard()
+        {
+            CoachLesson why = LiveCoachRationale.UnopenedCheck(
+                40, boardCards: 5, HandCategory.Straight);
+
+            Assert.That(why.Lead, Does.Contain("strong made hand").IgnoreCase);
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("Weak").IgnoreCase);
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("free card").IgnoreCase);
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("next card helps").IgnoreCase);
+            Assert.That(why.Detail, Does.Contain("five board cards").IgnoreCase);
         }
 
         [Test]

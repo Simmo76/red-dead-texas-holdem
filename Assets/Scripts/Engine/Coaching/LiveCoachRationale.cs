@@ -1,3 +1,5 @@
+using CinematicPoker.Engine.Poker;
+
 namespace CinematicPoker.Engine.Coaching
 {
     /// <summary>
@@ -44,16 +46,29 @@ namespace CinematicPoker.Engine.Coaching
                     + " of those runouts. Betting builds the pot while you are ahead, so weaker hands must pay or fold. Checking would gift free cards that can catch up and erase that edge.");
         }
 
-        public static CoachLesson UnopenedCheck(int winPercent, int boardCards = 0)
+        public static CoachLesson UnopenedCheck(
+            int winPercent,
+            int boardCards = 0,
+            HandCategory category = HandCategory.HighCard)
         {
-            // River: there is no "free card" left — saying so is a hallucination.
+            // River: there is no "free card" left — saying so is a hallucination
+            // (hand #3853: board straight, "see a free card" with five cards out).
             if (boardCards >= 5)
             {
+                if (category >= HandCategory.Straight)
+                {
+                    return new CoachLesson(
+                        "You already have a strong made hand — check is fine on this river.",
+                        "All five board cards are out; there is no later card to wait for. Around "
+                            + winPercent
+                            + "% usually means many hands chop with you or beat you (for example a straight already on the board). Checking goes to showdown without bloating a pot you often split.");
+                }
+
                 return winPercent > 40
                     ? new CoachLesson(
                         "Decent showdown hand — check and keep the pot small.",
                         "Around " + winPercent
-                            + "% is okay but not a clear favourite. Checking costs nothing and goes to showdown without bloating the pot. Betting here mostly gets called by stronger hands.")
+                            + "% is okay but not a clear favourite. Checking costs nothing and goes to showdown without bloating the pot. Betting here mostly gets called by stronger hands. There is no next card.")
                     : new CoachLesson(
                         "Weak showdown hand. Check and hope they check back.",
                         "With about " + winPercent
