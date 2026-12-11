@@ -86,5 +86,32 @@ namespace CinematicPoker.Engine.Coaching
 
         public static bool IsWet(IReadOnlyList<Card> board) =>
             IsFlushHeavy(board) || IsConnected(board);
+
+        /// <summary>
+        /// Hero has four+ cards to one suit including at least one hole card
+        /// (a live flush draw). Completed board flushes are not "draws".
+        /// </summary>
+        public static bool HasFlushDraw(IReadOnlyList<Card> hole, IReadOnlyList<Card> board)
+        {
+            if (hole == null || hole.Count < 1 || board == null || board.Count < 3)
+                return false;
+            if (board.Count >= 5) return false;
+
+            var suits = new int[4];
+            var holeSuits = new bool[4];
+            foreach (Card card in hole)
+            {
+                int s = (int)card.Suit;
+                suits[s]++;
+                holeSuits[s] = true;
+            }
+            foreach (Card card in board)
+                suits[(int)card.Suit]++;
+
+            for (int s = 0; s < 4; s++)
+                if (holeSuits[s] && suits[s] >= 4 && suits[s] < 5)
+                    return true;
+            return false;
+        }
     }
 }

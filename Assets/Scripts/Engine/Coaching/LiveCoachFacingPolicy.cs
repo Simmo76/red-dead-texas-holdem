@@ -48,17 +48,23 @@ namespace CinematicPoker.Engine.Coaching
             public bool BoardPaired { get; }
             public bool BoardWet { get; }
             public bool FacingRaise { get; }
+            public int BoardCards { get; }
+            public bool HasFlushDraw { get; }
 
             public RaiseShape(
                 HandCategory heroCategory,
                 bool boardPaired,
                 bool boardWet,
-                bool facingRaise)
+                bool facingRaise,
+                int boardCards = 0,
+                bool hasFlushDraw = false)
             {
                 HeroCategory = heroCategory;
                 BoardPaired = boardPaired;
                 BoardWet = boardWet;
                 FacingRaise = facingRaise;
+                BoardCards = boardCards;
+                HasFlushDraw = hasFlushDraw;
             }
 
             public static RaiseShape FromCards(
@@ -81,12 +87,25 @@ namespace CinematicPoker.Engine.Coaching
                     }
                 }
 
+                int boardCards = board?.Count ?? 0;
                 return new RaiseShape(
                     category,
                     LiveCoachBoard.IsPaired(board),
                     LiveCoachBoard.IsWet(board),
-                    facingRaise);
+                    facingRaise,
+                    boardCards,
+                    LiveCoachBoard.HasFlushDraw(hole, board));
             }
+
+            /// <summary>
+            /// Postflop with no made hand and no flush draw — jack-high on
+            /// A-K boards, etc. Uniform equity vs random still clears cheap
+            /// pot odds; that call does not survive review (hand #3833).
+            /// </summary>
+            public bool IsAir =>
+                BoardCards >= 3
+                && HeroCategory == HandCategory.HighCard
+                && !HasFlushDraw;
         }
 
         /// <summary>
@@ -138,6 +157,11 @@ namespace CinematicPoker.Engine.Coaching
             // → raw maths said fold. That advice does not survive review.
             if (aceKingCheapPreflop)
                 return canRaise ? Action.Raise : Action.Call;
+
+            // Hand #3833: J8o on K♠A♦6♦4♣, CALL $127 at 37% vs 31%. Air
+            // against a barrel — fold even when uniform equity clears price.
+            if (shape.IsAir)
+                return Action.Fold;
 
             double requiredEdge = tightness * 0.08 - riskTolerance * 0.04;
             double margin = equity - (potOdds + requiredEdge);

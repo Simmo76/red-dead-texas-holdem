@@ -277,5 +277,45 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(target, Is.EqualTo(151));
             Assert.That(target, Is.LessThan(79 * 2), "must not ≈3× the previous bet");
         }
+
+        // Hand #3833 photo: J♦8♥ on K♠A♦6♦4♣, CALL at 37% vs 31%. Air
+        // facing a barrel must fold — uniform equity overrates jack-high.
+        [Test]
+        public void AirFacingBetFoldsEvenWhenUniformEquityClearsPotOdds()
+        {
+            var hole = new[] { Card.Parse("Jd"), Card.Parse("8h") };
+            var board = new[]
+            {
+                Card.Parse("Ks"), Card.Parse("Ad"), Card.Parse("6d"), Card.Parse("4c")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.IsAir, Is.True);
+            Assert.That(shape.HasFlushDraw, Is.False);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.37,
+                potOdds: 0.31,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+        }
+
+        [Test]
+        public void FlushDrawIsNotTreatedAsAir()
+        {
+            var hole = new[] { Card.Parse("Ah"), Card.Parse("2h") };
+            var board = new[]
+            {
+                Card.Parse("Kh"), Card.Parse("9h"), Card.Parse("3c")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HasFlushDraw, Is.True);
+            Assert.That(shape.IsAir, Is.False);
+        }
     }
 }
