@@ -3383,11 +3383,13 @@
     }
 
     // Nothing to call: bet for value past the Professional's threshold,
-    // otherwise take the free card. Uniform equity still may not bet one
-    // pair on wet or paired boards (LiveCoachFacingPolicy gate).
+    // otherwise check. Uniform equity still may not bet one pair on wet or
+    // paired boards (LiveCoachFacingPolicy gate). River copy must never
+    // invent a "free card" — the board is already complete.
     private void AdviseUnopened(DecisionContext ctx, MaxAdvice advice, double equity)
     {
         LegalActions legal = ctx.Legal;
+        int boardCards = ctx.Board?.Count ?? 0;
         bool canOpen = legal.CanBet || legal.CanRaise;
         double betThreshold = 0.5 + MaxTightness * 0.15 - MaxAggression * 0.12;
         var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(
@@ -3400,27 +3402,29 @@
                 0.4 + MaxAggression * 0.5 + (equity - 0.5) * 0.5));
             long desired = Math.Max(ctx.BigBlind, (long)(ctx.Pot * fraction));
             SetAggressiveLabel(ctx, advice, desired);
-            ApplyLesson(advice, LiveCoachRationale.UnopenedBet(advice.WinPercent));
+            ApplyLesson(advice, LiveCoachRationale.UnopenedBet(advice.WinPercent, boardCards));
             return;
         }
 
         advice.ActionLabel = "CHECK";
-        ApplyLesson(advice, LiveCoachRationale.UnopenedCheck(advice.WinPercent));
+        ApplyLesson(advice, LiveCoachRationale.UnopenedCheck(advice.WinPercent, boardCards));
     }
 
     // Facing a bet: compare counted equity against the pot odds plus the
     // Professional's required edge. Raise for value only when equity clears
     // LiveCoachFacingPolicy.ValueRaiseEquityFloor AND the hand/board shape
     // allows it — one pair into a raise, or on wet/paired boards, stays a
-    // call even when uniform equity looks fat.
+    // call even when uniform equity looks fat. Ace-King for ≤1 BB preflop
+    // never folds (hand #3829 roast). Raise size is pot-add, not ×3 ladder.
     private void AdviseFacingBet(DecisionContext ctx, MaxAdvice advice, double equity)
     {
         LegalActions legal = ctx.Legal;
+        int boardCards = ctx.Board?.Count ?? 0;
         double? price = PotPrice.BreakEvenEquity(ctx.Pot, legal.CallAmount);
         if (price == null)
         {
             advice.ActionLabel = legal.CanCheck ? "CHECK" : "FOLD";
-            ApplyLesson(advice, LiveCoachRationale.NoPrice(legal.CanCheck));
+            ApplyLesson(advice, LiveCoachRationale.NoPrice(legal.CanCheck, boardCards));
             return;
         }
         double potOdds = price.Value;
@@ -3439,8 +3443,16 @@
         var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(
             ctx.HoleCards, ctx.Board, facingRaise);
 
+        bool aceKingCheap = LiveCoachFacingPolicy.IsAceKing(ctx.HoleCards)
+            && LiveCoachFacingPolicy.IsCheapPreflopContinue(
+                ctx.Street == HandPhase.Preflop,
+                facingRaise,
+                legal.CallAmount,
+                ctx.BigBlind);
+
         var choice = LiveCoachFacingPolicy.Decide(
-            equity, potOdds, MaxTightness, MaxRiskTolerance, legal.CanRaise, shape);
+            equity, potOdds, MaxTightness, MaxRiskTolerance, legal.CanRaise, shape,
+            aceKingCheapPreflop: aceKingCheap);
 
         if (choice == LiveCoachFacingPolicy.Action.Fold)
         {
@@ -3452,15 +3464,22 @@
 
         if (choice == LiveCoachFacingPolicy.Action.Raise)
         {
-            long desired = (long)(ctx.CurrentBet * (2.2 + MaxAggression * 1.3));
+            long desired = aceKingCheap
+                ? Math.Max(legal.MinBetOrRaiseTo, ctx.BigBlind * 3)
+                : LiveCoachFacingPolicy.FacingRaiseTarget(
+                    ctx.CurrentBet, ctx.Pot, ctx.BigBlind, MaxAggression);
             SetAggressiveLabel(ctx, advice, desired);
-            ApplyLesson(advice, LiveCoachRationale.FacingRaise(advice.WinPercent, potOddsPct));
+            ApplyLesson(advice, aceKingCheap
+                ? LiveCoachRationale.AceKingCheapPreflop(raising: true)
+                : LiveCoachRationale.FacingRaise(advice.WinPercent, potOddsPct));
             return;
         }
 
         advice.ActionLabel = legal.CanCall ? $"CALL ${legal.CallAmount}" : "CHECK";
-        ApplyLesson(advice, LiveCoachRationale.FacingCall(
-            legal.CallAmount, advice.WinPercent, potOddsPct));
+        ApplyLesson(advice, aceKingCheap
+            ? LiveCoachRationale.AceKingCheapPreflop(raising: false)
+            : LiveCoachRationale.FacingCall(
+                legal.CallAmount, advice.WinPercent, potOddsPct));
     }
 
     // Same clamping the NPC brain uses: an aggressive amount becomes a legal

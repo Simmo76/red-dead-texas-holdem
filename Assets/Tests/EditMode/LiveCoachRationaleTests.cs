@@ -76,5 +76,36 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(check.Lead, Does.Contain("check"));
             Assert.That(check.Detail, Is.Not.Empty);
         }
+
+        // River with a made hand must never invent another card to wait for.
+        [Test]
+        public void RiverCheckNeverMentionsAFreeCard()
+        {
+            CoachLesson decent = LiveCoachRationale.UnopenedCheck(48, boardCards: 5);
+            Assert.That(decent.Lead + decent.Detail, Does.Not.Contain("free card").IgnoreCase);
+            Assert.That(decent.Lead + decent.Detail, Does.Contain("showdown").IgnoreCase);
+
+            CoachLesson weak = LiveCoachRationale.UnopenedCheck(22, boardCards: 5);
+            Assert.That(weak.Lead + weak.Detail, Does.Not.Contain("free card").IgnoreCase);
+            Assert.That(weak.Detail, Does.Contain("five board cards").IgnoreCase);
+
+            CoachLesson priced = LiveCoachRationale.NoPrice(true, boardCards: 5);
+            Assert.That(priced.Lead + priced.Detail, Does.Not.Contain("free card").IgnoreCase);
+            Assert.That(priced.Lead, Does.Contain("showdown").IgnoreCase);
+        }
+
+        [Test]
+        public void AceKingCheapPreflopLessonRefusesFoldTeaching()
+        {
+            CoachLesson raise = LiveCoachRationale.AceKingCheapPreflop(raising: true);
+            Assert.That(raise.Lead, Does.Contain("Ace-King").IgnoreCase);
+            Assert.That(raise.Lead, Does.Contain("raise").IgnoreCase);
+            Assert.That(raise.Lead, Does.Contain("limp-fold").IgnoreCase);
+            Assert.That(raise.Detail, Does.Contain("dominates").IgnoreCase);
+
+            CoachLesson call = LiveCoachRationale.AceKingCheapPreflop(raising: false);
+            Assert.That(call.Lead, Does.Contain("Ace-King").IgnoreCase);
+            Assert.That(call.Lead, Does.Contain("call").IgnoreCase);
+        }
     }
 }

@@ -24,16 +24,43 @@ namespace CinematicPoker.Engine.Coaching
     /// </summary>
     public static class LiveCoachRationale
     {
-        public static CoachLesson UnopenedBet(int winPercent) =>
-            new CoachLesson(
+        public static CoachLesson UnopenedBet(int winPercent, int boardCards = 0)
+        {
+            if (boardCards >= 5)
+            {
+                return new CoachLesson(
+                    "This hand wins often enough to bet for value — make them pay off on the river.",
+                    "Your " + winPercent
+                        + "% equity means that if we ran this river many times, you would win about "
+                        + winPercent
+                        + " of those showdowns. Betting builds the pot while you are ahead, so weaker hands must pay or fold. There is no later card — value comes from getting called now.");
+            }
+
+            return new CoachLesson(
                 "This hand wins often enough to bet for value — make them pay to see the next card.",
                 "Your " + winPercent
                     + "% equity means that if we dealt out the rest of the cards many times, you would win about "
                     + winPercent
                     + " of those runouts. Betting builds the pot while you are ahead, so weaker hands must pay or fold. Checking would gift free cards that can catch up and erase that edge.");
+        }
 
-        public static CoachLesson UnopenedCheck(int winPercent) =>
-            winPercent > 40
+        public static CoachLesson UnopenedCheck(int winPercent, int boardCards = 0)
+        {
+            // River: there is no "free card" left — saying so is a hallucination.
+            if (boardCards >= 5)
+            {
+                return winPercent > 40
+                    ? new CoachLesson(
+                        "Decent showdown hand — check and keep the pot small.",
+                        "Around " + winPercent
+                            + "% is okay but not a clear favourite. Checking costs nothing and goes to showdown without bloating the pot. Betting here mostly gets called by stronger hands.")
+                    : new CoachLesson(
+                        "Weak showdown hand. Check and hope they check back.",
+                        "With about " + winPercent
+                            + "% equity you are usually behind. All five board cards are out — there is no later card to wait for. Checking keeps the damage small.");
+            }
+
+            return winPercent > 40
                 ? new CoachLesson(
                     "Decent hand, not strong enough to build the pot — take the free card and see what develops.",
                     "Around " + winPercent
@@ -42,15 +69,33 @@ namespace CinematicPoker.Engine.Coaching
                     "Weak hand. Check for free and only put chips in if the next card helps.",
                     "With about " + winPercent
                         + "% equity you are usually behind. A bet would be guessing — check, see a free card, and reassess. Save chips for spots where the maths is clearer.");
+        }
 
-        public static CoachLesson NoPrice(bool canCheck) =>
+        public static CoachLesson NoPrice(bool canCheck, int boardCards = 0) =>
             canCheck
-                ? new CoachLesson(
-                    "Nothing to call here — check and see the next card for free.",
-                    "There is no price to compare against your equity on this street. Take the free card, then ask again once someone puts chips in.")
+                ? boardCards >= 5
+                    ? new CoachLesson(
+                        "Nothing to call here — check and go to showdown.",
+                        "There is no price to compare against your equity on the river. Check, see their hand, and ask again next time someone puts chips in.")
+                    : new CoachLesson(
+                        "Nothing to call here — check and see the next card for free.",
+                        "There is no price to compare against your equity on this street. Take the free card, then ask again once someone puts chips in.")
                 : new CoachLesson(
                     "There isn't a call to price on this street — fold and wait.",
                     "Without a call amount we cannot weigh pot odds against your win chance. Fold, keep your chips, and look for a clearer decision next time.");
+
+        /// <summary>
+        /// Ace-King limping in for ≤ one big blind: always continue (raise to
+        /// isolate when legal). Do not cite multiway equity &lt; pot odds.
+        /// </summary>
+        public static CoachLesson AceKingCheapPreflop(bool raising) =>
+            raising
+                ? new CoachLesson(
+                    "Ace-King is too strong to limp-fold — raise and make the blinds and limpers pay.",
+                    "Uniform equity against several random hands can sit just under the limp pot-odds number, but Ace-King dominates most hands that take a cheap flop. Raising isolates, builds the pot with the best of it, and avoids teaching a fold that no serious player would make.")
+                : new CoachLesson(
+                    "Ace-King is too strong to fold for one big blind — put the call in.",
+                    "Multiway Monte Carlo can make Ace-King look slightly below limp pot odds, but that price is still a clear continue. Call (or raise next time you can) — folding Ace-King here is the mistake the coach must never teach.");
 
         /// <summary>
         /// Fold when the coach wants more edge than raw pot odds. A thin fold

@@ -34,6 +34,20 @@ assert(
   'Home.razor: facing-bet action uses LiveCoachFacingPolicy',
 );
 assert(
+  home.includes('LiveCoachFacingPolicy.FacingRaiseTarget')
+    && home.includes('AceKingCheapPreflop'),
+  'Home.razor: pot-add raise size + Ace-King cheap-preflop refuse-fold',
+);
+assert(
+  !home.includes('2.2 + MaxAggression * 1.3'),
+  'Home.razor: must not keep the ×3 CurrentBet raise ladder',
+);
+assert(
+  rationale.includes('boardCards >= 5')
+    && rationale.includes('five board cards'),
+  'LiveCoachRationale: river check never invents a free card',
+);
+assert(
   home.includes('LiveCoachFacingPolicy.ValueRaiseEquityFloor'),
   'Home.razor: documents the value-raise equity floor',
 );

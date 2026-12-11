@@ -226,5 +226,56 @@ namespace CinematicPoker.Engine.Tests
                 facingRaise: false);
             Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.HighCard));
         }
+
+        // Hand #3829 / JT photo: AKo, call $10 into $15 (40% pot odds) vs 3
+        // random (~36% equity) used to fold. Never teach that.
+        [Test]
+        public void AceKingCheapPreflopNeverFoldsEvenWhenEquityUnderPotOdds()
+        {
+            var ako = new[] { Card.Parse("Ac"), Card.Parse("Kd") };
+            Assert.That(LiveCoachFacingPolicy.IsAceKing(ako), Is.True);
+            Assert.That(
+                LiveCoachFacingPolicy.IsCheapPreflopContinue(
+                    isPreflop: true, facingRaise: false, callAmount: 10, bigBlind: 10),
+                Is.True);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.36,
+                potOdds: 0.40,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape: default,
+                aceKingCheapPreflop: true);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Raise));
+        }
+
+        [Test]
+        public void AceKingFacingRaiseStillUsesNormalFoldMath()
+        {
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.36,
+                potOdds: 0.40,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape: default,
+                aceKingCheapPreflop: false);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+        }
+
+        // Kill the ×3 ladder: facing $79 into a ~$109 pot should add a pot
+        // fraction, not jump to ~$240.
+        [Test]
+        public void FacingRaiseTargetIsPotAddNotTriplePreviousBet()
+        {
+            long target = LiveCoachFacingPolicy.FacingRaiseTarget(
+                currentBet: 79, pot: 109, bigBlind: 10, aggression: 0.65);
+
+            Assert.That(target, Is.EqualTo(151));
+            Assert.That(target, Is.LessThan(79 * 2), "must not ≈3× the previous bet");
+        }
     }
 }

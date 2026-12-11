@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using CinematicPoker.Engine.Poker;
 
@@ -89,9 +90,40 @@ namespace CinematicPoker.Engine.Coaching
         }
 
         /// <summary>
+        /// Ace-King (suited or not). Multiway Monte Carlo vs random often
+        /// sits just under limp pot-odds — folding AK for one big blind is
+        /// the roast line we refuse to teach.
+        /// </summary>
+        public static bool IsAceKing(IReadOnlyList<Card> hole)
+        {
+            if (hole == null || hole.Count < 2) return false;
+            Rank a = hole[0].Rank, b = hole[1].Rank;
+            return (a == Rank.Ace && b == Rank.King)
+                || (a == Rank.King && b == Rank.Ace);
+        }
+
+        /// <summary>
+        /// Cheap preflop continue: calling at most one big blind and not
+        /// facing a raise (limps / completing). Used to override uniform
+        /// multiway equity folds for premiums like AK.
+        /// </summary>
+        public static bool IsCheapPreflopContinue(
+            bool isPreflop,
+            bool facingRaise,
+            long callAmount,
+            long bigBlind)
+        {
+            if (!isPreflop || facingRaise) return false;
+            if (bigBlind <= 0) return false;
+            return callAmount > 0 && callAmount <= bigBlind;
+        }
+
+        /// <summary>
         /// Decide facing a priced bet. <paramref name="tightness"/> and
         /// <paramref name="riskTolerance"/> match the Professional profile
         /// knobs the live advisor mirrors (0–1).
+        /// When <paramref name="aceKingCheapPreflop"/> is set, never fold —
+        /// raise to isolate if allowed, otherwise call.
         /// </summary>
         public static Action Decide(
             double equity,
@@ -99,8 +131,14 @@ namespace CinematicPoker.Engine.Coaching
             double tightness,
             double riskTolerance,
             bool canRaise,
-            RaiseShape shape = default)
+            RaiseShape shape = default,
+            bool aceKingCheapPreflop = false)
         {
+            // Hand #3829 / JT photo: AKo, call $10, ~36% vs 3, pot odds 40%
+            // → raw maths said fold. That advice does not survive review.
+            if (aceKingCheapPreflop)
+                return canRaise ? Action.Raise : Action.Call;
+
             double requiredEdge = tightness * 0.08 - riskTolerance * 0.04;
             double margin = equity - (potOdds + requiredEdge);
 
@@ -113,6 +151,23 @@ namespace CinematicPoker.Engine.Coaching
                 return Action.Raise;
 
             return Action.Call;
+        }
+
+        /// <summary>
+        /// Facing-raise size: add a pot fraction on top of the current bet.
+        /// The old CurrentBet × ~3 ladder (2.2 + agg×1.3) is what produced
+        /// the "triple up" 30 → 79 → 245 → 783 → 2320 stack-offs.
+        /// </summary>
+        public static long FacingRaiseTarget(
+            long currentBet,
+            long pot,
+            long bigBlind,
+            double aggression)
+        {
+            double fraction = Math.Max(0.45, Math.Min(0.85, 0.5 + aggression * 0.25));
+            long raiseBy = Math.Max(bigBlind * 2, (long)(pot * fraction));
+            long target = currentBet + raiseBy;
+            return target < currentBet ? currentBet : target;
         }
 
         /// <summary>
