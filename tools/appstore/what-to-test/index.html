@@ -25,38 +25,65 @@
     <h1>What to test — before and after</h1>
     <p class="lead">Each pair matches a numbered item in this TestFlight build. Before is the screen just before that change. After is the change itself.</p>
     <article id="1">
-      <h2 id="coach-trust-value-raise-shape">1. Coach stays conservative on thin value</h2>
-      <p class="steps">On your turn facing a bet, tap What would AI do?
-If you only have one pair and they have already raised, the coach should say Call — not Raise for value — even when estimated equity looks high.
-On a paired board (for example two jacks out), two pair should usually get Call, not Raise for value.
-When the only opponent left is all-in, you should see Call or Fold — not Raise — and the coach should match that.</p>
+      <h2 id="coach-river-no-free-card">1. River coach never invents a free card</h2>
+      <p class="steps">Play to the river so five board cards are out, then tap What would AI do?
+The reason must not say see a free card, wait for the next card, or anything that assumes another card is coming.
+If the board itself is a straight (for example 2-3-4-5-6) and you hold Ace-high that plays the board, the coach should not call your hand weak.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
     <article id="2">
-      <h2 id="coach-value-raise-floor">2. Coach value raise only when ahead</h2>
+      <h2 id="coach-fold-postflop-air">2. Coach folds postflop air</h2>
+      <p class="steps">On the flop or later, when you have no pair and no flush draw and someone has bet, tap What would AI do?
+The coach should say Fold — not Call — even if estimated equity looks close to the pot odds.
+Air means nothing made and no flush draw; a real draw or a pair can still get Call when the price is right.</p>
+      <p class="nopic">No picture for this item.</p>
+    </article>
+    <article id="3">
+      <h2 id="coach-ak-no-limp-fold">3. Ace-King never folds a limp</h2>
+      <p class="steps">With Ace-King, when the price to continue is only a small blind call or similar cheap amount, tap What would AI do?
+The coach must not say Fold. Prefer Raise when a raise is legal; Call is fine if raise is not available.
+Against a bigger raise, normal fold/call rules still apply.</p>
+      <p class="nopic">No picture for this item.</p>
+    </article>
+    <article id="4">
+      <h2 id="coach-pot-raise-no-allin-raise">4. Raise sizes stay pot-sized</h2>
+      <p class="steps">On a spot where the coach says Raise, check the suggested amount.
+It should add about a pot-sized bet — not triple the current bet three times in a row.
+Facing an opponent who is already all-in, you should see Call or Fold — not Raise.</p>
+      <p class="nopic">No picture for this item.</p>
+    </article>
+    <article id="5">
+      <h2 id="coach-trust-value-raise-shape">5. Coach stays conservative on thin value</h2>
+      <p class="steps">On your turn facing a bet, tap What would AI do?
+If you only have one pair and they have already raised, the coach should say Call — not Raise for value — even when estimated equity looks high.
+On a paired board (for example two jacks out), two pair should usually get Call, not Raise for value.</p>
+      <p class="nopic">No picture for this item.</p>
+    </article>
+    <article id="6">
+      <h2 id="coach-value-raise-floor">6. Coach value raise only when ahead</h2>
       <p class="steps">On your turn facing a bet, tap What would AI do?
 If estimated equity is under about 55% but still beats the pot odds, the coach should say Call — not Raise for value.
 A weak hand like Ten-Five with roughly coin-flip equity and a cheap call should get Call, with a reason about the pot covering the price.
 Only when equity is clearly ahead (about 55% or more) and the hand shape is strong enough should it say Raise for value.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="3">
-      <h2 id="poker-coach-label-short">3. Poker Coach label</h2>
+    <article id="7">
+      <h2 id="poker-coach-label-short">7. Poker Coach label</h2>
       <p class="steps">On your turn, look at the gold plaque by your action buttons.
 It should read POKER COACH — not POKER COACH ADVICE.
 Tap it so the coach window opens; the title at the top should still say POKER COACH.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="4">
-      <h2 id="coach-felt-dismiss-no-overhead">4. Coach outside tap closes only</h2>
+    <article id="8">
+      <h2 id="coach-felt-dismiss-no-overhead">8. Coach outside tap closes only</h2>
       <p class="steps">On your turn, tap What would AI do? so Poker Coach opens.
 Tap the green table felt outside the plaque. The advice window should close.
 The camera should stay at your seat — it should not jump to the overhead table view.
 You can still open overhead from the View button in the toolbar.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="5">
-      <h2 id="coach-window-top-safe">5. Coach window and why box</h2>
+    <article id="9">
+      <h2 id="coach-window-top-safe">9. Coach window and why box</h2>
       <p class="steps">On your turn, tap What would AI do? so Poker Coach opens with a long lesson.
 The gold top of the plaque should sit a little below the top of the screen — never cut off.
 Tap WHY THIS PLAY to hide or show the reason. Burgundy fill and gold border should wrap the full explanation — not float over the table.
@@ -64,69 +91,12 @@ Tap the title, action, or stats in the upper plaque to close the whole advice wi
 Scroll inside the plaque if you need the rest of the text.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="6">
-      <h2 id="coach-lesson-scroll">6. Coach lesson scrolls</h2>
-      <p class="steps">On your turn, tap What would AI do? so Poker Coach opens.
-The first sentence should still say what to do in plain words.
-A second paragraph under it should explain the equity and pot-odds idea in beginner language.
-If the text is long, scroll inside the plaque to read it all. Scrolling should not close the advice.</p>
-      <p class="nopic">No picture for this item.</p>
-    </article>
-    <article id="7">
-      <h2 id="coach-practical-rationale">7. Coach practical reason</h2>
+    <article id="10">
+      <h2 id="coach-practical-rationale">10. Coach practical reason</h2>
       <p class="steps">On your turn, tap What would AI do? so Poker Coach opens.
 Equity and pot odds can stay on the plaque; the sentence under them should say what to do in plain words (fold a thin spot, call when the pot covers the price, or raise for value).
 When equity is only a little above pot odds and the coach still says fold, that sentence should call it too thin — not a bad price.</p>
       <p class="nopic">No picture for this item.</p>
-    </article>
-    <article id="8">
-      <h2 id="coach-feedback-gold-pill">8. Poker Coach Feedback pill</h2>
-      <p class="steps">Finish a hand someone else wins so the burgundy result window opens.
-Poker Coach Feedback should look like the other gold action pills: thick gold rails and shiny gold letters, not a thin flat outline.
-The gold edge should stay still — it should not pulse or flash around the pill.
-Tap it to open Hand Review.</p>
-      <div class="pair">
-        <figure>
-          <figcaption>Before</figcaption>
-          <img src="shots/coach-feedback-gold-pill/before.jpg" alt="Before: Poker Coach Feedback pill">
-        </figure>
-        <figure>
-          <figcaption>After</figcaption>
-          <img src="shots/coach-feedback-gold-pill/after.jpg" alt="After: Poker Coach Feedback pill">
-        </figure>
-      </div>
-    </article>
-    <article id="9">
-      <h2 id="stack-amt-capsule">9. Stack dollar capsule</h2>
-      <p class="steps">Sit at the table and look at your name plaque in the bottom-left corner.
-Your chip amount should sit in a small dark capsule with a thin gold edge, the same style as the amount on Call and All-in.
-Your name should still read as shiny gold on the green plaque, not inside that capsule.</p>
-      <div class="pair">
-        <figure>
-          <figcaption>Before</figcaption>
-          <img src="shots/stack-amt-capsule/before.jpg" alt="Before: Stack dollar capsule">
-        </figure>
-        <figure>
-          <figcaption>After</figcaption>
-          <img src="shots/stack-amt-capsule/after.jpg" alt="After: Stack dollar capsule">
-        </figure>
-      </div>
-    </article>
-    <article id="10">
-      <h2 id="winner-plaque-frame">10. Winner plaque frame</h2>
-      <p class="steps">Win the table so the winner plaque opens.
-The gold edge and the burgundy background should reach the bottom of the labels and the names under THE TABLE.
-HANDS, RIVALS, and BIG POT should sit inside the frame, with the gold rail under the last line.</p>
-      <div class="pair">
-        <figure>
-          <figcaption>Before</figcaption>
-          <img src="shots/winner-plaque-frame/before.jpg" alt="Before: Winner plaque frame">
-        </figure>
-        <figure>
-          <figcaption>After</figcaption>
-          <img src="shots/winner-plaque-frame/after.jpg" alt="After: Winner plaque frame">
-        </figure>
-      </div>
     </article>
   </main>
 </body>
