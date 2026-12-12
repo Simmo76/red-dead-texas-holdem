@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-flush-value-paired-board",
+      "merge": "cb09975",
+      "graphical": false,
+      "mustInclude": [
+        "flush",
+        "paired",
+        "Bet",
+        "Check"
+      ]
+    },
+    {
       "id": "coach-river-no-free-card",
       "merge": "a1e4dd6",
       "graphical": false,
@@ -98,17 +109,6 @@
         "burgundy fill",
         "upper plaque",
         "outside the plaque"
-      ]
-    },
-    {
-      "id": "coach-practical-rationale",
-      "merge": "67b8871",
-      "graphical": false,
-      "mustInclude": [
-        "What would AI do",
-        "plain words",
-        "too thin",
-        "bad price"
       ]
     }
   ]
