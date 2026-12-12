@@ -234,6 +234,9 @@ namespace CinematicPoker.Engine.Coaching
         /// <summary>
         /// Unopened (check/bet) value bets: still more liberal than raises,
         /// but do not bet one pair for value on paired or wet boards.
+        /// Paired boards still allow a flush or better to bet when equity
+        /// clears the threshold — boats exist, but checking a near-nut flush
+        /// (hand #3887, ~89%) is the roast we refuse to teach.
         /// </summary>
         public static bool AllowsUnopenedValueBet(
             double equity,
@@ -243,7 +246,9 @@ namespace CinematicPoker.Engine.Coaching
             if (equity <= betThreshold)
                 return false;
 
-            if (shape.BoardPaired && shape.HeroCategory < HandCategory.FullHouse)
+            // Below a flush on a paired board: two pair / trips often lose to
+            // boats. Flush+ is still a clear value bet when equity is fat.
+            if (shape.BoardPaired && shape.HeroCategory < HandCategory.Flush)
                 return false;
 
             if (shape.BoardWet && shape.HeroCategory <= HandCategory.Pair)

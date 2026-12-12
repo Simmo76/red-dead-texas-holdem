@@ -55,7 +55,10 @@ namespace CinematicPoker.Engine.Coaching
             // (hand #3853: board straight, "see a free card" with five cards out).
             if (boardCards >= 5)
             {
-                if (category >= HandCategory.Straight)
+                // Board-playing straights (~40% chop) — not near-nut flushes.
+                // High equity should have bet; if we still check, do not claim
+                // "many hands beat you" (hand #3887 roast copy).
+                if (category >= HandCategory.Straight && winPercent <= 55)
                 {
                     return new CoachLesson(
                         "You already have a strong made hand — check is fine on this river.",

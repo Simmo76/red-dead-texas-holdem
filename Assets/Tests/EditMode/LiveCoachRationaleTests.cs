@@ -111,6 +111,19 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(why.Detail, Does.Contain("five board cards").IgnoreCase);
         }
 
+        // Hand #3887: high-equity flush must not get the choppy "many hands
+        // beat you" river-check copy if the action path still checks.
+        [Test]
+        public void HighEquityRiverFlushCheckDoesNotClaimManyHandsBeatYou()
+        {
+            CoachLesson why = LiveCoachRationale.UnopenedCheck(
+                89, boardCards: 5, HandCategory.Flush);
+
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("many hands").IgnoreCase);
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("free card").IgnoreCase);
+            Assert.That(why.Lead, Does.Contain("showdown").IgnoreCase);
+        }
+
         [Test]
         public void AceKingCheapPreflopLessonRefusesFoldTeaching()
         {

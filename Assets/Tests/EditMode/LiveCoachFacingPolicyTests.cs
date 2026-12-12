@@ -317,5 +317,36 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(shape.HasFlushDraw, Is.True);
             Assert.That(shape.IsAir, Is.False);
         }
+
+        // Hand #3887: A♦Q♣ on 6♣2♣4♣8♣2♠ — queen-high flush, ~89% equity,
+        // coach said CHECK because the paired-board gate demanded a boat.
+        [Test]
+        public void FlushOnPairedBoardMayValueBetWhenEquityClearsThreshold()
+        {
+            var hole = new[] { Card.Parse("Ad"), Card.Parse("Qc") };
+            var board = new[]
+            {
+                Card.Parse("6c"), Card.Parse("2c"), Card.Parse("4c"),
+                Card.Parse("8c"), Card.Parse("2s")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.Flush));
+            Assert.That(shape.BoardPaired, Is.True);
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.89, betThreshold: 0.52, shape),
+                Is.True);
+        }
+
+        [Test]
+        public void TwoPairOnPairedBoardStillBlocksUnopenedValueBet()
+        {
+            var shape = new LiveCoachFacingPolicy.RaiseShape(
+                HandCategory.TwoPair, boardPaired: true, boardWet: false, facingRaise: false);
+
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.80, betThreshold: 0.52, shape),
+                Is.False);
+        }
     }
 }
