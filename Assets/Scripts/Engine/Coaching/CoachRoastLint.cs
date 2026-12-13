@@ -136,6 +136,14 @@ namespace CinematicPoker.Engine.Coaching
                 Fail(flags, "ace-king-cheap-fold",
                     "Ace-King is folding a cheap preflop continue.");
 
+            // Dealer King-Ten / Q7s for ≤1 BB: 41% vs 40% is not a fold.
+            if (facts.CheapPreflop && kind == "fold"
+                && facts.PotOddsPercent.HasValue
+                && win + (int)Math.Round(LiveCoachFacingPolicy.CheapPreflopImpliedOdds * 100)
+                    >= facts.PotOddsPercent.Value)
+                Fail(flags, "cheap-preflop-fold",
+                    "Cheap unraised preflop is folding a playable complete.");
+
             // Coin-flip "value" raise (T5o roast).
             if (facts.FacingBet
                 && IsAggressive(kind)
@@ -263,6 +271,7 @@ namespace CinematicPoker.Engine.Coaching
         public bool HasStrongBoardPairKicker;
         public bool HasOpenEndedStraightDraw;
         public bool AceKingCheap;
+        public bool CheapPreflop;
         public bool FacingBet;
         public bool FacingRaise;
         public bool BoardPaired;
@@ -292,6 +301,7 @@ namespace CinematicPoker.Engine.Coaching
                 HasStrongBoardPairKicker = shape.HasStrongBoardPairKicker,
                 HasOpenEndedStraightDraw = shape.HasOpenEndedStraightDraw,
                 AceKingCheap = advice != null && advice.AceKingCheap,
+                CheapPreflop = advice != null && advice.CheapPreflop,
                 FacingBet = advice != null && advice.FacingBet,
                 FacingRaise = shape.FacingRaise,
                 BoardPaired = shape.BoardPaired,

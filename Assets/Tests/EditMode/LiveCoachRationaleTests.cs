@@ -182,5 +182,15 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(call.Lead, Does.Contain("Ace-King").IgnoreCase);
             Assert.That(call.Lead, Does.Contain("call").IgnoreCase);
         }
+
+        [Test]
+        public void CheapPreflopContinueDoesNotTeachAFold()
+        {
+            CoachLesson why = LiveCoachRationale.CheapPreflopContinue();
+            Assert.That(why.Lead, Does.Contain("One big blind").IgnoreCase);
+            Assert.That(why.Lead, Does.Contain("call").IgnoreCase);
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("barely").IgnoreCase);
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("too thin").IgnoreCase);
+        }
     }
 }

@@ -120,6 +120,15 @@ namespace CinematicPoker.Engine.Coaching
                     "Without a call amount we cannot weigh pot odds against your win chance. Fold, keep your chips, and look for a clearer decision next time.");
 
         /// <summary>
+        /// Unraised ≤1 BB preflop with a playable hand (King-Ten, suited
+        /// queens, etc.). Do not cite a 1-point Monte Carlo gap as a fold.
+        /// </summary>
+        public static CoachLesson CheapPreflopContinue() =>
+            new CoachLesson(
+                "One big blind to see a flop — this hand is close enough. Put the call in.",
+                "Multiway counts often sit right on limp pot-odds, and the extra 'cushion' would dump King-Ten or suited Broadway for a single chip. Seeing the flop is the point of a cheap complete. Call, then play the board.");
+
+        /// <summary>
         /// Ace-King limping in for ≤ one big blind: always continue (raise to
         /// isolate when legal). Do not cite multiway equity &lt; pot odds.
         /// </summary>

@@ -22,6 +22,7 @@ namespace CinematicPoker.Engine.Coaching
         public LiveCoachFacingPolicy.RaiseShape Shape;
         public bool FacingBet;
         public bool AceKingCheap;
+        public bool CheapPreflop;
     }
 
     /// <summary>
@@ -162,17 +163,20 @@ namespace CinematicPoker.Engine.Coaching
             advice.Shape = shape;
             advice.FacingBet = true;
 
-            bool aceKingCheap = LiveCoachFacingPolicy.IsAceKing(ctx.HoleCards)
-                && LiveCoachFacingPolicy.IsCheapPreflopContinue(
-                    ctx.Street == HandPhase.Preflop,
-                    facingRaise,
-                    legal.CallAmount,
-                    ctx.BigBlind);
+            bool cheapPreflop = LiveCoachFacingPolicy.IsCheapPreflopContinue(
+                ctx.Street == HandPhase.Preflop,
+                facingRaise,
+                legal.CallAmount,
+                ctx.BigBlind);
+            bool aceKingCheap = cheapPreflop
+                && LiveCoachFacingPolicy.IsAceKing(ctx.HoleCards);
+            advice.CheapPreflop = cheapPreflop;
             advice.AceKingCheap = aceKingCheap;
 
             var choice = LiveCoachFacingPolicy.Decide(
                 equity, potOdds, Tightness, RiskTolerance, legal.CanRaise, shape,
-                aceKingCheapPreflop: aceKingCheap);
+                aceKingCheapPreflop: aceKingCheap,
+                cheapPreflopUnraised: cheapPreflop);
 
             if (choice == LiveCoachFacingPolicy.Action.Fold)
             {
@@ -198,8 +202,10 @@ namespace CinematicPoker.Engine.Coaching
             advice.ActionLabel = legal.CanCall ? "CALL $" + legal.CallAmount : "CHECK";
             ApplyLesson(advice, aceKingCheap
                 ? LiveCoachRationale.AceKingCheapPreflop(raising: false)
-                : LiveCoachRationale.FacingCall(
-                    legal.CallAmount, advice.WinPercent, potOddsPct));
+                : cheapPreflop
+                    ? LiveCoachRationale.CheapPreflopContinue()
+                    : LiveCoachRationale.FacingCall(
+                        legal.CallAmount, advice.WinPercent, potOddsPct));
         }
 
         private static void SetAggressiveLabel(DecisionContext ctx, LiveCoachAdvice advice, long desired)

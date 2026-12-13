@@ -43,8 +43,9 @@ assert(
 );
 assert(
   advisor.includes('LiveCoachFacingPolicy.FacingRaiseTarget')
-    && advisor.includes('AceKingCheapPreflop'),
-  'LiveCoachAdvisor: pot-add raise size + Ace-King cheap-preflop refuse-fold',
+    && advisor.includes('AceKingCheapPreflop')
+    && advisor.includes('CheapPreflopContinue'),
+  'LiveCoachAdvisor: pot-add raise size + cheap preflop continue (AK raise, KT call)',
 );
 assert(
   !home.includes('2.2 + MaxAggression * 1.3')

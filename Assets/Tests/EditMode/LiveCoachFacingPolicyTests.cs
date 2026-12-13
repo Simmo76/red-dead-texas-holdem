@@ -251,6 +251,54 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Raise));
         }
 
+        // Dealer KTo, call $10, 41% vs 40% vs 2 — Professional cushion
+        // used to fold a one-big-blind complete. Call instead.
+        [Test]
+        public void KingTenCheapPreflopCallsWhenJustOverPotOdds()
+        {
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.41,
+                potOdds: 0.40,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape: default,
+                aceKingCheapPreflop: false,
+                cheapPreflopUnraised: true);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [Test]
+        public void SuitedQueenSevenCheapPreflopCallsInsideImpliedOddsGap()
+        {
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.39,
+                potOdds: 0.40,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape: default,
+                cheapPreflopUnraised: true);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [Test]
+        public void TrashCheapPreflopStillFoldsWellUnderPotOdds()
+        {
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.30,
+                potOdds: 0.40,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape: default,
+                cheapPreflopUnraised: true);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+        }
+
         [Test]
         public void AceKingFacingRaiseStillUsesNormalFoldMath()
         {

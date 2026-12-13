@@ -140,6 +140,21 @@ namespace CinematicPoker.Engine.Tests
         }
 
         [Test]
+        public void CheapPreflopKingTenFoldFails()
+        {
+            var advice = Advice("FOLD", "fold", 41,
+                "Your win chance only barely clears break-even.", "");
+            var facts = Facts(boardCards: 0, facingBet: true);
+            facts.CheapPreflop = true;
+            facts.PotOddsPercent = 40;
+            advice.PotOddsPercent = 40;
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "cheap-preflop-fold"), Is.Not.Null);
+        }
+
+        [Test]
         public void ValueBetDetailPayOrFoldIsNotAFoldLead()
         {
             CoachLesson lesson = LiveCoachRationale.UnopenedBet(72, boardCards: 3);

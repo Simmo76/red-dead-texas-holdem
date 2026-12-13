@@ -46,6 +46,7 @@ assert(
   lint.includes('river-free-card')
     && lint.includes('air-call')
     && lint.includes('ace-king-cheap-fold')
+    && lint.includes('cheap-preflop-fold')
     && lint.includes('thin-value-raise')
     && lint.includes('board-pair-call'),
   'CoachRoastLint: known roast classes are named Fail rules',
