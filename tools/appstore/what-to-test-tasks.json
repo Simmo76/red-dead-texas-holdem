@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "coach-open-ender-paired-board-call",
-      "merge": "bbdd8fc",
+      "merge": "495143f",
       "graphical": false,
       "mustInclude": [
         "open-ender",
