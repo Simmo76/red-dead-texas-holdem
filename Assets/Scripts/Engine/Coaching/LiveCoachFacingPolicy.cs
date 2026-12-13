@@ -58,13 +58,29 @@ namespace CinematicPoker.Engine.Coaching
             public int BoardCards { get; }
             public bool HasFlushDraw { get; }
 
+            /// <summary>
+            /// Bottom / middle pair or underpair — a hole card makes a pair
+            /// that is not top pair and not an overpair. Set by
+            /// <see cref="FromCards"/>; default false for hand-built shapes.
+            /// </summary>
+            public bool IsWeakOnePair { get; }
+
+            /// <summary>
+            /// Two pair whose higher pair is below the board's highest card
+            /// (e.g. Q-and-4 on Q-A-4). Uniform equity still looks fat and
+            /// used to teach stack-off raises under an Ace (hand #4110).
+            /// </summary>
+            public bool IsNonTopTwoPair { get; }
+
             public RaiseShape(
                 HandCategory heroCategory,
                 bool boardPaired,
                 bool boardWet,
                 bool facingRaise,
                 int boardCards = 0,
-                bool hasFlushDraw = false)
+                bool hasFlushDraw = false,
+                bool weakOnePair = false,
+                bool nonTopTwoPair = false)
             {
                 HeroCategory = heroCategory;
                 BoardPaired = boardPaired;
@@ -72,6 +88,8 @@ namespace CinematicPoker.Engine.Coaching
                 FacingRaise = facingRaise;
                 BoardCards = boardCards;
                 HasFlushDraw = hasFlushDraw;
+                IsWeakOnePair = weakOnePair;
+                IsNonTopTwoPair = nonTopTwoPair;
             }
 
             public static RaiseShape FromCards(
@@ -80,6 +98,7 @@ namespace CinematicPoker.Engine.Coaching
                 bool facingRaise)
             {
                 HandCategory category = HandCategory.HighCard;
+                HandValue? evaluated = null;
                 if (hole != null && hole.Count >= 1)
                 {
                     // Preflop / short boards: evaluate what we can.
@@ -90,18 +109,106 @@ namespace CinematicPoker.Engine.Coaching
                     }
                     else
                     {
-                        category = HandEvaluator.Evaluate(hole, board).Category;
+                        evaluated = HandEvaluator.Evaluate(hole, board);
+                        category = evaluated.Value.Category;
                     }
                 }
 
                 int boardCards = board?.Count ?? 0;
+                bool hasFlushDraw = LiveCoachBoard.HasFlushDraw(hole, board);
+                bool weakOnePair = IsWeakOnePairShape(
+                    hole, board, boardCards, category, hasFlushDraw, evaluated);
+                bool nonTopTwoPair = IsNonTopTwoPairShape(
+                    hole, board, boardCards, category, evaluated);
+
                 return new RaiseShape(
                     category,
                     LiveCoachBoard.IsPaired(board),
                     LiveCoachBoard.IsWet(board),
                     facingRaise,
                     boardCards,
-                    LiveCoachBoard.HasFlushDraw(hole, board));
+                    hasFlushDraw,
+                    weakOnePair,
+                    nonTopTwoPair);
+            }
+
+            /// <summary>
+            /// Hole-card pair below top pair / overpair (bottom pair, middle
+            /// pair, underpair). Uniform Monte Carlo vs random still clears
+            /// river pot odds; that call fails review (hand #4095: Q♣4♣ on
+            /// 4♥A♦7♥9♣5♣ calling a river barrel with bottom pair).
+            /// </summary>
+            private static bool IsWeakOnePairShape(
+                IReadOnlyList<Card> hole,
+                IReadOnlyList<Card> board,
+                int boardCards,
+                HandCategory category,
+                bool hasFlushDraw,
+                HandValue? evaluated)
+            {
+                if (boardCards < 3 || category != HandCategory.Pair || hasFlushDraw)
+                    return false;
+                if (hole == null || hole.Count < 1 || board == null || board.Count < 3)
+                    return false;
+
+                HandValue value = evaluated
+                    ?? HandEvaluator.Evaluate(hole, board);
+                Rank pairRank = BestFiveCards.TieBreaks(value)[0];
+
+                // Kickers-only on a paired board: no hole card in the pair.
+                // That case is <see cref="IsPlayingBoardPair"/>, not this gate.
+                bool holeMakesPair = false;
+                for (int i = 0; i < hole.Count; i++)
+                {
+                    if (hole[i].Rank == pairRank)
+                    {
+                        holeMakesPair = true;
+                        break;
+                    }
+                }
+                if (!holeMakesPair) return false;
+
+                Rank boardHigh = board[0].Rank;
+                for (int i = 1; i < board.Count; i++)
+                    if (board[i].Rank > boardHigh) boardHigh = board[i].Rank;
+
+                bool pocketPair = hole.Count >= 2 && hole[0].Rank == hole[1].Rank;
+                if (pocketPair && hole[0].Rank > boardHigh)
+                    return false; // overpair
+
+                if (pairRank == boardHigh)
+                    return false; // top pair
+
+                return true;
+            }
+
+            /// <summary>
+            /// Two pair under the board's high card (higher pair rank strictly
+            /// below board high). Top two pair / Aces-up clear this gate.
+            /// Hand #4110: Q♦4♣ on Q♣A♠4♠ — coach stack-raised multiway.
+            /// </summary>
+            private static bool IsNonTopTwoPairShape(
+                IReadOnlyList<Card> hole,
+                IReadOnlyList<Card> board,
+                int boardCards,
+                HandCategory category,
+                HandValue? evaluated)
+            {
+                if (boardCards < 3 || category != HandCategory.TwoPair)
+                    return false;
+                if (hole == null || hole.Count < 1 || board == null || board.Count < 3)
+                    return false;
+
+                HandValue value = evaluated
+                    ?? HandEvaluator.Evaluate(hole, board);
+                Rank[] breaks = BestFiveCards.TieBreaks(value);
+                Rank higherPair = breaks[0];
+
+                Rank boardHigh = board[0].Rank;
+                for (int i = 1; i < board.Count; i++)
+                    if (board[i].Rank > boardHigh) boardHigh = board[i].Rank;
+
+                return higherPair < boardHigh;
             }
 
             /// <summary>
@@ -183,7 +290,9 @@ namespace CinematicPoker.Engine.Coaching
             // against a barrel — fold even when uniform equity clears price.
             // Hand #3989: J♥9♥ on 7♣K♠Q♥Q♠5♣ — "pair" is only the board queens;
             // same failure mode as air after a river barrel.
-            if (shape.IsAir || shape.IsPlayingBoardPair)
+            // Hand #4095: Q♣4♣ on 4♥A♦7♥9♣5♣ — bottom pair vs a river bet at
+            // 42% vs 31%; uniform equity overrates weak made pairs the same way.
+            if (shape.IsAir || shape.IsPlayingBoardPair || shape.IsWeakOnePair)
                 return Action.Fold;
 
             double requiredEdge = tightness * 0.08 - riskTolerance * 0.04;
@@ -243,6 +352,11 @@ namespace CinematicPoker.Engine.Coaching
             if (shape.FacingRaise && cat <= HandCategory.Pair)
                 return false;
 
+            // Two pair under the board high card (Q-and-4 on Ace-high) must
+            // not "raise for value" off uniform equity — hand #4110 roast.
+            if (shape.IsNonTopTwoPair)
+                return false;
+
             if (cat >= HandCategory.TwoPair)
                 return equity >= ValueRaiseEquityFloor;
 
@@ -271,6 +385,11 @@ namespace CinematicPoker.Engine.Coaching
             RaiseShape shape)
         {
             if (equity <= betThreshold)
+                return false;
+
+            // Non-top two pair under an Ace (etc.) checks — do not teach a
+            // lead that invites multiway raises (hand #4110).
+            if (shape.IsNonTopTwoPair)
                 return false;
 
             if (shape.BoardPaired && shape.HeroCategory < HandCategory.Flush)

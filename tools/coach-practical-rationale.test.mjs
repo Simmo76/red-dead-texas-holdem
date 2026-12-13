@@ -76,16 +76,17 @@ assert(
   'LiveCoachRationale: CoachLesson carries lead + detail',
 );
 assert(
-  rationale.includes('barely clears break-even'),
-  'LiveCoachRationale: thin fold names the thin edge',
+  rationale.includes('versus random cards')
+    && rationale.includes('who chose to put money in'),
+  'LiveCoachRationale: thin fold explains random equity vs a betting hand',
 );
 assert(
   rationale.includes('paying you back often enough'),
   'LiveCoachRationale: short fold explains the pot price',
 );
 assert(
-  rationale.includes('cushion'),
-  'LiveCoachRationale: thin fold detail teaches the pro cushion',
+  rationale.includes('bottom pair, middle pair'),
+  'LiveCoachRationale: thin fold names weak holdings overrated by random equity',
 );
 assert(
   !rationale.includes('bad price'),

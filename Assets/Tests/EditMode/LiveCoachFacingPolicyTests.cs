@@ -363,6 +363,169 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(shape.IsPlayingBoardPair, Is.False);
         }
 
+        // Hand #4095: Q♣4♣ on 4♥A♦7♥9♣5♣, CALL $245 at 42% vs 31%. Bottom
+        // pair facing a river barrel must fold — uniform equity vs random
+        // overrates weak made pairs the same way it overrates air.
+        [Test]
+        public void BottomPairFacingBetFoldsEvenWhenEquityClearsPotOdds()
+        {
+            var hole = new[] { Card.Parse("Qc"), Card.Parse("4c") };
+            var board = new[]
+            {
+                Card.Parse("4h"), Card.Parse("Ad"), Card.Parse("7h"),
+                Card.Parse("9c"), Card.Parse("5c")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.Pair));
+            Assert.That(shape.IsWeakOnePair, Is.True);
+            Assert.That(shape.IsAir, Is.False);
+            Assert.That(shape.IsPlayingBoardPair, Is.False);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.42,
+                potOdds: 0.31,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+        }
+
+        [Test]
+        public void TopPairFacingBetMayStillCallWhenEquityClearsPotOdds()
+        {
+            var hole = new[] { Card.Parse("Ac"), Card.Parse("Qc") };
+            var board = new[]
+            {
+                Card.Parse("Ah"), Card.Parse("7d"), Card.Parse("9c"),
+                Card.Parse("5s"), Card.Parse("2c")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.Pair));
+            Assert.That(shape.IsWeakOnePair, Is.False);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.42,
+                potOdds: 0.31,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [Test]
+        public void OverpairFacingBetIsNotWeakOnePair()
+        {
+            // Kings over a Queen-high board — true overpair, not underpair.
+            var hole = new[] { Card.Parse("Kc"), Card.Parse("Kd") };
+            var board = new[]
+            {
+                Card.Parse("Qh"), Card.Parse("7d"), Card.Parse("4c"),
+                Card.Parse("9s"), Card.Parse("5c")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.Pair));
+            Assert.That(shape.IsWeakOnePair, Is.False);
+        }
+
+        [Test]
+        public void UnderpairFacingBetIsWeakOnePair()
+        {
+            var hole = new[] { Card.Parse("2c"), Card.Parse("2d") };
+            var board = new[]
+            {
+                Card.Parse("4h"), Card.Parse("Ad"), Card.Parse("7h"),
+                Card.Parse("9c"), Card.Parse("5c")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.Pair));
+            Assert.That(shape.IsWeakOnePair, Is.True);
+        }
+
+        // Hand #4110: Q♦4♣ on Q♣A♠4♠ — two pair under the Ace. Uniform equity
+        // still looks like a value raise; teaching a multiway stack-off under
+        // an Ace does not survive review (JJ hit trips; Q♥ also had top pair).
+        [Test]
+        public void NonTopTwoPairUnderAceDoesNotValueRaise()
+        {
+            var hole = new[] { Card.Parse("Qd"), Card.Parse("4c") };
+            var board = new[]
+            {
+                Card.Parse("Qc"), Card.Parse("As"), Card.Parse("4s")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: true);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.TwoPair));
+            Assert.That(shape.IsNonTopTwoPair, Is.True);
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsValueRaise(0.78, shape),
+                Is.False);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.78,
+                potOdds: 0.28,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [Test]
+        public void NonTopTwoPairUnderAceDoesNotUnopenedValueBet()
+        {
+            var hole = new[] { Card.Parse("Qd"), Card.Parse("4c") };
+            var board = new[]
+            {
+                Card.Parse("Qc"), Card.Parse("As"), Card.Parse("4s")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.IsNonTopTwoPair, Is.True);
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.78, betThreshold: 0.52, shape),
+                Is.False);
+        }
+
+        [Test]
+        public void TopTwoPairWithAceMayStillValueRaise()
+        {
+            var hole = new[] { Card.Parse("Ad"), Card.Parse("4c") };
+            var board = new[]
+            {
+                Card.Parse("Qc"), Card.Parse("As"), Card.Parse("4s")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: true);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.TwoPair));
+            Assert.That(shape.IsNonTopTwoPair, Is.False);
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsValueRaise(0.78, shape),
+                Is.True);
+        }
+
+        [Test]
+        public void TopAndBottomTwoPairIsNotNonTop()
+        {
+            var hole = new[] { Card.Parse("Qd"), Card.Parse("4c") };
+            var board = new[]
+            {
+                Card.Parse("Qc"), Card.Parse("7s"), Card.Parse("4s")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.TwoPair));
+            Assert.That(shape.IsNonTopTwoPair, Is.False);
+        }
+
         // Hand #3887: A♦Q♣ on 6♣2♣4♣8♣2♠ — queen-high flush, ~89% equity,
         // coach said CHECK because the paired-board gate demanded a boat.
         [Test]

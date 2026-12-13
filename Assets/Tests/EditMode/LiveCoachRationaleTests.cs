@@ -8,17 +8,17 @@ namespace CinematicPoker.Engine.Tests
     public class LiveCoachRationaleTests
     {
         // Thin fold used to say "needs better than 40% but the cards only
-        // win 42% — bad price", which contradicted the stats and confused
-        // learners who know equity above pot odds is a good price.
+        // win 42% — bad price", which contradicted the stats. Hand #4095
+        // also needed the copy to explain random-card equity vs a bettor.
         [Test]
         public void ThinFoldDoesNotClaimABadPrice()
         {
             CoachLesson why = LiveCoachRationale.FacingFold(42, 40, 2);
 
-            Assert.That(why.Lead, Does.Contain("barely clears").IgnoreCase);
-            Assert.That(why.Lead, Does.Contain("too thin").IgnoreCase);
-            Assert.That(why.Lead, Does.Contain("2 players"));
-            Assert.That(why.Detail, Does.Contain("cushion").IgnoreCase);
+            Assert.That(why.Lead, Does.Contain("stronger hand").IgnoreCase);
+            Assert.That(why.Lead, Does.Contain("Fold").IgnoreCase);
+            Assert.That(why.Detail, Does.Contain("random cards").IgnoreCase);
+            Assert.That(why.Detail, Does.Contain("2 players").IgnoreCase);
             Assert.That(why.Detail, Does.Contain("40%"));
             Assert.That(why.Detail, Does.Contain("42%"));
             Assert.That(why.Lead + why.Detail, Does.Not.Contain("bad price").IgnoreCase);
@@ -36,7 +36,7 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(why.Lead, Does.Contain("fold").IgnoreCase);
             Assert.That(why.Detail, Does.Contain("38%"));
             Assert.That(why.Detail, Does.Contain("29%"));
-            Assert.That(why.Lead, Does.Not.Contain("barely clears").IgnoreCase);
+            Assert.That(why.Lead, Does.Not.Contain("stronger hand").IgnoreCase);
         }
 
         [Test]

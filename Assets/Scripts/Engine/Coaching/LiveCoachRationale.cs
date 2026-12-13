@@ -133,8 +133,11 @@ namespace CinematicPoker.Engine.Coaching
                     "Multiway Monte Carlo can make Ace-King look slightly below limp pot odds, but that price is still a clear continue. Call (or raise next time you can) — folding Ace-King here is the mistake the coach must never teach.");
 
         /// <summary>
-        /// Fold when the coach wants more edge than raw pot odds. A thin fold
-        /// (win % still at or above pot odds) must not contradict the stats row.
+        /// Fold when the coach wants more edge than raw pot odds, or when the
+        /// hand shape is a known uniform-equity trap (air / board-pair kickers
+        /// / weak one pair). A thin fold (win % still at or above pot odds)
+        /// must not contradict the stats row — explain that EST. EQUITY is vs
+        /// random cards, not vs a hand that chose to bet (hand #4095).
         /// </summary>
         public static CoachLesson FacingFold(int winPercent, int potOddsPercent, int opponents)
         {
@@ -142,13 +145,13 @@ namespace CinematicPoker.Engine.Coaching
             if (winPercent >= potOddsPercent)
             {
                 return new CoachLesson(
-                    "Your win chance only barely clears break-even. Against "
-                        + vs + " that's too thin — fold and wait for a clearer edge.",
-                    "Break-even (pot odds) is " + potOddsPercent
-                        + "% — the share of wins you need for a call to pay for itself. Your estimate is "
-                        + winPercent
-                        + "%, so on raw maths the call is close. Pros still want a cushion for estimation error and later bets; against "
-                        + vs + " that cushion is missing, so folding is the disciplined play.");
+                    "That bet usually means a stronger hand than yours. Fold — do not pay them off with a weak holding.",
+                    "The " + winPercent
+                        + "% on the plaque is your chance versus random cards, not versus a hand that just bet. Against "
+                        + vs
+                        + " who chose to put money in, that number overrates bottom pair, middle pair, board kickers, and air. Break-even pot odds are about "
+                        + potOddsPercent
+                        + "%; even when the random estimate clears that, fold these weak holdings and wait for a clearer edge.");
             }
 
             return new CoachLesson(
