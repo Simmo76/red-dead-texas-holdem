@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "coach-fold-board-pair-kickers",
-      "merge": "3594ece",
+      "merge": "d1176f5",
       "graphical": false,
       "mustInclude": [
         "board is paired",
@@ -15,7 +15,7 @@
     },
     {
       "id": "coach-paired-two-pair-value",
-      "merge": "3594ece",
+      "merge": "d1176f5",
       "graphical": false,
       "mustInclude": [
         "two pair",
@@ -26,7 +26,7 @@
     },
     {
       "id": "coach-wet-top-pair-value",
-      "merge": "3594ece",
+      "merge": "d1176f5",
       "graphical": false,
       "mustInclude": [
         "top pair",
