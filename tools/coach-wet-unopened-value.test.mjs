@@ -68,6 +68,10 @@ assert(
   'NUnit: open-ended straight draws are not air',
 );
 assert(
+  tests.includes('OpenEnderOnPairedBoardCallsWhenPriced'),
+  'NUnit: open-enders on a paired board still call when priced',
+);
+assert(
   tests.includes('HighCardIsNeverAnUnopenedValueBet'),
   'NUnit: king-high must not unopened-bet for value',
 );

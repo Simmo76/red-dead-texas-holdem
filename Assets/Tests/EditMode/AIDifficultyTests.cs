@@ -73,5 +73,21 @@ namespace CinematicPoker.Tests.EditMode
 
             Assert.That(authored.Skill, Is.EqualTo(skillBefore));
         }
+
+        // Easy / Normal / Hard must not retune the knobs the live Poker Coach
+        // mirrors from Professional (tightness / risk / aggression).
+        [TestCase(AIDifficulty.Easy)]
+        [TestCase(AIDifficulty.Normal)]
+        [TestCase(AIDifficulty.Hard)]
+        public void Apply_leaves_aggression_tightness_and_risk_unchanged(int difficulty)
+        {
+            AIProfile authored = AIProfile.Professional();
+
+            AIProfile scaled = AIDifficulty.Apply(authored, difficulty);
+
+            Assert.That(scaled.Aggression, Is.EqualTo(authored.Aggression).Within(1e-9));
+            Assert.That(scaled.Tightness, Is.EqualTo(authored.Tightness).Within(1e-9));
+            Assert.That(scaled.RiskTolerance, Is.EqualTo(authored.RiskTolerance).Within(1e-9));
+        }
     }
 }

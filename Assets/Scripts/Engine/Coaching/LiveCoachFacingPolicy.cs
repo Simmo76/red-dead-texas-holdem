@@ -134,18 +134,21 @@ namespace CinematicPoker.Engine.Coaching
                 && !HasOpenEndedStraightDraw;
 
             /// <summary>
-            /// Only the board's pair, no hole card in the pair, no flush draw.
-            /// On a paired board <see cref="HandCategory.Pair"/> always means
-            /// kickers-only (a hole pair would be two pair; a board-pair hole
-            /// card would be trips). Same roast class as air: uniform equity
-            /// clears pot odds while the call fails review (hand #3989:
-            /// J♥9♥ on Q-Q-K-7-5 calling a river barrel).
+            /// Only the board's pair, no hole card in the pair, no flush draw,
+            /// and no open-ended straight draw. On a paired board
+            /// <see cref="HandCategory.Pair"/> always means kickers-only (a
+            /// hole pair would be two pair; a board-pair hole card would be
+            /// trips). Same roast class as air: uniform equity clears pot
+            /// odds while the call fails review (hand #3989: J♥9♥ on
+            /// Q-Q-K-7-5 calling a river barrel). Flush draws and open-enders
+            /// keep pot-odds math — they are not "just the board pair."
             /// </summary>
             public bool IsPlayingBoardPair =>
                 BoardCards >= 3
                 && BoardPaired
                 && HeroCategory == HandCategory.Pair
-                && !HasFlushDraw;
+                && !HasFlushDraw
+                && !HasOpenEndedStraightDraw;
 
             /// <summary>
             /// Ace or King kicker on the board pair. Weak kickers still fold;

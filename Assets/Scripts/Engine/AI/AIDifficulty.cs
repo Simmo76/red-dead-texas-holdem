@@ -4,8 +4,10 @@ namespace CinematicPoker.Engine.AI
 {
     /// <summary>
     /// Scales authored NPC personalities for table-wide AI difficulty. Only the
-    /// "how well do they play" parameters move — aggression and tightness stay
-    /// untouched so each seat still feels distinct.
+    /// "how well do they play" parameters move — aggression, tightness, and
+    /// risk tolerance stay untouched so each seat still feels distinct and so
+    /// the live Poker Coach (which mirrors Professional tightness/risk) is not
+    /// silently retuned when the player changes Easy / Normal / Hard.
     /// </summary>
     public static class AIDifficulty
     {
