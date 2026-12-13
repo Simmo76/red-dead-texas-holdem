@@ -1,41 +1,41 @@
 What to test in this build:
 
-1. Cheap preflop continues
+1. Open-ender on a paired board
+On a flop with an open-ender when the board is already paired (for example Six-Seven on five-five-eight) facing a bet the pot covers, tap What would AI do?
+Expect Call. Queen-Nine on paired eights with no draw should still Fold.
+
+2. Cheap preflop continues
 On the button with King-Ten (or Queen-Seven suited), when it costs one big blind to see a flop (Call $10 into $15), tap What would AI do?
 Expect Call — not Fold. Ace-King in that spot should still Raise when Raise is available.
 
-2. Ace kicker on a board pair
+3. Ace kicker on a board pair
 On a paired board with Ace or King as your only kicker (for example Ace-Ten on two Kings), facing a small bet, tap What would AI do?
 Expect Call when you are clearly ahead of the price. Jack-Nine on paired Queens should still Fold.
 
-3. Open-ended draws call
+4. Open-ended draws call
 On a flop with an open-ender (for example Ten-Jack on Queen-Nine-four) facing a bet that the pot covers, tap What would AI do?
 Expect Call. True air (no pair, no flush draw, no open-ender) should still Fold.
 
-4. No junk “for value” bets
+5. No junk “for value” bets
 With King-high or bottom pair and nobody betting into you, tap What would AI do?
 Expect Check — not Bet for value. Strong top pair or strong two pair can still Bet.
 
-5. Fold reasons stay honest
+6. Fold reasons stay honest
 When the coach Folds while the win chance is far above pot odds, read Why this play.
 It should name the hand problem (board pair, no draw) — not say the price only barely clears break-even.
 
-6. Weak board-pair kickers fold
+7. Weak board-pair kickers fold
 On a river with a board pair and a weak kicker (for example Jack-Nine on two Queens) facing a bet, tap What would AI do?
 Expect Fold, even if estimated equity sits a bit above pot odds.
 
-7. Strong two pair bets on paired rivers
+8. Strong two pair bets on paired rivers
 With strong two pair on a paired board (for example pocket Queens on eights) and equity around 75% or more, nobody betting, tap What would AI do?
 Expect Bet. If it Checks, the reason must not say you are not a clear favourite.
 
-8. Strong pair bets on wet boards
+9. Strong pair bets on wet boards
 With top pair and high equity (around 65%+) on a wet board and nobody betting, tap What would AI do?
 Expect Bet for value — not Check to take a free card.
 
-9. Flush bets on paired rivers
+10. Flush bets on paired rivers
 With a flush on a paired river and high equity (around 80%+), nobody betting, tap What would AI do?
 Expect Bet — not Check with copy that many hands beat you.
-
-10. River copy never invents a free card
-On the river (five board cards out), tap What would AI do?
-The reason must not talk about a free card or a next card. A board straight with Ace-high should not be called weak.
