@@ -48,14 +48,17 @@ namespace CinematicPoker.Engine.Simulation
             int seed,
             int equityIterations = 60,
             Action<string> log = null,
-            HandSequenceLog handLog = null)
+            HandSequenceLog handLog = null,
+            Action<PokerGame, DecisionContext> beforeAction = null)
         {
             var result = new SimulationResult();
             var masterRng = new Random(seed);
 
             while (result.HandsPlayed < targetHands)
             {
-                RunSession(targetHands, masterRng, result, equityIterations, log, handLog, result.SessionsPlayed);
+                RunSession(
+                    targetHands, masterRng, result, equityIterations, log, handLog,
+                    result.SessionsPlayed, beforeAction);
                 result.SessionsPlayed++;
             }
 
@@ -69,7 +72,8 @@ namespace CinematicPoker.Engine.Simulation
             int equityIterations,
             Action<string> log,
             HandSequenceLog handLog,
-            int sessionIndex)
+            int sessionIndex,
+            Action<PokerGame, DecisionContext> beforeAction)
         {
             int playerCount = rng.Next(2, 7); // 2-6
             var rules = new TableRules(smallBlind: 5, bigBlind: 10, startingStack: rng.Next(30, 150) * 10);
@@ -177,6 +181,7 @@ namespace CinematicPoker.Engine.Simulation
 
                     var npc = (AIPlayer)game.GetPlayer(seat);
                     DecisionContext context = DecisionContext.ForCurrentActor(game, equityIterations);
+                    beforeAction?.Invoke(game, context);
                     PlayerAction action = npc.DecideAction(context);
                     game.SubmitAction(action);
                     result.DecisionsMade++;

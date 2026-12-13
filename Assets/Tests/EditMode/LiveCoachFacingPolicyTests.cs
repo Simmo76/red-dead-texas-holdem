@@ -251,6 +251,54 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Raise));
         }
 
+        // Dealer KTo, call $10, 41% vs 40% vs 2 — Professional cushion
+        // used to fold a one-big-blind complete. Call instead.
+        [Test]
+        public void KingTenCheapPreflopCallsWhenJustOverPotOdds()
+        {
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.41,
+                potOdds: 0.40,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape: default,
+                aceKingCheapPreflop: false,
+                cheapPreflopUnraised: true);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [Test]
+        public void SuitedQueenSevenCheapPreflopCallsInsideImpliedOddsGap()
+        {
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.39,
+                potOdds: 0.40,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape: default,
+                cheapPreflopUnraised: true);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [Test]
+        public void TrashCheapPreflopStillFoldsWellUnderPotOdds()
+        {
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.30,
+                potOdds: 0.40,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape: default,
+                cheapPreflopUnraised: true);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+        }
+
         [Test]
         public void AceKingFacingRaiseStillUsesNormalFoldMath()
         {
@@ -455,6 +503,190 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(
                 LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.58, betThreshold: 0.52, shape),
                 Is.False);
+        }
+
+        // Audit soak: AhTh on 7c Kc Kh 2d, ~60% vs ~22% — Ace kicker on the
+        // board kings must call, not inherit the Jack-kicker auto-fold.
+        [Test]
+        public void AceKickerOnBoardPairCallsWhenPriced()
+        {
+            var hole = new[] { Card.Parse("Ah"), Card.Parse("Th") };
+            var board = new[]
+            {
+                Card.Parse("7c"), Card.Parse("Kc"), Card.Parse("Kh"), Card.Parse("2d")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.IsPlayingBoardPair, Is.True);
+            Assert.That(shape.HasStrongBoardPairKicker, Is.True);
+            Assert.That(shape.BoardPairKicker, Is.EqualTo(Rank.Ace));
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.60,
+                potOdds: 0.22,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [Test]
+        public void KingKickerOnBoardPairCallsWhenPriced()
+        {
+            var hole = new[] { Card.Parse("Kd"), Card.Parse("9c") };
+            var board = new[]
+            {
+                Card.Parse("8h"), Card.Parse("8d"), Card.Parse("3c"), Card.Parse("2s")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HasStrongBoardPairKicker, Is.True);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.58,
+                potOdds: 0.22,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: false,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [Test]
+        public void OpenEndedStraightDrawIsNotTreatedAsAir()
+        {
+            var hole = new[] { Card.Parse("Ts"), Card.Parse("Jc") };
+            var board = new[]
+            {
+                Card.Parse("Qs"), Card.Parse("9d"), Card.Parse("4s")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HasOpenEndedStraightDraw, Is.True);
+            Assert.That(shape.IsAir, Is.False);
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.HighCard));
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.63,
+                potOdds: 0.35,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [Test]
+        public void OpenEnderOnEightTenNineBoardCallsWhenPriced()
+        {
+            var hole = new[] { Card.Parse("Jc"), Card.Parse("9s") };
+            var board = new[]
+            {
+                Card.Parse("3h"), Card.Parse("8s"), Card.Parse("Td")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HasOpenEndedStraightDraw, Is.True);
+            Assert.That(shape.IsAir, Is.False);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.62,
+                potOdds: 0.33,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: false,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [Test]
+        public void OpenEnderCallsWhenEquityMeetsPotOddsWithoutExtraCushion()
+        {
+            var hole = new[] { Card.Parse("Ts"), Card.Parse("Jc") };
+            var board = new[]
+            {
+                Card.Parse("Qs"), Card.Parse("9d"), Card.Parse("4s")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.40,
+                potOdds: 0.38,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: false,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [Test]
+        public void HighCardIsNeverAnUnopenedValueBet()
+        {
+            var hole = new[] { Card.Parse("Ks"), Card.Parse("8d") };
+            var board = new[]
+            {
+                Card.Parse("Js"), Card.Parse("Qh"), Card.Parse("2s")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.HighCard));
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.52, betThreshold: 0.50, shape),
+                Is.False);
+        }
+
+        [Test]
+        public void BottomPairBelowOnePairFloorIsNotAnUnopenedValueBet()
+        {
+            var hole = new[] { Card.Parse("6d"), Card.Parse("5s") };
+            var board = new[]
+            {
+                Card.Parse("6h"), Card.Parse("Td"), Card.Parse("Js"),
+                Card.Parse("Kd"), Card.Parse("3h")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.Pair));
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.53, betThreshold: 0.50, shape),
+                Is.False);
+        }
+
+        [Test]
+        public void UnderpairBelowOnePairFloorIsNotAnUnopenedValueBet()
+        {
+            var hole = new[] { Card.Parse("7c"), Card.Parse("7h") };
+            var board = new[]
+            {
+                Card.Parse("Qc"), Card.Parse("9s"), Card.Parse("6h"),
+                Card.Parse("Js"), Card.Parse("5c")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.Pair));
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.54, betThreshold: 0.50, shape),
+                Is.False);
+        }
+
+        // Watch item: 73% two pair on a paired board still sits under the
+        // 75% floor from the Queens-on-eights roast. Taste, not a patch.
+        [Test]
+        public void PairedBoardTwoPairAtSeventyThreeStillChecks()
+        {
+            var shape = new LiveCoachFacingPolicy.RaiseShape(
+                HandCategory.TwoPair, boardPaired: true, boardWet: false, facingRaise: false);
+
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.73, betThreshold: 0.52, shape),
+                Is.False);
+            Assert.That(LiveCoachFacingPolicy.PairedBoardTwoPairValueEquityFloor, Is.EqualTo(0.75));
         }
     }
 }

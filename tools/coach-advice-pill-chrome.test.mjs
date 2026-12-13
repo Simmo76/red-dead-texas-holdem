@@ -13,6 +13,10 @@ function assert(cond, msg) {
 
 const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
 const razor = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
+const advisor = readFileSync(
+  join(root, 'Assets/Scripts/Engine/Coaching/LiveCoachAdvisor.cs'),
+  'utf8',
+);
 const www = join(root, 'Web/CinematicPoker.Web/wwwroot');
 
 function ruleBlockContaining(selector, needle) {
@@ -65,7 +69,9 @@ assert(
   'advice action pill uses the matching action-button slices',
 );
 assert(
-  razor.includes('private static string AdviceActionKind'),
+  advisor.includes('ActionKindOf')
+    && advisor.includes('ALL-IN')
+    && razor.includes('LiveCoachAdvisor.Advise'),
   'advice maps the label onto a button kind',
 );
 assert(

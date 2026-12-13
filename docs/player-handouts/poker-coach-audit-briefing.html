@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Dead Man's Hand — Poker Coach audit briefing</title>
+<style>
+  @page { size: A4; margin: 12mm 12mm 14mm; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #f4efe4;
+    color: #1c1410;
+    font: 11.5px/1.45 "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+
+  .mast {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 3px solid #1c1410;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #8a744a;
+    font-weight: 700;
+  }
+  h1 {
+    margin: 2px 0 0;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    font-weight: 750;
+  }
+  .meta {
+    text-align: right;
+    font-size: 10.5px;
+    color: #5c5146;
+    line-height: 1.4;
+  }
+  .lede {
+    font-size: 13px;
+    color: #2a2118;
+    margin: 0 0 12px;
+    max-width: 52em;
+  }
+
+  .legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 8px;
+    margin: 0 0 16px;
+  }
+  .pill {
+    border-radius: 6px;
+    padding: 8px 10px 9px;
+    border: 1px solid transparent;
+  }
+  .pill b { display: block; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .pill span { font-size: 10.5px; display: block; margin-top: 2px; }
+  .p1 { background: #fde8e6; border-color: #c9372c; color: #7a1b16; }
+  .p2 { background: #fff3d6; border-color: #c47b12; color: #7a4a08; }
+  .p3 { background: #e7f1fb; border-color: #2f6fad; color: #18436f; }
+  .pw { background: #eceae6; border-color: #8a8378; color: #4a453e; }
+
+  h2 {
+    margin: 16px 0 8px;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .issue {
+    border-radius: 8px;
+    padding: 12px 14px 10px;
+    margin: 0 0 12px;
+    border: 1.5px solid;
+    break-inside: avoid;
+  }
+  .issue.p1 { background: #fff8f7; }
+  .issue.p2 { background: #fffbf3; }
+  .issue.p3 { background: #f7fbff; }
+  .issue.pw { background: #f7f6f3; }
+  .kicker {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .issue h3 { margin: 0; font-size: 15.5px; color: #1c1410; }
+  .issue p { margin: 0 0 8px; color: #332920; }
+  .fix {
+    font-size: 11.5px;
+    margin: 0 0 8px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.7);
+  }
+  .fix b { text-transform: uppercase; letter-spacing: 0.04em; font-size: 10px; }
+
+  .spots { display: grid; gap: 7px; }
+  .spot {
+    display: grid;
+    grid-template-columns: 118px 1fr 92px;
+    gap: 10px;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #ddd4c6;
+    border-radius: 6px;
+    padding: 7px 8px;
+  }
+  .spot .lab { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b5e50; }
+  .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .vs { color: #8a8378; font-size: 10px; padding: 0 2px; }
+
+  .pc {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 28px;
+    height: 38px;
+    border-radius: 3px;
+    border: 1px solid #c9c0b4;
+    background: #fff;
+    padding: 2px 3px 3px;
+    font-family: "Palatino Linotype", Palatino, "Times New Roman", serif;
+    line-height: 1;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.08);
+  }
+  .pc b { font-size: 12px; }
+  .pc i { font-style: normal; font-size: 12px; text-align: right; }
+  .pc.red { color: #c0392b; }
+  .pc.blk { color: #1c1410; }
+
+  .callout {
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    border-radius: 4px;
+    padding: 8px 6px;
+    line-height: 1.3;
+  }
+  .bad { background: #c9372c; color: #fff; }
+  .good { background: #1f7a4d; color: #fff; }
+  .callout small { display: block; font-weight: 600; opacity: 0.9; font-size: 9.5px; }
+
+  .order {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .step {
+    background: #fff;
+    border: 1px solid #d8cfc2;
+    border-radius: 6px;
+    padding: 10px;
+  }
+  .step em {
+    display: block;
+    font-style: normal;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .foot {
+    margin-top: 12px;
+    font-size: 10px;
+    color: #6b5e50;
+    border-top: 1px solid #d8cfc2;
+    padding-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <header class="mast">
+    <div>
+      <div class="brand">Dead Man’s Hand</div>
+      <h1>Poker Coach — what to fix first</h1>
+    </div>
+    <div class="meta">
+      Product briefing<br>
+      200-hand soak · seed 42 · 1,824 spots<br>
+      14 December 2026 · Australia/Perth
+    </div>
+  </header>
+
+  <p class="lede">
+    These are <b>real coaching mistakes</b>, not close calls. The coach is using blunt rules
+    left over from earlier photo-roasts. Each rule was right for one ugly hand, then
+    applied to every similar-looking hand — including ones a serious player would never fold
+    or would never bet “for value.”
+  </p>
+
+  <div class="legend">
+    <div class="pill p1"><b>P1 — Fix first</b><span>Teaches folding a good price</span></div>
+    <div class="pill p2"><b>P2 — Fix next</b><span>Teaches betting junk for value</span></div>
+    <div class="pill p3"><b>P3 — Same pass</b><span>The written reason is untrue</span></div>
+    <div class="pill pw"><b>Watch</b><span>Looks timid, but matches a rule you just shipped</span></div>
+  </div>
+
+  <article class="issue p1">
+    <div class="kicker">
+      <h3>Folds Ace-high “board pairs” that are priced in</h3>
+      <span class="tag">P1 · Do first</span>
+    </div>
+    <p>
+      After a player caught the coach <b>calling with a Jack kicker on paired Queens</b>,
+      the rule became: if your only pair is the pair on the board, always fold to a bet.
+      That now also folds <b>Ace kicker</b> when the call is cheap.
+    </p>
+    <p class="fix"><b>What should happen:</b> Keep folding weak kickers. Do not auto-fold Ace (or King) kicker when you are a clear favourite to the price — here ~60% to win, ~22% needed.</p>
+    <div class="spots">
+      <div class="spot">
+        <div>
+          <div class="lab">Your cards · Turn</div>
+          <div class="row">
+            <span class="pc red"><b>A</b><i>♥</i></span>
+            <span class="pc red"><b>T</b><i>♥</i></span>
+          </div>
+        </div>
+        <div>
+          <div class="lab">Board</div>
+          <div class="row">
+            <span class="pc blk"><b>7</b><i>♣</i></span>
+            <span class="pc blk"><b>K</b><i>♣</i></span>
+            <span class="pc red"><b>K</b><i>♥</i></span>
+            <span class="pc blk"><b>2</b><i>♦</i></span>
+          </div>
+        </div>
+        <div class="callout bad">FOLD<small>60% win vs 22% price</small></div>
+      </div>
+      <div class="spot">
+        <div>
+          <div class="lab">Your cards · Turn</div>
+          <div class="row">
+            <span class="pc blk"><b>A</b><i>♦</i></span>
+            <span class="pc blk"><b>Q</b><i>♣</i></span>
+          </div>
+        </div>
+        <div>
+          <div class="lab">Board</div>
+          <div class="row">
+            <span class="pc blk"><b>9</b><i>♣</i></span>
+            <span class="pc blk"><b>2</b><i>♣</i></span>
+            <span class="pc blk"><b>8</b><i>♦</i></span>
+            <span class="pc red"><b>8</b><i>♥</i></span>
+          </div>
+        </div>
+        <div class="callout bad">FOLD<small>61% win vs 23% price</small></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="issue p1">
+    <div class="kicker">
+      <h3>Folds real draws by calling them “air”</h3>
+      <span class="tag">P1 · Do first</span>
+    </div>
+    <p>
+      After a player caught the coach <b>calling Jack-high on an Ace-King board</b>,
+      the rule became: no pair and no flush draw = always fold. That now also folds
+      <b>open-ended straight draws</b> (eight clean outs) when the price is fine.
+    </p>
+    <p class="fix"><b>What should happen:</b> Keep folding true air (Jack-high, no draw). Continue with an open-ender or a strong Broadway draw when the pot is paying you.</p>
+    <div class="spots">
+      <div class="spot">
+        <div>
+          <div class="lab">Your cards · Flop</div>
+          <div class="row">
+            <span class="pc blk"><b>T</b><i>♠</i></span>
+            <span class="pc blk"><b>J</b><i>♣</i></span>
+          </div>
+        </div>
+        <div>
+          <div class="lab">Board · open-ender (need 8 or K)</div>
+          <div class="row">
+            <span class="pc blk"><b>Q</b><i>♠</i></span>
+            <span class="pc blk"><b>9</b><i>♦</i></span>
+            <span class="pc blk"><b>4</b><i>♠</i></span>
+          </div>
+        </div>
+        <div class="callout bad">FOLD<small>63% win vs 35% price</small></div>
+      </div>
+      <div class="spot">
+        <div>
+          <div class="lab">Your cards · Flop</div>
+          <div class="row">
+            <span class="pc blk"><b>J</b><i>♣</i></span>
+            <span class="pc blk"><b>9</b><i>♠</i></span>
+          </div>
+        </div>
+        <div>
+          <div class="lab">Board · open-ender (need 7 or Q)</div>
+          <div class="row">
+            <span class="pc red"><b>3</b><i>♥</i></span>
+            <span class="pc blk"><b>8</b><i>♠</i></span>
+            <span class="pc blk"><b>T</b><i>♦</i></span>
+          </div>
+        </div>
+        <div class="callout bad">FOLD<small>62% win vs 33% price</small></div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="page">
+  <header class="mast">
+    <div>
+      <div class="brand">Dead Man’s Hand</div>
+      <h1>Next: bad value bets, then honest copy</h1>
+    </div>
+    <div class="meta">Page 2 of 2 · same soak</div>
+  </header>
+
+  <article class="issue p2">
+    <div class="kicker">
+      <h3>Bets “for value” with high card or bottom pair</h3>
+      <span class="tag">P2 · Fix next</span>
+    </div>
+    <p>
+      If the count says you win a little more than half the time (~51%+), the coach
+      <b>bets</b> and the plaque always says you are betting <b>for value</b>.
+      That is the same family of mistake as raising Ten-Five for value — just on a
+      check-or-bet street instead of a raise.
+    </p>
+    <p class="fix"><b>What should happen:</b> “For value” only when you have a real made hand that is ahead. King-high and bottom pair should check (or, if you ever bet them, the words must not say value).</p>
+    <div class="spots">
+      <div class="spot">
+        <div>
+          <div class="lab">Your cards · Flop</div>
+          <div class="row">
+            <span class="pc blk"><b>K</b><i>♠</i></span>
+            <span class="pc blk"><b>8</b><i>♦</i></span>
+          </div>
+        </div>
+        <div>
+          <div class="lab">Board · king high, no pair</div>
+          <div class="row">
+            <span class="pc blk"><b>J</b><i>♠</i></span>
+            <span class="pc red"><b>Q</b><i>♥</i></span>
+            <span class="pc blk"><b>2</b><i>♠</i></span>
+          </div>
+        </div>
+        <div class="callout bad">BET<small>52% · “for value”</small></div>
+      </div>
+      <div class="spot">
+        <div>
+          <div class="lab">Your cards · River</div>
+          <div class="row">
+            <span class="pc blk"><b>6</b><i>♦</i></span>
+            <span class="pc blk"><b>5</b><i>♠</i></span>
+          </div>
+        </div>
+        <div>
+          <div class="lab">Board · bottom pair</div>
+          <div class="row">
+            <span class="pc red"><b>6</b><i>♥</i></span>
+            <span class="pc blk"><b>T</b><i>♦</i></span>
+            <span class="pc blk"><b>J</b><i>♠</i></span>
+            <span class="pc blk"><b>K</b><i>♦</i></span>
+            <span class="pc red"><b>3</b><i>♥</i></span>
+          </div>
+        </div>
+        <div class="callout bad">BET<small>53% · “for value”</small></div>
+      </div>
+      <div class="spot">
+        <div>
+          <div class="lab">Your cards · River</div>
+          <div class="row">
+            <span class="pc blk"><b>7</b><i>♣</i></span>
+            <span class="pc red"><b>7</b><i>♥</i></span>
+          </div>
+        </div>
+        <div>
+          <div class="lab">Board · underpair, large bet</div>
+          <div class="row">
+            <span class="pc blk"><b>Q</b><i>♣</i></span>
+            <span class="pc blk"><b>9</b><i>♠</i></span>
+            <span class="pc red"><b>6</b><i>♥</i></span>
+            <span class="pc blk"><b>J</b><i>♠</i></span>
+            <span class="pc blk"><b>5</b><i>♣</i></span>
+          </div>
+        </div>
+        <div class="callout bad">BET $252<small>54% · “for value”</small></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="issue p3">
+    <div class="kicker">
+      <h3>The reason on the plaque is untrue</h3>
+      <span class="tag">P3 · Ship with P1</span>
+    </div>
+    <p>
+      When a blunt rule forces a fold, the writing still says your win chance
+      <b>“only barely clears break-even.”</b> On the Ace-kicker examples, that is
+      <b>60% vs a 22% price</b> — not barely. Players who can read the numbers will
+      stop trusting the coach.
+    </p>
+    <p class="fix"><b>What should happen:</b> If you still fold, say why (paired board, kicker too weak, draw not there). Never call a fat price “barely break-even.”</p>
+  </article>
+
+  <article class="issue pw">
+    <div class="kicker">
+      <h3>Two pair on a paired board still checks in the low 70s</h3>
+      <span class="tag">Watch · not a bug yet</span>
+    </div>
+    <p>
+      Example: King-Five on Ace-Four-Seven-Seven-King, river check at 73%.
+      That sits under the <b>75% value-bet floor</b> from the last Queens-on-eights roast.
+      It looks timid. Leave it until P1 and P2 are clean, then decide if 75% is too high.
+    </p>
+  </article>
+
+  <h2>Suggested order of work</h2>
+  <div class="order">
+    <div class="step p1" style="border-width:1.5px">
+      <em>1 · This week</em>
+      Narrow the two fold rules. Ace kicker on a board pair, and open-ended straight draws, must be allowed to call when the price is good. Fix the “barely break-even” sentence in the same change.
+    </div>
+    <div class="step p2" style="border-width:1.5px">
+      <em>2 · Next</em>
+      Stop labelling high card and weak pairs as value bets. Same idea as the Ten-Five raise floor, applied when nobody has bet yet.
+    </div>
+    <div class="step pw" style="border-width:1.5px">
+      <em>3 · After that</em>
+      Revisit two-pair checks on paired boards. That is a taste call, not a broken number.
+    </div>
+  </div>
+
+  <p class="foot">
+    Source: live Poker Coach advisor, scored on every seat of a 200-hand AI-vs-AI soak (seed 42).
+    These spots are for product review — none of them have been patched yet.
+    Extra examples of the Ace-kicker fold: A♠ J♠ on 9♣ 9♦ Q♥ T♥ (59% vs 24%); A♦ Q♥ on J♣ J♦ 6♣ 8♥ (60% vs 29%).
+  </p>
+</section>
+
+</body>
+</html>

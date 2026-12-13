@@ -1,5 +1,5 @@
 // Live coach must not "raise for value" on a cheap call with coin-flip equity.
-// Policy lives in LiveCoachFacingPolicy; Home.razor must call it.
+// Policy lives in LiveCoachFacingPolicy; LiveCoachAdvisor (not Home.razor) wires it.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,10 @@ import assert from 'node:assert/strict';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const policy = readFileSync(
   join(root, 'Assets/Scripts/Engine/Coaching/LiveCoachFacingPolicy.cs'),
+  'utf8',
+);
+const advisor = readFileSync(
+  join(root, 'Assets/Scripts/Engine/Coaching/LiveCoachAdvisor.cs'),
   'utf8',
 );
 const home = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
@@ -29,12 +33,17 @@ assert(
   'LiveCoachFacingPolicy: raise requires the equity floor',
 );
 assert(
-  home.includes('LiveCoachFacingPolicy.Decide'),
-  'Home.razor: facing-bet path uses LiveCoachFacingPolicy.Decide',
+  advisor.includes('LiveCoachFacingPolicy.Decide'),
+  'LiveCoachAdvisor: facing-bet path uses LiveCoachFacingPolicy.Decide',
 );
 assert(
-  !/margin\s*>\s*0\.12\s*&&\s*legal\.CanRaise/.test(home),
-  'Home.razor: must not raise on margin alone',
+  home.includes('LiveCoachAdvisor.Advise'),
+  'Home.razor: live panel calls LiveCoachAdvisor.Advise',
+);
+assert(
+  !/margin\s*>\s*0\.12\s*&&\s*legal\.CanRaise/.test(advisor)
+    && !/margin\s*>\s*0\.12\s*&&\s*legal\.CanRaise/.test(home),
+  'Advisor/Home: must not raise on margin alone',
 );
 assert(
   tests.includes('CheapCallWithCoinFlipEquityCallsNotRaises'),

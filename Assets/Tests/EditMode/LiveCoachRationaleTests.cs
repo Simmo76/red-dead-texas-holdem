@@ -40,6 +40,37 @@ namespace CinematicPoker.Engine.Tests
         }
 
         [Test]
+        public void FatPriceFoldDoesNotSayBarelyBreakEven()
+        {
+            var shape = new LiveCoachFacingPolicy.RaiseShape(
+                HandCategory.Pair, boardPaired: true, boardWet: false, facingRaise: false,
+                boardCards: 4);
+
+            CoachLesson why = LiveCoachRationale.FacingFold(60, 22, 1, shape);
+
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("barely").IgnoreCase);
+            Assert.That(why.Lead, Does.Contain("kicker").IgnoreCase);
+            Assert.That(why.Detail, Does.Contain("22%"));
+            Assert.That(why.Detail, Does.Contain("60%"));
+        }
+
+        [Test]
+        public void AirFoldNamesTheMissingDrawNotAThinPrice()
+        {
+            var hole = new[] { Card.Parse("Jd"), Card.Parse("8h") };
+            var board = new[]
+            {
+                Card.Parse("Ks"), Card.Parse("Ad"), Card.Parse("6d"), Card.Parse("4c")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            CoachLesson why = LiveCoachRationale.FacingFold(37, 31, 1, shape);
+
+            Assert.That(why.Lead, Does.Contain("No pair").IgnoreCase);
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("barely").IgnoreCase);
+        }
+
+        [Test]
         public void CallLeadNamesChipsAndDetailTeachesPotOdds()
         {
             CoachLesson why = LiveCoachRationale.FacingCall(22, 33, 30);
@@ -150,6 +181,16 @@ namespace CinematicPoker.Engine.Tests
             CoachLesson call = LiveCoachRationale.AceKingCheapPreflop(raising: false);
             Assert.That(call.Lead, Does.Contain("Ace-King").IgnoreCase);
             Assert.That(call.Lead, Does.Contain("call").IgnoreCase);
+        }
+
+        [Test]
+        public void CheapPreflopContinueDoesNotTeachAFold()
+        {
+            CoachLesson why = LiveCoachRationale.CheapPreflopContinue();
+            Assert.That(why.Lead, Does.Contain("One big blind").IgnoreCase);
+            Assert.That(why.Lead, Does.Contain("call").IgnoreCase);
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("barely").IgnoreCase);
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("too thin").IgnoreCase);
         }
     }
 }
