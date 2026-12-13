@@ -19,7 +19,7 @@
       "graphical": false,
       "mustInclude": [
         "Ace",
-        "board is paired",
+        "board pair",
         "Call",
         "Fold"
       ]
@@ -51,7 +51,7 @@
       "merge": "9500478",
       "graphical": false,
       "mustInclude": [
-        "Fold",
+        "Folds",
         "pot odds",
         "barely clears break-even"
       ]
@@ -61,9 +61,9 @@
       "merge": "ea932ec",
       "graphical": false,
       "mustInclude": [
-        "board is paired",
+        "board pair",
         "Fold",
-        "Call",
+        "Jack-Nine",
         "pot odds"
       ]
     },
