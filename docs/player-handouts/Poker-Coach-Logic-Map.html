@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Poker Coach Logic Map — Product Owner Guide</title>
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 10mm 12mm;
+  }
+  :root {
+    --ink: #1a1f2a;
+    --muted: #5c6570;
+    --line: #d5dbe3;
+    --paper: #ffffff;
+    --wash: #f4f6f9;
+    --brand: #1e3a5f;
+    --brand-soft: #e8eef6;
+    --gold: #b8860b;
+    --gold-soft: #fbf3dd;
+    --fold: #b42318;
+    --fold-soft: #fef3f2;
+    --fold-border: #f04438;
+    --call: #027a48;
+    --call-soft: #ecfdf3;
+    --call-border: #12b76a;
+    --raise: #175cd3;
+    --raise-soft: #eff8ff;
+    --raise-border: #2e90fa;
+    --check: #667085;
+    --check-soft: #f2f4f7;
+    --check-border: #98a2b3;
+    --decide: #b54708;
+    --decide-soft: #fffaeb;
+    --decide-border: #f79009;
+    --lesson: #6941c6;
+    --lesson-soft: #f4f3ff;
+    --lesson-border: #9e77ed;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: #fff;
+    font-size: 9.5pt;
+    line-height: 1.32;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 273mm;
+    height: 190mm;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    position: relative;
+  }
+  .page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 3px solid var(--brand);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 17pt;
+    color: var(--brand);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .topbar .eyebrow {
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 2px;
+  }
+  .topbar .right {
+    text-align: right;
+    font-size: 8pt;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+  .page-num {
+    display: inline-block;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 7.5pt;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 2px;
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 11.5pt;
+    color: var(--brand);
+  }
+  h3 {
+    margin: 0 0 4px;
+    font-size: 10pt;
+    color: var(--brand);
+  }
+  p { margin: 0 0 6px; }
+  .tiny { font-size: 8pt; color: var(--muted); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    margin: 0 0 8px;
+    padding: 6px 9px;
+    background: var(--wash);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1.5px solid transparent;
+    flex-shrink: 0;
+  }
+  .dot.start { background: var(--brand); }
+  .dot.decide { background: var(--decide-soft); border-color: var(--decide-border); }
+  .dot.fold { background: var(--fold-soft); border-color: var(--fold-border); }
+  .dot.call { background: var(--call-soft); border-color: var(--call-border); }
+  .dot.raise { background: var(--raise-soft); border-color: var(--raise-border); }
+  .dot.check { background: var(--check-soft); border-color: var(--check-border); }
+  .dot.lesson { background: var(--lesson-soft); border-color: var(--lesson-border); }
+
+  .banner {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e4d5a3;
+  }
+  .banner-rail {
+    width: 7px;
+    background: linear-gradient(180deg, var(--gold), #8b6914);
+    flex-shrink: 0;
+  }
+  .banner-body {
+    flex: 1;
+    padding: 8px 12px;
+    background: var(--gold-soft);
+    font-size: 9pt;
+  }
+  .banner-body strong {
+    color: #7a5a00;
+    display: block;
+    font-size: 7.5pt;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1px;
+  }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .grid3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 11px;
+    background: var(--paper);
+  }
+  .card.tint-brand { background: var(--brand-soft); border-color: #c5d4e8; }
+  .card.tint-fold { background: var(--fold-soft); border-color: #fecdca; }
+  .card.tint-call { background: var(--call-soft); border-color: #a6f4c5; }
+  .card.tint-raise { background: var(--raise-soft); border-color: #b2ddff; }
+  .card.tint-lesson { background: var(--lesson-soft); border-color: #d9d6fe; }
+  .card.tint-gold { background: var(--gold-soft); border-color: #e4d5a3; }
+  .card-label {
+    font-size: 7.5pt;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .card-label.brand { color: var(--brand); }
+  .card-label.fold { color: var(--fold); }
+  .card-label.call { color: var(--call); }
+  .card-label.raise { color: var(--raise); }
+  .card-label.lesson { color: var(--lesson); }
+  .card-label.gold { color: #8b6914; }
+
+  ul.compact {
+    margin: 3px 0 0;
+    padding-left: 15px;
+  }
+  ul.compact li { margin-bottom: 2px; }
+
+  .flow-h {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 4px 0 6px;
+  }
+  .step {
+    flex: 1;
+    border-radius: 8px;
+    padding: 6px 8px;
+    border: 2px solid var(--line);
+    background: #fff;
+    min-height: 58px;
+  }
+  .step .n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    font-size: 7.5pt;
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+  .step .title {
+    font-weight: 700;
+    font-size: 8.5pt;
+    margin-bottom: 1px;
+    line-height: 1.2;
+  }
+  .step .desc {
+    font-size: 7.5pt;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+  .step.start { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .step.start .n { background: rgba(255,255,255,.2); color: #fff; }
+  .step.start .desc { color: #c5d4e8; }
+  .step.decide { background: var(--decide-soft); border-color: var(--decide-border); }
+  .step.decide .n { background: var(--decide); color: #fff; }
+  .step.fold { background: var(--fold-soft); border-color: var(--fold-border); }
+  .step.fold .n { background: var(--fold); color: #fff; }
+  .step.call { background: var(--call-soft); border-color: var(--call-border); }
+  .step.call .n { background: var(--call); color: #fff; }
+  .step.raise { background: var(--raise-soft); border-color: var(--raise-border); }
+  .step.raise .n { background: var(--raise); color: #fff; }
+  .step.check { background: var(--check-soft); border-color: var(--check-border); }
+  .step.check .n { background: var(--check); color: #fff; }
+  .step.lesson { background: var(--lesson-soft); border-color: var(--lesson-border); }
+  .step.lesson .n { background: var(--lesson); color: #fff; }
+
+  .chev {
+    width: 16px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #98a2b3;
+    font-size: 13pt;
+    font-weight: 700;
+  }
+
+  .branch-wrap {
+    display: grid;
+    grid-template-columns: 1.15fr 16px 1fr 16px 1fr;
+    gap: 0;
+    align-items: stretch;
+    margin: 4px 0 8px;
+  }
+
+  .tree {
+    display: grid;
+    grid-template-columns: 175px 1fr;
+    gap: 5px 10px;
+    align-items: stretch;
+  }
+  .tree-q {
+    background: var(--decide-soft);
+    border: 2px solid var(--decide-border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-weight: 700;
+    font-size: 8.5pt;
+    display: flex;
+    align-items: center;
+  }
+  .tree-a {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .outcome {
+    border-radius: 8px;
+    padding: 5px 8px;
+    border: 2px solid;
+    font-size: 8pt;
+    line-height: 1.25;
+  }
+  .outcome .tag {
+    font-size: 7pt;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1px;
+  }
+  .outcome.fold { background: var(--fold-soft); border-color: var(--fold-border); }
+  .outcome.fold .tag { color: var(--fold); }
+  .outcome.call { background: var(--call-soft); border-color: var(--call-border); }
+  .outcome.call .tag { color: var(--call); }
+  .outcome.raise { background: var(--raise-soft); border-color: var(--raise-border); }
+  .outcome.raise .tag { color: var(--raise); }
+  .outcome.check { background: var(--check-soft); border-color: var(--check-border); }
+  .outcome.check .tag { color: var(--check); }
+  .outcome.lesson { background: var(--lesson-soft); border-color: var(--lesson-border); }
+  .outcome.lesson .tag { color: var(--lesson); }
+  .outcome.pass {
+    background: #fff;
+    border-color: var(--line);
+    border-style: dashed;
+  }
+  .outcome.pass .tag { color: var(--muted); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8pt;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 4px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 7pt;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  tr:nth-child(even) td { background: var(--wash); }
+  .badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 7pt;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 1.5px solid;
+    white-space: nowrap;
+  }
+  .badge.fold { color: var(--fold); background: var(--fold-soft); border-color: var(--fold-border); }
+  .badge.call { color: var(--call); background: var(--call-soft); border-color: var(--call-border); }
+  .badge.raise { color: var(--raise); background: var(--raise-soft); border-color: var(--raise-border); }
+  .badge.check { color: var(--check); background: var(--check-soft); border-color: var(--check-border); }
+  .badge.lesson { color: var(--lesson); background: var(--lesson-soft); border-color: var(--lesson-border); }
+  .badge.decide { color: var(--decide); background: var(--decide-soft); border-color: var(--decide-border); }
+  .badge.brand { color: var(--brand); background: var(--brand-soft); border-color: #98b2d6; }
+
+  .footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+    font-size: 7pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .lane {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 0;
+    margin-bottom: 5px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .lane-label {
+    padding: 7px;
+    font-size: 7.5pt;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
+  .lane-label.live { background: var(--raise); }
+  .lane-label.review { background: var(--lesson); }
+  .lane-body { padding: 7px 10px; background: #fff; font-size: 8.5pt; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section class="page">
+  <div class="topbar">
+    <div>
+      <p class="eyebrow">Dead Man’s Hand · Internal product handout</p>
+      <h1>Poker Coach Logic Map</h1>
+    </div>
+    <div class="right">
+      <div class="page-num">Page 1 of 5</div>
+      <div>Product Owner guide</div>
+      <div>How advice decisions are chosen</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="pill"><i class="dot start"></i> Start / input</span>
+    <span class="pill"><i class="dot decide"></i> Decision gate</span>
+    <span class="pill"><i class="dot fold"></i> Fold</span>
+    <span class="pill"><i class="dot call"></i> Call</span>
+    <span class="pill"><i class="dot raise"></i> Bet / Raise</span>
+    <span class="pill"><i class="dot check"></i> Check</span>
+    <span class="pill"><i class="dot lesson"></i> Hand Review lesson</span>
+  </div>
+
+  <div class="banner">
+    <div class="banner-rail"></div>
+    <div class="banner-body">
+      <strong>Guiding trust rule</strong>
+      Players will forgive a soft call. They will not forgive a confident bad raise.
+      The coach only recommends <em>bet / raise for value</em> when win-chance <strong>and</strong> hand/board shape both support it.
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card tint-raise">
+      <div class="card-label raise">Mode A · Live advice</div>
+      <h3>During the hand</h3>
+      <p class="tiny" style="margin-bottom:4px">“What would the coach do?” panel</p>
+      <ul class="compact">
+        <li>Estimates your <strong>win chance</strong> vs leftover random hands</li>
+        <li>If facing a bet: compares that to <strong>pot odds</strong> (break-even %)</li>
+        <li>Outputs one coloured action: Fold · Call · Check · Bet · Raise</li>
+        <li>Adds a short lead + beginner teaching paragraph</li>
+      </ul>
+    </div>
+    <div class="card tint-lesson">
+      <div class="card-label lesson">Mode B · Hand Review</div>
+      <h3>After the hand</h3>
+      <p class="tiny" style="margin-bottom:4px">Opened from “Poker Coach Feedback”</p>
+      <ul class="compact">
+        <li>Picks <strong>one</strong> key lesson from the decisions you made</li>
+        <li>Priority: free-check folds first, then biggest chips × later streets</li>
+        <li>Prices call/fold spots with win chance vs break-even</li>
+        <li>Never claims a raise was “better” from showdown equity alone</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 style="margin-top:10px">Shared building blocks</h2>
+  <div class="grid3">
+    <div class="card">
+      <div class="card-label brand">Win chance</div>
+      <p style="margin:0;font-size:8.5pt">How often your hand would win if remaining cards were dealt many times. Rough guide vs random leftover hands — not a true raising range.</p>
+    </div>
+    <div class="card">
+      <div class="card-label brand">Pot odds</div>
+      <p style="margin:0;font-size:8.5pt">The win % you need for a call to break even if betting stopped here.<br>Call ÷ (pot + call).</p>
+    </div>
+    <div class="card">
+      <div class="card-label brand">Hand / board shape</div>
+      <p style="margin:0;font-size:8.5pt">What you hold (air, one pair, two pair…) and board texture (paired, wet). Blocks thin “value” aggression.</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Colour legend applies on every page</span>
+    <span>Pages 2–3 live advice · Pages 4–5 Hand Review</span>
+  </div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <div class="topbar">
+    <div>
+      <p class="eyebrow">Mode A · Live Poker Coach Advice</p>
+      <h1>Facing a bet — decision path</h1>
+    </div>
+    <div class="right">
+      <div class="page-num">Page 2 of 5</div>
+      <div>First matching special case wins</div>
+      <div>Then pot odds + shape decide</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="pill"><i class="dot start"></i> Start / input</span>
+    <span class="pill"><i class="dot decide"></i> Decision gate</span>
+    <span class="pill"><i class="dot fold"></i> Fold</span>
+    <span class="pill"><i class="dot call"></i> Call</span>
+    <span class="pill"><i class="dot raise"></i> Bet / Raise</span>
+    <span class="pill"><i class="dot check"></i> Check</span>
+  </div>
+
+  <div class="flow-h">
+    <div class="step start"><div class="n">0</div><div class="title">Face a bet</div><div class="desc">Win % · break-even %</div></div>
+    <div class="chev">›</div>
+    <div class="step decide"><div class="n">1</div><div class="title">Call price?</div><div class="desc">No amount → stop</div></div>
+    <div class="chev">›</div>
+    <div class="step decide"><div class="n">2</div><div class="title">AK ≤1 BB?</div><div class="desc">Never fold override</div></div>
+    <div class="chev">›</div>
+    <div class="step decide"><div class="n">3</div><div class="title">Air / board pair?</div><div class="desc">Junk vs barrel</div></div>
+    <div class="chev">›</div>
+    <div class="step decide"><div class="n">4</div><div class="title">Below price?</div><div class="desc">Win % &lt; BE + edge</div></div>
+    <div class="chev">›</div>
+    <div class="step decide"><div class="n">5</div><div class="title">Value raise?</div><div class="desc">Surplus + shape</div></div>
+    <div class="chev">›</div>
+    <div class="step call"><div class="n">6</div><div class="title">Else CALL</div><div class="desc">Price OK, no raise</div></div>
+  </div>
+
+  <div class="tree">
+    <div class="tree-q">1 · Call price exists?</div>
+    <div class="tree-a">
+      <div class="outcome check"><div class="tag">No → Check or Fold</div>Nothing to compare. Check if free, else fold.</div>
+      <div class="outcome pass"><div class="tag">Yes → continue</div>Store pot-odds % and keep evaluating.</div>
+    </div>
+
+    <div class="tree-q">2 · AK, ≤1 BB, not facing raise?</div>
+    <div class="tree-a">
+      <div class="outcome raise"><div class="tag">Yes → Raise or Call</div><span class="badge raise">Never fold</span> Raise to isolate if legal; else call.</div>
+      <div class="outcome pass"><div class="tag">No → continue</div>Proceed to air / board-pair filter.</div>
+    </div>
+
+    <div class="tree-q">3 · Air or board-pair only?</div>
+    <div class="tree-a">
+      <div class="outcome fold"><div class="tag">Yes → Fold</div>Even if raw win % clears pot odds.</div>
+      <div class="outcome pass"><div class="tag">No → continue</div>Made hand or draw — price normally.</div>
+    </div>
+
+    <div class="tree-q">4 · Win % below break-even + edge?</div>
+    <div class="tree-a">
+      <div class="outcome fold"><div class="tag">Yes → Fold</div>Pot is not paying you back often enough.</div>
+      <div class="outcome pass"><div class="tag">No → continue</div>Call OK — check if raise is trusted.</div>
+    </div>
+
+    <div class="tree-q">5 · Surplus + raise legal + gate?</div>
+    <div class="tree-a">
+      <div class="outcome raise"><div class="tag">Yes → Raise for value</div>Size ≈ add ~½–¾ pot. Charge them while ahead.</div>
+      <div class="outcome call"><div class="tag">No → Call</div>Pot odds cleared; shape/equity blocks aggression.</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Live facing policy · Professional knobs nudge required edge</span>
+    <span>Value-raise gate detail → page 3</span>
+  </div>
+</section>
+
+<!-- PAGE 3 -->
+<section class="page">
+  <div class="topbar">
+    <div>
+      <p class="eyebrow">Mode A · Live Poker Coach Advice</p>
+      <h1>Unopened street &amp; value gates</h1>
+    </div>
+    <div class="right">
+      <div class="page-num">Page 3 of 5</div>
+      <div>Nothing to call → Check or Bet</div>
+      <div>Shape rules that protect trust</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="pill"><i class="dot decide"></i> Decision gate</span>
+    <span class="pill"><i class="dot raise"></i> Bet / Raise</span>
+    <span class="pill"><i class="dot check"></i> Check</span>
+    <span class="pill"><i class="dot call"></i> Call (when facing)</span>
+  </div>
+
+  <h2>Nothing to call (check / bet)</h2>
+  <div class="branch-wrap">
+    <div class="step start"><div class="n">A</div><div class="title">No bet to call</div><div class="desc">Check always available; bet sometimes</div></div>
+    <div class="chev">›</div>
+    <div class="step decide"><div class="n">B</div><div class="title">Open + threshold + shape OK?</div><div class="desc">Legal bet · win % past threshold · unopened value gate</div></div>
+    <div class="chev">›</div>
+    <div style="display:flex;flex-direction:column;gap:5px">
+      <div class="step raise" style="min-height:0;flex:1"><div class="n">Y</div><div class="title">BET for value</div><div class="desc">Size scales with aggression + edge over 50%</div></div>
+      <div class="step check" style="min-height:0;flex:1"><div class="n">N</div><div class="title">Else CHECK</div><div class="desc">Pot control / free card / showdown. River never invents a “free card.”</div></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h2>Value-raise gate <span class="badge raise">Facing · Step 5</span></h2>
+      <table>
+        <thead><tr><th>Shape</th><th>Allowed?</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Paired board</td><td><span class="badge raise">Full house+</span></td><td>Do not value-raise one / two pair</td></tr>
+          <tr><td>Wet + one pair</td><td><span class="badge call">Call only</span></td><td>Bluff-catcher, not value raise</td></tr>
+          <tr><td>Facing raise + one pair</td><td><span class="badge call">Call only</span></td><td>Equity overrates top pair here</td></tr>
+          <tr><td>One pair, dry, open</td><td><span class="badge raise">~65%+</span></td><td>Needs clearer favourite</td></tr>
+          <tr><td>Two pair or better</td><td><span class="badge raise">~55%+</span></td><td>Generic floor if shape OK</td></tr>
+          <tr><td>Below ~55% equity</td><td><span class="badge call">Call only</span></td><td>Pot odds prove call, not raise</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h2>Unopened value-bet gate <span class="badge check">Check / Bet</span></h2>
+      <table>
+        <thead><tr><th>Shape</th><th>Allowed?</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Below bet threshold</td><td><span class="badge check">Check</span></td><td>Threshold ≈ 50%, profile-nudged</td></tr>
+          <tr><td>Paired · one pair</td><td><span class="badge check">Check</span></td><td>Almost never a value bet</td></tr>
+          <tr><td>Paired · two pair / trips</td><td><span class="badge raise">~75%+</span></td><td>Need a fat favourite</td></tr>
+          <tr><td>Paired · flush+</td><td><span class="badge raise">Bet OK</span></td><td>If past threshold — clear value</td></tr>
+          <tr><td>Wet · thin one pair</td><td><span class="badge check">Check</span></td><td>Below ~65% = pot control</td></tr>
+          <tr><td>Wet · strong one pair</td><td><span class="badge raise">~65%+</span></td><td>May bet for value + protection</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Trust rule: soft call OK · confident thin raise blocked</span>
+    <span>Hand Review begins on page 4</span>
+  </div>
+</section>
+
+<!-- PAGE 4 -->
+<section class="page">
+  <div class="topbar">
+    <div>
+      <p class="eyebrow">Mode B · Hand Review</p>
+      <h1>Picking the one lesson</h1>
+    </div>
+    <div class="right">
+      <div class="page-num">Page 4 of 5</div>
+      <div>One memorable takeaway per hand</div>
+      <div>Not a full street-by-street replay</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="pill"><i class="dot start"></i> Start / input</span>
+    <span class="pill"><i class="dot decide"></i> Decision gate</span>
+    <span class="pill"><i class="dot lesson"></i> Hand Review lesson</span>
+    <span class="pill"><i class="dot fold"></i> Free-check fold (priority)</span>
+  </div>
+
+  <div class="flow-h">
+    <div class="step start"><div class="n">1</div><div class="title">Hand complete</div><div class="desc">Scan every hero decision</div></div>
+    <div class="chev">›</div>
+    <div class="step fold"><div class="n">2</div><div class="title">Free-check fold?</div><div class="desc">Always wins if present</div></div>
+    <div class="chev">›</div>
+    <div class="step decide"><div class="n">3</div><div class="title">Score other spots</div><div class="desc">Chips × street weight</div></div>
+    <div class="chev">›</div>
+    <div class="step lesson"><div class="n">4</div><div class="title">One lesson</div><div class="desc">Highest score or fallback</div></div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:8px">
+    <div class="card tint-gold">
+      <div class="card-label gold">Street weighting</div>
+      <p class="tiny" style="margin-bottom:4px">Score = chips at risk × weight — small preflop calls cannot headline a stack-off.</p>
+      <table>
+        <thead><tr><th>Street</th><th>Weight</th></tr></thead>
+        <tbody>
+          <tr><td>River</td><td><strong>4</strong></td></tr>
+          <tr><td>Turn</td><td><strong>3</strong></td></tr>
+          <tr><td>Flop</td><td><strong>2</strong></td></tr>
+          <tr><td>Preflop</td><td><strong>1</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card tint-fold">
+      <div class="card-label fold">Priority override</div>
+      <p style="margin:0;font-size:8.5pt"><strong>Free-check fold always wins.</strong> Folding when checking was free is a clear teaching miss — it beats every scored priced spot.</p>
+      <p class="tiny" style="margin:6px 0 0">“You folded when checking was free. A free check keeps the pot without paying more.”</p>
+    </div>
+  </div>
+
+  <h2>Lesson kinds</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:16%">Kind</th>
+        <th style="width:28%">When chosen</th>
+        <th>How advice is built</th>
+        <th style="width:12%">Cue</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Free-check fold</strong></td>
+        <td>Folded while check was legal</td>
+        <td>Qualitative only — no equity maths</td>
+        <td><span class="badge fold">Priority</span></td>
+      </tr>
+      <tr>
+        <td><strong>Priced call / fold</strong></td>
+        <td>Called or folded facing a price</td>
+        <td>Win % vs break-even → call/fold lesson</td>
+        <td><span class="badge decide">Priced</span></td>
+      </tr>
+      <tr>
+        <td><strong>Large / all-in call</strong></td>
+        <td>Big or terminal call (many BBs)</td>
+        <td>Same pricing path; higher-stakes treatment</td>
+        <td><span class="badge decide">Priced</span></td>
+      </tr>
+      <tr>
+        <td><strong>Unpriced raise</strong></td>
+        <td>You bet or raised</td>
+        <td>Showdown equity alone does <em>not</em> prove raise was better</td>
+        <td><span class="badge raise">No EV claim</span></td>
+      </tr>
+      <tr>
+        <td><strong>Board awareness</strong></td>
+        <td>No better lesson; flush texture; you didn’t win</td>
+        <td>e.g. “When the third heart lands, pause before a big call.”</td>
+        <td><span class="badge lesson">Fallback</span></td>
+      </tr>
+      <tr>
+        <td><strong>Neutral</strong></td>
+        <td>Nothing clear (incl. routine preflop folds)</td>
+        <td>“No clear mistake… name the price before you call.”</td>
+        <td><span class="badge check">Fallback</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <span>Product intent: one takeaway — reassurance lines are de-emphasised so they don’t spam every review</span>
+    <span>Pricing outcomes → page 5</span>
+  </div>
+</section>
+
+<!-- PAGE 5 -->
+<section class="page">
+  <div class="topbar">
+    <div>
+      <p class="eyebrow">Mode B · Hand Review</p>
+      <h1>Pricing a call or fold</h1>
+    </div>
+    <div class="right">
+      <div class="page-num">Page 5 of 5</div>
+      <div>Priced call / fold / large / all-in</div>
+      <div>Numbers → plain-English lesson</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="pill"><i class="dot decide"></i> Decision gate</span>
+    <span class="pill"><i class="dot call"></i> Favourable / matched</span>
+    <span class="pill"><i class="dot fold"></i> Short / left value</span>
+    <span class="pill"><i class="dot lesson"></i> Side-pot / special</span>
+    <span class="pill"><i class="dot check"></i> Close / either OK</span>
+  </div>
+
+  <div class="flow-h">
+    <div class="step start"><div class="n">1</div><div class="title">Priced decision</div><div class="desc">Selected call or fold</div></div>
+    <div class="chev">›</div>
+    <div class="step decide"><div class="n">2</div><div class="title">Side pot / no price?</div><div class="desc">Separate pots?</div></div>
+    <div class="chev">›</div>
+    <div class="step lesson"><div class="n">→</div><div class="title">Special lesson</div><div class="desc">No blended %</div></div>
+    <div class="chev">›</div>
+    <div class="step decide"><div class="n">3</div><div class="title">Else estimate equity</div><div class="desc">Exact or sample</div></div>
+    <div class="chev">›</div>
+    <div class="step call"><div class="n">4</div><div class="title">Compare to break-even</div><div class="desc">Write outcome below</div></div>
+  </div>
+
+  <h2 style="margin-top:6px">Lesson outcomes once numbers exist</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%">What you did</th>
+        <th style="width:20%">vs break-even</th>
+        <th>Coach says</th>
+        <th style="width:12%">Cue</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Call or fold</td>
+        <td>Nearly even (close band)</td>
+        <td>Either call or fold can be fine — the price was close.</td>
+        <td><span class="badge check">Close</span></td>
+      </tr>
+      <tr>
+        <td>You called</td>
+        <td>Clearly ahead</td>
+        <td>Favourable price — calling made sense on the numbers.</td>
+        <td><span class="badge call">Good call</span></td>
+      </tr>
+      <tr>
+        <td>You called</td>
+        <td>Clearly behind</td>
+        <td>Short price — you needed more equity than the estimate.</td>
+        <td><span class="badge fold">Short</span></td>
+      </tr>
+      <tr>
+        <td>You folded</td>
+        <td>Clearly ahead</td>
+        <td>Folded a favourable price — left value on the table.</td>
+        <td><span class="badge fold">Missed</span></td>
+      </tr>
+      <tr>
+        <td>You folded</td>
+        <td>Clearly behind</td>
+        <td>Fold matched the price — winning the pot wasn’t required.</td>
+        <td><span class="badge call">Good fold</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid2" style="margin-top:8px">
+    <div class="card tint-brand">
+      <div class="card-label brand">Always disclosed</div>
+      <ul class="compact">
+        <li>Break-even % vs estimated win %</li>
+        <li>Whether the estimate was exact or sampled</li>
+        <li>Caveat: someone behind could still bet; opponents don’t play every hand</li>
+      </ul>
+    </div>
+    <div class="card tint-fold">
+      <div class="card-label fold">What Hand Review will not do</div>
+      <ul class="compact">
+        <li>Use showdown equity to sell a bet/raise as “correct”</li>
+        <li>Invent a mistake for a routine preflop fold</li>
+        <li>Lecture scare-board texture after you already won</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:8px">
+    <div class="lane">
+      <div class="lane-label live">Live</div>
+      <div class="lane-body"><strong style="color:var(--raise)">During hand:</strong> facing → Fold / Call / Raise · unopened → Check / Bet · value gates protect trust</div>
+    </div>
+    <div class="lane">
+      <div class="lane-label review">Review</div>
+      <div class="lane-body"><strong style="color:var(--lesson)">After hand:</strong> free-check fold → scored key spot → price call/fold · never EV-justify a raise from showdown alone</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Source: LiveCoachFacingPolicy / LiveCoachRationale · DecisionCoach / HandReviewService</span>
+    <span>Thresholds may be tuned without changing this flow shape</span>
+  </div>
+</section>
+
+</body>
+</html>
