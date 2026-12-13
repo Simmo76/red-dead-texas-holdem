@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-open-ender-paired-board-call",
+      "merge": "bbdd8fc",
+      "graphical": false,
+      "mustInclude": [
+        "open-ender",
+        "paired",
+        "Call",
+        "Fold"
+      ]
+    },
+    {
       "id": "coach-cheap-preflop-king-ten-call",
       "merge": "2d6e668",
       "graphical": false,
@@ -98,17 +109,6 @@
         "paired",
         "Bet",
         "Check"
-      ]
-    },
-    {
-      "id": "coach-river-no-free-card",
-      "merge": "a1e4dd6",
-      "graphical": false,
-      "mustInclude": [
-        "free card",
-        "five board cards",
-        "straight",
-        "weak"
       ]
     }
   ]
