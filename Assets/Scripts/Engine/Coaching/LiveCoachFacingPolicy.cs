@@ -65,6 +65,13 @@ namespace CinematicPoker.Engine.Coaching
             /// </summary>
             public bool IsWeakOnePair { get; }
 
+            /// <summary>
+            /// Two pair whose higher pair is below the board's highest card
+            /// (e.g. Q-and-4 on Q-A-4). Uniform equity still looks fat and
+            /// used to teach stack-off raises under an Ace (hand #4110).
+            /// </summary>
+            public bool IsNonTopTwoPair { get; }
+
             public RaiseShape(
                 HandCategory heroCategory,
                 bool boardPaired,
@@ -72,7 +79,8 @@ namespace CinematicPoker.Engine.Coaching
                 bool facingRaise,
                 int boardCards = 0,
                 bool hasFlushDraw = false,
-                bool weakOnePair = false)
+                bool weakOnePair = false,
+                bool nonTopTwoPair = false)
             {
                 HeroCategory = heroCategory;
                 BoardPaired = boardPaired;
@@ -81,6 +89,7 @@ namespace CinematicPoker.Engine.Coaching
                 BoardCards = boardCards;
                 HasFlushDraw = hasFlushDraw;
                 IsWeakOnePair = weakOnePair;
+                IsNonTopTwoPair = nonTopTwoPair;
             }
 
             public static RaiseShape FromCards(
@@ -109,6 +118,8 @@ namespace CinematicPoker.Engine.Coaching
                 bool hasFlushDraw = LiveCoachBoard.HasFlushDraw(hole, board);
                 bool weakOnePair = IsWeakOnePairShape(
                     hole, board, boardCards, category, hasFlushDraw, evaluated);
+                bool nonTopTwoPair = IsNonTopTwoPairShape(
+                    hole, board, boardCards, category, evaluated);
 
                 return new RaiseShape(
                     category,
@@ -117,7 +128,8 @@ namespace CinematicPoker.Engine.Coaching
                     facingRaise,
                     boardCards,
                     hasFlushDraw,
-                    weakOnePair);
+                    weakOnePair,
+                    nonTopTwoPair);
             }
 
             /// <summary>
@@ -168,6 +180,35 @@ namespace CinematicPoker.Engine.Coaching
                     return false; // top pair
 
                 return true;
+            }
+
+            /// <summary>
+            /// Two pair under the board's high card (higher pair rank strictly
+            /// below board high). Top two pair / Aces-up clear this gate.
+            /// Hand #4110: Q♦4♣ on Q♣A♠4♠ — coach stack-raised multiway.
+            /// </summary>
+            private static bool IsNonTopTwoPairShape(
+                IReadOnlyList<Card> hole,
+                IReadOnlyList<Card> board,
+                int boardCards,
+                HandCategory category,
+                HandValue? evaluated)
+            {
+                if (boardCards < 3 || category != HandCategory.TwoPair)
+                    return false;
+                if (hole == null || hole.Count < 1 || board == null || board.Count < 3)
+                    return false;
+
+                HandValue value = evaluated
+                    ?? HandEvaluator.Evaluate(hole, board);
+                Rank[] breaks = BestFiveCards.TieBreaks(value);
+                Rank higherPair = breaks[0];
+
+                Rank boardHigh = board[0].Rank;
+                for (int i = 1; i < board.Count; i++)
+                    if (board[i].Rank > boardHigh) boardHigh = board[i].Rank;
+
+                return higherPair < boardHigh;
             }
 
             /// <summary>
@@ -311,6 +352,11 @@ namespace CinematicPoker.Engine.Coaching
             if (shape.FacingRaise && cat <= HandCategory.Pair)
                 return false;
 
+            // Two pair under the board high card (Q-and-4 on Ace-high) must
+            // not "raise for value" off uniform equity — hand #4110 roast.
+            if (shape.IsNonTopTwoPair)
+                return false;
+
             if (cat >= HandCategory.TwoPair)
                 return equity >= ValueRaiseEquityFloor;
 
@@ -339,6 +385,11 @@ namespace CinematicPoker.Engine.Coaching
             RaiseShape shape)
         {
             if (equity <= betThreshold)
+                return false;
+
+            // Non-top two pair under an Ace (etc.) checks — do not teach a
+            // lead that invites multiway raises (hand #4110).
+            if (shape.IsNonTopTwoPair)
                 return false;
 
             if (shape.BoardPaired && shape.HeroCategory < HandCategory.Flush)

@@ -71,5 +71,21 @@ assert(
   tests.includes('TopPairFacingBetMayStillCallWhenEquityClearsPotOdds'),
   'NUnit: top pair may still call when equity clears pot odds',
 );
+assert(
+  policy.includes('IsNonTopTwoPair'),
+  'LiveCoachFacingPolicy: non-top two-pair shape is named',
+);
+assert(
+  policy.includes('shape.IsNonTopTwoPair'),
+  'LiveCoachFacingPolicy: non-top two-pair blocks value raises and unopened bets',
+);
+assert(
+  tests.includes('NonTopTwoPairUnderAceDoesNotValueRaise'),
+  'NUnit: hand #4110 Q4 under Ace must not value-raise',
+);
+assert(
+  tests.includes('TopTwoPairWithAceMayStillValueRaise'),
+  'NUnit: Aces-up two pair may still value-raise',
+);
 
 console.log('coach-wet-unopened-value: ok');
