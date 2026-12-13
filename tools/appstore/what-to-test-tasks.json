@@ -3,6 +3,49 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-ace-kicker-board-pair-call",
+      "merge": "9500478",
+      "graphical": false,
+      "mustInclude": [
+        "Ace",
+        "board is paired",
+        "Call",
+        "Fold"
+      ]
+    },
+    {
+      "id": "coach-open-ender-not-air",
+      "merge": "9500478",
+      "graphical": false,
+      "mustInclude": [
+        "open-ender",
+        "Call",
+        "Fold",
+        "air"
+      ]
+    },
+    {
+      "id": "coach-no-junk-value-bet",
+      "merge": "9500478",
+      "graphical": false,
+      "mustInclude": [
+        "King-high",
+        "bottom pair",
+        "Check",
+        "for value"
+      ]
+    },
+    {
+      "id": "coach-fold-copy-fat-price",
+      "merge": "9500478",
+      "graphical": false,
+      "mustInclude": [
+        "Fold",
+        "pot odds",
+        "barely clears break-even"
+      ]
+    },
+    {
       "id": "coach-fold-board-pair-kickers",
       "merge": "ea932ec",
       "graphical": false,
@@ -66,49 +109,6 @@
         "flush draw",
         "Fold",
         "Call"
-      ]
-    },
-    {
-      "id": "coach-ak-no-limp-fold",
-      "merge": "1c68a05",
-      "graphical": false,
-      "mustInclude": [
-        "Ace-King",
-        "Fold",
-        "Raise",
-        "Call"
-      ]
-    },
-    {
-      "id": "coach-pot-raise-no-allin-raise",
-      "merge": "1c68a05",
-      "graphical": false,
-      "mustInclude": [
-        "pot-sized",
-        "triple",
-        "all-in",
-        "Raise"
-      ]
-    },
-    {
-      "id": "coach-trust-value-raise-shape",
-      "merge": "e9727e0",
-      "graphical": false,
-      "mustInclude": [
-        "one pair",
-        "Call",
-        "Raise for value"
-      ]
-    },
-    {
-      "id": "coach-value-raise-floor",
-      "merge": "bf5d0d1",
-      "graphical": false,
-      "mustInclude": [
-        "What would AI do",
-        "55%",
-        "Call",
-        "Raise for value"
       ]
     }
   ]
