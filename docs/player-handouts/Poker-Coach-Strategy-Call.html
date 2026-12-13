@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Poker Coach Strategy Call — Patch Ladder vs Range-Aware</title>
+<style>
+  @page { size: A4 landscape; margin: 9mm 11mm; }
+  :root {
+    --ink: #1a1f2a;
+    --muted: #5c6570;
+    --line: #d5dbe3;
+    --wash: #f4f6f9;
+    --brand: #1e3a5f;
+    --brand-soft: #e8eef6;
+    --gold: #b8860b;
+    --gold-soft: #fbf3dd;
+    --fold: #b42318;
+    --fold-soft: #fef3f2;
+    --fold-border: #f04438;
+    --call: #027a48;
+    --call-soft: #ecfdf3;
+    --call-border: #12b76a;
+    --raise: #175cd3;
+    --raise-soft: #eff8ff;
+    --raise-border: #2e90fa;
+    --patch: #b54708;
+    --patch-soft: #fffaeb;
+    --patch-border: #f79009;
+    --range: #027a48;
+    --range-soft: #ecfdf3;
+    --range-border: #12b76a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink); background: #fff;
+    font-size: 9.5pt; line-height: 1.35;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page {
+    width: 275mm; height: 192mm;
+    overflow: hidden;
+    page-break-after: always; break-after: page;
+    position: relative;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  .topbar {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 3px solid var(--brand);
+    padding-bottom: 5px; margin-bottom: 8px;
+  }
+  .topbar h1 {
+    margin: 0; font-size: 18pt; color: var(--brand);
+    letter-spacing: -0.02em; line-height: 1.1;
+  }
+  .eyebrow {
+    font-size: 7.5pt; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--gold); margin: 0 0 2px;
+  }
+  .topbar .right { text-align: right; font-size: 7.5pt; color: var(--muted); line-height: 1.3; }
+  .page-num {
+    display: inline-block; background: var(--brand); color: #fff;
+    font-weight: 700; font-size: 7pt; padding: 2px 7px; border-radius: 999px; margin-bottom: 2px;
+  }
+
+  h2 { margin: 0 0 6px; font-size: 12pt; color: var(--brand); }
+  h3 { margin: 0 0 4px; font-size: 10pt; color: var(--brand); }
+  p { margin: 0 0 5px; }
+  .tiny { font-size: 7.5pt; color: var(--muted); }
+
+  .hero {
+    display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .hero-copy {
+    background: var(--brand); color: #fff; border-radius: 10px; padding: 12px 14px;
+  }
+  .hero-copy h2 { color: #fff; font-size: 14pt; margin: 0 0 6px; }
+  .hero-copy p { margin: 0 0 6px; font-size: 9.5pt; color: #d7e3f4; }
+  .hero-copy .kick {
+    display: inline-block; margin-top: 4px; padding: 4px 10px;
+    background: var(--gold); color: #1a1f2a; font-weight: 800;
+    font-size: 8pt; letter-spacing: 0.04em; text-transform: uppercase;
+    border-radius: 999px;
+  }
+  .hero-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+  }
+  .stat {
+    border-radius: 9px; padding: 10px 11px; border: 1px solid var(--line);
+    background: var(--wash);
+  }
+  .stat .n {
+    font-size: 20pt; font-weight: 800; line-height: 1; letter-spacing: -0.03em;
+    color: var(--brand); margin-bottom: 2px;
+  }
+  .stat .l {
+    font-size: 7pt; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .stat.patch { background: var(--patch-soft); border-color: #f5d0a0; }
+  .stat.patch .n { color: var(--patch); }
+  .stat.range { background: var(--range-soft); border-color: #abefc6; }
+  .stat.range .n { color: var(--range); }
+  .stat.danger { background: var(--fold-soft); border-color: #fecdca; }
+  .stat.danger .n { color: var(--fold); }
+
+  .vs {
+    display: grid; grid-template-columns: 1fr 46px 1fr; gap: 8px; align-items: stretch;
+    margin-bottom: 8px;
+  }
+  .vs-col {
+    border: 2px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff;
+  }
+  .vs-col.patch { border-color: var(--patch-border); }
+  .vs-col.range { border-color: var(--range-border); }
+  .vs-head {
+    padding: 8px 11px; font-weight: 800; letter-spacing: 0.04em;
+    text-transform: uppercase; font-size: 9pt; color: #fff;
+  }
+  .vs-col.patch .vs-head { background: var(--patch); }
+  .vs-col.range .vs-head { background: var(--range); }
+  .vs-body { padding: 9px 11px; }
+  .vs-mid {
+    display: flex; align-items: center; justify-content: center;
+  }
+  .vs-badge {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--brand); color: #fff; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10pt; letter-spacing: 0.04em;
+  }
+  ul.compact { margin: 2px 0 0; padding-left: 16px; }
+  ul.compact li { margin-bottom: 2px; }
+
+  .banner {
+    display: flex; margin-bottom: 8px; border-radius: 8px;
+    overflow: hidden; border: 1px solid #e4d5a3;
+  }
+  .banner-rail { width: 7px; background: linear-gradient(180deg, var(--gold), #8b6914); flex-shrink: 0; }
+  .banner-body { flex: 1; padding: 8px 11px; background: var(--gold-soft); font-size: 9pt; }
+  .banner-body strong {
+    color: #7a5a00; display: block; font-size: 7.5pt;
+    letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 2px;
+  }
+  .banner.green { border-color: #abefc6; }
+  .banner.green .banner-rail { background: linear-gradient(180deg, #12b76a, #027a48); }
+  .banner.green .banner-body { background: var(--call-soft); }
+  .banner.green .banner-body strong { color: #027a48; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .card {
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: #fff;
+  }
+  .card.tint-patch { background: var(--patch-soft); border-color: #f5d0a0; }
+  .card.tint-range { background: var(--range-soft); border-color: #abefc6; }
+  .card.tint-brand { background: var(--brand-soft); border-color: #c5d4e8; }
+  .card.tint-gold { background: var(--gold-soft); border-color: #e4d5a3; }
+  .card.tint-fold { background: var(--fold-soft); border-color: #fecdca; }
+  .card-label {
+    font-size: 7pt; font-weight: 800; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 3px;
+  }
+  .card-label.patch { color: var(--patch); }
+  .card-label.range { color: var(--range); }
+  .card-label.brand { color: var(--brand); }
+  .card-label.gold { color: #8b6914; }
+  .card-label.fold { color: var(--fold); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+  th, td { border: 1px solid var(--line); padding: 4px 7px; text-align: left; vertical-align: top; }
+  th {
+    background: var(--brand); color: #fff; font-weight: 700;
+    font-size: 7pt; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  tr:nth-child(even) td { background: var(--wash); }
+  .win { font-weight: 800; color: var(--call); }
+  .lose { font-weight: 800; color: var(--fold); }
+
+  .badge {
+    display: inline-block; padding: 1px 6px; border-radius: 999px;
+    font-size: 7pt; font-weight: 800; letter-spacing: 0.04em;
+    text-transform: uppercase; border: 1.5px solid; white-space: nowrap;
+  }
+  .badge.patch { color: var(--patch); background: var(--patch-soft); border-color: var(--patch-border); }
+  .badge.range { color: var(--range); background: var(--range-soft); border-color: var(--range-border); }
+  .badge.fold { color: var(--fold); background: var(--fold-soft); border-color: var(--fold-border); }
+  .badge.raise { color: var(--raise); background: var(--raise-soft); border-color: var(--raise-border); }
+  .badge.call { color: var(--call); background: var(--call-soft); border-color: var(--call-border); }
+
+  .step {
+    display: grid; grid-template-columns: 28px 1fr; gap: 8px;
+    margin-bottom: 7px; align-items: start;
+  }
+  .step-n {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--brand); color: #fff; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; font-size: 10pt;
+  }
+  .step.range .step-n { background: var(--range); }
+  .step.patch .step-n { background: var(--patch); }
+
+  .compare-row {
+    display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 0;
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+    margin-bottom: 6px; font-size: 8pt;
+  }
+  .compare-row > div { padding: 7px 9px; }
+  .compare-row .lab { background: var(--wash); font-weight: 700; color: var(--brand); }
+  .compare-row .a { background: #fff; border-left: 1px solid var(--line); }
+  .compare-row .b { background: var(--range-soft); border-left: 1px solid var(--line); }
+  .compare-head > div {
+    font-size: 7pt; font-weight: 800; letter-spacing: 0.05em;
+    text-transform: uppercase; padding: 5px 9px;
+  }
+  .compare-head .lab { background: var(--brand); color: #fff; }
+  .compare-head .a { background: var(--patch); color: #fff; border-left: none; }
+  .compare-head .b { background: var(--range); color: #fff; border-left: none; }
+
+  .footer {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding-top: 3px; border-top: 1px solid var(--line);
+    font-size: 6.5pt; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+  .big-call {
+    display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center;
+    background: var(--call-soft); border: 2px solid var(--call-border);
+    border-radius: 10px; padding: 10px 12px; margin-top: 6px;
+  }
+  .big-call .stamp {
+    background: var(--call); color: #fff; font-weight: 900;
+    font-size: 9pt; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 10px 12px; border-radius: 8px; text-align: center; min-width: 88px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== PAGE 1 ===================== -->
+<section class="page">
+  <div class="topbar">
+    <div>
+      <p class="eyebrow">Dead Man’s Hand · Product Owner decision brief</p>
+      <h1>Poker Coach: which path do we take?</h1>
+    </div>
+    <div class="right">
+      <div class="page-num">Page 1 of 4</div>
+      <div>Decision handout · Dec 2026</div>
+      <div>Monte Carlo risk model · 25,000 runs</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-copy">
+      <h2>One sentence decision</h2>
+      <p>
+        Keep shipping the app with today’s “fix the embarrassing spots” coach
+        <strong style="color:#fff">and</strong> invest in a smarter coach that
+        judges hands against what opponents would actually bet — not against random cards.
+      </p>
+      <p style="margin-bottom:0">
+        Do <strong style="color:#fff">not</strong> block App Store / wide TestFlight
+        on a full rewrite. Do <strong style="color:#fff">not</strong> pretend the
+        patch list is the end state.
+      </p>
+      <span class="kick">Recommended call · Hybrid</span>
+    </div>
+    <div class="hero-stats">
+      <div class="stat patch">
+        <div class="n">24d</div>
+        <div class="l">Patch · median app ship</div>
+      </div>
+      <div class="stat range">
+        <div class="n">62d</div>
+        <div class="l">Range · median app ship if we wait</div>
+      </div>
+      <div class="stat danger">
+        <div class="n">63%</div>
+        <div class="l">Patch · launch “coach anger” risk</div>
+      </div>
+      <div class="stat range">
+        <div class="n">24%</div>
+        <div class="l">Range · same launch-heat risk</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vs">
+    <div class="vs-col patch">
+      <div class="vs-head">Option A · Patch ladder</div>
+      <div class="vs-body">
+        <p><strong>What it is:</strong> Keep today’s win-% (vs random cards). When playtesting finds a bad lesson, add a rule: “in this shape, fold / don’t raise.”</p>
+        <ul class="compact">
+          <li><strong>Wins:</strong> app to market fast · small fixes · low device risk</li>
+          <li><strong>Loses:</strong> endless catch-up · plaque can say 42% while advice says Fold · brand risk after ship</li>
+          <li><strong>Best when:</strong> “Ship the game” is the constraint</li>
+        </ul>
+      </div>
+    </div>
+    <div class="vs-mid"><div class="vs-badge">VS</div></div>
+    <div class="vs-col range">
+      <div class="vs-head">Option B · Range-aware coach</div>
+      <div class="vs-body">
+        <p><strong>What it is:</strong> Rebuild the brain so win-% asks “against hands that would bet <em>here</em>, do I win often enough?” — then Fold / Call / Raise from that price.</p>
+        <ul class="compact">
+          <li><strong>Wins:</strong> fewer “call with nothing” lessons · plaque &amp; advice agree · less trust damage</li>
+          <li><strong>Loses:</strong> weeks of build · harder bugs · ~1 in 5 perf risk on device</li>
+          <li><strong>Best when:</strong> coach is a hero feature you market hard</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="banner green">
+    <div class="banner-rail"></div>
+    <div class="banner-body">
+      <strong>Monte Carlo headline (paired comparison)</strong>
+      Patch ships the app first in ~99.8% of simulations. Range-aware has lower player trust damage in ~98% of simulations.
+      Full scoreboard → page 4 · Range defined in plain English → page 3.
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Internal · Not App Store copy</span>
+    <span>Option detail → pages 2–3</span>
+  </div>
+</section>
+
+<!-- ===================== PAGE 2 ===================== -->
+<section class="page">
+  <div class="topbar">
+    <div>
+      <p class="eyebrow">Option A · How we work today</p>
+      <h1>The patch ladder — plain English</h1>
+    </div>
+    <div class="right">
+      <div class="page-num">Page 2 of 4</div>
+      <div>Current approach</div>
+      <div>Ship-fast · fix as we roast</div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:8px">
+    <div class="card tint-patch">
+      <div class="card-label patch">How the coach thinks today</div>
+      <h3>Win chance vs “any two cards”</h3>
+      <p>
+        The plaque’s <strong>EST. EQUITY</strong> asks: if we dealt the opponent
+        random hole cards many times, how often do you win?
+      </p>
+      <p style="margin:0">
+        That number is useful for beginners — and dangerously optimistic when
+        someone has just bet or raised. Bettors don’t hold random junk.
+      </p>
+    </div>
+    <div class="card tint-brand">
+      <div class="card-label brand">What a “patch” is</div>
+      <h3>A trust rule after a roast</h3>
+      <p>
+        When a screenshot proves a bad lesson, we add a shape gate — for example:
+      </p>
+      <ul class="compact">
+        <li>Air / board kickers → <span class="badge fold">Fold</span></li>
+        <li>Weak one pair vs a bet → <span class="badge fold">Fold</span></li>
+        <li>Two pair under the Ace → <span class="badge call">Call / Check</span> not raise</li>
+        <li>Thin value raises blocked by floors</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Real examples from your session</h2>
+  <table style="margin-bottom:8px">
+    <thead>
+      <tr>
+        <th>Hand</th>
+        <th>What happened</th>
+        <th>Why the old brain liked it</th>
+        <th>Patch answer</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>#4095</strong><br>Q♣4♣ river</td>
+        <td>Coach said <span class="badge call">Call $245</span> with bottom pair</td>
+        <td>~42% vs random cleared ~31% pot odds</td>
+        <td><span class="badge fold">Fold</span> — weak pair vs a barrel</td>
+      </tr>
+      <tr>
+        <td><strong>#4110</strong><br>Q♦4♣ flop</td>
+        <td>Coach pushed heavy <span class="badge raise">Raises</span> multiway with Ace out</td>
+        <td>Two pair looked “strong enough” vs random</td>
+        <td><span class="badge call">Call / Check</span> — two pair under the Ace is not a stack-off</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid3">
+    <div class="card">
+      <div class="card-label patch">Pros</div>
+      <ul class="compact">
+        <li>App can ship now / soon</li>
+        <li>Each fix is small and reviewable</li>
+        <li>Already runs fine on iPhone</li>
+        <li>Matches “forgive soft calls; never teach a confident bad raise”</li>
+      </ul>
+    </div>
+    <div class="card tint-fold">
+      <div class="card-label fold">Cons</div>
+      <ul class="compact">
+        <li>New board shapes keep inventing new failures</li>
+        <li>Rules stack → coach can get timid</li>
+        <li>Plaque % can disagree with the action</li>
+        <li>Trust pain continues after launch</li>
+      </ul>
+    </div>
+    <div class="card tint-gold">
+      <div class="card-label gold">PO takeaway</div>
+      <p style="margin:0">
+        Great <strong>insurance</strong> and great for <strong>shipping</strong>.
+        Bad as a long-term “destination” if Poker Coach is a marketed hero feature.
+      </p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Option A · Patch ladder</span>
+    <span>Range-aware definition → page 3</span>
+  </div>
+</section>
+
+<!-- ===================== PAGE 3 ===================== -->
+<section class="page">
+  <div class="topbar">
+    <div>
+      <p class="eyebrow">Option B · Defined for a non-technical reader</p>
+      <h1>What “range-aware” actually means</h1>
+    </div>
+    <div class="right">
+      <div class="page-num">Page 3 of 4</div>
+      <div>The bigger investment</div>
+      <div>Root-cause fix</div>
+    </div>
+  </div>
+
+  <div class="banner">
+    <div class="banner-rail"></div>
+    <div class="banner-body">
+      <strong>One-line definition</strong>
+      A range-aware coach estimates your win chance against the <em>kinds of hands that would take the action you are facing</em>
+      (for example “hands that bet the river”), instead of against every random hand in the deck.
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:8px">
+    <div class="card tint-brand">
+      <div class="card-label brand">Analogy</div>
+      <h3>Restaurant review vs random stranger</h3>
+      <p>
+        <strong>Today:</strong> “Would a random person off the street enjoy this dish?”
+        → often yes → coach says continue.
+      </p>
+      <p style="margin:0">
+        <strong>Range-aware:</strong> “Would the people who ordered the tasting menu enjoy this dish?”
+        → much tougher audience → sometimes the honest answer is fold.
+      </p>
+    </div>
+    <div class="card tint-range">
+      <div class="card-label range">What we would build</div>
+      <h3>Three pieces (not magic AI)</h3>
+      <ul class="compact">
+        <li><strong>Action ranges:</strong> rough lists of hands that bet, raise, or check in common spots</li>
+        <li><strong>Equity vs that list:</strong> still Monte Carlo — but only sampling from the list</li>
+        <li><strong>Same Fold/Call/Raise lesson UI:</strong> players still see a simple plaque; the brain behind it changes</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Same hands — different question</h2>
+  <div class="compare-row compare-head">
+    <div class="lab">Spot</div>
+    <div class="a">Today (random cards)</div>
+    <div class="b">Range-aware</div>
+  </div>
+  <div class="compare-row">
+    <div class="lab">#4095 · Bottom pair faces a river bet</div>
+    <div class="a">“You beat many random hands → Call looks fine.”</div>
+    <div class="b">“Hands that bet rivers are usually stronger than bottom pair → Fold.”</div>
+  </div>
+  <div class="compare-row">
+    <div class="lab">#4110 · Two pair under an Ace, multiway raises</div>
+    <div class="a">“Two pair wins a lot vs random → Raise for value.”</div>
+    <div class="b">“Hands that keep raising here include Aces-up, sets, better two pair → Check / Call, don’t stack off.”</div>
+  </div>
+  <div class="compare-row">
+    <div class="lab">What the player sees</div>
+    <div class="a">EST. EQUITY can disagree with the advice after patches (“42% but Fold”).</div>
+    <div class="b">EST. EQUITY can mean “vs this betting line” — plaque and advice can finally match.</div>
+  </div>
+
+  <div class="grid3" style="margin-top:8px">
+    <div class="card">
+      <div class="card-label range">Scope that makes sense first</div>
+      <ul class="compact">
+        <li>Start: <strong>river, facing a bet</strong> (where roasts cluster)</li>
+        <li>Then: turn barrels</li>
+        <li>Later: multiway + preflop</li>
+      </ul>
+      <p class="tiny" style="margin:4px 0 0">You do not need “full GTO” on day one.</p>
+    </div>
+    <div class="card tint-fold">
+      <div class="card-label fold">What it is not</div>
+      <ul class="compact">
+        <li>Not a cloud LLM coach</li>
+        <li>Not online / account required</li>
+        <li>Not a promise of perfect poker</li>
+        <li>Still offline Monte Carlo on device</li>
+      </ul>
+    </div>
+    <div class="card tint-gold">
+      <div class="card-label gold">PO takeaway</div>
+      <p style="margin:0">
+        Range-aware changes the <strong>question</strong> the coach asks.
+        Patches only change the <strong>exceptions</strong> after the wrong question misleads us.
+      </p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Option B · Range-aware</span>
+    <span>Risk numbers &amp; decision checklist → page 4</span>
+  </div>
+</section>
+
+<!-- ===================== PAGE 4 ===================== -->
+<section class="page">
+  <div class="topbar">
+    <div>
+      <p class="eyebrow">Evidence · Monte Carlo decision aid · 25,000 simulations</p>
+      <h1>Risk scoreboard &amp; the call</h1>
+    </div>
+    <div class="right">
+      <div class="page-num">Page 4 of 4</div>
+      <div>Not a calendar promise</div>
+      <div>Compare shapes of risk</div>
+    </div>
+  </div>
+
+  <table style="margin-bottom:8px">
+    <thead>
+      <tr>
+        <th>Risk / outcome (medians)</th>
+        <th>Option A · Patch</th>
+        <th>Option B · Range</th>
+        <th>Winner</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>App in players’ hands</td>
+        <td>~24 days</td>
+        <td>~62 days (if we wait on it)</td>
+        <td class="win">Patch</td>
+      </tr>
+      <tr>
+        <td>Days coach trust lags after app ships</td>
+        <td>~114 days</td>
+        <td>~67 days</td>
+        <td class="win">Range</td>
+      </tr>
+      <tr>
+        <td>Total trust damage (model units)</td>
+        <td>~25.5</td>
+        <td>~7.2</td>
+        <td class="win">Range</td>
+      </tr>
+      <tr>
+        <td>Severe coach fails in first 60 days after ship</td>
+        <td>~2</td>
+        <td>~0</td>
+        <td class="win">Range</td>
+      </tr>
+      <tr>
+        <td>Chance of launch “narrative heat”</td>
+        <td>~63%</td>
+        <td>~24%</td>
+        <td class="win">Range</td>
+      </tr>
+      <tr>
+        <td>Chance of on-device performance fight</td>
+        <td>~2%</td>
+        <td>~20%</td>
+        <td class="win">Patch</td>
+      </tr>
+      <tr>
+        <td>Engineering days spent on coach patches</td>
+        <td>~25</td>
+        <td>~13 after the build</td>
+        <td class="win">Range (later)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid2" style="margin-bottom:8px">
+    <div class="card tint-patch">
+      <div class="card-label patch">If you choose A only</div>
+      <p style="margin:0">
+        You get to market. You also keep paying coach trust debt after launch,
+        and the exception list keeps growing. Soften any “this is true odds / GTO”
+        marketing.
+      </p>
+    </div>
+    <div class="card tint-range">
+      <div class="card-label range">If you choose B only (block launch)</div>
+      <p style="margin:0">
+        You buy less embarrassment later, but delay the whole product for a
+        rewrite that still needs playtesting. Performance work may appear on
+        older iPhones.
+      </p>
+    </div>
+  </div>
+
+  <div class="big-call">
+    <div class="stamp">Call<br>Hybrid</div>
+    <div>
+      <h3 style="margin:0 0 4px;color:var(--call)">Recommended decision</h3>
+      <ol style="margin:0;padding-left:18px">
+        <li><strong>Ship / keep shipping</strong> on the patch ladder — do not block App Store on a full range rewrite.</li>
+        <li><strong>Keep fixing acute roasts</strong> (cheap trust insurance — weak pair, under-Ace two pair, etc.).</li>
+        <li><strong>Fund range-aware as a parallel track</strong>, starting with <em>river facing a bet</em> so plaque % and advice can agree in the noisiest spots.</li>
+        <li><strong>Hold “coach is GTO / true odds” marketing</strong> until that track lands.</li>
+      </ol>
+    </div>
+  </div>
+
+  <p class="tiny" style="margin-top:8px">
+    Model notes: decision-aid only. Roast arrivals calibrated from recent live-coach playtest cadence + engineering judgment — not production telemetry.
+    Trust-stable = 21 days with no severe roast after coach is live. Launch heat ≈ ≥2 severe fails in 60 days after app ship.
+  </p>
+
+  <div class="footer">
+    <span>docs/player-handouts/Poker-Coach-Strategy-Call.pdf</span>
+    <span>Regenerate from Poker-Coach-Strategy-Call.html</span>
+  </div>
+</section>
+
+</body>
+</html>
