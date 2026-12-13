@@ -318,6 +318,51 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(shape.IsAir, Is.False);
         }
 
+        // Hand #3989: J♥9♥ on 7♣K♠Q♥Q♠5♣, CALL $80 at 37% vs 31%. Playing the
+        // board queens with a jack kicker after a barrel must fold — the
+        // evaluator's "Pair" is not a hole-card pair.
+        [Test]
+        public void PlayingBoardPairFacingBetFoldsEvenWhenEquityClearsPotOdds()
+        {
+            var hole = new[] { Card.Parse("Jh"), Card.Parse("9h") };
+            var board = new[]
+            {
+                Card.Parse("7c"), Card.Parse("Ks"), Card.Parse("Qh"),
+                Card.Parse("Qs"), Card.Parse("5c")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.Pair));
+            Assert.That(shape.BoardPaired, Is.True);
+            Assert.That(shape.IsPlayingBoardPair, Is.True);
+            Assert.That(shape.IsAir, Is.False);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.37,
+                potOdds: 0.31,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+        }
+
+        [Test]
+        public void TripsOnPairedBoardAreNotPlayingBoardPair()
+        {
+            var hole = new[] { Card.Parse("Qc"), Card.Parse("2s") };
+            var board = new[]
+            {
+                Card.Parse("7c"), Card.Parse("Ks"), Card.Parse("Qh"),
+                Card.Parse("Qs"), Card.Parse("5c")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.ThreeOfAKind));
+            Assert.That(shape.IsPlayingBoardPair, Is.False);
+        }
+
         // Hand #3887: A♦Q♣ on 6♣2♣4♣8♣2♠ — queen-high flush, ~89% equity,
         // coach said CHECK because the paired-board gate demanded a boat.
         [Test]
@@ -339,13 +384,76 @@ namespace CinematicPoker.Engine.Tests
         }
 
         [Test]
-        public void TwoPairOnPairedBoardStillBlocksUnopenedValueBet()
+        public void ThinTwoPairOnPairedBoardStillBlocksUnopenedValueBet()
         {
             var shape = new LiveCoachFacingPolicy.RaiseShape(
                 HandCategory.TwoPair, boardPaired: true, boardWet: false, facingRaise: false);
 
             Assert.That(
-                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.80, betThreshold: 0.52, shape),
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.68, betThreshold: 0.52, shape),
+                Is.False);
+        }
+
+        // Hand #3981: Q♥Q♠ on 8♥8♠3♠5♠2♦ — two pair, ~83% equity, coach said
+        // CHECK and called 83% "not a clear favourite" because the paired-board
+        // gate blocked every two-pair value bet.
+        [Test]
+        public void StrongTwoPairOnPairedBoardMayUnopenedValueBet()
+        {
+            var hole = new[] { Card.Parse("Qh"), Card.Parse("Qs") };
+            var board = new[]
+            {
+                Card.Parse("8h"), Card.Parse("8s"), Card.Parse("3s"),
+                Card.Parse("5s"), Card.Parse("2d")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.TwoPair));
+            Assert.That(shape.BoardPaired, Is.True);
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.83, betThreshold: 0.52, shape),
+                Is.True);
+        }
+
+        [Test]
+        public void OnePairOnPairedBoardStillBlocksUnopenedValueBet()
+        {
+            var shape = new LiveCoachFacingPolicy.RaiseShape(
+                HandCategory.Pair, boardPaired: true, boardWet: false, facingRaise: false);
+
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.90, betThreshold: 0.52, shape),
+                Is.False);
+        }
+
+        // Hand #3976: A♥Q♣ on 4♥3♥2♣A♠ — top pair, ~72% equity, coach said
+        // CHECK because the wet-board gate blocked every one-pair value bet.
+        [Test]
+        public void StrongTopPairOnWetBoardMayUnopenedValueBet()
+        {
+            var hole = new[] { Card.Parse("Ah"), Card.Parse("Qc") };
+            var board = new[]
+            {
+                Card.Parse("4h"), Card.Parse("3h"), Card.Parse("2c"),
+                Card.Parse("As")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.Pair));
+            Assert.That(shape.BoardWet, Is.True);
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.72, betThreshold: 0.52, shape),
+                Is.True);
+        }
+
+        [Test]
+        public void ThinOnePairOnWetBoardStillBlocksUnopenedValueBet()
+        {
+            var shape = new LiveCoachFacingPolicy.RaiseShape(
+                HandCategory.Pair, boardPaired: false, boardWet: true, facingRaise: false);
+
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.58, betThreshold: 0.52, shape),
                 Is.False);
         }
     }

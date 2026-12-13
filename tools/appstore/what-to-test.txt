@@ -1,55 +1,52 @@
 What to test in this build:
 
-1. Flush value-bets on a paired river
+1. Coach folds board-pair kickers
+On a river where the board is paired and you do not have a hole card in that pair (for example Jack-Nine on a board with two Queens), when someone bets, tap What would AI do?
+The coach should say Fold — not Call — even if estimated equity is a bit above pot odds.
+Playing only the board pair with a weak kicker is not a call after they fire.
+
+2. Strong two pair value-bets on a paired river
+Reach a river where the board has a pair and you hold a strong two pair (for example pocket Queens on a board with a pair of eights).
+With nobody betting into you and estimated equity clearly high (around 75% or more), tap What would AI do?
+The coach should say Bet — not Check. If it ever does check at that equity, the reason must not say you are not a clear favourite.
+
+3. Strong pair value-bets on a wet board
+Reach a turn where you have top pair (for example Ace-Queen with an Ace on a low connected board like 4-3-2-A) and nobody has bet into you.
+With estimated equity clearly high (around 65% or more), tap What would AI do?
+The coach should say Bet — not Check. The reason should talk about betting for value, not taking a free card.
+
+4. Flush value-bets on a paired river
 Reach a river where the board has a pair and you hold a flush (for example four clubs on board plus a club in your hand).
 With nobody betting into you and estimated equity clearly high (around 80% or more), tap What would AI do?
 The coach should say Bet — not Check. The reason should not claim many hands beat you or that checking is fine because of chops.
 
-2. River coach never invents a free card
+5. River coach never invents a free card
 Play to the river so five board cards are out, then tap What would AI do?
 The reason must not say see a free card, wait for the next card, or anything that assumes another card is coming.
 If the board itself is a straight (for example 2-3-4-5-6) and you hold Ace-high that plays the board, the coach should not call your hand weak.
 
-3. Coach folds postflop air
+6. Coach folds postflop air
 On the flop or later, when you have no pair and no flush draw and someone has bet, tap What would AI do?
 The coach should say Fold — not Call — even if estimated equity looks close to the pot odds.
 Air means nothing made and no flush draw; a real draw or a pair can still get Call when the price is right.
 
-4. Ace-King never folds a limp
+7. Ace-King never folds a limp
 With Ace-King, when the price to continue is only a small blind call or similar cheap amount, tap What would AI do?
 The coach must not say Fold. Prefer Raise when a raise is legal; Call is fine if raise is not available.
 Against a bigger raise, normal fold/call rules still apply.
 
-5. Raise sizes stay pot-sized
+8. Raise sizes stay pot-sized
 On a spot where the coach says Raise, check the suggested amount.
 It should add about a pot-sized bet — not triple the current bet three times in a row.
 Facing an opponent who is already all-in, you should see Call or Fold — not Raise.
 
-6. Coach stays conservative on thin value
+9. Coach stays conservative on thin value
 On your turn facing a bet, tap What would AI do?
 If you only have one pair and they have already raised, the coach should say Call — not Raise for value — even when estimated equity looks high.
 On a paired board (for example two jacks out), two pair should usually get Call, not Raise for value.
 
-7. Coach value raise only when ahead
+10. Coach value raise only when ahead
 On your turn facing a bet, tap What would AI do?
 If estimated equity is under about 55% but still beats the pot odds, the coach should say Call — not Raise for value.
 A weak hand like Ten-Five with roughly coin-flip equity and a cheap call should get Call, with a reason about the pot covering the price.
 Only when equity is clearly ahead (about 55% or more) and the hand shape is strong enough should it say Raise for value.
-
-8. Poker Coach label
-On your turn, look at the gold plaque by your action buttons.
-It should read POKER COACH — not POKER COACH ADVICE.
-Tap it so the coach window opens; the title at the top should still say POKER COACH.
-
-9. Coach outside tap closes only
-On your turn, tap What would AI do? so Poker Coach opens.
-Tap the green table felt outside the plaque. The advice window should close.
-The camera should stay at your seat — it should not jump to the overhead table view.
-You can still open overhead from the View button in the toolbar.
-
-10. Coach window and why box
-On your turn, tap What would AI do? so Poker Coach opens with a long lesson.
-The gold top of the plaque should sit a little below the top of the screen — never cut off.
-Tap WHY THIS PLAY to hide or show the reason. Burgundy fill and gold border should wrap the full explanation — not float over the table.
-Tap the title, action, or stats in the upper plaque to close the whole advice window — same as tapping outside the plaque.
-Scroll inside the plaque if you need the rest of the text.

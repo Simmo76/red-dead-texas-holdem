@@ -3383,9 +3383,10 @@
     }
 
     // Nothing to call: bet for value past the Professional's threshold,
-    // otherwise check. Uniform equity still may not bet one pair on wet or
-    // paired boards (LiveCoachFacingPolicy gate). River copy must never
-    // invent a "free card" — the board is already complete.
+    // otherwise check. Uniform equity still may not bet thin one pair on wet
+    // boards or one pair on paired boards (LiveCoachFacingPolicy gate);
+    // strong one-pair favourites on wet boards still value-bet. River copy
+    // must never invent a "free card" — the board is already complete.
     private void AdviseUnopened(DecisionContext ctx, MaxAdvice advice, double equity)
     {
         LegalActions legal = ctx.Legal;

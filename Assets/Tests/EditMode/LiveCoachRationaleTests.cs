@@ -121,7 +121,21 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.That(why.Lead + why.Detail, Does.Not.Contain("many hands").IgnoreCase);
             Assert.That(why.Lead + why.Detail, Does.Not.Contain("free card").IgnoreCase);
-            Assert.That(why.Lead, Does.Contain("showdown").IgnoreCase);
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("not a clear favourite").IgnoreCase);
+            Assert.That(why.Detail, Does.Contain("clear favourite").IgnoreCase);
+        }
+
+        // Hand #3981: 83% two pair must never be called "not a clear favourite".
+        [Test]
+        public void HighEquityRiverCheckNamesAClearFavourite()
+        {
+            CoachLesson why = LiveCoachRationale.UnopenedCheck(
+                83, boardCards: 5, HandCategory.TwoPair);
+
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("not a clear favourite").IgnoreCase);
+            Assert.That(why.Detail, Does.Contain("clear favourite").IgnoreCase);
+            Assert.That(why.Detail, Does.Contain("83%"));
+            Assert.That(why.Lead + why.Detail, Does.Not.Contain("free card").IgnoreCase);
         }
 
         [Test]
