@@ -52,12 +52,24 @@ assert(
   'LiveCoachFacingPolicy: playing-board-pair shape is named',
 );
 assert(
-  policy.includes('shape.IsAir || shape.IsPlayingBoardPair'),
-  'LiveCoachFacingPolicy: board-pair-only folds like air vs a bet',
+  policy.includes('shape.IsAir || shape.IsPlayingBoardPair || shape.IsWeakOnePair'),
+  'LiveCoachFacingPolicy: weak one-pair folds like air vs a bet',
 );
 assert(
   tests.includes('PlayingBoardPairFacingBetFoldsEvenWhenEquityClearsPotOdds'),
   'NUnit: hand #3989 board-pair kickers must fold vs a bet',
+);
+assert(
+  policy.includes('IsWeakOnePair'),
+  'LiveCoachFacingPolicy: weak one-pair shape is named',
+);
+assert(
+  tests.includes('BottomPairFacingBetFoldsEvenWhenEquityClearsPotOdds'),
+  'NUnit: hand #4095 bottom pair must fold vs a river bet',
+);
+assert(
+  tests.includes('TopPairFacingBetMayStillCallWhenEquityClearsPotOdds'),
+  'NUnit: top pair may still call when equity clears pot odds',
 );
 
 console.log('coach-wet-unopened-value: ok');
