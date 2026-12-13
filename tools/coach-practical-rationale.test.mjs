@@ -7,6 +7,10 @@ import assert from 'node:assert/strict';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const home = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.razor'), 'utf8');
+const advisor = readFileSync(
+  join(root, 'Assets/Scripts/Engine/Coaching/LiveCoachAdvisor.cs'),
+  'utf8',
+);
 const css = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/css/app.css'), 'utf8');
 const rationale = readFileSync(
   join(root, 'Assets/Scripts/Engine/Coaching/LiveCoachRationale.cs'),
@@ -18,29 +22,34 @@ const preview = readFileSync(
 );
 
 assert(
-  home.includes('LiveCoachRationale.FacingFold'),
-  'Home.razor: facing-bet fold uses LiveCoachRationale',
+  advisor.includes('LiveCoachRationale.FacingFold'),
+  'LiveCoachAdvisor: facing-bet fold uses LiveCoachRationale',
 );
 assert(
-  home.includes('LiveCoachRationale.FacingCall'),
-  'Home.razor: facing-bet call uses LiveCoachRationale',
+  advisor.includes('LiveCoachRationale.FacingCall'),
+  'LiveCoachAdvisor: facing-bet call uses LiveCoachRationale',
 );
 assert(
-  home.includes('LiveCoachRationale.FacingRaise'),
-  'Home.razor: facing-bet raise uses LiveCoachRationale',
+  advisor.includes('LiveCoachRationale.FacingRaise'),
+  'LiveCoachAdvisor: facing-bet raise uses LiveCoachRationale',
 );
 assert(
-  home.includes('LiveCoachFacingPolicy.Decide'),
-  'Home.razor: facing-bet action uses LiveCoachFacingPolicy',
+  advisor.includes('LiveCoachFacingPolicy.Decide'),
+  'LiveCoachAdvisor: facing-bet action uses LiveCoachFacingPolicy',
 );
 assert(
-  home.includes('LiveCoachFacingPolicy.FacingRaiseTarget')
-    && home.includes('AceKingCheapPreflop'),
-  'Home.razor: pot-add raise size + Ace-King cheap-preflop refuse-fold',
+  home.includes('LiveCoachAdvisor.Advise'),
+  'Home.razor: live panel calls LiveCoachAdvisor.Advise',
 );
 assert(
-  !home.includes('2.2 + MaxAggression * 1.3'),
-  'Home.razor: must not keep the ×3 CurrentBet raise ladder',
+  advisor.includes('LiveCoachFacingPolicy.FacingRaiseTarget')
+    && advisor.includes('AceKingCheapPreflop'),
+  'LiveCoachAdvisor: pot-add raise size + Ace-King cheap-preflop refuse-fold',
+);
+assert(
+  !home.includes('2.2 + MaxAggression * 1.3')
+    && !advisor.includes('2.2 + Aggression * 1.3'),
+  'Advisor/Home: must not keep the ×3 CurrentBet raise ladder',
 );
 assert(
   rationale.includes('boardCards >= 5')
@@ -48,12 +57,13 @@ assert(
   'LiveCoachRationale: river check never invents a free card',
 );
 assert(
-  home.includes('LiveCoachFacingPolicy.ValueRaiseEquityFloor'),
-  'Home.razor: documents the value-raise equity floor',
+  advisor.includes('LiveCoachFacingPolicy.ValueRaiseEquityFloor')
+    || home.includes('LiveCoachFacingPolicy.ValueRaiseEquityFloor'),
+  'Advisor/Home: documents the value-raise equity floor',
 );
 assert(
-  home.includes('LiveCoachRationale.UnopenedBet'),
-  'Home.razor: unopened bet uses LiveCoachRationale',
+  advisor.includes('LiveCoachRationale.UnopenedBet'),
+  'LiveCoachAdvisor: unopened bet uses LiveCoachRationale',
 );
 assert(
   home.includes('RationaleLead') && home.includes('RationaleDetail'),

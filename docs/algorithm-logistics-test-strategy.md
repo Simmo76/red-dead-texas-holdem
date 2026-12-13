@@ -27,6 +27,7 @@ trust even when the table looks correct.
 | **AI decisions** | NPC actions must always be legal | `PokerDecisionEngine`, `AIPlayer` | `AITests`, soak in `SimulationRunner` |
 | **Session flow** | Save/restore hand & button; elimination | `PokerGame` | `GameFlowTests` |
 | **Audit & export** | Hand CSV, coach alignment, telemetry schema | `HandSequenceLog`, telemetry | `HandSequenceLogCsvTests`, `TelemetryTests` |
+| **Live coach** | Same “What would AI do?” read on the table and in batch; copy cannot invent a street or contradict the numbers | `LiveCoachAdvisor`, `CoachRoastLint`, `CoachAudit` | `CoachRoastLintTests`, `CoachAuditTests`, `LiveCoachFacingPolicyTests` |
 
 The **authoritative runtime checker** for many of these invariants is
 `SimulationRunner` (`Assets/Scripts/Engine/Simulation/SimulationRunner.cs`):
@@ -157,6 +158,7 @@ test.
 | L11 | Coach / victory copy matches engine outcome | `VictoryCoachAlignmentTests` |
 | L12 | Telemetry session sequence monotonic | `TelemetryTests` |
 | L13 | Exported hand CSV reflects played hands | `HandSequenceLogCsvTests` |
+| L14 | Live coach copy and action match street/shape facts (no river “free card”, no air calls, no cheap AK folds, no thin value raises) | `CoachRoastLintTests`, `CoachAuditTests` |
 
 ---
 
@@ -195,6 +197,16 @@ code:
 5. **Equity display bounds** — Coach overlay uses `EquityCalculator`; property
    test equity ∈ [0,1] and increases when hero improves on river (extends
    `AITests` equity cases).
+6. **Live coach roast corpus** — `CoachAudit.Run` already soaks 80 hands in
+   CI (`CoachAuditTests`). After a player-reported inaccuracy, add a
+   **Fail** rule in `CoachRoastLint` (if it is a copy/facts contradiction) or
+   a **Review** heuristic (if it is a judgement call). Dump a gallery for
+   product with:
+
+   ```bash
+   dotnet run --project DotNet/CinematicPoker.Simulation -- \
+     --coach-audit 200 42 120 docs/hand-analysis/coach-audit.md
+   ```
 
 ### 5.3 Trust UX (product; tests when built)
 
@@ -223,11 +235,11 @@ code:
 |------------|-----|--------------|
 | Engine poker rules | `tools/run-algorithm-harness.sh` | `Assets/Tests/EditMode/` |
 | AI profiles / equity | Algorithm harness + consider 10k | `AITests`, `AIDifficultyTests` |
-| Hand export / coach | Algorithm harness | `HandSequenceLogCsvTests`, coach alignment |
+| Hand export / coach | Algorithm harness | `HandSequenceLogCsvTests`, `CoachRoastLintTests`, `CoachAuditTests` |
 | Telemetry | Algorithm harness | `TelemetryTests` |
 | Web table JS logic | `node tools/….test.mjs` | `wwwroot/js` + `tools/` |
 | Toolbar / CSS only | `node tools/toolbar-acceptance.test.mjs` | acceptance file |
 
-**Rule:** If you cannot point to an invariant ID (L1–L13) your change affects,
+**Rule:** If you cannot point to an invariant ID (L1–L14) your change affects,
 you probably need a design note before coding — logistics changes without
 invariants are high risk.

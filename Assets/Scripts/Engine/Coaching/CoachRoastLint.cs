@@ -1,0 +1,266 @@
+using System;
+using System.Collections.Generic;
+using CinematicPoker.Engine.AI;
+using CinematicPoker.Engine.Poker;
+
+namespace CinematicPoker.Engine.Coaching
+{
+    public enum RoastSeverity
+    {
+        /// <summary>Copy or action contradicts the facts. CI fails the soak.</summary>
+        Fail,
+        /// <summary>Judgement-call spot for product review, not an auto-fail.</summary>
+        Review
+    }
+
+    public sealed class RoastFlag
+    {
+        public string Id;
+        public RoastSeverity Severity;
+        public string Message;
+    }
+
+    /// <summary>
+    /// Independent of the advisor's own policy: flags copy that invents a
+    /// street, contradicts the numbers, or teaches a line the recent roasts
+    /// already banned (air calls, board-pair calls, cheap Ace-King folds,
+    /// thin "value" raises). New player-reported inaccuracies should add a
+    /// Fail rule here so the next thousand hands catch the class, not just
+    /// the photographed instance.
+    /// </summary>
+    public static class CoachRoastLint
+    {
+        public static IReadOnlyList<RoastFlag> Check(LiveCoachAdvice advice, DecisionContext ctx)
+        {
+            if (advice == null) return Array.Empty<RoastFlag>();
+            var facts = CoachRoastFacts.From(advice, ctx);
+            return Check(advice, facts);
+        }
+
+        public static IReadOnlyList<RoastFlag> Check(LiveCoachAdvice advice, CoachRoastFacts facts)
+        {
+            var flags = new List<RoastFlag>();
+            if (advice == null) return flags;
+
+            string copy = ((advice.RationaleLead ?? "") + " " + (advice.RationaleDetail ?? "")).Trim();
+            string kind = advice.ActionKind ?? LiveCoachAdvisor.ActionKindOf(advice.ActionLabel);
+            int boardCards = facts.BoardCards;
+            int win = advice.WinPercent;
+
+            // Hand #3853: river copy must not invent another card.
+            if (boardCards >= 5)
+            {
+                if (Contains(copy, "free card"))
+                    Fail(flags, "river-free-card",
+                        "River copy invents a free card after the board is complete.");
+                if (Contains(copy, "next card helps")
+                    || Contains(copy, "see the next card")
+                    || Contains(copy, "wait for a friendlier card"))
+                    Fail(flags, "river-next-card",
+                        "River copy talks about a later card when five cards are out.");
+            }
+
+            // Hand #3981 / #3887: never call a clear favourite "not a clear favourite".
+            if (win >= 65 && Contains(copy, "not a clear favourite"))
+                Fail(flags, "favourite-denied",
+                    win + "% copy still says the hand is not a clear favourite.");
+
+            // Hand #3853: a made straight+ on the river is not "weak".
+            // Word match — value-bet copy says "weaker hands must pay".
+            if (boardCards >= 5 && facts.Category >= HandCategory.Straight && ContainsWord(copy, "weak"))
+                Fail(flags, "strong-called-weak",
+                    facts.Category + " copy labels the hand weak.");
+
+            if (facts.PotOddsPercent.HasValue
+                && win >= facts.PotOddsPercent.Value
+                && Contains(copy, "bad price"))
+                Fail(flags, "thin-fold-bad-price",
+                    "Thin fold copy claims a bad price while equity clears pot odds.");
+
+            if (IsPassive(kind)
+                && (Contains(copy, "Raise for value") || Contains(copy, "bet for value")))
+                Fail(flags, "value-copy-on-check",
+                    "Check/fold copy still tells the player to bet for value.");
+
+            // Lead only — value-bet detail says "pay or fold" as the opponent's
+            // choice, which is not teaching a fold.
+            if (IsAggressive(kind) && ContainsWordFold(advice.RationaleLead) && !facts.AceKingCheap)
+                Fail(flags, "fold-copy-on-raise",
+                    "A bet/raise lead still tells the player to fold.");
+
+            // Hand #3833: postflop air must not call.
+            if (facts.IsAir && kind == "call")
+                Fail(flags, "air-call",
+                    "Postflop air is calling — uniform equity is overrating jack-high.");
+
+            // Hand #3989: board-pair kickers must not call a barrel.
+            if (facts.IsPlayingBoardPair && kind == "call")
+                Fail(flags, "board-pair-call",
+                    "Playing the board pair with kickers is calling a bet.");
+
+            // Hand #3829: Ace-King for ≤1 BB preflop must not fold.
+            if (facts.AceKingCheap && kind == "fold")
+                Fail(flags, "ace-king-cheap-fold",
+                    "Ace-King is folding a cheap preflop continue.");
+
+            // Coin-flip "value" raise (T5o roast).
+            if (facts.FacingBet
+                && IsAggressive(kind)
+                && !facts.AceKingCheap
+                && win < (int)Math.Round(LiveCoachFacingPolicy.ValueRaiseEquityFloor * 100))
+                Fail(flags, "thin-value-raise",
+                    "Raise/bet for value below the " 
+                    + (int)Math.Round(LiveCoachFacingPolicy.ValueRaiseEquityFloor * 100)
+                    + "% equity floor.");
+
+            // Hand #3772: one pair into a raise is not a value raise.
+            if (facts.FacingRaise
+                && facts.Category <= HandCategory.Pair
+                && IsAggressive(kind))
+                Fail(flags, "one-pair-raise-into-raise",
+                    "One pair (or worse) is raising into a raise.");
+
+            if (facts.Legal != null)
+                CheckLegal(flags, kind, facts.Legal);
+
+            // Review queue — judgement calls the product owner has been
+            // catching by playing. Not CI-fatal; dumped for batch review.
+            if (kind == "check" && !facts.FacingBet && win >= 65 && facts.Category >= HandCategory.Pair)
+                Review(flags, "passive-high-equity-check",
+                    "Unopened check at " + win + "% with " + facts.Category + ".");
+
+            if (!facts.FacingBet && IsAggressive(kind)
+                && facts.BoardCards >= 3
+                && facts.Category <= HandCategory.Pair)
+                Review(flags, "one-pair-unopened-bet",
+                    "Unopened " + kind + " with " + facts.Category + " at " + win + "%.");
+
+            if (kind == "fold" && facts.PotOddsPercent.HasValue && win >= facts.PotOddsPercent.Value)
+                Review(flags, "thin-fold",
+                    "Fold while " + win + "% equity clears " + facts.PotOddsPercent + "% pot odds.");
+
+            if (kind == "call" && facts.PotOddsPercent.HasValue
+                && win - facts.PotOddsPercent.Value <= 8
+                && win >= facts.PotOddsPercent.Value
+                && facts.BoardCards >= 3)
+                Review(flags, "thin-call",
+                    "Postflop call with only " + (win - facts.PotOddsPercent.Value) + " points of surplus.");
+
+            if (boardCards >= 5 && kind == "check" && facts.Category >= HandCategory.TwoPair && win >= 50)
+                Review(flags, "river-strong-check",
+                    "River check with " + facts.Category + " at " + win + "%.");
+
+            if (facts.BoardPaired && facts.Category >= HandCategory.TwoPair
+                && facts.Category < HandCategory.Flush && kind == "check" && win >= 70)
+                Review(flags, "paired-board-two-pair-check",
+                    "Paired-board " + facts.Category + " checks at " + win + "%.");
+
+            return flags;
+        }
+
+        private static void CheckLegal(List<RoastFlag> flags, string kind, LegalActions legal)
+        {
+            bool ok = kind switch
+            {
+                "fold" => legal.CanFold && !legal.CanCheck,
+                "check" => legal.CanCheck,
+                "call" => legal.CanCall,
+                "bet" => legal.CanBet,
+                "raise" => legal.CanRaise,
+                "allin" => legal.CanAllIn || legal.CanBet || legal.CanRaise,
+                _ => true
+            };
+            if (!ok)
+                Fail(flags, "illegal-action",
+                    "Coach recommends " + kind + " which is not legal here (" + legal + ").");
+        }
+
+        private static bool IsPassive(string kind) =>
+            kind == "check" || kind == "fold";
+
+        private static bool IsAggressive(string kind) =>
+            kind == "bet" || kind == "raise" || kind == "allin";
+
+        private static bool Contains(string hay, string needle) =>
+            !string.IsNullOrEmpty(hay)
+            && hay.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0;
+
+        private static bool ContainsWord(string hay, string word)
+        {
+            if (string.IsNullOrEmpty(hay) || string.IsNullOrEmpty(word)) return false;
+            int start = 0;
+            while (start < hay.Length)
+            {
+                int i = hay.IndexOf(word, start, StringComparison.OrdinalIgnoreCase);
+                if (i < 0) return false;
+                bool left = i == 0 || !char.IsLetterOrDigit(hay[i - 1]);
+                int end = i + word.Length;
+                bool right = end >= hay.Length || !char.IsLetterOrDigit(hay[end]);
+                if (left && right) return true;
+                start = i + 1;
+            }
+            return false;
+        }
+
+        private static bool ContainsWordFold(string copy)
+        {
+            if (string.IsNullOrEmpty(copy)) return false;
+            // Ace-King copy mentions "limp-fold" / "folding Ace-King" as the
+            // mistake — that is teaching a raise, not a fold.
+            if (Contains(copy, "limp-fold") || Contains(copy, "too strong to fold"))
+                return false;
+            return Contains(copy, "fold");
+        }
+
+        private static void Fail(List<RoastFlag> flags, string id, string message) =>
+            flags.Add(new RoastFlag { Id = id, Severity = RoastSeverity.Fail, Message = message });
+
+        private static void Review(List<RoastFlag> flags, string id, string message) =>
+            flags.Add(new RoastFlag { Id = id, Severity = RoastSeverity.Review, Message = message });
+    }
+
+    /// <summary>Shape + street facts the linter needs without a full game.</summary>
+    public struct CoachRoastFacts
+    {
+        public int BoardCards;
+        public int? PotOddsPercent;
+        public HandCategory Category;
+        public bool IsAir;
+        public bool IsPlayingBoardPair;
+        public bool AceKingCheap;
+        public bool FacingBet;
+        public bool FacingRaise;
+        public bool BoardPaired;
+        public bool BoardWet;
+        public LegalActions Legal;
+
+        public static CoachRoastFacts From(LiveCoachAdvice advice, DecisionContext ctx)
+        {
+            LiveCoachFacingPolicy.RaiseShape shape = advice != null
+                ? advice.Shape
+                : default;
+            if (shape.BoardCards == 0 && ctx?.HoleCards != null && (ctx.Board?.Count ?? 0) > 0)
+            {
+                bool facingRaise = advice != null && advice.FacingBet
+                    && LiveCoachAdvisor.IsFacingRaise(ctx);
+                shape = LiveCoachFacingPolicy.RaiseShape.FromCards(
+                    ctx.HoleCards, ctx.Board, facingRaise);
+            }
+
+            return new CoachRoastFacts
+            {
+                BoardCards = ctx?.Board?.Count ?? shape.BoardCards,
+                PotOddsPercent = advice?.PotOddsPercent,
+                Category = shape.HeroCategory,
+                IsAir = shape.IsAir,
+                IsPlayingBoardPair = shape.IsPlayingBoardPair,
+                AceKingCheap = advice != null && advice.AceKingCheap,
+                FacingBet = advice != null && advice.FacingBet,
+                FacingRaise = shape.FacingRaise,
+                BoardPaired = shape.BoardPaired,
+                BoardWet = shape.BoardWet,
+                Legal = ctx?.Legal
+            };
+        }
+    }
+}

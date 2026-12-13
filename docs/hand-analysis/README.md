@@ -39,3 +39,27 @@ The simulation must pass all invariants before writing the file. If a hand fails
 | [hands-seed42-1000.md](./hands-seed42-1000.md) | 1000 | 42 | Deeper spot checks |
 
 Use a different seed or hand count when investigating a specific failure; keep the same seed to diff logs across engine versions.
+
+## Poker Coach audit (review gallery)
+
+The live advisor is `LiveCoachAdvisor` — the same method the table panel
+calls. `CoachAudit` scores it at every AI-vs-AI decision:
+
+- **Fail** flags are copy/action contradictions (river “free card”, air
+  calls, cheap Ace-King folds, thin value raises). CI fails
+  `CoachAuditTests.EightyHandsProduceNoFailRoasts` on any of these.
+- **Review** flags are borderline judgement spots (high-equity checks, thin
+  folds, one-pair bets). Dump them for a product pass instead of waiting to
+  stumble on each line in play.
+
+```bash
+cd DotNet
+dotnet run --project CinematicPoker.Simulation -- \
+  --coach-audit 200 42 120 ../docs/hand-analysis/coach-audit.md
+```
+
+Arguments after `--coach-audit`: `hands`, `seed`, `adviceEquityIterations`,
+optional markdown path. Omit the path to print a short gallery to stdout.
+
+Do not commit the generated gallery unless you are documenting a specific
+roast; regenerate when reviewing a new engine tip.

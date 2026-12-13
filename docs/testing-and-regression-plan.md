@@ -5,7 +5,7 @@ Written for agents and humans picking up work with no prior context.
 
 **Engine logistics & player trust:** see
 [`algorithm-logistics-test-strategy.md`](algorithm-logistics-test-strategy.md)
-(invariant checklist L1–L13, fast algorithm harness, unit-test decision tree).
+(invariant checklist L1–L14, fast algorithm harness, unit-test decision tree).
 
 ## Principles
 
@@ -29,7 +29,7 @@ Written for agents and humans picking up work with no prior context.
 
 | Layer | What it guards | How to run |
 |-------|----------------|------------|
-| **Engine** | Cards, pots, side pots, AI, telemetry, coach CSV, 10k simulation | `dotnet test DotNet` |
+| **Engine** | Cards, pots, side pots, AI, telemetry, coach CSV, live-coach roast lint, 10k simulation | `dotnet test DotNet` |
 | **Web logic** | Table lineup (women/skin rules), frame governor, pixel budget | `node tools/<name>.test.mjs` |
 | **Web UI** | Mobile toolbar markup, tokens, breakpoints, icons | `node tools/toolbar-acceptance.test.mjs` |
 | **Release tooling** | Preview artifact size budget | `bash tools/collect-previews.test.sh` |
@@ -94,6 +94,7 @@ of `stack-plaque.png`) even though live `main` is current.
 | Mobile GPU / render budget tweak | `frame-governor.test.mjs` and/or `pixel-budget.test.mjs` |
 | Toolbar or top HUD layout | `toolbar-acceptance.test.mjs` + update `docs/toolbar/IMPLEMENTATION.md` |
 | Bug fix for a past PR | **Regression test** named after the bug (comment in test file citing PR/issue) |
+| Poker Coach inaccuracy | NUnit on policy/rationale **and** a `CoachRoastLint` Fail/Review rule; soak is `CoachAuditTests` |
 
 ### Adding a web unit test module
 

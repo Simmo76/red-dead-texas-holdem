@@ -3197,12 +3197,9 @@
     // appears only when the player taps it, and every new turn starts back
     // at the button so the read is opt-in each decision. A second human at
     // the table turns the button off for as long as they're seated.
-    private const int AdviceEquityIterations = 400;
-    private const double MaxAggression = 0.65; // mirrors AIProfile.Professional
-    private const double MaxTightness = 0.6;
-    private const double MaxRiskTolerance = 0.5;
+    private const int AdviceEquityIterations = LiveCoachAdvisor.EquityIterations;
 
-    private MaxAdvice _advice;
+    private LiveCoachAdvice _advice;
     private bool _adviceCollapsed = true;
     /// <summary>Secondary group under the stats: the plain-English lesson.</summary>
     private bool _adviceLessonCollapsed;
@@ -3327,50 +3324,18 @@
         _adviceLessonCollapsed = !_adviceLessonCollapsed;
     }
 
-    private sealed class MaxAdvice
-    {
-        public string ActionLabel;
-        /// <summary>check, bet, call, fold, raise, or allin. Picks the action-button slices.</summary>
-        public string ActionKind;
-        public int WinPercent;
-        public int? PotOddsPercent;
-        public string Opponents;
-        /// <summary>Short skim line — what to do.</summary>
-        public string RationaleLead;
-        /// <summary>Beginner teaching paragraph under the lead.</summary>
-        public string RationaleDetail;
-    }
-
-    private static void ApplyLesson(MaxAdvice advice, CoachLesson lesson)
-    {
-        advice.RationaleLead = lesson.Lead;
-        advice.RationaleDetail = lesson.Detail;
-    }
-
-    private MaxAdvice ComputeAdvice()
+    // Live read is LiveCoachAdvisor (same method the coach-audit soak uses).
+    // Policy: LiveCoachFacingPolicy.Decide / AllowsUnopenedValueBet /
+    // ValueRaiseEquityFloor / FacingRaiseTarget / AceKingCheapPreflop.
+    // Copy: LiveCoachRationale. Unopened river copy must never invent a
+    // free card; facing-bet raises are pot-add, never the ×3 ladder.
+    private LiveCoachAdvice ComputeAdvice()
     {
         if (_game?.CurrentRound == null || AnotherHumanSeated) return null;
         try
         {
             DecisionContext ctx = DecisionContext.ForCurrentActor(_game, AdviceEquityIterations);
-            if (ctx.HoleCards == null || ctx.HoleCards.Count != 2) return null;
-
-            int opponents = Math.Max(1, ctx.OpponentsInHand);
-            double equity = EquityCalculator.Estimate(
-                ctx.HoleCards, ctx.Board, opponents, AdviceEquityIterations, _rng);
-
-            var advice = new MaxAdvice
-            {
-                WinPercent = (int)Math.Round(equity * 100),
-                Opponents = opponents == 1 ? "1 PLAYER" : $"{opponents} PLAYERS"
-            };
-
-            if (ctx.ToCall <= 0)
-                AdviseUnopened(ctx, advice, equity);
-            else
-                AdviseFacingBet(ctx, advice, equity);
-            advice.ActionKind = AdviceActionKind(advice.ActionLabel);
-            return advice;
+            return LiveCoachAdvisor.Advise(ctx, _rng);
         }
         catch (ArgumentException)
         {
@@ -3380,134 +3345,6 @@
         {
             return null;
         }
-    }
-
-    // Nothing to call: bet for value past the Professional's threshold,
-    // otherwise check. Uniform equity still may not bet thin one pair on wet
-    // boards or one pair on paired boards (LiveCoachFacingPolicy gate);
-    // strong one-pair favourites on wet boards still value-bet. River copy
-    // must never invent a "free card" — the board is already complete.
-    private void AdviseUnopened(DecisionContext ctx, MaxAdvice advice, double equity)
-    {
-        LegalActions legal = ctx.Legal;
-        int boardCards = ctx.Board?.Count ?? 0;
-        bool canOpen = legal.CanBet || legal.CanRaise;
-        double betThreshold = 0.5 + MaxTightness * 0.15 - MaxAggression * 0.12;
-        var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(
-            ctx.HoleCards, ctx.Board, facingRaise: false);
-
-        if (canOpen
-            && LiveCoachFacingPolicy.AllowsUnopenedValueBet(equity, betThreshold, shape))
-        {
-            double fraction = Math.Max(0.3, Math.Min(1.2,
-                0.4 + MaxAggression * 0.5 + (equity - 0.5) * 0.5));
-            long desired = Math.Max(ctx.BigBlind, (long)(ctx.Pot * fraction));
-            SetAggressiveLabel(ctx, advice, desired);
-            ApplyLesson(advice, LiveCoachRationale.UnopenedBet(advice.WinPercent, boardCards));
-            return;
-        }
-
-        advice.ActionLabel = "CHECK";
-        ApplyLesson(advice, LiveCoachRationale.UnopenedCheck(
-            advice.WinPercent, boardCards, shape.HeroCategory));
-    }
-
-    // Facing a bet: compare counted equity against the pot odds plus the
-    // Professional's required edge. Raise for value only when equity clears
-    // LiveCoachFacingPolicy.ValueRaiseEquityFloor AND the hand/board shape
-    // allows it — one pair into a raise, or on wet/paired boards, stays a
-    // call even when uniform equity looks fat. Ace-King for ≤1 BB preflop
-    // never folds (hand #3829 roast). Raise size is pot-add, not ×3 ladder.
-    private void AdviseFacingBet(DecisionContext ctx, MaxAdvice advice, double equity)
-    {
-        LegalActions legal = ctx.Legal;
-        int boardCards = ctx.Board?.Count ?? 0;
-        double? price = PotPrice.BreakEvenEquity(ctx.Pot, legal.CallAmount);
-        if (price == null)
-        {
-            advice.ActionLabel = legal.CanCheck ? "CHECK" : "FOLD";
-            ApplyLesson(advice, LiveCoachRationale.NoPrice(legal.CanCheck, boardCards));
-            return;
-        }
-        double potOdds = price.Value;
-        advice.PotOddsPercent = (int)Math.Round(potOdds * 100);
-        int opponents = Math.Max(1, ctx.OpponentsInHand);
-        int potOddsPct = advice.PotOddsPercent.Value;
-
-        // Facing a raise — not merely the big blind or an open postflop bet.
-        // Preflop: CurrentBet above the big blind. Postflop: we already put
-        // chips in this street and still owe more.
-        long committed = ctx.CurrentBet - ctx.ToCall;
-        bool facingRaise = ctx.ToCall > 0 && (
-            ctx.Street == HandPhase.Preflop
-                ? ctx.CurrentBet > ctx.BigBlind
-                : committed > 0);
-        var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(
-            ctx.HoleCards, ctx.Board, facingRaise);
-
-        bool aceKingCheap = LiveCoachFacingPolicy.IsAceKing(ctx.HoleCards)
-            && LiveCoachFacingPolicy.IsCheapPreflopContinue(
-                ctx.Street == HandPhase.Preflop,
-                facingRaise,
-                legal.CallAmount,
-                ctx.BigBlind);
-
-        var choice = LiveCoachFacingPolicy.Decide(
-            equity, potOdds, MaxTightness, MaxRiskTolerance, legal.CanRaise, shape,
-            aceKingCheapPreflop: aceKingCheap);
-
-        if (choice == LiveCoachFacingPolicy.Action.Fold)
-        {
-            advice.ActionLabel = legal.CanCheck ? "CHECK" : "FOLD";
-            ApplyLesson(advice, LiveCoachRationale.FacingFold(
-                advice.WinPercent, potOddsPct, opponents));
-            return;
-        }
-
-        if (choice == LiveCoachFacingPolicy.Action.Raise)
-        {
-            long desired = aceKingCheap
-                ? Math.Max(legal.MinBetOrRaiseTo, ctx.BigBlind * 3)
-                : LiveCoachFacingPolicy.FacingRaiseTarget(
-                    ctx.CurrentBet, ctx.Pot, ctx.BigBlind, MaxAggression);
-            SetAggressiveLabel(ctx, advice, desired);
-            ApplyLesson(advice, aceKingCheap
-                ? LiveCoachRationale.AceKingCheapPreflop(raising: true)
-                : LiveCoachRationale.FacingRaise(advice.WinPercent, potOddsPct));
-            return;
-        }
-
-        advice.ActionLabel = legal.CanCall ? $"CALL ${legal.CallAmount}" : "CHECK";
-        ApplyLesson(advice, aceKingCheap
-            ? LiveCoachRationale.AceKingCheapPreflop(raising: false)
-            : LiveCoachRationale.FacingCall(
-                legal.CallAmount, advice.WinPercent, potOddsPct));
-    }
-
-    // Same clamping the NPC brain uses: an aggressive amount becomes a legal
-    // BET / RAISE TO / ALL-IN.
-    private static void SetAggressiveLabel(DecisionContext ctx, MaxAdvice advice, long desired)
-    {
-        LegalActions legal = ctx.Legal;
-        long to = Math.Max(legal.MinBetOrRaiseTo, Math.Min(desired, legal.MaxBetOrRaiseTo));
-        if (to >= legal.MaxBetOrRaiseTo && legal.CanAllIn)
-            advice.ActionLabel = "ALL-IN";
-        else if (legal.CanBet)
-            advice.ActionLabel = $"BET ${to}";
-        else
-            advice.ActionLabel = $"RAISE TO ${to}";
-    }
-
-    // The advice label wears the same capsule as the matching action button.
-    private static string AdviceActionKind(string label)
-    {
-        if (string.IsNullOrEmpty(label)) return "check";
-        if (label.StartsWith("ALL-IN", StringComparison.Ordinal)) return "allin";
-        if (label.StartsWith("BET", StringComparison.Ordinal)) return "bet";
-        if (label.StartsWith("CALL", StringComparison.Ordinal)) return "call";
-        if (label.StartsWith("FOLD", StringComparison.Ordinal)) return "fold";
-        if (label.StartsWith("RAISE", StringComparison.Ordinal)) return "raise";
-        return "check";
     }
 
     // -------------------------------------------------------- how to play

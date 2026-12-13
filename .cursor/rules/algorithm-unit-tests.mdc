@@ -22,4 +22,10 @@ export, read `docs/algorithm-logistics-test-strategy.md`.
 
 ## PR description
 
-List which invariants (L1–L13 in the strategy doc) your change touches and which test files enforce them.
+List which invariants (L1–L14 in the strategy doc) your change touches and which test files enforce them.
+
+When fixing a player-reported Poker Coach inaccuracy, add a `CoachRoastLint`
+Fail rule (copy/facts contradiction) or Review heuristic (judgement call) in
+the same PR so the 80-hand audit can catch the class, not just the photographed
+hand. Live table wiring belongs in `LiveCoachAdvisor`, not duplicated in
+`Home.razor`.
