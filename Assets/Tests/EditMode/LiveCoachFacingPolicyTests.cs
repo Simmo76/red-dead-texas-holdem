@@ -1,3 +1,4 @@
+using CinematicPoker.Engine.AI;
 using CinematicPoker.Engine.Coaching;
 using CinematicPoker.Engine.Poker;
 using NUnit.Framework;
@@ -687,6 +688,227 @@ namespace CinematicPoker.Engine.Tests
                 LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.73, betThreshold: 0.52, shape),
                 Is.False);
             Assert.That(LiveCoachFacingPolicy.PairedBoardTwoPairValueEquityFloor, Is.EqualTo(0.75));
+        }
+
+        [Test]
+        public void LiveCoachAdvisorKnobsMatchProfessionalProfile()
+        {
+            AIProfile pro = AIProfile.Professional();
+            Assert.That(LiveCoachAdvisor.Aggression, Is.EqualTo(pro.Aggression).Within(1e-9));
+            Assert.That(LiveCoachAdvisor.Tightness, Is.EqualTo(pro.Tightness).Within(1e-9));
+            Assert.That(LiveCoachAdvisor.RiskTolerance, Is.EqualTo(pro.RiskTolerance).Within(1e-9));
+        }
+
+        // Settings difficulty only scales NPC skill/noise. After Easy/Normal/Hard
+        // Apply, Professional tightness/risk are unchanged — so the P1 call spots
+        // stay identical at every table difficulty.
+        [TestCase(AIDifficulty.Easy)]
+        [TestCase(AIDifficulty.Normal)]
+        [TestCase(AIDifficulty.Hard)]
+        public void AceKickerBoardPairCallIsStableAcrossDifficultyKnobs(int difficulty)
+        {
+            AIProfile scaled = AIDifficulty.Apply(AIProfile.Professional(), difficulty);
+            var hole = new[] { Card.Parse("Ah"), Card.Parse("Th") };
+            var board = new[]
+            {
+                Card.Parse("7c"), Card.Parse("Kc"), Card.Parse("Kh"), Card.Parse("2d")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.60,
+                potOdds: 0.22,
+                tightness: scaled.Tightness,
+                riskTolerance: scaled.RiskTolerance,
+                canRaise: true,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [TestCase(AIDifficulty.Easy)]
+        [TestCase(AIDifficulty.Normal)]
+        [TestCase(AIDifficulty.Hard)]
+        public void OpenEnderCallIsStableAcrossDifficultyKnobs(int difficulty)
+        {
+            AIProfile scaled = AIDifficulty.Apply(AIProfile.Professional(), difficulty);
+            var hole = new[] { Card.Parse("Ts"), Card.Parse("Jc") };
+            var board = new[]
+            {
+                Card.Parse("Qs"), Card.Parse("9d"), Card.Parse("4s")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.40,
+                potOdds: 0.38,
+                tightness: scaled.Tightness,
+                riskTolerance: scaled.RiskTolerance,
+                canRaise: false,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [TestCase(AIDifficulty.Easy)]
+        [TestCase(AIDifficulty.Normal)]
+        [TestCase(AIDifficulty.Hard)]
+        public void KingTenCheapPreflopCallIsStableAcrossDifficultyKnobs(int difficulty)
+        {
+            AIProfile scaled = AIDifficulty.Apply(AIProfile.Professional(), difficulty);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.41,
+                potOdds: 0.40,
+                tightness: scaled.Tightness,
+                riskTolerance: scaled.RiskTolerance,
+                canRaise: true,
+                shape: default,
+                cheapPreflopUnraised: true);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        [Test]
+        public void QueenKickerOnBoardPairStillAutoFoldsWhenPriced()
+        {
+            var hole = new[] { Card.Parse("Qd"), Card.Parse("9c") };
+            var board = new[]
+            {
+                Card.Parse("8h"), Card.Parse("8d"), Card.Parse("3c"), Card.Parse("2s")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.IsPlayingBoardPair, Is.True);
+            Assert.That(shape.HasStrongBoardPairKicker, Is.False);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.58,
+                potOdds: 0.22,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: false,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+        }
+
+        [Test]
+        public void AceKickerOnBoardPairStillFoldsWhenUnderPotOdds()
+        {
+            var hole = new[] { Card.Parse("Ah"), Card.Parse("Th") };
+            var board = new[]
+            {
+                Card.Parse("7c"), Card.Parse("Kc"), Card.Parse("Kh"), Card.Parse("2d")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.20,
+                potOdds: 0.40,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: false,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+        }
+
+        [Test]
+        public void GutshotRemainsAirAndFoldsWhenPriced()
+        {
+            var hole = new[] { Card.Parse("Kh"), Card.Parse("Td") };
+            var board = new[]
+            {
+                Card.Parse("Qs"), Card.Parse("9c"), Card.Parse("2h")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HasOpenEndedStraightDraw, Is.False);
+            Assert.That(shape.IsAir, Is.True);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.37,
+                potOdds: 0.31,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: false,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+        }
+
+        // Mirror of the flush-draw carve-out: an open-ender on a paired board
+        // is not "just the board pair" — use pot-odds math (and the OESD
+        // cushion skip) instead of the weak-kicker auto-fold.
+        [Test]
+        public void OpenEnderOnPairedBoardCallsWhenPriced()
+        {
+            var hole = new[] { Card.Parse("6c"), Card.Parse("7d") };
+            var board = new[]
+            {
+                Card.Parse("5h"), Card.Parse("5s"), Card.Parse("8c")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.BoardPaired, Is.True);
+            Assert.That(shape.HasOpenEndedStraightDraw, Is.True);
+            Assert.That(shape.IsPlayingBoardPair, Is.False);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.45,
+                potOdds: 0.33,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: false,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        // Watch: flush draws skip the air auto-fold but still take the
+        // Professional cushion. Smoke-test before extending the OESD
+        // equity>=potOdds bypass to flush draws.
+        [Test]
+        public void FlushDrawStillFoldsInsideProfessionalCushion()
+        {
+            var hole = new[] { Card.Parse("Ah"), Card.Parse("2h") };
+            var board = new[]
+            {
+                Card.Parse("Kh"), Card.Parse("9h"), Card.Parse("3c")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HasFlushDraw, Is.True);
+            Assert.That(shape.IsAir, Is.False);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.40,
+                potOdds: 0.38,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: false,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+        }
+
+        // Watch: +8% cheap-preflop implied lets ~32% vs 40% limp completes
+        // (A3o-class) call. Smoke-test whether that feels too loose before
+        // tightening the allowance.
+        [Test]
+        public void CheapPreflopThirtyTwoVsFortyStillCallsInsideImpliedOdds()
+        {
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.32,
+                potOdds: 0.40,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape: default,
+                cheapPreflopUnraised: true);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
         }
     }
 }

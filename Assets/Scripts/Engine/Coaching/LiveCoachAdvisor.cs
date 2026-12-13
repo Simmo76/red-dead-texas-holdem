@@ -29,6 +29,8 @@ namespace CinematicPoker.Engine.Coaching
     /// Professional-profile live coach. Policy and copy live in
     /// <see cref="LiveCoachFacingPolicy"/> and <see cref="LiveCoachRationale"/>;
     /// this class is the wiring the table used to keep in Home.razor.
+    /// Settings Easy / Normal / Hard only scale NPC seats via
+    /// <c>AIDifficulty.Apply</c> — they do not change these knobs or advice.
     /// </summary>
     public static class LiveCoachAdvisor
     {
