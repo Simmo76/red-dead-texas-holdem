@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-cheap-preflop-king-ten-call",
+      "merge": "2d6e668",
+      "graphical": false,
+      "mustInclude": [
+        "King-Ten",
+        "Call",
+        "Fold",
+        "one big blind"
+      ]
+    },
+    {
       "id": "coach-ace-kicker-board-pair-call",
       "merge": "9500478",
       "graphical": false,
@@ -98,17 +109,6 @@
         "five board cards",
         "straight",
         "weak"
-      ]
-    },
-    {
-      "id": "coach-fold-postflop-air",
-      "merge": "cefbec7",
-      "graphical": false,
-      "mustInclude": [
-        "no pair",
-        "flush draw",
-        "Fold",
-        "Call"
       ]
     }
   ]

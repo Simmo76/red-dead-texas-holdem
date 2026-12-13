@@ -25,72 +25,72 @@
     <h1>What to test — before and after</h1>
     <p class="lead">Each pair matches a numbered item in this TestFlight build. Before is the screen just before that change. After is the change itself.</p>
     <article id="1">
-      <h2 id="coach-ace-kicker-board-pair-call">1. Ace kicker on a board pair can call</h2>
+      <h2 id="coach-cheap-preflop-king-ten-call">1. Cheap preflop King-Ten still calls</h2>
+      <p class="steps">On the dealer with King-Ten (or Queen-Seven suited), when the price to continue is one big blind (for example Call $10 into $15 against two players), tap What would AI do?
+The coach should say Call, not Fold. A 41% vs 40% count is not “too thin” for one chip to see a flop.
+Ace-King in the same spot should still Raise when a raise is legal.</p>
+      <p class="nopic">No picture for this item.</p>
+    </article>
+    <article id="2">
+      <h2 id="coach-ace-kicker-board-pair-call">2. Ace kicker on a board pair can call</h2>
       <p class="steps">On a turn or river where the board is paired and you hold Ace (or King) as your kicker — for example Ace-Ten on King-King-seven-deuce — when someone bets a small amount, tap What would AI do?
 The coach should say Call, not Fold, when the win chance is clearly above the price (around 60% versus about 22%).
 Jack-Nine on paired Queens should still Fold. If it does Fold an Ace kicker, the reason must not say the price only barely clears break-even.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="2">
-      <h2 id="coach-open-ender-not-air">2. Open-ended draws are not air</h2>
+    <article id="3">
+      <h2 id="coach-open-ender-not-air">3. Open-ended draws are not air</h2>
       <p class="steps">On a flop where you have an open-ender (for example Ten-Jack on Queen-Nine-four, needing an Eight or a King) and someone bets, tap What would AI do?
 The coach should say Call when the pot is paying you — not Fold as if you had Jack-high with no draw.
 True air (no pair, no flush draw, no open-ender) should still Fold.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="3">
-      <h2 id="coach-no-junk-value-bet">3. High card and weak pairs do not bet for value</h2>
+    <article id="4">
+      <h2 id="coach-no-junk-value-bet">4. High card and weak pairs do not bet for value</h2>
       <p class="steps">On a flop or river where nobody has bet, with King-high or bottom pair (for example Sixes on a Ten-Jack-King board), tap What would AI do?
 The coach should say Check, not Bet. The reason must not say you are betting for value.
 Strong top pair (around 65% or more) and strong two pair can still Bet.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="4">
-      <h2 id="coach-fold-copy-fat-price">4. Fold reasons match the numbers</h2>
+    <article id="5">
+      <h2 id="coach-fold-copy-fat-price">5. Fold reasons match the numbers</h2>
       <p class="steps">When the coach does Fold while the win chance is far above the pot odds, read the reason.
 It should name the shape (board pair, no draw) — it must not say your win chance only barely clears break-even.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="5">
-      <h2 id="coach-fold-board-pair-kickers">5. Coach folds board-pair kickers</h2>
+    <article id="6">
+      <h2 id="coach-fold-board-pair-kickers">6. Coach folds board-pair kickers</h2>
       <p class="steps">On a river where the board is paired and you do not have a hole card in that pair (for example Jack-Nine on a board with two Queens), when someone bets, tap What would AI do?
 The coach should say Fold — not Call — even if estimated equity is a bit above pot odds.
 Playing only the board pair with a weak kicker is not a call after they fire.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="6">
-      <h2 id="coach-paired-two-pair-value">6. Strong two pair value-bets on a paired river</h2>
+    <article id="7">
+      <h2 id="coach-paired-two-pair-value">7. Strong two pair value-bets on a paired river</h2>
       <p class="steps">Reach a river where the board has a pair and you hold a strong two pair (for example pocket Queens on a board with a pair of eights).
 With nobody betting into you and estimated equity clearly high (around 75% or more), tap What would AI do?
 The coach should say Bet — not Check. If it ever does check at that equity, the reason must not say you are not a clear favourite.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="7">
-      <h2 id="coach-wet-top-pair-value">7. Strong pair value-bets on a wet board</h2>
+    <article id="8">
+      <h2 id="coach-wet-top-pair-value">8. Strong pair value-bets on a wet board</h2>
       <p class="steps">Reach a turn where you have top pair (for example Ace-Queen with an Ace on a low connected board like 4-3-2-A) and nobody has bet into you.
 With estimated equity clearly high (around 65% or more), tap What would AI do?
 The coach should say Bet — not Check. The reason should talk about betting for value, not taking a free card.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="8">
-      <h2 id="coach-flush-value-paired-board">8. Flush value-bets on a paired river</h2>
+    <article id="9">
+      <h2 id="coach-flush-value-paired-board">9. Flush value-bets on a paired river</h2>
       <p class="steps">Reach a river where the board has a pair and you hold a flush (for example four clubs on board plus a club in your hand).
 With nobody betting into you and estimated equity clearly high (around 80% or more), tap What would AI do?
 The coach should say Bet — not Check. The reason should not claim many hands beat you or that checking is fine because of chops.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
-    <article id="9">
-      <h2 id="coach-river-no-free-card">9. River coach never invents a free card</h2>
+    <article id="10">
+      <h2 id="coach-river-no-free-card">10. River coach never invents a free card</h2>
       <p class="steps">Play to the river so five board cards are out, then tap What would AI do?
 The reason must not say see a free card, wait for the next card, or anything that assumes another card is coming.
 If the board itself is a straight (for example 2-3-4-5-6) and you hold Ace-high that plays the board, the coach should not call your hand weak.</p>
-      <p class="nopic">No picture for this item.</p>
-    </article>
-    <article id="10">
-      <h2 id="coach-fold-postflop-air">10. Coach folds postflop air</h2>
-      <p class="steps">On the flop or later, when you have no pair and no flush draw and someone has bet, tap What would AI do?
-The coach should say Fold — not Call — even if estimated equity looks close to the pot odds.
-Air means nothing made and no flush draw; a real draw or a pair can still get Call when the price is right.</p>
       <p class="nopic">No picture for this item.</p>
     </article>
   </main>
