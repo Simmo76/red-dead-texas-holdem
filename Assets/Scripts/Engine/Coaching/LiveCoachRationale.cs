@@ -135,12 +135,47 @@ namespace CinematicPoker.Engine.Coaching
         /// <summary>
         /// Fold when the coach wants more edge than raw pot odds. A thin fold
         /// (win % still at or above pot odds) must not contradict the stats row.
+        /// A fat price (well above break-even) must never be called "barely."
         /// </summary>
-        public static CoachLesson FacingFold(int winPercent, int potOddsPercent, int opponents)
+        public static CoachLesson FacingFold(
+            int winPercent,
+            int potOddsPercent,
+            int opponents,
+            LiveCoachFacingPolicy.RaiseShape shape = default)
         {
             string vs = OpponentPhrase(opponents);
+            int surplus = winPercent - potOddsPercent;
+
+            if (shape.IsPlayingBoardPair)
+            {
+                return new CoachLesson(
+                    "The only pair is on the board — your kicker is too weak to call this bet.",
+                    "Pot odds only ask for " + potOddsPercent
+                        + "%; the count says " + winPercent
+                        + "%. That looks cheap, but you are playing their pair with a side card. Anyone with a better kicker or a real hole-card pair has you crushed. Fold the board pair and wait for a hand of your own.");
+            }
+
+            if (shape.IsAir)
+            {
+                return new CoachLesson(
+                    "No pair and no real draw — fold. The count versus random overrates this hand.",
+                    "The pot asks for " + potOddsPercent
+                        + "% and the count shows " + winPercent
+                        + "%, but that number assumes two random cards. Jack-high with no draw does not actually win that often against a bet. Fold and wait for a pair or a real draw.");
+            }
+
             if (winPercent >= potOddsPercent)
             {
+                if (surplus >= 8)
+                {
+                    return new CoachLesson(
+                        "The pot is paying you on paper — we still fold this shape, not because the price is close.",
+                        "Break-even is " + potOddsPercent
+                            + "% and we count " + winPercent
+                            + "%. That is not barely break-even. The fold is about the hand (kicker, texture, later bets), not a claim that the pot odds are thin. Against "
+                            + vs + " keep the chips for a clearer made hand.");
+                }
+
                 return new CoachLesson(
                     "Your win chance only barely clears break-even. Against "
                         + vs + " that's too thin — fold and wait for a clearer edge.",

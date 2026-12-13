@@ -88,6 +88,81 @@ namespace CinematicPoker.Engine.Coaching
             IsFlushHeavy(board) || IsConnected(board);
 
         /// <summary>
+        /// Open-ended straight draw: four consecutive ranks (2–A, not the
+        /// wheel) using at least one hole card, and not already a made
+        /// straight. Eight-out draws must not be taught as "air."
+        /// </summary>
+        public static bool HasOpenEndedStraightDraw(IReadOnlyList<Card> hole, IReadOnlyList<Card> board)
+        {
+            if (hole == null || hole.Count < 1 || board == null || board.Count < 3)
+                return false;
+            if (board.Count >= 5) return false;
+            if (HandEvaluator.Evaluate(hole, board).Category >= HandCategory.Straight)
+                return false;
+
+            var present = new bool[13];
+            var fromHole = new bool[13];
+            foreach (Card card in hole)
+            {
+                int r = RankIndex(card.Rank);
+                present[r] = true;
+                fromHole[r] = true;
+            }
+            foreach (Card card in board)
+                present[RankIndex(card.Rank)] = true;
+
+            // 2-3-4-5 through J-Q-K-A. A-2-3-4 is a wheel gutshot, not OESD.
+            for (int lo = 0; lo <= 9; lo++)
+            {
+                bool all = true;
+                bool usesHole = false;
+                for (int k = 0; k < 4; k++)
+                {
+                    int r = lo + k;
+                    if (!present[r])
+                    {
+                        all = false;
+                        break;
+                    }
+                    if (fromHole[r]) usesHole = true;
+                }
+                if (all && usesHole) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Highest hole-card rank that is not part of a board pair (the
+        /// kicker when playing the board's pair).
+        /// </summary>
+        public static Rank HighestUnpairedHoleRank(IReadOnlyList<Card> hole, IReadOnlyList<Card> board)
+        {
+            var boardCounts = new int[13];
+            if (board != null)
+            {
+                foreach (Card card in board)
+                    boardCounts[RankIndex(card.Rank)]++;
+            }
+
+            Rank best = Rank.Two;
+            bool any = false;
+            if (hole != null)
+            {
+                foreach (Card card in hole)
+                {
+                    if (boardCounts[RankIndex(card.Rank)] >= 2)
+                        continue;
+                    if (!any || card.Rank > best)
+                    {
+                        best = card.Rank;
+                        any = true;
+                    }
+                }
+            }
+            return any ? best : Rank.Two;
+        }
+
+        /// <summary>
         /// Hero has four+ cards to one suit including at least one hole card
         /// (a live flush draw). Completed board flushes are not "draws".
         /// </summary>

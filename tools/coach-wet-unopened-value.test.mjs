@@ -52,12 +52,28 @@ assert(
   'LiveCoachFacingPolicy: playing-board-pair shape is named',
 );
 assert(
-  policy.includes('shape.IsAir || shape.IsPlayingBoardPair'),
-  'LiveCoachFacingPolicy: board-pair-only folds like air vs a bet',
+  policy.includes('IsPlayingBoardPair && !shape.HasStrongBoardPairKicker'),
+  'LiveCoachFacingPolicy: weak board-pair kickers still auto-fold; Ace/King do not',
 );
 assert(
   tests.includes('PlayingBoardPairFacingBetFoldsEvenWhenEquityClearsPotOdds'),
   'NUnit: hand #3989 board-pair kickers must fold vs a bet',
+);
+assert(
+  tests.includes('AceKickerOnBoardPairCallsWhenPriced'),
+  'NUnit: Ace kicker on a board pair calls a good price',
+);
+assert(
+  tests.includes('OpenEndedStraightDrawIsNotTreatedAsAir'),
+  'NUnit: open-ended straight draws are not air',
+);
+assert(
+  tests.includes('HighCardIsNeverAnUnopenedValueBet'),
+  'NUnit: king-high must not unopened-bet for value',
+);
+assert(
+  tests.includes('PairedBoardTwoPairAtSeventyThreeStillChecks'),
+  'NUnit: paired-board two pair at 73% still under the 75% floor',
 );
 
 console.log('coach-wet-unopened-value: ok');

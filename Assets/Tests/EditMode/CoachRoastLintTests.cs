@@ -83,6 +83,50 @@ namespace CinematicPoker.Engine.Tests
         }
 
         [Test]
+        public void AceKickerBoardPairCallDoesNotFail()
+        {
+            var advice = Advice("CALL $22", "call", 60, "Calling $22 is worth it.", "");
+            var facts = Facts(
+                boardCards: 4,
+                category: HandCategory.Pair,
+                isPlayingBoardPair: true,
+                facingBet: true);
+            facts.HasStrongBoardPairKicker = true;
+            facts.PotOddsPercent = 22;
+            advice.PotOddsPercent = 22;
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "board-pair-call"), Is.Null);
+            Assert.That(Fails(flags), Is.Empty);
+        }
+
+        [Test]
+        public void FatPriceBarelyCopyFails()
+        {
+            CoachLesson lesson = LiveCoachRationale.FacingFold(42, 40, 2);
+            var advice = Advice("FOLD", "fold", 60, lesson.Lead, lesson.Detail);
+            var facts = Facts(boardCards: 4, facingBet: true, isPlayingBoardPair: true);
+            facts.PotOddsPercent = 22;
+            advice.PotOddsPercent = 22;
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "fat-price-barely"), Is.Not.Null);
+        }
+
+        [Test]
+        public void HighCardValueBetFails()
+        {
+            var advice = Advice("BET $40", "bet", 52, "This hand wins often enough to bet for value.", "");
+            var facts = Facts(boardCards: 3, category: HandCategory.HighCard);
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "high-card-value-bet"), Is.Not.Null);
+        }
+
+        [Test]
         public void AceKingCheapFoldFails()
         {
             var advice = Advice("FOLD", "fold", 36, "The pot isn't paying you back.", "");

@@ -178,7 +178,7 @@ namespace CinematicPoker.Engine.Coaching
             {
                 advice.ActionLabel = legal.CanCheck ? "CHECK" : "FOLD";
                 ApplyLesson(advice, LiveCoachRationale.FacingFold(
-                    advice.WinPercent, potOddsPct, opponents));
+                    advice.WinPercent, potOddsPct, opponents, shape));
                 return;
             }
 

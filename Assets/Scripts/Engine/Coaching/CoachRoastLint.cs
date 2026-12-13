@@ -93,10 +93,43 @@ namespace CinematicPoker.Engine.Coaching
                 Fail(flags, "air-call",
                     "Postflop air is calling — uniform equity is overrating jack-high.");
 
-            // Hand #3989: board-pair kickers must not call a barrel.
-            if (facts.IsPlayingBoardPair && kind == "call")
+            // Hand #3989: weak board-pair kickers must not call a barrel.
+            // Ace/King kicker is allowed to call when the price is good.
+            if (facts.IsPlayingBoardPair && !facts.HasStrongBoardPairKicker && kind == "call")
                 Fail(flags, "board-pair-call",
                     "Playing the board pair with kickers is calling a bet.");
+
+            if (facts.IsPlayingBoardPair && facts.HasStrongBoardPairKicker && kind == "fold"
+                && facts.PotOddsPercent.HasValue
+                && win - facts.PotOddsPercent.Value >= 8)
+                Fail(flags, "ace-kicker-board-pair-fold",
+                    "Ace/King kicker on the board pair is folding a good price.");
+
+            if (facts.HasOpenEndedStraightDraw && kind == "fold"
+                && facts.PotOddsPercent.HasValue
+                && win - facts.PotOddsPercent.Value >= 8)
+                Fail(flags, "oesd-priced-fold",
+                    "Open-ended straight draw is folding a good price.");
+
+            if (facts.PotOddsPercent.HasValue
+                && win - facts.PotOddsPercent.Value >= 8
+                && Contains(copy, "barely clears"))
+                Fail(flags, "fat-price-barely",
+                    "Fold copy calls a fat price (win "
+                    + win + "% vs " + facts.PotOddsPercent + "% needed) barely break-even.");
+
+            if (!facts.FacingBet && IsAggressive(kind) && facts.BoardCards >= 3
+                && facts.Category == HandCategory.HighCard)
+                Fail(flags, "high-card-value-bet",
+                    "Unopened value bet with high card — not a made hand to charge.");
+
+            if (!facts.FacingBet && IsAggressive(kind) && facts.BoardCards >= 3
+                && facts.Category == HandCategory.Pair
+                && win < (int)Math.Round(LiveCoachFacingPolicy.OnePairOpenValueEquityFloor * 100))
+                Fail(flags, "thin-one-pair-value-bet",
+                    "Unopened value bet with one pair below the "
+                    + (int)Math.Round(LiveCoachFacingPolicy.OnePairOpenValueEquityFloor * 100)
+                    + "% floor.");
 
             // Hand #3829: Ace-King for ≤1 BB preflop must not fold.
             if (facts.AceKingCheap && kind == "fold")
@@ -227,6 +260,8 @@ namespace CinematicPoker.Engine.Coaching
         public HandCategory Category;
         public bool IsAir;
         public bool IsPlayingBoardPair;
+        public bool HasStrongBoardPairKicker;
+        public bool HasOpenEndedStraightDraw;
         public bool AceKingCheap;
         public bool FacingBet;
         public bool FacingRaise;
@@ -254,6 +289,8 @@ namespace CinematicPoker.Engine.Coaching
                 Category = shape.HeroCategory,
                 IsAir = shape.IsAir,
                 IsPlayingBoardPair = shape.IsPlayingBoardPair,
+                HasStrongBoardPairKicker = shape.HasStrongBoardPairKicker,
+                HasOpenEndedStraightDraw = shape.HasOpenEndedStraightDraw,
                 AceKingCheap = advice != null && advice.AceKingCheap,
                 FacingBet = advice != null && advice.FacingBet,
                 FacingRaise = shape.FacingRaise,

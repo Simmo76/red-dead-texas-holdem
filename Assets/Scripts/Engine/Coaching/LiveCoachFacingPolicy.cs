@@ -57,6 +57,8 @@ namespace CinematicPoker.Engine.Coaching
             public bool FacingRaise { get; }
             public int BoardCards { get; }
             public bool HasFlushDraw { get; }
+            public bool HasOpenEndedStraightDraw { get; }
+            public Rank BoardPairKicker { get; }
 
             public RaiseShape(
                 HandCategory heroCategory,
@@ -64,7 +66,9 @@ namespace CinematicPoker.Engine.Coaching
                 bool boardWet,
                 bool facingRaise,
                 int boardCards = 0,
-                bool hasFlushDraw = false)
+                bool hasFlushDraw = false,
+                bool hasOpenEndedStraightDraw = false,
+                Rank boardPairKicker = Rank.Two)
             {
                 HeroCategory = heroCategory;
                 BoardPaired = boardPaired;
@@ -72,6 +76,8 @@ namespace CinematicPoker.Engine.Coaching
                 FacingRaise = facingRaise;
                 BoardCards = boardCards;
                 HasFlushDraw = hasFlushDraw;
+                HasOpenEndedStraightDraw = hasOpenEndedStraightDraw;
+                BoardPairKicker = boardPairKicker;
             }
 
             public static RaiseShape FromCards(
@@ -101,18 +107,22 @@ namespace CinematicPoker.Engine.Coaching
                     LiveCoachBoard.IsWet(board),
                     facingRaise,
                     boardCards,
-                    LiveCoachBoard.HasFlushDraw(hole, board));
+                    LiveCoachBoard.HasFlushDraw(hole, board),
+                    LiveCoachBoard.HasOpenEndedStraightDraw(hole, board),
+                    LiveCoachBoard.HighestUnpairedHoleRank(hole, board));
             }
 
             /// <summary>
-            /// Postflop with no made hand and no flush draw — jack-high on
-            /// A-K boards, etc. Uniform equity vs random still clears cheap
-            /// pot odds; that call does not survive review (hand #3833).
+            /// Postflop with no made hand, no flush draw, and no open-ended
+            /// straight draw — jack-high on A-K boards, etc. Uniform equity
+            /// vs random still clears cheap pot odds; that call does not
+            /// survive review (hand #3833). Open-enders are not air.
             /// </summary>
             public bool IsAir =>
                 BoardCards >= 3
                 && HeroCategory == HandCategory.HighCard
-                && !HasFlushDraw;
+                && !HasFlushDraw
+                && !HasOpenEndedStraightDraw;
 
             /// <summary>
             /// Only the board's pair, no hole card in the pair, no flush draw.
@@ -127,6 +137,13 @@ namespace CinematicPoker.Engine.Coaching
                 && BoardPaired
                 && HeroCategory == HandCategory.Pair
                 && !HasFlushDraw;
+
+            /// <summary>
+            /// Ace or King kicker on the board pair. Weak kickers still fold;
+            /// these continue when the price is good.
+            /// </summary>
+            public bool HasStrongBoardPairKicker =>
+                IsPlayingBoardPair && BoardPairKicker >= Rank.King;
         }
 
         /// <summary>
@@ -181,16 +198,30 @@ namespace CinematicPoker.Engine.Coaching
 
             // Hand #3833: J8o on K♠A♦6♦4♣, CALL $127 at 37% vs 31%. Air
             // against a barrel — fold even when uniform equity clears price.
-            // Hand #3989: J♥9♥ on 7♣K♠Q♥Q♠5♣ — "pair" is only the board queens;
-            // same failure mode as air after a river barrel.
-            if (shape.IsAir || shape.IsPlayingBoardPair)
+            // Open-ended straight draws are not air: they continue when priced.
+            if (shape.IsAir)
+                return Action.Fold;
+
+            // Hand #3989: J♥9♥ on 7♣K♠Q♥Q♠5♣ — "pair" is only the board queens
+            // with a jack kicker. Weak kickers still auto-fold. Ace/King
+            // kicker uses normal pot-odds math (do not teach folding ~60%
+            // when the pot asks ~22%).
+            if (shape.IsPlayingBoardPair && !shape.HasStrongBoardPairKicker)
                 return Action.Fold;
 
             double requiredEdge = tightness * 0.08 - riskTolerance * 0.04;
             double margin = equity - (potOdds + requiredEdge);
 
             if (margin < 0)
+            {
+                // Open-enders and Ace/King board-pair kickers: the pot odds
+                // are the line. Do not add the Professional cushion on top
+                // and then teach a fold of a hand the price is paying.
+                if ((shape.HasOpenEndedStraightDraw || shape.HasStrongBoardPairKicker)
+                    && equity >= potOdds)
+                    return Action.Call;
                 return Action.Fold;
+            }
 
             if (canRaise
                 && margin > RaiseMarginOverPrice
@@ -271,6 +302,17 @@ namespace CinematicPoker.Engine.Coaching
             RaiseShape shape)
         {
             if (equity <= betThreshold)
+                return false;
+
+            // High card is never a value bet (King-high ~52% "for value").
+            if (shape.BoardCards >= 3 && shape.HeroCategory == HandCategory.HighCard)
+                return false;
+
+            // One pair needs a clear favourite — bottom pair / underpair at
+            // 51–54% is the same family as the T5o "raise for value" roast.
+            if (shape.BoardCards >= 3
+                && shape.HeroCategory == HandCategory.Pair
+                && equity < OnePairOpenValueEquityFloor)
                 return false;
 
             if (shape.BoardPaired && shape.HeroCategory < HandCategory.Flush)
