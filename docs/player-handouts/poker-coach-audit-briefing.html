@@ -63,10 +63,10 @@
   }
   .pill b { display: block; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
   .pill span { font-size: 10.5px; display: block; margin-top: 2px; }
-  .p1 { background: #fde8e6; border-color: #c9372c; color: #7a1b16; }
-  .p2 { background: #fff3d6; border-color: #c47b12; color: #7a4a08; }
-  .p3 { background: #e7f1fb; border-color: #2f6fad; color: #18436f; }
-  .pw { background: #eceae6; border-color: #8a8378; color: #4a453e; }
+  .p1 { background: #e6f5ec; border-color: #1f7a4d; color: #145536; }
+  .p2 { background: #e6f5ec; border-color: #1f7a4d; color: #145536; }
+  .p3 { background: #e6f5ec; border-color: #1f7a4d; color: #145536; }
+  .pw { background: #fff3d6; border-color: #c47b12; color: #7a4a08; }
 
   h2 {
     margin: 16px 0 8px;
@@ -81,10 +81,8 @@
     border: 1.5px solid;
     break-inside: avoid;
   }
-  .issue.p1 { background: #fff8f7; }
-  .issue.p2 { background: #fffbf3; }
-  .issue.p3 { background: #f7fbff; }
-  .issue.pw { background: #f7f6f3; }
+  .issue.p1, .issue.p2, .issue.p3 { background: #f4fbf7; border-color: #1f7a4d; }
+  .issue.pw { background: #fffbf3; border-color: #c47b12; }
   .kicker {
     display: flex;
     justify-content: space-between;
@@ -122,7 +120,6 @@
   }
   .spot .lab { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b5e50; }
   .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .vs { color: #8a8378; font-size: 10px; padding: 0 2px; }
 
   .pc {
     display: inline-flex;
@@ -153,6 +150,7 @@
   }
   .bad { background: #c9372c; color: #fff; }
   .good { background: #1f7a4d; color: #fff; }
+  .watch { background: #c47b12; color: #fff; }
   .callout small { display: block; font-weight: 600; opacity: 0.9; font-size: 9.5px; }
 
   .order {
@@ -183,6 +181,14 @@
     border-top: 1px solid #d8cfc2;
     padding-top: 8px;
   }
+  .note {
+    margin: 0 0 14px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #fff;
+    border: 1px solid #d8cfc2;
+    font-size: 11.5px;
+  }
 </style>
 </head>
 <body>
@@ -191,40 +197,43 @@
   <header class="mast">
     <div>
       <div class="brand">Dead Man’s Hand</div>
-      <h1>Poker Coach — what to fix first</h1>
+      <h1>Poker Coach — shipped fixes + smoke watches</h1>
     </div>
     <div class="meta">
-      Product briefing<br>
-      200-hand soak · seed 42 · 1,824 spots<br>
+      Product briefing · updated<br>
+      P1–P3 shipped · smoke tests open<br>
       14 December 2026 · Australia/Perth
     </div>
   </header>
 
   <p class="lede">
-    These are <b>real coaching mistakes</b>, not close calls. The coach is using blunt rules
-    left over from earlier photo-roasts. Each rule was right for one ugly hand, then
-    applied to every similar-looking hand — including ones a serious player would never fold
-    or would never bet “for value.”
+    The blunt-rule mistakes from the soak are <b>fixed</b>. This sheet is now a yes/no smoke guide:
+    green means the coach should already do this; amber means leave alone until you have played
+    enough hands to judge taste.
   </p>
 
+  <div class="note">
+    <b>Easy / Normal / Hard:</b> Settings difficulty only changes the NPC opponents.
+    Poker Coach advice is the same Professional playbook on every difficulty — confirmed in tests.
+  </div>
+
   <div class="legend">
-    <div class="pill p1"><b>P1 — Fix first</b><span>Teaches folding a good price</span></div>
-    <div class="pill p2"><b>P2 — Fix next</b><span>Teaches betting junk for value</span></div>
-    <div class="pill p3"><b>P3 — Same pass</b><span>The written reason is untrue</span></div>
-    <div class="pill pw"><b>Watch</b><span>Looks timid, but matches a rule you just shipped</span></div>
+    <div class="pill p1"><b>Shipped · P1</b><span>No longer folds a good price</span></div>
+    <div class="pill p2"><b>Shipped · P2</b><span>No longer bets junk for value</span></div>
+    <div class="pill p3"><b>Shipped · P3</b><span>Fold reasons stay honest</span></div>
+    <div class="pill pw"><b>Watch</b><span>Smoke slowly — do not patch yet</span></div>
   </div>
 
   <article class="issue p1">
     <div class="kicker">
-      <h3>Folds Ace-high “board pairs” that are priced in</h3>
-      <span class="tag">P1 · Do first</span>
+      <h3>Ace / King kicker on a board pair — CALL when priced</h3>
+      <span class="tag">Shipped</span>
     </div>
     <p>
-      After a player caught the coach <b>calling with a Jack kicker on paired Queens</b>,
-      the rule became: if your only pair is the pair on the board, always fold to a bet.
-      That now also folds <b>Ace kicker</b> when the call is cheap.
+      Weak kickers still auto-fold. Ace or King kicker uses normal pot-odds math.
+      Queen and below stay Fold even when equity looks fat.
     </p>
-    <p class="fix"><b>What should happen:</b> Keep folding weak kickers. Do not auto-fold Ace (or King) kicker when you are a clear favourite to the price — here ~60% to win, ~22% needed.</p>
+    <p class="fix"><b>Smoke check:</b> Ace-Ten on two Kings facing a small bet → Call. Jack-Nine on paired Queens → Fold.</p>
     <div class="spots">
       <div class="spot">
         <div>
@@ -243,41 +252,40 @@
             <span class="pc blk"><b>2</b><i>♦</i></span>
           </div>
         </div>
-        <div class="callout bad">FOLD<small>60% win vs 22% price</small></div>
+        <div class="callout good">CALL<small>60% win vs 22% price</small></div>
       </div>
       <div class="spot">
         <div>
           <div class="lab">Your cards · Turn</div>
           <div class="row">
-            <span class="pc blk"><b>A</b><i>♦</i></span>
-            <span class="pc blk"><b>Q</b><i>♣</i></span>
+            <span class="pc blk"><b>Q</b><i>♦</i></span>
+            <span class="pc blk"><b>9</b><i>♣</i></span>
           </div>
         </div>
         <div>
-          <div class="lab">Board</div>
+          <div class="lab">Board · weak kicker</div>
           <div class="row">
-            <span class="pc blk"><b>9</b><i>♣</i></span>
-            <span class="pc blk"><b>2</b><i>♣</i></span>
-            <span class="pc blk"><b>8</b><i>♦</i></span>
             <span class="pc red"><b>8</b><i>♥</i></span>
+            <span class="pc blk"><b>8</b><i>♦</i></span>
+            <span class="pc blk"><b>3</b><i>♣</i></span>
+            <span class="pc blk"><b>2</b><i>♠</i></span>
           </div>
         </div>
-        <div class="callout bad">FOLD<small>61% win vs 23% price</small></div>
+        <div class="callout good">FOLD<small>Queen kicker still out</small></div>
       </div>
     </div>
   </article>
 
   <article class="issue p1">
     <div class="kicker">
-      <h3>Folds real draws by calling them “air”</h3>
-      <span class="tag">P1 · Do first</span>
+      <h3>Open-ended draws — CALL when priced (even on paired boards)</h3>
+      <span class="tag">Shipped</span>
     </div>
     <p>
-      After a player caught the coach <b>calling Jack-high on an Ace-King board</b>,
-      the rule became: no pair and no flush draw = always fold. That now also folds
-      <b>open-ended straight draws</b> (eight clean outs) when the price is fine.
+      Open-enders are not “air.” True air (no pair, no flush draw, no open-ender) still Folds.
+      Gutshots stay air. A priced open-ender on a paired flop also Calls (same carve-out as flush draws).
     </p>
-    <p class="fix"><b>What should happen:</b> Keep folding true air (Jack-high, no draw). Continue with an open-ender or a strong Broadway draw when the pot is paying you.</p>
+    <p class="fix"><b>Smoke check:</b> Ten-Jack on Queen-Nine-four → Call. Six-Seven on five-five-eight → Call. King-Ten gutshot on Queen-Nine-two → Fold.</p>
     <div class="spots">
       <div class="spot">
         <div>
@@ -288,32 +296,32 @@
           </div>
         </div>
         <div>
-          <div class="lab">Board · open-ender (need 8 or K)</div>
+          <div class="lab">Board · open-ender</div>
           <div class="row">
             <span class="pc blk"><b>Q</b><i>♠</i></span>
             <span class="pc blk"><b>9</b><i>♦</i></span>
             <span class="pc blk"><b>4</b><i>♠</i></span>
           </div>
         </div>
-        <div class="callout bad">FOLD<small>63% win vs 35% price</small></div>
+        <div class="callout good">CALL<small>63% win vs 35% price</small></div>
       </div>
       <div class="spot">
         <div>
           <div class="lab">Your cards · Flop</div>
           <div class="row">
-            <span class="pc blk"><b>J</b><i>♣</i></span>
-            <span class="pc blk"><b>9</b><i>♠</i></span>
+            <span class="pc blk"><b>6</b><i>♣</i></span>
+            <span class="pc blk"><b>7</b><i>♦</i></span>
           </div>
         </div>
         <div>
-          <div class="lab">Board · open-ender (need 7 or Q)</div>
+          <div class="lab">Board · paired + open-ender</div>
           <div class="row">
-            <span class="pc red"><b>3</b><i>♥</i></span>
-            <span class="pc blk"><b>8</b><i>♠</i></span>
-            <span class="pc blk"><b>T</b><i>♦</i></span>
+            <span class="pc red"><b>5</b><i>♥</i></span>
+            <span class="pc blk"><b>5</b><i>♠</i></span>
+            <span class="pc blk"><b>8</b><i>♣</i></span>
           </div>
         </div>
-        <div class="callout bad">FOLD<small>62% win vs 33% price</small></div>
+        <div class="callout good">CALL<small>priced open-ender</small></div>
       </div>
     </div>
   </article>
@@ -323,131 +331,122 @@
   <header class="mast">
     <div>
       <div class="brand">Dead Man’s Hand</div>
-      <h1>Next: bad value bets, then honest copy</h1>
+      <h1>Value bets, copy, and what to watch</h1>
     </div>
-    <div class="meta">Page 2 of 2 · same soak</div>
+    <div class="meta">Page 2 of 2 · smoke slowly</div>
   </header>
 
   <article class="issue p2">
     <div class="kicker">
-      <h3>Bets “for value” with high card or bottom pair</h3>
-      <span class="tag">P2 · Fix next</span>
+      <h3>No junk “for value” bets</h3>
+      <span class="tag">Shipped</span>
     </div>
     <p>
-      If the count says you win a little more than half the time (~51%+), the coach
-      <b>bets</b> and the plaque always says you are betting <b>for value</b>.
-      That is the same family of mistake as raising Ten-Five for value — just on a
-      check-or-bet street instead of a raise.
+      King-high and bottom / thin underpairs Check — they are not value bets.
+      Strong top pair on wet boards and strong two pair on paired boards can still Bet.
     </p>
-    <p class="fix"><b>What should happen:</b> “For value” only when you have a real made hand that is ahead. King-high and bottom pair should check (or, if you ever bet them, the words must not say value).</p>
-    <div class="spots">
-      <div class="spot">
-        <div>
-          <div class="lab">Your cards · Flop</div>
-          <div class="row">
-            <span class="pc blk"><b>K</b><i>♠</i></span>
-            <span class="pc blk"><b>8</b><i>♦</i></span>
-          </div>
-        </div>
-        <div>
-          <div class="lab">Board · king high, no pair</div>
-          <div class="row">
-            <span class="pc blk"><b>J</b><i>♠</i></span>
-            <span class="pc red"><b>Q</b><i>♥</i></span>
-            <span class="pc blk"><b>2</b><i>♠</i></span>
-          </div>
-        </div>
-        <div class="callout bad">BET<small>52% · “for value”</small></div>
-      </div>
-      <div class="spot">
-        <div>
-          <div class="lab">Your cards · River</div>
-          <div class="row">
-            <span class="pc blk"><b>6</b><i>♦</i></span>
-            <span class="pc blk"><b>5</b><i>♠</i></span>
-          </div>
-        </div>
-        <div>
-          <div class="lab">Board · bottom pair</div>
-          <div class="row">
-            <span class="pc red"><b>6</b><i>♥</i></span>
-            <span class="pc blk"><b>T</b><i>♦</i></span>
-            <span class="pc blk"><b>J</b><i>♠</i></span>
-            <span class="pc blk"><b>K</b><i>♦</i></span>
-            <span class="pc red"><b>3</b><i>♥</i></span>
-          </div>
-        </div>
-        <div class="callout bad">BET<small>53% · “for value”</small></div>
-      </div>
-      <div class="spot">
-        <div>
-          <div class="lab">Your cards · River</div>
-          <div class="row">
-            <span class="pc blk"><b>7</b><i>♣</i></span>
-            <span class="pc red"><b>7</b><i>♥</i></span>
-          </div>
-        </div>
-        <div>
-          <div class="lab">Board · underpair, large bet</div>
-          <div class="row">
-            <span class="pc blk"><b>Q</b><i>♣</i></span>
-            <span class="pc blk"><b>9</b><i>♠</i></span>
-            <span class="pc red"><b>6</b><i>♥</i></span>
-            <span class="pc blk"><b>J</b><i>♠</i></span>
-            <span class="pc blk"><b>5</b><i>♣</i></span>
-          </div>
-        </div>
-        <div class="callout bad">BET $252<small>54% · “for value”</small></div>
-      </div>
-    </div>
+    <p class="fix"><b>Smoke check:</b> King-high on Jack-Queen-two → Check. Bottom pair ~53% → Check.</p>
   </article>
 
   <article class="issue p3">
     <div class="kicker">
-      <h3>The reason on the plaque is untrue</h3>
-      <span class="tag">P3 · Ship with P1</span>
+      <h3>Fold reasons stay honest</h3>
+      <span class="tag">Shipped</span>
     </div>
     <p>
-      When a blunt rule forces a fold, the writing still says your win chance
-      <b>“only barely clears break-even.”</b> On the Ace-kicker examples, that is
-      <b>60% vs a 22% price</b> — not barely. Players who can read the numbers will
-      stop trusting the coach.
+      When the coach Folds while win% is far above pot odds, Why this play names the hand
+      problem (board pair / no draw) — not “barely clears break-even.”
     </p>
-    <p class="fix"><b>What should happen:</b> If you still fold, say why (paired board, kicker too weak, draw not there). Never call a fat price “barely break-even.”</p>
+  </article>
+
+  <article class="issue p1">
+    <div class="kicker">
+      <h3>Cheap preflop continues</h3>
+      <span class="tag">Shipped</span>
+    </div>
+    <p>
+      Unraised ≤1 BB completes: King-Ten / Queen-Seven suited Call; Ace-King still Raises when allowed.
+      Trash well under pot odds still Folds.
+    </p>
   </article>
 
   <article class="issue pw">
     <div class="kicker">
-      <h3>Two pair on a paired board still checks in the low 70s</h3>
-      <span class="tag">Watch · not a bug yet</span>
+      <h3>Watch while you smoke-test — do not patch yet</h3>
+      <span class="tag">Watch</span>
     </div>
     <p>
-      Example: King-Five on Ace-Four-Seven-Seven-King, river check at 73%.
-      That sits under the <b>75% value-bet floor</b> from the last Queens-on-eights roast.
-      It looks timid. Leave it until P1 and P2 are clean, then decide if 75% is too high.
+      These are locked in tests as <b>current</b> behaviour. Play them on Easy, Normal, and Hard
+      (coach advice will match; only opponents change). Only ask for a change if it feels wrong in play.
     </p>
+    <div class="spots">
+      <div class="spot">
+        <div>
+          <div class="lab">Flush draw · barely over price</div>
+          <div class="row">
+            <span class="pc red"><b>A</b><i>♥</i></span>
+            <span class="pc red"><b>2</b><i>♥</i></span>
+          </div>
+        </div>
+        <div>
+          <div class="lab">Board</div>
+          <div class="row">
+            <span class="pc red"><b>K</b><i>♥</i></span>
+            <span class="pc red"><b>9</b><i>♥</i></span>
+            <span class="pc blk"><b>3</b><i>♣</i></span>
+          </div>
+        </div>
+        <div class="callout watch">FOLD<small>still uses Pro cushion</small></div>
+      </div>
+      <div class="spot">
+        <div>
+          <div class="lab">Cheap limp · A3o-class</div>
+          <div class="row">
+            <span class="pc blk"><b>~</b><i>32%</i></span>
+          </div>
+        </div>
+        <div>
+          <div class="lab">Call $10 into $15 (40% price)</div>
+          <div class="row"><span style="font-size:11px;color:#5c5146">+8% implied-odds allowance</span></div>
+        </div>
+        <div class="callout watch">CALL<small>may feel loose</small></div>
+      </div>
+      <div class="spot">
+        <div>
+          <div class="lab">Two pair · paired board</div>
+          <div class="row">
+            <span class="pc blk"><b>~</b><i>73%</i></span>
+          </div>
+        </div>
+        <div>
+          <div class="lab">Unopened · under 75% floor</div>
+          <div class="row"><span style="font-size:11px;color:#5c5146">Queens-on-eights rule still holds</span></div>
+        </div>
+        <div class="callout watch">CHECK<small>taste, not a bug</small></div>
+      </div>
+    </div>
   </article>
 
-  <h2>Suggested order of work</h2>
+  <h2>Suggested smoke order</h2>
   <div class="order">
-    <div class="step p1" style="border-width:1.5px">
-      <em>1 · This week</em>
-      Narrow the two fold rules. Ace kicker on a board pair, and open-ended straight draws, must be allowed to call when the price is good. Fix the “barely break-even” sentence in the same change.
+    <div class="step" style="border-color:#1f7a4d;border-width:1.5px">
+      <em>1 · Confirm shipped</em>
+      Ace/King board-pair calls, open-enders (incl. paired boards), cheap KT/Q7s, no junk value bets, honest fold copy.
     </div>
-    <div class="step p2" style="border-width:1.5px">
-      <em>2 · Next</em>
-      Stop labelling high card and weak pairs as value bets. Same idea as the Ten-Five raise floor, applied when nobody has bet yet.
+    <div class="step" style="border-color:#c47b12;border-width:1.5px">
+      <em>2 · Watch slowly</em>
+      Flush draws just over price, A3o-class cheap limps, 73% two-pair checks on paired boards.
     </div>
-    <div class="step pw" style="border-width:1.5px">
-      <em>3 · After that</em>
-      Revisit two-pair checks on paired boards. That is a taste call, not a broken number.
+    <div class="step" style="border-color:#8a8378;border-width:1.5px">
+      <em>3 · Any difficulty</em>
+      Flip Easy / Normal / Hard — coach lines should not change; only the table opponents get softer or sharper.
     </div>
   </div>
 
   <p class="foot">
-    Source: live Poker Coach advisor, scored on every seat of a 200-hand AI-vs-AI soak (seed 42).
-    These spots are for product review — none of them have been patched yet.
-    Extra examples of the Ace-kicker fold: A♠ J♠ on 9♣ 9♦ Q♥ T♥ (59% vs 24%); A♦ Q♥ on J♣ J♦ 6♣ 8♥ (60% vs 29%).
+    Source: live Poker Coach advisor (Professional knobs). P1–P3 shipped on main; paired-board open-ender
+    carve-out + difficulty-invariant tests on the current smoke PR. TestFlight What to Test leads with these spots.
+    Older audit PDF wording (“none patched yet”) is obsolete — use this revision.
   </p>
 </section>
 
