@@ -67,6 +67,15 @@ namespace CinematicPoker.Engine.Coaching
                             + "% usually means many hands chop with you or beat you (for example a straight already on the board). Checking goes to showdown without bloating a pot you often split.");
                 }
 
+                // Never call 65%+ "not a clear favourite" (hand #3981 roast).
+                if (winPercent >= 65)
+                {
+                    return new CoachLesson(
+                        "You are ahead often — check is pot control, not a claim you are behind.",
+                        "Around " + winPercent
+                            + "% is a clear favourite. If we still check, it is to keep the pot small on a dangerous board (for example a pair on board where boats beat two pair), not because the maths says you are behind. There is no next card.");
+                }
+
                 return winPercent > 40
                     ? new CoachLesson(
                         "Decent showdown hand — check and keep the pot small.",
@@ -76,6 +85,14 @@ namespace CinematicPoker.Engine.Coaching
                         "Weak showdown hand. Check and hope they check back.",
                         "With about " + winPercent
                             + "% equity you are usually behind. All five board cards are out — there is no later card to wait for. Checking keeps the damage small.");
+            }
+
+            if (winPercent >= 65)
+            {
+                return new CoachLesson(
+                    "You are ahead often — checking is pot control on a risky board, not giving up.",
+                    "Around " + winPercent
+                        + "% is a clear favourite. If we still check, it is because the board texture makes thin value messy — not because you are behind. Take the free card only when the next street can change that story.");
             }
 
             return winPercent > 40

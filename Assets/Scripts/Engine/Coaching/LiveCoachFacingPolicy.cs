@@ -27,6 +27,13 @@ namespace CinematicPoker.Engine.Coaching
         public const double OnePairOpenValueEquityFloor = 0.65;
 
         /// <summary>
+        /// Two pair / trips on a paired board may still lose to boats.
+        /// Unopened value bets need a fatter favourite than the one-pair floor
+        /// before we teach a bet (hand #3981: QQ on 88xxx ~83%).
+        /// </summary>
+        public const double PairedBoardTwoPairValueEquityFloor = 0.75;
+
+        /// <summary>
         /// Extra cushion over break-even before a raise is even considered.
         /// </summary>
         public const double RaiseMarginOverPrice = 0.12;
@@ -106,6 +113,20 @@ namespace CinematicPoker.Engine.Coaching
                 BoardCards >= 3
                 && HeroCategory == HandCategory.HighCard
                 && !HasFlushDraw;
+
+            /// <summary>
+            /// Only the board's pair, no hole card in the pair, no flush draw.
+            /// On a paired board <see cref="HandCategory.Pair"/> always means
+            /// kickers-only (a hole pair would be two pair; a board-pair hole
+            /// card would be trips). Same roast class as air: uniform equity
+            /// clears pot odds while the call fails review (hand #3989:
+            /// J♥9♥ on Q-Q-K-7-5 calling a river barrel).
+            /// </summary>
+            public bool IsPlayingBoardPair =>
+                BoardCards >= 3
+                && BoardPaired
+                && HeroCategory == HandCategory.Pair
+                && !HasFlushDraw;
         }
 
         /// <summary>
@@ -160,7 +181,9 @@ namespace CinematicPoker.Engine.Coaching
 
             // Hand #3833: J8o on K♠A♦6♦4♣, CALL $127 at 37% vs 31%. Air
             // against a barrel — fold even when uniform equity clears price.
-            if (shape.IsAir)
+            // Hand #3989: J♥9♥ on 7♣K♠Q♥Q♠5♣ — "pair" is only the board queens;
+            // same failure mode as air after a river barrel.
+            if (shape.IsAir || shape.IsPlayingBoardPair)
                 return Action.Fold;
 
             double requiredEdge = tightness * 0.08 - riskTolerance * 0.04;
@@ -232,11 +255,15 @@ namespace CinematicPoker.Engine.Coaching
         }
 
         /// <summary>
-        /// Unopened (check/bet) value bets: still more liberal than raises,
-        /// but do not bet one pair for value on paired or wet boards.
-        /// Paired boards still allow a flush or better to bet when equity
-        /// clears the threshold — boats exist, but checking a near-nut flush
-        /// (hand #3887, ~89%) is the roast we refuse to teach.
+        /// Unopened (check/bet) value bets: still more liberal than raises.
+        /// Paired boards: flush+ always clears when equity passes the bet
+        /// threshold (hand #3887). Two pair / trips need a fatter favourite
+        /// (<see cref="PairedBoardTwoPairValueEquityFloor"/>) — checking QQ
+        /// at ~83% while calling it "not a clear favourite" (hand #3981) is
+        /// the roast we refuse to teach. One pair on a paired board still
+        /// checks. Wet boards block thin one-pair bets, but clear favourites
+        /// (top pair / overpairs clearing <see cref="OnePairOpenValueEquityFloor"/>)
+        /// still value-bet (hand #3976).
         /// </summary>
         public static bool AllowsUnopenedValueBet(
             double equity,
@@ -246,12 +273,20 @@ namespace CinematicPoker.Engine.Coaching
             if (equity <= betThreshold)
                 return false;
 
-            // Below a flush on a paired board: two pair / trips often lose to
-            // boats. Flush+ is still a clear value bet when equity is fat.
             if (shape.BoardPaired && shape.HeroCategory < HandCategory.Flush)
-                return false;
+            {
+                // One pair on a paired board is almost never a value bet.
+                // Two pair / trips may value-bet when equity is clearly fat.
+                if (shape.HeroCategory < HandCategory.TwoPair
+                    || equity < PairedBoardTwoPairValueEquityFloor)
+                    return false;
+            }
 
-            if (shape.BoardWet && shape.HeroCategory <= HandCategory.Pair)
+            // Wet boards: thin one-pair still checks. Strong one-pair that is
+            // a clear favourite value-bets for protection and value.
+            if (shape.BoardWet
+                && shape.HeroCategory <= HandCategory.Pair
+                && equity < OnePairOpenValueEquityFloor)
                 return false;
 
             return true;

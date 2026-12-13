@@ -3,6 +3,39 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-fold-board-pair-kickers",
+      "merge": "d1176f5",
+      "graphical": false,
+      "mustInclude": [
+        "board is paired",
+        "Fold",
+        "Call",
+        "pot odds"
+      ]
+    },
+    {
+      "id": "coach-paired-two-pair-value",
+      "merge": "d1176f5",
+      "graphical": false,
+      "mustInclude": [
+        "two pair",
+        "paired",
+        "Bet",
+        "clear favourite"
+      ]
+    },
+    {
+      "id": "coach-wet-top-pair-value",
+      "merge": "d1176f5",
+      "graphical": false,
+      "mustInclude": [
+        "top pair",
+        "wet",
+        "Bet",
+        "free card"
+      ]
+    },
+    {
       "id": "coach-flush-value-paired-board",
       "merge": "cb09975",
       "graphical": false,
@@ -76,39 +109,6 @@
         "55%",
         "Call",
         "Raise for value"
-      ]
-    },
-    {
-      "id": "poker-coach-label-short",
-      "merge": "3b7b017",
-      "graphical": false,
-      "mustInclude": [
-        "POKER COACH",
-        "POKER COACH ADVICE",
-        "gold plaque",
-        "action buttons"
-      ]
-    },
-    {
-      "id": "coach-felt-dismiss-no-overhead",
-      "merge": "3465077",
-      "graphical": false,
-      "mustInclude": [
-        "green table felt",
-        "advice window should close",
-        "overhead table view",
-        "View button"
-      ]
-    },
-    {
-      "id": "coach-window-top-safe",
-      "merge": "68755e7",
-      "graphical": false,
-      "mustInclude": [
-        "WHY THIS PLAY",
-        "burgundy fill",
-        "upper plaque",
-        "outside the plaque"
       ]
     }
   ]
