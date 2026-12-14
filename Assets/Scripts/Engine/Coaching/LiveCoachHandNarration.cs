@@ -147,6 +147,13 @@ namespace CinematicPoker.Engine.Coaching
             {
                 Rank boardHigh = HighestBoardRank(board);
                 if (pairRank > boardHigh) return baseName + " — an overpair";
+                // JJ on K-Q-6: name the overcards, not vague "mid pocket pair".
+                var overs = OvercardRanks(pairRank, board);
+                if (overs.Count >= 2)
+                    return baseName + " — under overcards";
+                if (overs.Count == 1)
+                    return baseName + " — under the "
+                        + Title(HandOutcomeExplainer.Word(overs[0]));
                 if (pairRank < LowestUnpairedBoardRank(board)) return baseName + " — an underpair";
                 return baseName + " — a mid pocket pair";
             }
@@ -215,9 +222,12 @@ namespace CinematicPoker.Engine.Coaching
             var overcards = OvercardRanks(pairRank, board);
             int threatPct = ApproxHigherPairOrBetterPercent(hole, board, pairRank, opponents);
             string relative = PairRelativeToBoard(pairRank, board);
+            bool pocket = hole[0].Rank == hole[1].Rank && hole[0].Rank == pairRank;
             bool weakPair = relative.IndexOf("bottom", StringComparison.Ordinal) >= 0
                 || relative.IndexOf("low", StringComparison.Ordinal) >= 0
-                || relative.IndexOf("mid", StringComparison.Ordinal) >= 0;
+                || relative.IndexOf("mid", StringComparison.Ordinal) >= 0
+                // Pocket JJ under K/Q: PairRelativeToBoard is empty — still weak.
+                || (pocket && overcards.Count > 0);
 
             if (overcards.Count > 0)
             {

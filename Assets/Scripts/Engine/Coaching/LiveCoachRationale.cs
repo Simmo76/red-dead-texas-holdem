@@ -98,13 +98,29 @@ namespace CinematicPoker.Engine.Coaching
                             + "% equity you are usually behind. All five board cards are out — there is no later card to wait for. Checking keeps the damage small.");
             }
 
+            // JJ on K-Q-6: name the overcards in the skim — not bare "decent hand".
+            bool overcardsOut = hand.HasName
+                && !string.IsNullOrEmpty(hand.RiskNote)
+                && hand.RiskNote.IndexOf(
+                    "higher card", StringComparison.OrdinalIgnoreCase) >= 0;
+
             if (winPercent >= 65)
             {
                 return WithHand(
                     hand,
-                    "You are ahead often — checking is pot control on a risky board, not giving up.",
+                    overcardsOut
+                        ? "You are ahead often, but higher cards are still out there — check and take the free card rather than building a pot they already crush."
+                        : "You are ahead often — checking is pot control on a risky board, not giving up.",
                     "Around " + winPercent
                         + "% is a clear favourite. If we still check, it is because the board texture makes thin value messy — not because you are behind. Take the free card only when the next street can change that story.");
+            }
+
+            if (winPercent > 40 && overcardsOut)
+            {
+                return WithHand(
+                    hand,
+                    "Decent hand with that pair, but there are higher cards out there — check and take the free card.",
+                    "Betting mostly gets called when those higher cards already have you beat, and folds out the junk you wanted to keep in. Checking costs nothing and lets you see another card before you decide.");
             }
 
             return winPercent > 40
@@ -117,7 +133,7 @@ namespace CinematicPoker.Engine.Coaching
                     hand,
                     "Weak hand. Check for free and only put chips in if the next card helps.",
                     "With about " + winPercent
-                        + "% equity you are usually behind. A bet would be guessing — check, see a free card, and reassess. Save chips for spots where the maths is clearer.");
+                        + "% win chance you are usually behind. A bet would be guessing — check, see a free card, and reassess. Save chips for spots where the maths is clearer.");
         }
 
         public static CoachLesson NoPrice(
