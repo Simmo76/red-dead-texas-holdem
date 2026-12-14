@@ -235,15 +235,28 @@ namespace CinematicPoker.Engine.Coaching
             int potOddsPercent,
             LiveCoachHandContext hand = default)
         {
-            // Vulnerable one-pair under overcards: do not cheerlead "worth it"
-            // in the skim lead — name that this is a risky / big call.
-            bool vulnerablePair = hand.HasName
+            // Do not cheerlead "worth it" when the board can already have them
+            // beat: overcards under a pair, or two pair on a paired board
+            // (JQ on A-A-J-x calling $740 — "Really????").
+            // Match "board is paired" — not every RiskNote that mentions a
+            // future full house on later streets (bottom nines under A/K/Q).
+            bool pairedBoardBoatRisk = hand.HasName
+                && !string.IsNullOrEmpty(hand.RiskNote)
+                && hand.RiskNote.IndexOf(
+                    "board is paired", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool overcardPairRisk = hand.HasName
                 && hand.Category == HandCategory.Pair
                 && !string.IsNullOrEmpty(hand.RiskNote)
-                && hand.RiskNote.IndexOf("higher cards", StringComparison.OrdinalIgnoreCase) >= 0;
+                && hand.RiskNote.IndexOf("higher card", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool dangerousCall = pairedBoardBoatRisk || overcardPairRisk;
 
             string lead;
-            if (vulnerablePair && callAmount > 0)
+            if (pairedBoardBoatRisk && callAmount > 0)
+            {
+                lead = "Calling $" + callAmount
+                    + " clears pot odds on paper, but the board is paired — anyone with one of those already has trips or a full house that crushes you. Only put the chips in if you accept that risk.";
+            }
+            else if (overcardPairRisk && callAmount > 0)
             {
                 lead = "Calling $" + callAmount
                     + " clears pot odds on paper, but this is a big call with a vulnerable pair — higher cards on the board may already have you beat. Only put the chips in if you accept that risk.";
@@ -264,7 +277,7 @@ namespace CinematicPoker.Engine.Coaching
                 "Pot odds say you need about " + potOddsPercent
                     + "% to break even on this call; your equity is about " + winPercent
                     + "%. That surplus is your expected profit if the betting stopped here. "
-                    + (vulnerablePair
+                    + (dangerousCall
                         ? "The maths still favour a call versus a random hand, but the board is dangerous — read the risk below before you pay."
                         : "Call to realise it — folding would throw away a favourable price."));
         }

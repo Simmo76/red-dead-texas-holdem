@@ -314,17 +314,25 @@ namespace CinematicPoker.Engine.Coaching
             int losePercent,
             int opponents)
         {
-            if (LiveCoachBoard.IsPaired(board) && losePercent >= 8)
+            // J♥Q♦ on A-A-J-6-3 calling $740: always name trips/boat on the
+            // paired board — never leave "worth it" as the only story.
+            if (LiveCoachBoard.IsPaired(board))
             {
                 Rank boardPair = LiveCoachBoard.BoardPairRank(board);
-                int boatPct = ApproxHoleCardOfRankPercent(hole, board, boardPair, opponents);
+                int tripPct = ApproxHoleCardOfRankPercent(hole, board, boardPair, opponents);
+                string pairName = HandOutcomeExplainer.Plural(boardPair);
+                string loseBit = losePercent >= 8
+                    ? " That is a big part of the roughly " + losePercent
+                        + "% of the time you lose."
+                    : " Even when equity looks fat, that is the hand that stacks you.";
                 return "The board is paired ("
-                    + HandOutcomeExplainer.Plural(boardPair)
-                    + "). Anyone with one of those already has a full house that beats two pair (about "
-                    + boatPct
-                    + "% of random hands). That is a big part of the roughly "
-                    + losePercent
-                    + "% of the time you lose.";
+                    + pairName
+                    + "). Anyone with one of those already has three "
+                    + pairName
+                    + " — or a full house — that beats two pair (about "
+                    + tripPct
+                    + "% of random hands)."
+                    + loseBit;
             }
 
             if (losePercent >= 15)

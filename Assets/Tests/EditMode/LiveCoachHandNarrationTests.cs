@@ -157,6 +157,35 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(lesson.Detail, Does.Contain("higher pair").IgnoreCase);
         }
 
+        // J♥Q♦ on 3♣J♠A♥6♣A♣ calling $740 at 83%: must NOT say "worth it"
+        // without naming aces+jacks and trips/boat on the paired aces.
+        [Test]
+        public void TwoPairAcesAndJacksBigCallWarnsPairedBoard()
+        {
+            var hole = new[] { Card.Parse("Jh"), Card.Parse("Qd") };
+            var board = new[]
+            {
+                Card.Parse("3c"), Card.Parse("Js"), Card.Parse("Ah"),
+                Card.Parse("6c"), Card.Parse("Ac")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 83);
+            CoachLesson lesson = LiveCoachRationale.FacingCall(740, 83, 27, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("two pair").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("aces").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("jacks").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("paired").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("aces").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("three aces").IgnoreCase
+                .Or.Contain("full house").IgnoreCase);
+            Assert.That(lesson.Lead, Does.StartWith("You have two pair"));
+            Assert.That(lesson.Lead, Does.Not.Contain("is worth it").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("board is paired").IgnoreCase);
+            Assert.That(lesson.Detail, Does.StartWith("The board is paired"));
+            Assert.That(lesson.Detail, Does.Contain("full house").IgnoreCase);
+        }
+
         // Hand #4130 river: 8♦ 6♦ on 6♣ Q♣ T♥ 2♦ Q♠ — two pair queens+sixes,
         // still crushed by queens full (Jesse 2♣ Q♥).
         [Test]
