@@ -34,6 +34,14 @@ namespace CinematicPoker.Engine.Coaching
         public const double PairedBoardTwoPairValueEquityFloor = 0.75;
 
         /// <summary>
+        /// River, checked to: pocket JJ making queens+jacks on Q-Q-K-x is only
+        /// ~59% vs two random hands, but a small value bet is still the teach
+        /// when nobody has shown strength — the 75% street floor was blocking
+        /// that thin value (Gallery $30 win roast).
+        /// </summary>
+        public const double PairedBoardTwoPairRiverValueEquityFloor = 0.58;
+
+        /// <summary>
         /// Extra cushion over break-even before a raise is even considered.
         /// </summary>
         public const double RaiseMarginOverPrice = 0.12;
@@ -365,9 +373,13 @@ namespace CinematicPoker.Engine.Coaching
             if (shape.BoardPaired && shape.HeroCategory < HandCategory.Flush)
             {
                 // One pair on a paired board is almost never a value bet.
-                // Two pair / trips may value-bet when equity is clearly fat.
+                // Two pair / trips may value-bet when equity clears the street
+                // floor — river (checked to) is looser than flop/turn.
+                double pairedFloor = shape.BoardCards >= 5
+                    ? PairedBoardTwoPairRiverValueEquityFloor
+                    : PairedBoardTwoPairValueEquityFloor;
                 if (shape.HeroCategory < HandCategory.TwoPair
-                    || equity < PairedBoardTwoPairValueEquityFloor)
+                    || equity < pairedFloor)
                     return false;
             }
 

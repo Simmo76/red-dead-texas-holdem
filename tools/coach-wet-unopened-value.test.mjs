@@ -40,8 +40,16 @@ assert(
   'LiveCoachFacingPolicy: paired-board two-pair floor is 75%',
 );
 assert(
+  /PairedBoardTwoPairRiverValueEquityFloor\s*=\s*0\.58/.test(policy),
+  'LiveCoachFacingPolicy: river paired-board two-pair floor is 58%',
+);
+assert(
   tests.includes('StrongTwoPairOnPairedBoardMayUnopenedValueBet'),
   'NUnit: hand #3981 QQ on paired board must allow unopened value bet',
+);
+assert(
+  tests.includes('RiverQueensAndJacksMayUnopenedValueBetVsTwo'),
+  'NUnit: river queens+jacks vs two must allow a small unopened value bet',
 );
 assert(
   tests.includes('OnePairOnPairedBoardStillBlocksUnopenedValueBet'),

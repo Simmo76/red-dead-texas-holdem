@@ -737,18 +737,43 @@ namespace CinematicPoker.Engine.Tests
                 Is.False);
         }
 
-        // Watch item: 73% two pair on a paired board still sits under the
-        // 75% floor from the Queens-on-eights roast. Taste, not a patch.
+        // Watch item: 73% two pair on a paired board on the flop/turn still
+        // sits under the 75% floor from the Queens-on-eights roast.
         [Test]
         public void PairedBoardTwoPairAtSeventyThreeStillChecks()
         {
             var shape = new LiveCoachFacingPolicy.RaiseShape(
-                HandCategory.TwoPair, boardPaired: true, boardWet: false, facingRaise: false);
+                HandCategory.TwoPair, boardPaired: true, boardWet: false, facingRaise: false,
+                boardCards: 3);
 
             Assert.That(
                 LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.73, betThreshold: 0.52, shape),
                 Is.False);
             Assert.That(LiveCoachFacingPolicy.PairedBoardTwoPairValueEquityFloor, Is.EqualTo(0.75));
+        }
+
+        // Pocket JJ on 6♦K♠Q♦5♥Q♠ — queens+jacks ~59% vs 2. Checked-to river
+        // must allow a small value bet (Gallery $30 win roast).
+        [Test]
+        public void RiverQueensAndJacksMayUnopenedValueBetVsTwo()
+        {
+            var hole = new[] { Card.Parse("Jd"), Card.Parse("Jh") };
+            var board = new[]
+            {
+                Card.Parse("6d"), Card.Parse("Ks"), Card.Parse("Qd"),
+                Card.Parse("5h"), Card.Parse("Qs")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.TwoPair));
+            Assert.That(shape.BoardPaired, Is.True);
+            Assert.That(shape.BoardCards, Is.EqualTo(5));
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.594, betThreshold: 0.52, shape),
+                Is.True);
+            Assert.That(
+                LiveCoachFacingPolicy.PairedBoardTwoPairRiverValueEquityFloor,
+                Is.EqualTo(0.58));
         }
 
         [Test]

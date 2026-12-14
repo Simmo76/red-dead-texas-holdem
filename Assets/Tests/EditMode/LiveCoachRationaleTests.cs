@@ -110,7 +110,7 @@ namespace CinematicPoker.Engine.Tests
 
             CoachLesson bet = LiveCoachRationale.UnopenedBet(83);
             Assert.That(bet.Lead, Does.Contain("bet for value"));
-            Assert.That(bet.Detail, Does.Contain("83%"));
+            Assert.That(bet.Detail, Does.Contain("83 times out of 100"));
             Assert.That(bet.Detail, Does.Contain("Checking would gift").IgnoreCase);
 
             CoachLesson free = LiveCoachRationale.UnopenedCheck(45);
@@ -119,7 +119,7 @@ namespace CinematicPoker.Engine.Tests
 
             CoachLesson weak = LiveCoachRationale.UnopenedCheck(20);
             Assert.That(weak.Lead, Does.Contain("Weak hand"));
-            Assert.That(weak.Detail, Does.Contain("20%"));
+            Assert.That(weak.Detail, Does.Contain("20%").Or.Contain("win about 20"));
 
             CoachLesson check = LiveCoachRationale.NoPrice(true);
             Assert.That(check.Lead, Does.Contain("check"));

@@ -32,24 +32,36 @@ namespace CinematicPoker.Engine.Coaching
             int boardCards = 0,
             LiveCoachHandContext hand = default)
         {
+            // JJ on Q-Q-K river: still bet small for value, but name the paired
+            // board crush — do not cheerlead without the Queen risk.
+            bool pairedBoardTwoPair = hand.HasName
+                && hand.Category >= HandCategory.TwoPair
+                && hand.Category < HandCategory.Flush
+                && !string.IsNullOrEmpty(hand.RiskNote)
+                && hand.RiskNote.IndexOf(
+                    "board is paired", StringComparison.OrdinalIgnoreCase) >= 0;
+
             if (boardCards >= 5)
             {
-                return WithHand(
-                    hand,
-                    "This hand wins often enough to bet for value — make them pay off on the river.",
-                    "Your " + winPercent
-                        + "% equity means that if we ran this river many times, you would win about "
+                string lead = pairedBoardTwoPair
+                    ? "Bet small for value — nobody has shown strength, and worse hands still call. The paired board can already crush you, so keep the size modest."
+                    : "This hand wins often enough to bet for value — make them pay off on the river.";
+                string detail = pairedBoardTwoPair
+                    ? "You win about "
                         + winPercent
-                        + " of those showdowns. Betting builds the pot while you are ahead, so weaker hands must pay or fold. There is no later card — value comes from getting called now.");
+                        + " times out of 100 versus random hands. A small bet gets paid by weaker two pair and underpairs; checking gives free showdowns to hands that would have folded. Read the paired-board risk above — that is why the size stays small."
+                    : "You win about "
+                        + winPercent
+                        + " times out of 100 on this river. Betting builds the pot while you are ahead, so weaker hands must pay or fold. There is no later card — value comes from getting called now.";
+                return WithHand(hand, lead, detail);
             }
 
             return WithHand(
                 hand,
                 "This hand wins often enough to bet for value — make them pay to see the next card.",
-                "Your " + winPercent
-                    + "% equity means that if we dealt out the rest of the cards many times, you would win about "
+                "You win about "
                     + winPercent
-                    + " of those runouts. Betting builds the pot while you are ahead, so weaker hands must pay or fold. Checking would gift free cards that can catch up and erase that edge.");
+                    + " times out of 100 if we dealt the rest of the cards many times. Betting builds the pot while you are ahead, so weaker hands must pay or fold. Checking would gift free cards that can catch up and erase that edge.");
         }
 
         public static CoachLesson UnopenedCheck(

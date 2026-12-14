@@ -59,6 +59,32 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(lesson.Detail, Does.Contain("full house").IgnoreCase);
         }
 
+        // River JJ on Q-Q-K: small value bet names queens+jacks and Queen risk.
+        [Test]
+        public void RiverQueensAndJacksValueBetNamesPairedBoardRisk()
+        {
+            var hole = new[] { Card.Parse("Jd"), Card.Parse("Jh") };
+            var board = new[]
+            {
+                Card.Parse("6d"), Card.Parse("Ks"), Card.Parse("Qd"),
+                Card.Parse("5h"), Card.Parse("Qs")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(
+                hole, board, winPercent: 59, opponents: 2);
+            CoachLesson lesson = LiveCoachRationale.UnopenedBet(59, boardCards: 5, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("queens").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("jacks").IgnoreCase);
+            Assert.That(lesson.Lead, Does.StartWith("You have two pair"));
+            Assert.That(lesson.Lead, Does.Contain("Bet small for value").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("board is paired").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("queens").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("three queens").IgnoreCase
+                .Or.Contain("full house").IgnoreCase);
+        }
+
         // Pocket JJ on 6♦K♠Q♦ check: name jacks + two overcards, free card.
         [Test]
         public void PocketJacksUnderKingQueenCheckNamesOvercards()
@@ -109,8 +135,8 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(hand.RiskNote, Does.Contain("pocket pair higher than jacks").IgnoreCase);
             Assert.That(lesson.Lead, Does.StartWith("You have a pair of jacks"));
             Assert.That(lesson.Detail, Does.StartWith("There is a higher card out there, the Ace"));
-            Assert.That(lesson.Detail, Does.Contain("bet for value").IgnoreCase
-                .Or.Contain("79%").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("win about 79").IgnoreCase
+                .Or.Contain("79 times").IgnoreCase);
         }
 
         // Same hand facing a bet on the turn (A-J-3-6): RAISE TO $414 roast —
