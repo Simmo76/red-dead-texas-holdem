@@ -109,6 +109,7 @@ namespace CinematicPoker.Engine.Coaching
         // boards or one pair on paired boards (LiveCoachFacingPolicy gate);
         // strong one-pair favourites on wet boards still value-bet. River copy
         // must never invent a "free card" — the board is already complete.
+        // Postflop lessons always name the holding for learners (hand #4125).
         private static void AdviseUnopened(DecisionContext ctx, LiveCoachAdvice advice, double equity)
         {
             LegalActions legal = ctx.Legal;
@@ -119,6 +120,7 @@ namespace CinematicPoker.Engine.Coaching
                 ctx.HoleCards, ctx.Board, facingRaise: false);
             advice.Shape = shape;
             advice.FacingBet = false;
+            LiveCoachHandContext hand = HandContext(ctx, advice);
 
             if (canOpen
                 && LiveCoachFacingPolicy.AllowsUnopenedValueBet(equity, betThreshold, shape))
@@ -127,13 +129,14 @@ namespace CinematicPoker.Engine.Coaching
                     0.4 + Aggression * 0.5 + (equity - 0.5) * 0.5));
                 long desired = Math.Max(ctx.BigBlind, (long)(ctx.Pot * fraction));
                 SetAggressiveLabel(ctx, advice, desired);
-                ApplyLesson(advice, LiveCoachRationale.UnopenedBet(advice.WinPercent, boardCards));
+                ApplyLesson(advice, LiveCoachRationale.UnopenedBet(
+                    advice.WinPercent, boardCards, hand));
                 return;
             }
 
             advice.ActionLabel = "CHECK";
             ApplyLesson(advice, LiveCoachRationale.UnopenedCheck(
-                advice.WinPercent, boardCards, shape.HeroCategory));
+                advice.WinPercent, boardCards, shape.HeroCategory, hand));
         }
 
         // Facing a bet: compare counted equity against the pot odds plus the
@@ -147,10 +150,11 @@ namespace CinematicPoker.Engine.Coaching
             LegalActions legal = ctx.Legal;
             int boardCards = ctx.Board?.Count ?? 0;
             double? price = PotPrice.BreakEvenEquity(ctx.Pot, legal.CallAmount);
+            LiveCoachHandContext hand = HandContext(ctx, advice);
             if (price == null)
             {
                 advice.ActionLabel = legal.CanCheck ? "CHECK" : "FOLD";
-                ApplyLesson(advice, LiveCoachRationale.NoPrice(legal.CanCheck, boardCards));
+                ApplyLesson(advice, LiveCoachRationale.NoPrice(legal.CanCheck, boardCards, hand));
                 return;
             }
 
@@ -184,7 +188,7 @@ namespace CinematicPoker.Engine.Coaching
             {
                 advice.ActionLabel = legal.CanCheck ? "CHECK" : "FOLD";
                 ApplyLesson(advice, LiveCoachRationale.FacingFold(
-                    advice.WinPercent, potOddsPct, opponents, shape));
+                    advice.WinPercent, potOddsPct, opponents, shape, hand));
                 return;
             }
 
@@ -197,7 +201,7 @@ namespace CinematicPoker.Engine.Coaching
                 SetAggressiveLabel(ctx, advice, desired);
                 ApplyLesson(advice, aceKingCheap
                     ? LiveCoachRationale.AceKingCheapPreflop(raising: true)
-                    : LiveCoachRationale.FacingRaise(advice.WinPercent, potOddsPct));
+                    : LiveCoachRationale.FacingRaise(advice.WinPercent, potOddsPct, hand));
                 return;
             }
 
@@ -207,7 +211,14 @@ namespace CinematicPoker.Engine.Coaching
                 : cheapPreflop
                     ? LiveCoachRationale.CheapPreflopContinue()
                     : LiveCoachRationale.FacingCall(
-                        legal.CallAmount, advice.WinPercent, potOddsPct));
+                        legal.CallAmount, advice.WinPercent, potOddsPct, hand));
+        }
+
+        private static LiveCoachHandContext HandContext(DecisionContext ctx, LiveCoachAdvice advice)
+        {
+            int opponents = Math.Max(1, ctx.OpponentsInHand);
+            return LiveCoachHandNarration.From(
+                ctx.HoleCards, ctx.Board, advice.WinPercent, opponents);
         }
 
         private static void SetAggressiveLabel(DecisionContext ctx, LiveCoachAdvice advice, long desired)

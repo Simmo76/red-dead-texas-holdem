@@ -71,6 +71,15 @@ namespace CinematicPoker.Engine.Coaching
                 Fail(flags, "strong-called-weak",
                     facts.Category + " copy labels the hand weak.");
 
+            // Hand #4125 / learner coach: postflop copy must name the holding
+            // (pair, flush, straight, …) so beginners know what they have.
+            if (boardCards >= 3
+                && !facts.AceKingCheap
+                && !facts.CheapPreflop
+                && !NamesMadeHand(copy, facts.Category))
+                Fail(flags, "unnamed-made-hand",
+                    "Postflop copy never names the " + facts.Category + " holding.");
+
             if (facts.PotOddsPercent.HasValue
                 && win >= facts.PotOddsPercent.Value
                 && Contains(copy, "bad price"))
@@ -251,6 +260,44 @@ namespace CinematicPoker.Engine.Coaching
             if (Contains(copy, "limp-fold") || Contains(copy, "too strong to fold"))
                 return false;
             return Contains(copy, "fold");
+        }
+
+        /// <summary>
+        /// True when the lesson names the category in beginner language.
+        /// Sets may say "set of" / "three sixes" instead of "three of a kind".
+        /// </summary>
+        private static bool NamesMadeHand(string copy, HandCategory category)
+        {
+            if (string.IsNullOrEmpty(copy)) return false;
+            switch (category)
+            {
+                case HandCategory.HighCard:
+                    return Contains(copy, "high card")
+                        || Contains(copy, "No pair")
+                        || Contains(copy, "no pair");
+                case HandCategory.Pair:
+                    return ContainsWord(copy, "pair");
+                case HandCategory.TwoPair:
+                    return Contains(copy, "two pair");
+                case HandCategory.ThreeOfAKind:
+                    return Contains(copy, "three of a kind")
+                        || ContainsWord(copy, "set")
+                        || Contains(copy, "three ");
+                case HandCategory.Straight:
+                    return ContainsWord(copy, "straight");
+                case HandCategory.Flush:
+                    return ContainsWord(copy, "flush");
+                case HandCategory.FullHouse:
+                    return Contains(copy, "full house");
+                case HandCategory.FourOfAKind:
+                    return Contains(copy, "four of a kind") || Contains(copy, "four ");
+                case HandCategory.StraightFlush:
+                    return Contains(copy, "straight flush");
+                case HandCategory.RoyalFlush:
+                    return Contains(copy, "royal");
+                default:
+                    return Contains(copy, HandOutcomeExplainer.ShortCategory(category));
+            }
         }
 
         private static void Fail(List<RoastFlag> flags, string id, string message) =>

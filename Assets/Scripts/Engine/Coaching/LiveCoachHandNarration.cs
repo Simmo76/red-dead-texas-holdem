@@ -1,0 +1,559 @@
+using System;
+using System.Collections.Generic;
+using CinematicPoker.Engine.Poker;
+
+namespace CinematicPoker.Engine.Coaching
+{
+    /// <summary>
+    /// Learner-facing hand name + risk note for the live Poker Coach.
+    /// Beginners often cannot name their own holding; every postflop lesson
+    /// should say what they have and what still beats them.
+    /// </summary>
+    public readonly struct LiveCoachHandContext
+    {
+        /// <summary>"a pair of sixes — bottom pair", "two pair, aces and eights".</summary>
+        public string YouHave { get; }
+        /// <summary>Concrete beaters + chance language; empty when none needed.</summary>
+        public string RiskNote { get; }
+        public HandCategory Category { get; }
+        public bool HasBoard { get; }
+
+        public LiveCoachHandContext(string youHave, string riskNote, HandCategory category, bool hasBoard)
+        {
+            YouHave = youHave ?? string.Empty;
+            RiskNote = riskNote ?? string.Empty;
+            Category = category;
+            HasBoard = hasBoard;
+        }
+
+        public bool HasName => HasBoard && !string.IsNullOrEmpty(YouHave);
+    }
+
+    public static class LiveCoachHandNarration
+    {
+        public static LiveCoachHandContext From(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            int winPercent,
+            int opponents = 1)
+        {
+            int boardCards = board?.Count ?? 0;
+            if (hole == null || hole.Count < 2 || boardCards < 3)
+            {
+                HandCategory pre = HandCategory.HighCard;
+                if (hole != null && hole.Count >= 2 && hole[0].Rank == hole[1].Rank)
+                    pre = HandCategory.Pair;
+                return new LiveCoachHandContext(string.Empty, string.Empty, pre, false);
+            }
+
+            HandValue value = HandEvaluator.Evaluate(hole, board);
+            string youHave = Describe(hole, board, value);
+            string risk = RiskNote(hole, board, value, winPercent, Math.Max(1, opponents));
+            return new LiveCoachHandContext(youHave, risk, value.Category, true);
+        }
+
+        public static string Describe(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            HandValue value)
+        {
+            Rank[] breaks = BestFiveCards.TieBreaks(value);
+            switch (value.Category)
+            {
+                case HandCategory.HighCard:
+                    return "high card only (" + HandOutcomeExplainer.Word(breaks[0]) + " high)";
+                case HandCategory.Pair:
+                    return DescribePair(hole, board, breaks[0]);
+                case HandCategory.TwoPair:
+                    return "two pair, "
+                        + HandOutcomeExplainer.Plural(breaks[0])
+                        + " and "
+                        + HandOutcomeExplainer.Plural(breaks[1]);
+                case HandCategory.ThreeOfAKind:
+                    return DescribeTrips(hole, breaks[0]);
+                case HandCategory.Straight:
+                    return Article(HandOutcomeExplainer.Word(breaks[0]) == "ace"
+                        ? "ace-high straight"
+                        : breaks[0] == Rank.Five
+                            ? "five-high straight"
+                            : HandOutcomeExplainer.Word(breaks[0]) + "-high straight");
+                case HandCategory.Flush:
+                    return Article(HandOutcomeExplainer.Word(breaks[0]) + "-high flush");
+                case HandCategory.FullHouse:
+                    return "a full house, "
+                        + HandOutcomeExplainer.Plural(breaks[0])
+                        + " full of "
+                        + HandOutcomeExplainer.Plural(breaks[1]);
+                case HandCategory.FourOfAKind:
+                    return "four " + HandOutcomeExplainer.Plural(breaks[0]);
+                case HandCategory.StraightFlush:
+                    return Article(
+                        breaks[0] == Rank.Five
+                            ? "five-high straight flush"
+                            : HandOutcomeExplainer.Word(breaks[0]) + "-high straight flush");
+                case HandCategory.RoyalFlush:
+                    return "a royal flush";
+                default:
+                    return Article(HandOutcomeExplainer.ShortCategory(value.Category));
+            }
+        }
+
+        public static string RiskNote(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            HandValue value,
+            int winPercent,
+            int opponents)
+        {
+            int losePercent = Math.Max(0, 100 - Math.Clamp(winPercent, 0, 100));
+            if (losePercent <= 0 && value.Category >= HandCategory.StraightFlush)
+                return string.Empty;
+
+            switch (value.Category)
+            {
+                case HandCategory.Flush:
+                    return FlushRisk(hole, board, value, losePercent);
+                case HandCategory.Straight:
+                    return StraightRisk(board, losePercent);
+                case HandCategory.Pair:
+                    return OnePairRisk(hole, board, BestFiveCards.TieBreaks(value)[0], losePercent, opponents);
+                case HandCategory.TwoPair:
+                    return TwoPairRisk(board, losePercent);
+                case HandCategory.ThreeOfAKind:
+                    return TripsRisk(board, losePercent);
+                case HandCategory.FullHouse:
+                    return losePercent >= 5
+                        ? "A better full house or four of a kind still beats you — that is part of the roughly "
+                            + losePercent + "% of the time you lose from here."
+                        : string.Empty;
+                case HandCategory.HighCard:
+                    return losePercent >= 20
+                        ? "Without a pair you are usually behind — you lose about "
+                            + losePercent + "% of the time from here."
+                        : string.Empty;
+                default:
+                    return losePercent >= 15
+                        ? "You still lose about " + losePercent
+                            + "% of the time to better hands."
+                        : string.Empty;
+            }
+        }
+
+        private static string DescribePair(IReadOnlyList<Card> hole, IReadOnlyList<Card> board, Rank pairRank)
+        {
+            string baseName = "a pair of " + HandOutcomeExplainer.Plural(pairRank);
+            bool pocket = hole[0].Rank == hole[1].Rank && hole[0].Rank == pairRank;
+            if (pocket)
+            {
+                Rank boardHigh = HighestBoardRank(board);
+                if (pairRank > boardHigh) return baseName + " — an overpair";
+                if (pairRank < LowestUnpairedBoardRank(board)) return baseName + " — an underpair";
+                return baseName + " — a mid pocket pair";
+            }
+
+            string relative = PairRelativeToBoard(pairRank, board);
+            return string.IsNullOrEmpty(relative) ? baseName : baseName + " — " + relative;
+        }
+
+        private static string DescribeTrips(IReadOnlyList<Card> hole, Rank tripRank)
+        {
+            bool set = hole[0].Rank == hole[1].Rank && hole[0].Rank == tripRank;
+            return set
+                ? "a set of " + HandOutcomeExplainer.Plural(tripRank)
+                : "three " + HandOutcomeExplainer.Plural(tripRank);
+        }
+
+        private static string PairRelativeToBoard(Rank pairRank, IReadOnlyList<Card> board)
+        {
+            var unpaired = new List<Rank>();
+            var counts = new int[15];
+            foreach (Card card in board)
+                counts[(int)card.Rank]++;
+            foreach (Card card in board)
+            {
+                if (counts[(int)card.Rank] != 1) continue;
+                if (!unpaired.Contains(card.Rank))
+                    unpaired.Add(card.Rank);
+            }
+            unpaired.Sort((a, b) => b.CompareTo(a));
+            if (unpaired.Count == 0) return "on a paired board";
+
+            int idx = unpaired.IndexOf(pairRank);
+            if (idx < 0) return string.Empty;
+            if (idx == 0) return "top pair";
+            if (idx == unpaired.Count - 1) return unpaired.Count >= 3 ? "bottom pair" : "low pair";
+            return "a mid pair";
+        }
+
+        private static string OnePairRisk(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            Rank pairRank,
+            int losePercent,
+            int opponents)
+        {
+            var overcards = OvercardRanks(pairRank, board);
+            int threatPct = ApproxHigherPairOrBetterPercent(hole, board, pairRank, opponents);
+            string relative = PairRelativeToBoard(pairRank, board);
+            bool weakPair = relative.IndexOf("bottom", StringComparison.Ordinal) >= 0
+                || relative.IndexOf("low", StringComparison.Ordinal) >= 0
+                || relative.IndexOf("mid", StringComparison.Ordinal) >= 0;
+
+            if (overcards.Count > 0)
+            {
+                string cardList = JoinRanks(overcards);
+                string over = overcards.Count == 1
+                    ? cardList + " is an overcard"
+                    : cardList + " are overcards";
+                string chance = threatPct > 0
+                    ? "About " + threatPct
+                        + "% of random hands already hold a higher pair (or better) using those cards"
+                    : "They can easily have a higher pair using those cards";
+                string strength = weakPair
+                    ? "With this pair under overcards, that risk matters. "
+                    : "Even with top pair, those overcards can still make a better hand. ";
+                return over
+                    + " on the board. "
+                    + chance
+                    + ". "
+                    + strength
+                    + "Overall you lose about "
+                    + Math.Max(losePercent, threatPct)
+                    + "% of the time from here.";
+            }
+
+            if (LiveCoachBoard.IsPaired(board))
+            {
+                Rank boardPair = BoardPairRank(board);
+                int setPct = ApproxHoleCardOfRankPercent(hole, board, boardPair, opponents);
+                return "The board is paired. They could have three "
+                    + HandOutcomeExplainer.Plural(boardPair)
+                    + " (about "
+                    + setPct
+                    + "% of random hands) or a better pair — you lose roughly "
+                    + losePercent
+                    + "% of the time.";
+            }
+
+            if (losePercent >= 20)
+            {
+                return "Better pairs, two pair, and sets are common beaters — you lose about "
+                    + losePercent + "% of the time from here.";
+            }
+
+            return string.Empty;
+        }
+
+        private static string TwoPairRisk(IReadOnlyList<Card> board, int losePercent)
+        {
+            if (LiveCoachBoard.IsPaired(board) && losePercent >= 8)
+            {
+                return "On a paired board, a full house or better still beats two pair — that is part of the roughly "
+                    + losePercent + "% of the time you lose.";
+            }
+
+            if (losePercent >= 15)
+            {
+                return "Sets and better two-pair combinations still beat you — about "
+                    + losePercent + "% of the time you lose from here.";
+            }
+
+            return string.Empty;
+        }
+
+        private static string TripsRisk(IReadOnlyList<Card> board, int losePercent)
+        {
+            if (losePercent >= 8)
+            {
+                return LiveCoachBoard.IsPaired(board) || LiveCoachBoard.IsFlushHeavy(board)
+                    ? "Full houses, quads, or a flush can still beat trips — you lose about "
+                        + losePercent + "% of the time."
+                    : "A higher set or full house can still beat you — about "
+                        + losePercent + "% of the time you lose.";
+            }
+            return string.Empty;
+        }
+
+        private static string FlushRisk(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            HandValue value,
+            int losePercent)
+        {
+            if (IsNutFlush(hole, board, value))
+            {
+                return losePercent >= 5
+                    ? "You have the nut flush, but a full house or quads on a paired board can still beat you — about "
+                        + losePercent + "% of the time."
+                    : string.Empty;
+            }
+
+            int higherFlushPct = ApproxHigherFlushPercent(hole, board);
+            if (higherFlushPct > 0)
+            {
+                return "This is not the nut flush — a higher flush still beats you (about "
+                    + higherFlushPct
+                    + "% of random hands). Overall you lose around "
+                    + Math.Max(losePercent, higherFlushPct)
+                    + "% of the time from here.";
+            }
+
+            return "A higher flush can still beat you — that is part of the roughly "
+                + losePercent + "% of the time you lose.";
+        }
+
+        private static string StraightRisk(IReadOnlyList<Card> board, int losePercent)
+        {
+            if (LiveCoachBoard.IsFlushHeavy(board))
+            {
+                return "A flush beats a straight on this suit-heavy board. You lose about "
+                    + losePercent + "% of the time — often to that flush.";
+            }
+
+            if (losePercent >= 15)
+            {
+                return "A higher straight or a flush can still beat you — about "
+                    + losePercent + "% of the time you lose from here.";
+            }
+
+            return string.Empty;
+        }
+
+        public static bool IsNutFlush(IReadOnlyList<Card> hole, IReadOnlyList<Card> board, HandValue hero)
+        {
+            if (hero.Category != HandCategory.Flush) return false;
+            if (!TryFlushSuit(hole, board, out Suit suit)) return false;
+            HandValue nuts = BestPossibleFlush(board, suit);
+            return hero.CompareTo(nuts) >= 0;
+        }
+
+        private static HandValue BestPossibleFlush(IReadOnlyList<Card> board, Suit suit)
+        {
+            var onBoard = new bool[15];
+            foreach (Card card in board)
+                if (card.Suit == suit)
+                    onBoard[(int)card.Rank] = true;
+
+            var fill = new List<Card>(2);
+            for (int r = 14; r >= 2 && fill.Count < 2; r--)
+            {
+                if (onBoard[r]) continue;
+                fill.Add(new Card((Rank)r, suit));
+            }
+
+            return HandEvaluator.Evaluate(fill, board);
+        }
+
+        private static bool TryFlushSuit(IReadOnlyList<Card> hole, IReadOnlyList<Card> board, out Suit suit)
+        {
+            var counts = new int[4];
+            foreach (Card card in hole) counts[(int)card.Suit]++;
+            foreach (Card card in board) counts[(int)card.Suit]++;
+            for (int s = 0; s < 4; s++)
+            {
+                if (counts[s] >= 5)
+                {
+                    suit = (Suit)s;
+                    return true;
+                }
+            }
+            suit = Suit.Clubs;
+            return false;
+        }
+
+        /// <summary>
+        /// Share of random two-card hands that make a higher flush than hero
+        /// on this board (same suit), as a whole percent.
+        /// </summary>
+        public static int ApproxHigherFlushPercent(IReadOnlyList<Card> hole, IReadOnlyList<Card> board)
+        {
+            HandValue hero = HandEvaluator.Evaluate(hole, board);
+            if (hero.Category != HandCategory.Flush) return 0;
+            if (!TryFlushSuit(hole, board, out Suit suit)) return 0;
+
+            var dead = new bool[52];
+            foreach (Card card in hole) dead[card.Index] = true;
+            foreach (Card card in board) dead[card.Index] = true;
+
+            int total = 0;
+            int higher = 0;
+            for (int a = 0; a < 52; a++)
+            {
+                if (dead[a]) continue;
+                for (int b = a + 1; b < 52; b++)
+                {
+                    if (dead[b]) continue;
+                    total++;
+                    var oppHole = new[] { Card.FromIndex(a), Card.FromIndex(b) };
+                    HandValue opp = HandEvaluator.Evaluate(oppHole, board);
+                    if (opp.Category == HandCategory.Flush && opp.CompareTo(hero) > 0)
+                        higher++;
+                }
+            }
+
+            if (total == 0) return 0;
+            return (int)Math.Round(100.0 * higher / total);
+        }
+
+        /// <summary>
+        /// Random hands that already have a pair higher than hero's pair rank
+        /// (pocket overpair, or pairing an overcard on board), trips+, etc.
+        /// </summary>
+        public static int ApproxHigherPairOrBetterPercent(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            Rank pairRank,
+            int opponents)
+        {
+            var dead = new bool[52];
+            foreach (Card card in hole) dead[card.Index] = true;
+            foreach (Card card in board) dead[card.Index] = true;
+
+            int total = 0;
+            int hits = 0;
+            for (int a = 0; a < 52; a++)
+            {
+                if (dead[a]) continue;
+                for (int b = a + 1; b < 52; b++)
+                {
+                    if (dead[b]) continue;
+                    total++;
+                    var oppHole = new[] { Card.FromIndex(a), Card.FromIndex(b) };
+                    HandValue opp = HandEvaluator.Evaluate(oppHole, board);
+                    if (opp.Category > HandCategory.Pair
+                        || (opp.Category == HandCategory.Pair
+                            && BestFiveCards.TieBreaks(opp)[0] > pairRank))
+                        hits++;
+                }
+            }
+
+            if (total == 0) return 0;
+            double oneOpp = (double)hits / total;
+            // Soft multiway: chance at least one of N random opponents hits.
+            double any = 1.0 - Math.Pow(1.0 - oneOpp, Math.Max(1, opponents));
+            return (int)Math.Round(100.0 * any);
+        }
+
+        public static int ApproxHoleCardOfRankPercent(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            Rank rank,
+            int opponents)
+        {
+            var dead = new bool[52];
+            foreach (Card card in hole) dead[card.Index] = true;
+            foreach (Card card in board) dead[card.Index] = true;
+
+            int leftOfRank = 0;
+            int leftTotal = 0;
+            for (int i = 0; i < 52; i++)
+            {
+                if (dead[i]) continue;
+                leftTotal++;
+                if (Card.FromIndex(i).Rank == rank) leftOfRank++;
+            }
+
+            if (leftTotal < 2 || leftOfRank == 0) return 0;
+            // P(at least one of two hole cards is that rank) ≈ 1 - C(n-k,2)/C(n,2)
+            double none = leftTotal >= 2 && leftTotal - leftOfRank >= 2
+                ? Comb(leftTotal - leftOfRank, 2) / (double)Comb(leftTotal, 2)
+                : 0;
+            double oneOpp = 1.0 - none;
+            double any = 1.0 - Math.Pow(1.0 - oneOpp, Math.Max(1, opponents));
+            return (int)Math.Round(100.0 * any);
+        }
+
+        private static long Comb(int n, int k)
+        {
+            if (k < 0 || k > n) return 0;
+            if (k == 0 || k == n) return 1;
+            long r = 1;
+            for (int i = 1; i <= k; i++)
+                r = r * (n - k + i) / i;
+            return r;
+        }
+
+        private static List<Rank> OvercardRanks(Rank pairRank, IReadOnlyList<Card> board)
+        {
+            var ranks = new List<Rank>();
+            foreach (Card card in board)
+            {
+                if (card.Rank <= pairRank) continue;
+                if (!ranks.Contains(card.Rank))
+                    ranks.Add(card.Rank);
+            }
+            ranks.Sort((a, b) => b.CompareTo(a));
+            return ranks;
+        }
+
+        private static Rank BoardPairRank(IReadOnlyList<Card> board)
+        {
+            var counts = new int[15];
+            foreach (Card card in board)
+            {
+                counts[(int)card.Rank]++;
+                if (counts[(int)card.Rank] >= 2)
+                    return card.Rank;
+            }
+            return Rank.Two;
+        }
+
+        private static Rank HighestBoardRank(IReadOnlyList<Card> board)
+        {
+            Rank best = Rank.Two;
+            foreach (Card card in board)
+                if (card.Rank > best) best = card.Rank;
+            return best;
+        }
+
+        private static Rank LowestUnpairedBoardRank(IReadOnlyList<Card> board)
+        {
+            var counts = new int[15];
+            foreach (Card card in board)
+                counts[(int)card.Rank]++;
+            Rank low = Rank.Ace;
+            bool any = false;
+            foreach (Card card in board)
+            {
+                if (counts[(int)card.Rank] != 1) continue;
+                if (!any || card.Rank < low)
+                {
+                    low = card.Rank;
+                    any = true;
+                }
+            }
+            return any ? low : Rank.Two;
+        }
+
+        private static string JoinRanks(IReadOnlyList<Rank> ranks)
+        {
+            if (ranks == null || ranks.Count == 0) return string.Empty;
+            if (ranks.Count == 1) return Title(HandOutcomeExplainer.Word(ranks[0]));
+            if (ranks.Count == 2)
+                return Title(HandOutcomeExplainer.Word(ranks[0]))
+                    + " and "
+                    + Title(HandOutcomeExplainer.Word(ranks[1]));
+            var parts = new List<string>();
+            for (int i = 0; i < ranks.Count; i++)
+            {
+                string w = Title(HandOutcomeExplainer.Word(ranks[i]));
+                if (i == ranks.Count - 1) parts.Add("and " + w);
+                else parts.Add(w);
+            }
+            return string.Join(", ", parts);
+        }
+
+        private static string Title(string word) =>
+            string.IsNullOrEmpty(word) ? word : char.ToUpperInvariant(word[0]) + word.Substring(1);
+
+        private static string Article(string phrase)
+        {
+            if (string.IsNullOrEmpty(phrase)) return phrase;
+            if (phrase.StartsWith("a ", StringComparison.Ordinal)
+                || phrase.StartsWith("an ", StringComparison.Ordinal))
+                return phrase;
+            char c = char.ToLowerInvariant(phrase[0]);
+            return ("aeiou".IndexOf(c) >= 0 ? "an " : "a ") + phrase;
+        }
+    }
+}

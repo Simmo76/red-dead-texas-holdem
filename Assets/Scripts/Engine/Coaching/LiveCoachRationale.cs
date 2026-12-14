@@ -21,16 +21,20 @@ namespace CinematicPoker.Engine.Coaching
 
     /// <summary>
     /// Plain-English reasons for the live "What would AI do?" panel.
-    /// Written like a table coach: first the call, then why the numbers
-    /// support it, without jargon the learner has not earned yet.
+    /// Written like a table coach: first name the holding for learners, then
+    /// why the numbers support the play, without unexplained jargon.
     /// </summary>
     public static class LiveCoachRationale
     {
-        public static CoachLesson UnopenedBet(int winPercent, int boardCards = 0)
+        public static CoachLesson UnopenedBet(
+            int winPercent,
+            int boardCards = 0,
+            LiveCoachHandContext hand = default)
         {
             if (boardCards >= 5)
             {
-                return new CoachLesson(
+                return WithHand(
+                    hand,
                     "This hand wins often enough to bet for value — make them pay off on the river.",
                     "Your " + winPercent
                         + "% equity means that if we ran this river many times, you would win about "
@@ -38,7 +42,8 @@ namespace CinematicPoker.Engine.Coaching
                         + " of those showdowns. Betting builds the pot while you are ahead, so weaker hands must pay or fold. There is no later card — value comes from getting called now.");
             }
 
-            return new CoachLesson(
+            return WithHand(
+                hand,
                 "This hand wins often enough to bet for value — make them pay to see the next card.",
                 "Your " + winPercent
                     + "% equity means that if we dealt out the rest of the cards many times, you would win about "
@@ -49,7 +54,8 @@ namespace CinematicPoker.Engine.Coaching
         public static CoachLesson UnopenedCheck(
             int winPercent,
             int boardCards = 0,
-            HandCategory category = HandCategory.HighCard)
+            HandCategory category = HandCategory.HighCard,
+            LiveCoachHandContext hand = default)
         {
             // River: there is no "free card" left — saying so is a hallucination
             // (hand #3853: board straight, "see a free card" with five cards out).
@@ -60,7 +66,8 @@ namespace CinematicPoker.Engine.Coaching
                 // "many hands beat you" (hand #3887 roast copy).
                 if (category >= HandCategory.Straight && winPercent <= 55)
                 {
-                    return new CoachLesson(
+                    return WithHand(
+                        hand,
                         "You already have a strong made hand — check is fine on this river.",
                         "All five board cards are out; there is no later card to wait for. Around "
                             + winPercent
@@ -70,18 +77,21 @@ namespace CinematicPoker.Engine.Coaching
                 // Never call 65%+ "not a clear favourite" (hand #3981 roast).
                 if (winPercent >= 65)
                 {
-                    return new CoachLesson(
+                    return WithHand(
+                        hand,
                         "You are ahead often — check is pot control, not a claim you are behind.",
                         "Around " + winPercent
                             + "% is a clear favourite. If we still check, it is to keep the pot small on a dangerous board (for example a pair on board where boats beat two pair), not because the maths says you are behind. There is no next card.");
                 }
 
                 return winPercent > 40
-                    ? new CoachLesson(
+                    ? WithHand(
+                        hand,
                         "Decent showdown hand — check and keep the pot small.",
                         "Around " + winPercent
                             + "% is okay but not a clear favourite. Checking costs nothing and goes to showdown without bloating the pot. Betting here mostly gets called by stronger hands. There is no next card.")
-                    : new CoachLesson(
+                    : WithHand(
+                        hand,
                         "Weak showdown hand. Check and hope they check back.",
                         "With about " + winPercent
                             + "% equity you are usually behind. All five board cards are out — there is no later card to wait for. Checking keeps the damage small.");
@@ -89,33 +99,42 @@ namespace CinematicPoker.Engine.Coaching
 
             if (winPercent >= 65)
             {
-                return new CoachLesson(
+                return WithHand(
+                    hand,
                     "You are ahead often — checking is pot control on a risky board, not giving up.",
                     "Around " + winPercent
                         + "% is a clear favourite. If we still check, it is because the board texture makes thin value messy — not because you are behind. Take the free card only when the next street can change that story.");
             }
 
             return winPercent > 40
-                ? new CoachLesson(
+                ? WithHand(
+                    hand,
                     "Decent hand, not strong enough to build the pot — take the free card and see what develops.",
                     "Around " + winPercent
                         + "% is promising but not a clear favourite yet. Checking costs nothing and keeps the pot small while you wait for a friendlier card. Betting here mostly gets called by stronger hands and folds out the junk you wanted to keep in.")
-                : new CoachLesson(
+                : WithHand(
+                    hand,
                     "Weak hand. Check for free and only put chips in if the next card helps.",
                     "With about " + winPercent
                         + "% equity you are usually behind. A bet would be guessing — check, see a free card, and reassess. Save chips for spots where the maths is clearer.");
         }
 
-        public static CoachLesson NoPrice(bool canCheck, int boardCards = 0) =>
+        public static CoachLesson NoPrice(
+            bool canCheck,
+            int boardCards = 0,
+            LiveCoachHandContext hand = default) =>
             canCheck
                 ? boardCards >= 5
-                    ? new CoachLesson(
+                    ? WithHand(
+                        hand,
                         "Nothing to call here — check and go to showdown.",
                         "There is no price to compare against your equity on the river. Check, see their hand, and ask again next time someone puts chips in.")
-                    : new CoachLesson(
+                    : WithHand(
+                        hand,
                         "Nothing to call here — check and see the next card for free.",
                         "There is no price to compare against your equity on this street. Take the free card, then ask again once someone puts chips in.")
-                : new CoachLesson(
+                : WithHand(
+                    hand,
                     "There isn't a call to price on this street — fold and wait.",
                     "Without a call amount we cannot weigh pot odds against your win chance. Fold, keep your chips, and look for a clearer decision next time.");
 
@@ -150,14 +169,16 @@ namespace CinematicPoker.Engine.Coaching
             int winPercent,
             int potOddsPercent,
             int opponents,
-            LiveCoachFacingPolicy.RaiseShape shape = default)
+            LiveCoachFacingPolicy.RaiseShape shape = default,
+            LiveCoachHandContext hand = default)
         {
             string vs = OpponentPhrase(opponents);
             int surplus = winPercent - potOddsPercent;
 
             if (shape.IsPlayingBoardPair)
             {
-                return new CoachLesson(
+                return WithHand(
+                    hand,
                     "The only pair is on the board — your kicker is too weak to call this bet.",
                     "Pot odds only ask for " + potOddsPercent
                         + "%; the count says " + winPercent
@@ -166,7 +187,8 @@ namespace CinematicPoker.Engine.Coaching
 
             if (shape.IsAir)
             {
-                return new CoachLesson(
+                return WithHand(
+                    hand,
                     "No pair and no real draw — fold. The count versus random overrates this hand.",
                     "The pot asks for " + potOddsPercent
                         + "% and the count shows " + winPercent
@@ -177,7 +199,8 @@ namespace CinematicPoker.Engine.Coaching
             {
                 if (surplus >= 8)
                 {
-                    return new CoachLesson(
+                    return WithHand(
+                        hand,
                         "The pot is paying you on paper — we still fold this shape, not because the price is close.",
                         "Break-even is " + potOddsPercent
                             + "% and we count " + winPercent
@@ -185,7 +208,8 @@ namespace CinematicPoker.Engine.Coaching
                             + vs + " keep the chips for a clearer made hand.");
                 }
 
-                return new CoachLesson(
+                return WithHand(
+                    hand,
                     "Your win chance only barely clears break-even. Against "
                         + vs + " that's too thin — fold and wait for a clearer edge.",
                     "Break-even (pot odds) is " + potOddsPercent
@@ -195,7 +219,8 @@ namespace CinematicPoker.Engine.Coaching
                         + vs + " that cushion is missing, so folding is the disciplined play.");
             }
 
-            return new CoachLesson(
+            return WithHand(
+                hand,
                 "The pot isn't paying you back often enough for this call. Against "
                     + vs + ", fold and keep your chips for a better spot.",
                 "To break even you need about " + potOddsPercent
@@ -203,26 +228,53 @@ namespace CinematicPoker.Engine.Coaching
                     + "%. That gap means each call loses money on average even before someone bets again. Folding is not giving up — it is refusing a price that does not pay.");
         }
 
-        public static CoachLesson FacingCall(long callAmount, int winPercent, int potOddsPercent)
+        public static CoachLesson FacingCall(
+            long callAmount,
+            int winPercent,
+            int potOddsPercent,
+            LiveCoachHandContext hand = default)
         {
             string lead = callAmount > 0
                 ? "Calling $" + callAmount
                     + " is worth it — you win often enough that the pot covers the price. Put the chips in."
                 : "You win often enough that the pot covers the price — calling is the play.";
 
-            return new CoachLesson(
+            return WithHand(
+                hand,
                 lead,
                 "Pot odds say you need about " + potOddsPercent
                     + "% to break even on this call; your equity is about " + winPercent
                     + "%. That surplus is your expected profit if the betting stopped here. Call to realise it — folding would throw away a favourable price.");
         }
 
-        public static CoachLesson FacingRaise(int winPercent, int potOddsPercent) =>
-            new CoachLesson(
+        public static CoachLesson FacingRaise(
+            int winPercent,
+            int potOddsPercent,
+            LiveCoachHandContext hand = default) =>
+            WithHand(
+                hand,
                 "You're ahead often enough to charge them. Raise for value and get paid when they call.",
                 "Around " + winPercent
                     + "% equity clears the " + potOddsPercent
                     + "% break-even for a call by a wide margin — you are not just good enough to continue, you are good enough to make them pay more. Raising builds a bigger pot with the best of it and denies cheap cards to drawing hands.");
+
+        /// <summary>
+        /// Learners need the holding named first. Risk notes (higher flush,
+        /// overcards, sets) append to the teaching detail.
+        /// </summary>
+        private static CoachLesson WithHand(LiveCoachHandContext hand, string lead, string detail)
+        {
+            string namedLead = lead;
+            string namedDetail = detail;
+            if (hand.HasName)
+            {
+                namedLead = "You have " + hand.YouHave + ". " + lead;
+                if (!string.IsNullOrEmpty(hand.RiskNote))
+                    namedDetail = detail + " " + hand.RiskNote;
+            }
+
+            return new CoachLesson(namedLead, namedDetail);
+        }
 
         private static string OpponentPhrase(int opponents)
         {

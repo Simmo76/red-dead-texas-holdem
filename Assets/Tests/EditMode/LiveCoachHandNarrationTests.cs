@@ -1,0 +1,92 @@
+using CinematicPoker.Engine.Coaching;
+using CinematicPoker.Engine.Poker;
+using NUnit.Framework;
+
+namespace CinematicPoker.Engine.Tests
+{
+    [TestFixture]
+    public class LiveCoachHandNarrationTests
+    {
+        // Hand #4125 turn: 2♠ T♠ on A♠ 7♥ 8♠ 9♠ — made flush, not the nuts.
+        [Test]
+        public void FlushHandNamesFlushAndWarnsHigherFlush()
+        {
+            var hole = new[] { Card.Parse("2s"), Card.Parse("Ts") };
+            var board = new[]
+            {
+                Card.Parse("As"), Card.Parse("7h"), Card.Parse("8s"), Card.Parse("9s")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 97);
+
+            Assert.That(hand.YouHave, Does.Contain("flush").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("ace-high").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("higher flush").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Match(@"\d+%"));
+
+            CoachLesson lesson = LiveCoachRationale.UnopenedBet(97, boardCards: 4, hand);
+            Assert.That(lesson.Lead, Does.StartWith("You have"));
+            Assert.That(lesson.Lead, Does.Contain("flush").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("higher flush").IgnoreCase);
+        }
+
+        // User example: 8♦ 6♦ on 6♣ Q♣ T♥ — bottom pair under overcards.
+        [Test]
+        public void BottomPairNamesSixesAndWarnsOvercards()
+        {
+            var hole = new[] { Card.Parse("8d"), Card.Parse("6d") };
+            var board = new[]
+            {
+                Card.Parse("6c"), Card.Parse("Qc"), Card.Parse("Th")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 60);
+
+            Assert.That(hand.YouHave, Does.Contain("pair of sixes").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("bottom").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("overcard").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("Queen").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("Ten").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("higher pair").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Match(@"\d+%"));
+
+            CoachLesson lesson = LiveCoachRationale.FacingCall(12, 60, 27, hand);
+            Assert.That(lesson.Lead, Does.Contain("pair of sixes").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("overcard").IgnoreCase);
+        }
+
+        // User example style: 8♠ 7♦ on 5♠ A♥ 8♦ A♠ — two pair aces and eights.
+        [Test]
+        public void TwoPairNamesAcesAndEightsAndWarnsOnPairedBoard()
+        {
+            var hole = new[] { Card.Parse("8s"), Card.Parse("7d") };
+            var board = new[]
+            {
+                Card.Parse("5s"), Card.Parse("Ah"), Card.Parse("8d"), Card.Parse("As")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 77);
+
+            Assert.That(hand.YouHave, Does.Contain("two pair").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("aces").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("eights").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("full house").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Match(@"\d+%"));
+
+            CoachLesson lesson = LiveCoachRationale.UnopenedBet(77, boardCards: 4, hand);
+            Assert.That(lesson.Lead, Does.Contain("two pair").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("You have"));
+        }
+
+        [Test]
+        public void PreflopDoesNotInventABoardHandName()
+        {
+            var hole = new[] { Card.Parse("As"), Card.Parse("Kd") };
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(
+                hole, board: null, winPercent: 65);
+
+            Assert.That(hand.HasName, Is.False);
+            Assert.That(hand.YouHave, Is.Empty);
+        }
+    }
+}
