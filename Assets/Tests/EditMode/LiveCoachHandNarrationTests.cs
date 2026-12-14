@@ -45,7 +45,7 @@ namespace CinematicPoker.Engine.Tests
             LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 60);
 
             Assert.That(hand.YouHave, Does.Contain("pair of sixes").IgnoreCase);
-            Assert.That(hand.YouHave, Does.Contain("bottom").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("under overcards").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Contain("higher cards").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Contain("Queen").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Contain("Ten").IgnoreCase);
@@ -74,12 +74,35 @@ namespace CinematicPoker.Engine.Tests
             CoachLesson lesson = LiveCoachRationale.FacingCall(94, 49, 31, hand);
 
             Assert.That(lesson.Lead, Does.StartWith("You have a pair of nines"));
+            Assert.That(lesson.Lead, Does.Contain("big call with a vulnerable pair").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Not.Contain("is worth it").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("3 higher cards").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("Ace").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("King").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("Queen").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("higher pair").IgnoreCase);
             Assert.That(lesson.Detail, Does.Match(@"About \d+% of the time your opponent"));
+        }
+
+        // River $244 call: 5♦9♣ on 9♥ K♣ Q♥ A♥ 3♦ — skim lead must warn.
+        [Test]
+        public void RiverBigCallWithBottomNinesWarnsInLead()
+        {
+            var hole = new[] { Card.Parse("5d"), Card.Parse("9c") };
+            var board = new[]
+            {
+                Card.Parse("9h"), Card.Parse("Kc"), Card.Parse("Qh"),
+                Card.Parse("Ah"), Card.Parse("3d")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 51);
+            CoachLesson lesson = LiveCoachRationale.FacingCall(244, 51, 31, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("bottom pair under overcards").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("Calling $244"));
+            Assert.That(lesson.Lead, Does.Contain("big call with a vulnerable pair").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("3 higher cards").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("higher pair").IgnoreCase);
         }
 
         // Hand #4130 river: 8♦ 6♦ on 6♣ Q♣ T♥ 2♦ Q♠ — two pair queens+sixes,

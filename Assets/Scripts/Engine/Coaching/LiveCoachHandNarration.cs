@@ -191,6 +191,13 @@ namespace CinematicPoker.Engine.Coaching
 
             int idx = unpaired.IndexOf(pairRank);
             if (idx < 0) return string.Empty;
+            int higher = 0;
+            foreach (Rank r in unpaired)
+                if (r > pairRank) higher++;
+            // A-K-Q-9-x with a nine: learners hear "mid pair" as safe — call
+            // out the overcards instead (river $244 nines roast).
+            if (higher >= 3) return "bottom pair under overcards";
+            if (higher == 2) return "low pair under overcards";
             if (idx == 0) return "top pair";
             if (idx == unpaired.Count - 1) return unpaired.Count >= 3 ? "bottom pair" : "low pair";
             return "a mid pair";

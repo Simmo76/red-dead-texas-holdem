@@ -1,3 +1,4 @@
+using System;
 using CinematicPoker.Engine.Poker;
 
 namespace CinematicPoker.Engine.Coaching
@@ -234,17 +235,38 @@ namespace CinematicPoker.Engine.Coaching
             int potOddsPercent,
             LiveCoachHandContext hand = default)
         {
-            string lead = callAmount > 0
-                ? "Calling $" + callAmount
-                    + " is worth it — you win often enough that the pot covers the price. Put the chips in."
-                : "You win often enough that the pot covers the price — calling is the play.";
+            // Vulnerable one-pair under overcards: do not cheerlead "worth it"
+            // in the skim lead — name that this is a risky / big call.
+            bool vulnerablePair = hand.HasName
+                && hand.Category == HandCategory.Pair
+                && !string.IsNullOrEmpty(hand.RiskNote)
+                && hand.RiskNote.IndexOf("higher cards", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            string lead;
+            if (vulnerablePair && callAmount > 0)
+            {
+                lead = "Calling $" + callAmount
+                    + " clears pot odds on paper, but this is a big call with a vulnerable pair — higher cards on the board may already have you beat. Only put the chips in if you accept that risk.";
+            }
+            else if (callAmount > 0)
+            {
+                lead = "Calling $" + callAmount
+                    + " is worth it — you win often enough that the pot covers the price. Put the chips in.";
+            }
+            else
+            {
+                lead = "You win often enough that the pot covers the price — calling is the play.";
+            }
 
             return WithHand(
                 hand,
                 lead,
                 "Pot odds say you need about " + potOddsPercent
                     + "% to break even on this call; your equity is about " + winPercent
-                    + "%. That surplus is your expected profit if the betting stopped here. Call to realise it — folding would throw away a favourable price.");
+                    + "%. That surplus is your expected profit if the betting stopped here. "
+                    + (vulnerablePair
+                        ? "The maths still favour a call versus a random hand, but the board is dangerous — read the risk below before you pay."
+                        : "Call to realise it — folding would throw away a favourable price."));
         }
 
         public static CoachLesson FacingRaise(
