@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-name-flush-straight-threats",
+      "merge": "bfbc82f",
+      "graphical": false,
+      "mustInclude": [
+        "three-heart",
+        "four-club",
+        "later streets",
+        "What would AI do"
+      ]
+    },
+    {
       "id": "coach-name-made-hand-and-draws",
       "merge": "a2605e1",
       "graphical": false,
@@ -98,17 +109,6 @@
         "paired",
         "Bet",
         "clear favourite"
-      ]
-    },
-    {
-      "id": "coach-wet-top-pair-value",
-      "merge": "ea932ec",
-      "graphical": false,
-      "mustInclude": [
-        "top pair",
-        "wet",
-        "Bet",
-        "free card"
       ]
     }
   ]
