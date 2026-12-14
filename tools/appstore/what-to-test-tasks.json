@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "coach-name-flush-straight-threats",
-      "merge": "bfbc82f",
+      "merge": "6f521e0",
       "graphical": false,
       "mustInclude": [
         "three-heart",
