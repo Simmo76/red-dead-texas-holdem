@@ -25,6 +25,63 @@ namespace CinematicPoker.Engine.Tests
         }
 
         [Test]
+        public void RiverLaterStreetsAndFutureFlushCopyFails()
+        {
+            var advice = Advice("CHECK", "check", 27,
+                "You have a pair of sixes — under overcards. Weak showdown hand.",
+                "Later streets can turn those overcards into a full house. Opponents can still beat you with a club flush if another club comes.");
+            var facts = Facts(boardCards: 5, category: HandCategory.Pair);
+            facts.BoardFlushSuitCount = 4;
+            facts.HasMadeStraightThreat = true;
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "river-later-streets"), Is.Not.Null);
+            Assert.That(Id(flags, "river-flush-draw-invented"), Is.Not.Null);
+            Assert.That(Id(flags, "unnamed-straight-threat"), Is.Not.Null);
+        }
+
+        [Test]
+        public void OnePairOnThreeHeartBoardMustNameFlushThreat()
+        {
+            var advice = Advice("CHECK", "check", 52,
+                "You have a pair of sixes — second pair. Decent hand with that pair, but there are higher cards out there — check and take a free card.",
+                "There is a higher card out there, the Nine, but only about 20% of random hands already have a Nine or a pocket pair higher than sixes.");
+            var facts = Facts(boardCards: 3, category: HandCategory.Pair);
+            facts.BoardFlushSuitCount = 3;
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "unnamed-flush-threat"), Is.Not.Null);
+        }
+
+        [Test]
+        public void FixedRiverUnderpairCopyDoesNotFailTextureRules()
+        {
+            var hole = new[] { Card.Parse("6h"), Card.Parse("6s") };
+            var board = new[]
+            {
+                Card.Parse("Qh"), Card.Parse("Kc"), Card.Parse("Jc"),
+                Card.Parse("5c"), Card.Parse("7c")
+            };
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 27);
+            CoachLesson lesson = LiveCoachRationale.UnopenedCheck(
+                27, boardCards: 5, HandCategory.Pair, hand);
+            var advice = Advice("CHECK", "check", 27, lesson.Lead, lesson.Detail);
+            var facts = Facts(boardCards: 5, category: HandCategory.Pair);
+            facts.BoardFlushSuitCount = LiveCoachBoard.MaxSuitCount(board);
+            facts.HasMadeStraightThreat = LiveCoachBoard.HasMadeStraightThreat(board);
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "river-later-streets"), Is.Null);
+            Assert.That(Id(flags, "river-flush-draw-invented"), Is.Null);
+            Assert.That(Id(flags, "unnamed-flush-threat"), Is.Null);
+            Assert.That(Id(flags, "unnamed-straight-threat"), Is.Null);
+            Assert.That(Fails(flags), Is.Empty);
+        }
+
+        [Test]
         public void HighEquityCheckDeniedFavouriteFails()
         {
             CoachLesson lesson = LiveCoachRationale.UnopenedCheck(

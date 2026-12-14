@@ -13,15 +13,47 @@ namespace CinematicPoker.Engine.Coaching
         private static int RankIndex(Rank rank) => (int)rank - 2;
 
         /// <summary>Three or more of one suit on the board.</summary>
-        public static bool IsFlushHeavy(IReadOnlyList<Card> board)
+        public static bool IsFlushHeavy(IReadOnlyList<Card> board) =>
+            MaxSuitCount(board) >= 3;
+
+        /// <summary>
+        /// Highest single-suit count on the board (0 when empty). Used by
+        /// beginner risk notes and roast lint so flush threats are named.
+        /// </summary>
+        public static int MaxSuitCount(IReadOnlyList<Card> board)
         {
-            if (board == null || board.Count < 3) return false;
+            if (board == null || board.Count == 0) return 0;
+            var suits = new int[4];
+            int best = 0;
+            foreach (Card card in board)
+            {
+                int n = ++suits[(int)card.Suit];
+                if (n > best) best = n;
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Suit with the most board cards (Clubs when tied/empty). Pair with
+        /// <see cref="MaxSuitCount"/> when naming a flush threat.
+        /// </summary>
+        public static bool TryDominantSuit(IReadOnlyList<Card> board, out Suit suit, out int count)
+        {
+            suit = Suit.Clubs;
+            count = 0;
+            if (board == null || board.Count == 0) return false;
             var suits = new int[4];
             foreach (Card card in board)
                 suits[(int)card.Suit]++;
-            for (int i = 0; i < 4; i++)
-                if (suits[i] >= 3) return true;
-            return false;
+            for (int s = 0; s < 4; s++)
+            {
+                if (suits[s] > count)
+                {
+                    count = suits[s];
+                    suit = (Suit)s;
+                }
+            }
+            return count > 0;
         }
 
         /// <summary>At least one paired rank on the board.</summary>
@@ -121,6 +153,48 @@ namespace CinematicPoker.Engine.Coaching
                 if (count >= 4) return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// An opponent can already hold a made straight with at most two hole
+        /// cards (board contributes ≥3 ranks of some five-card straight).
+        /// Catches K-T-J-8-x where Q9 makes a straight even when
+        /// <see cref="IsConnected"/> is false (no three-run / four-in-window).
+        /// </summary>
+        public static bool HasMadeStraightThreat(IReadOnlyList<Card> board)
+        {
+            if (board == null || board.Count < 3) return false;
+            var present = new bool[13];
+            foreach (Card card in board)
+                present[RankIndex(card.Rank)] = true;
+
+            // Non-wheel straights: five consecutive ranks A-high down to 5-high.
+            for (int high = 12; high >= 4; high--)
+            {
+                int onBoard = 0;
+                for (int r = high - 4; r <= high; r++)
+                    if (present[r]) onBoard++;
+                // ≥3 on board ⇒ ≤2 missing ⇒ two hole cards can complete it.
+                if (onBoard >= 3) return true;
+            }
+
+            // Wheel A-2-3-4-5 (Ace = index 12).
+            int wheel = 0;
+            if (present[12]) wheel++;
+            for (int r = 0; r <= 3; r++)
+                if (present[r]) wheel++;
+            return wheel >= 3;
+        }
+
+        /// <summary>
+        /// Straight is a live one-pair beater: already makeable, or the board
+        /// is connected enough that draws can get there on later streets.
+        /// </summary>
+        public static bool HasStraightThreat(IReadOnlyList<Card> board)
+        {
+            if (HasMadeStraightThreat(board)) return true;
+            int n = board?.Count ?? 0;
+            return n > 0 && n < 5 && IsConnected(board);
         }
 
         public static bool IsWet(IReadOnlyList<Card> board) =>

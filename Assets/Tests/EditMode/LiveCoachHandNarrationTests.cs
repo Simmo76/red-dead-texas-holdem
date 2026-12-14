@@ -461,5 +461,104 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(hand.YouHave, Does.Contain("ace kicker").IgnoreCase);
             Assert.That(hand.YouHave, Does.Contain("not a pair from your hole").IgnoreCase);
         }
+
+        // River K♥A♦ on 8♣K♣T♥3♥J♠: top pair — name Q9 straight, never invent
+        // "club flush if another club comes" with five cards out.
+        [Test]
+        public void RiverTopPairKingsNamesStraightNotFutureClubFlush()
+        {
+            var hole = new[] { Card.Parse("Kh"), Card.Parse("Ad") };
+            var board = new[]
+            {
+                Card.Parse("8c"), Card.Parse("Kc"), Card.Parse("Th"),
+                Card.Parse("3h"), Card.Parse("Js")
+            };
+
+            Assert.That(LiveCoachBoard.HasMadeStraightThreat(board), Is.True);
+            Assert.That(LiveCoachBoard.MaxSuitCount(board), Is.EqualTo(2));
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 89);
+            CoachLesson lesson = LiveCoachRationale.UnopenedBet(89, boardCards: 5, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("pair of kings").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("straight").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Not.Contain("flush if another").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Not.Contain("if more").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("straight").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Not.Contain("flush if another").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("no later card").IgnoreCase);
+        }
+
+        // Hand #4204 flop: 6♣2♦ on 3♥6♥9♥ — second pair must name three hearts.
+        [Test]
+        public void Hand4204SecondPairNamesThreeHeartsOutThere()
+        {
+            var hole = new[] { Card.Parse("6c"), Card.Parse("2d") };
+            var board = new[]
+            {
+                Card.Parse("3h"), Card.Parse("6h"), Card.Parse("9h")
+            };
+
+            Assert.That(LiveCoachBoard.IsFlushHeavy(board), Is.True);
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 52);
+            CoachLesson lesson = LiveCoachRationale.UnopenedCheck(
+                52, boardCards: 3, HandCategory.Pair, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("pair of sixes").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("three hearts").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("flush").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("three hearts").IgnoreCase);
+        }
+
+        // Hand #4165 flop: 9♣4♣ on 5♣K♣9♥ — second pair under King still names
+        // the possible club flush (overcard copy used to skip texture).
+        [Test]
+        public void Hand4165SecondPairUnderKingNamesPossibleClubFlush()
+        {
+            var hole = new[] { Card.Parse("9c"), Card.Parse("4c") };
+            var board = new[]
+            {
+                Card.Parse("5c"), Card.Parse("Kc"), Card.Parse("9h")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 72);
+            CoachLesson lesson = LiveCoachRationale.FacingRaise(72, 26, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("pair of nines").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("King").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("club").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("flush").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("flush").IgnoreCase);
+        }
+
+        // Hand #4194 river: 6♥6♠ on Q♥K♣J♣5♣7♣ — no "later streets"; name the
+        // four-club flush and makeable straight for the opponent.
+        [Test]
+        public void Hand4194RiverUnderpairNamesClubFlushAndStraightNotLaterStreets()
+        {
+            var hole = new[] { Card.Parse("6h"), Card.Parse("6s") };
+            var board = new[]
+            {
+                Card.Parse("Qh"), Card.Parse("Kc"), Card.Parse("Jc"),
+                Card.Parse("5c"), Card.Parse("7c")
+            };
+
+            Assert.That(LiveCoachBoard.MaxSuitCount(board), Is.EqualTo(4));
+            Assert.That(LiveCoachBoard.HasMadeStraightThreat(board), Is.True);
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 27);
+            CoachLesson lesson = LiveCoachRationale.UnopenedCheck(
+                27, boardCards: 5, HandCategory.Pair, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("pair of sixes").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Not.Contain("Later streets").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("club").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("flush").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("straight").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Not.Contain("Later streets").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("flush").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("straight").IgnoreCase);
+        }
     }
 }

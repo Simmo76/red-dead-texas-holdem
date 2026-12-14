@@ -58,6 +58,42 @@ namespace CinematicPoker.Engine.Coaching
                     || Contains(copy, "wait for a friendlier card"))
                     Fail(flags, "river-next-card",
                         "River copy talks about a later card when five cards are out.");
+                // Hand #4194 / pocket sixes under Q-K-J-5-7: "Later streets"
+                // with five cards out is a hallucination.
+                if (Contains(copy, "later streets")
+                    || Contains(copy, "on the turn or river")
+                    || Contains(copy, "On the turn or river")
+                    || Contains(copy, "On the river you can improve"))
+                    Fail(flags, "river-later-streets",
+                        "River copy invents later streets after the board is complete.");
+                // Top-pair kings on 8♣K♣T♥3♥J♠: "club flush if another club
+                // comes" contradicts "there is no later card".
+                if (Contains(copy, "flush if another")
+                    || Contains(copy, "flush if the river")
+                    || (Contains(copy, "flush")
+                        && Contains(copy, "if more ")
+                        && Contains(copy, " come")))
+                    Fail(flags, "river-flush-draw-invented",
+                        "River copy invents a flush completing on a later card.");
+            }
+
+            // One-pair lessons must name live board flush / straight threats
+            // (three hearts flop, four-club river, Q9 straight on K-T-J).
+            if (boardCards >= 3
+                && facts.Category == HandCategory.Pair
+                && !facts.AceKingCheap
+                && !facts.CheapPreflop)
+            {
+                if (facts.BoardFlushSuitCount >= 3
+                    && !MentionsFlushThreat(copy))
+                    Fail(flags, "unnamed-flush-threat",
+                        "One-pair copy never names the "
+                        + facts.BoardFlushSuitCount
+                        + "-flush board threat.");
+                if (facts.HasMadeStraightThreat
+                    && !ContainsWord(copy, "straight"))
+                    Fail(flags, "unnamed-straight-threat",
+                        "One-pair copy never names a makeable straight on this board.");
             }
 
             // Hand #3981 / #3887: never call a clear favourite "not a clear favourite".
@@ -268,6 +304,21 @@ namespace CinematicPoker.Engine.Coaching
             return Contains(copy, "fold");
         }
 
+        private static bool MentionsFlushThreat(string copy) =>
+            ContainsWord(copy, "flush")
+            || Contains(copy, "hearts out")
+            || Contains(copy, "clubs out")
+            || Contains(copy, "diamonds out")
+            || Contains(copy, "spades out")
+            || Contains(copy, "three hearts")
+            || Contains(copy, "three clubs")
+            || Contains(copy, "three diamonds")
+            || Contains(copy, "three spades")
+            || Contains(copy, "four hearts")
+            || Contains(copy, "four clubs")
+            || Contains(copy, "four diamonds")
+            || Contains(copy, "four spades");
+
         /// <summary>
         /// True when the lesson names the category in beginner language.
         /// Sets may say "set of" / "three sixes" instead of "three of a kind".
@@ -336,6 +387,8 @@ namespace CinematicPoker.Engine.Coaching
         public bool FacingRaise;
         public bool BoardPaired;
         public bool BoardWet;
+        public int BoardFlushSuitCount;
+        public bool HasMadeStraightThreat;
         public LegalActions Legal;
 
         public static CoachRoastFacts From(LiveCoachAdvice advice, DecisionContext ctx)
@@ -351,9 +404,10 @@ namespace CinematicPoker.Engine.Coaching
                     ctx.HoleCards, ctx.Board, facingRaise);
             }
 
+            IReadOnlyList<Card> board = ctx?.Board;
             return new CoachRoastFacts
             {
-                BoardCards = ctx?.Board?.Count ?? shape.BoardCards,
+                BoardCards = board?.Count ?? shape.BoardCards,
                 PotOddsPercent = advice?.PotOddsPercent,
                 Category = shape.HeroCategory,
                 IsAir = shape.IsAir,
@@ -366,6 +420,8 @@ namespace CinematicPoker.Engine.Coaching
                 FacingRaise = shape.FacingRaise,
                 BoardPaired = shape.BoardPaired,
                 BoardWet = shape.BoardWet,
+                BoardFlushSuitCount = LiveCoachBoard.MaxSuitCount(board),
+                HasMadeStraightThreat = LiveCoachBoard.HasMadeStraightThreat(board),
                 Legal = ctx?.Legal
             };
         }

@@ -418,6 +418,8 @@ namespace CinematicPoker.Engine.Coaching
                         char.ToLowerInvariant(overName[0])) >= 0
                         ? "an "
                         : "a ";
+                    // Hand #4165 flop 9♣4♣ on 5♣K♣9♥: still name the club
+                    // flush threat — overcard copy used to skip board texture.
                     return "There is a higher card out there, the "
                         + overName
                         + ", but only about "
@@ -427,7 +429,8 @@ namespace CinematicPoker.Engine.Coaching
                         + overName
                         + " or a pocket pair higher than "
                         + HandOutcomeExplainer.Plural(pairRank)
-                        + ".";
+                        + "."
+                        + BoardTextureRiskSentence(board);
                 }
 
                 string cardList = JoinRanks(overcards);
@@ -441,6 +444,8 @@ namespace CinematicPoker.Engine.Coaching
                     : "Your opponent can already have a higher pair (or better) using those cards";
                 // Hand #4130: bottom 6s under Q/T — name the crush class so a
                 // queens-full showdown does not make the call look blind.
+                // River: never invent "later streets" (hand #4194 roast).
+                int boardCards = board?.Count ?? 0;
                 string later;
                 if (LiveCoachBoard.IsPaired(board))
                 {
@@ -452,11 +457,16 @@ namespace CinematicPoker.Engine.Coaching
                         + boatPct
                         + "% of random hands have one of those for a full house that crushes this pair. ";
                 }
+                else if (boardCards >= 5)
+                {
+                    later = "Those overcards can already be a higher pair, two pair, or better that crush this pair. ";
+                }
                 else
                 {
                     later = "Later streets can turn those overcards into a full house that crushes this pair. ";
                 }
 
+                string texture = BoardTextureRiskSentence(board);
                 string strength = weakPair
                     ? "With bottom/mid pair under overcards, that risk is why the call is never free. "
                     : "Even with the highest pair, those overcards can still make a better hand. ";
@@ -466,6 +476,7 @@ namespace CinematicPoker.Engine.Coaching
                     + chance
                     + ". "
                     + later
+                    + texture
                     + strength
                     + "Overall you lose about "
                     + Math.Max(losePercent, threatPct)
@@ -476,13 +487,16 @@ namespace CinematicPoker.Engine.Coaching
             {
                 Rank boardPair = LiveCoachBoard.BoardPairRank(board);
                 int setPct = ApproxHoleCardOfRankPercent(hole, board, boardPair, opponents);
+                // Still name flush / straight texture (e.g. three hearts on a
+                // paired board) — roast lint flags silent suit threats.
                 return "The board is paired. They could have three "
                     + HandOutcomeExplainer.Plural(boardPair)
                     + " (about "
                     + setPct
                     + "% of random hands) or a full house — you lose roughly "
                     + losePercent
-                    + "% of the time.";
+                    + "% of the time."
+                    + BoardTextureRiskSentence(board);
             }
 
             // Beginners: never leave top pair with a vague "better hands beat you".
@@ -539,21 +553,7 @@ namespace CinematicPoker.Engine.Coaching
                     + ")");
             }
             threats.Add("a set (three of a kind using a board card)");
-            if (LiveCoachBoard.IsConnected(board))
-                threats.Add("a straight (or a straight draw that gets there)");
-            if (TryBoardFlushThreatSuit(board, out Suit flushSuit, out int suitCount))
-            {
-                threats.Add(
-                    suitCount >= 3
-                        ? "a "
-                            + SuitWord(flushSuit)
-                            + " flush already, or a higher one"
-                        : "a "
-                            + SuitWord(flushSuit)
-                            + " flush if another "
-                            + SuitWord(flushSuit)
-                            + " comes");
-            }
+            AppendBoardTextureThreats(threats, board);
 
             parts.Add(
                 "Opponents can still beat you with "
@@ -571,6 +571,100 @@ namespace CinematicPoker.Engine.Coaching
             return string.Join(" ", parts);
         }
 
+        /// <summary>
+        /// Flush / straight beaters for one-pair risk notes. Street-aware:
+        /// river never says "if another club comes" (hand #4165 / screenshot).
+        /// </summary>
+        private static void AppendBoardTextureThreats(
+            List<string> threats,
+            IReadOnlyList<Card> board)
+        {
+            if (threats == null || board == null) return;
+            int boardCards = board.Count;
+            if (LiveCoachBoard.HasStraightThreat(board))
+            {
+                threats.Add(
+                    boardCards >= 5 && LiveCoachBoard.HasMadeStraightThreat(board)
+                        ? "a straight"
+                        : "a straight (or a straight draw that gets there)");
+            }
+
+            string flush = FlushThreatPhrase(board);
+            if (!string.IsNullOrEmpty(flush))
+                threats.Add(flush);
+        }
+
+        private static string BoardTextureRiskSentence(IReadOnlyList<Card> board)
+        {
+            var threats = new List<string>();
+            AppendBoardTextureThreats(threats, board);
+            if (threats.Count == 0) return string.Empty;
+            return " Watch also for " + JoinEnglishList(threats) + ".";
+        }
+
+        /// <summary>
+        /// Learner flush-threat phrase, or empty when a flush is impossible
+        /// from here (e.g. only two of a suit on the river).
+        /// </summary>
+        private static string FlushThreatPhrase(IReadOnlyList<Card> board)
+        {
+            if (!TryBoardFlushThreatSuit(board, out Suit flushSuit, out int suitCount))
+                return string.Empty;
+
+            int boardCards = board?.Count ?? 0;
+            string suitWord = SuitWord(flushSuit);
+            string suitPlural = suitWord + "s";
+
+            // Four+ of a suit: one hole card already makes a flush.
+            if (suitCount >= 4)
+            {
+                return "a "
+                    + suitWord
+                    + " flush (anyone holding a "
+                    + suitWord
+                    + " already has one)";
+            }
+
+            // Three of a suit: two hole cards make a flush; one is a draw
+            // before the river.
+            if (suitCount >= 3)
+            {
+                if (boardCards >= 5)
+                {
+                    return "a "
+                        + suitWord
+                        + " flush (two "
+                        + suitPlural
+                        + " in their hand)";
+                }
+
+                // Hand #4204 flop 3♥6♥9♥: name the three hearts explicitly.
+                return "three "
+                    + suitPlural
+                    + " out there (a flush if they hold two "
+                    + suitPlural
+                    + ", or a flush draw with one)";
+            }
+
+            // Two of a suit: need three more for a flush — impossible with
+            // two hole cards once the board is complete.
+            if (boardCards >= 5)
+                return string.Empty;
+            if (boardCards >= 4)
+            {
+                return "a "
+                    + suitWord
+                    + " flush if the river is another "
+                    + suitWord;
+            }
+
+            return "a possible "
+                + suitWord
+                + " flush if more "
+                + suitPlural
+                + " come";
+        }
+
         private static Rank HoleKicker(IReadOnlyList<Card> hole, Rank pairRank)
         {
             if (hole == null || hole.Count < 2) return Rank.Two;
@@ -584,21 +678,14 @@ namespace CinematicPoker.Engine.Coaching
             out Suit suit,
             out int count)
         {
-            suit = Suit.Clubs;
-            count = 0;
-            if (board == null || board.Count < 2) return false;
-            var suits = new int[4];
-            foreach (Card card in board)
-                suits[(int)card.Suit]++;
-            for (int s = 0; s < 4; s++)
-            {
-                if (suits[s] >= 2 && suits[s] > count)
-                {
-                    count = suits[s];
-                    suit = (Suit)s;
-                }
-            }
-            return count >= 2;
+            if (!LiveCoachBoard.TryDominantSuit(board, out suit, out count))
+                return false;
+            // Two of a suit is only a live threat while cards remain; river
+            // with two clubs cannot make a flush (needs three hole cards).
+            int boardCards = board?.Count ?? 0;
+            if (count >= 3) return true;
+            if (count >= 2 && boardCards < 5) return true;
+            return false;
         }
 
         private static string JoinEnglishList(IReadOnlyList<string> items)
