@@ -207,15 +207,19 @@ namespace CinematicPoker.Engine.Coaching
                     : cardList + " are overcards";
                 string chance = threatPct > 0
                     ? "About " + threatPct
-                        + "% of random hands already hold a higher pair (or better) using those cards"
-                    : "They can easily have a higher pair using those cards";
+                        + "% of random hands already beat you with a higher pair, two pair, or a set using those cards"
+                    : "They can already have a higher pair, two pair, or a set using those cards";
+                // Name the crush class so a later full house does not make the
+                // call advice look like it ignored the board (bottom 6s vs Q-x).
+                string later = "Later streets can turn those overcards into a full house that crushes this pair. ";
                 string strength = weakPair
-                    ? "With this pair under overcards, that risk matters. "
+                    ? "With bottom/mid pair under overcards, that risk is why the call is never free. "
                     : "Even with top pair, those overcards can still make a better hand. ";
                 return over
                     + " on the board. "
                     + chance
                     + ". "
+                    + later
                     + strength
                     + "Overall you lose about "
                     + Math.Max(losePercent, threatPct)

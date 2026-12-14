@@ -48,11 +48,13 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(hand.RiskNote, Does.Contain("Queen").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Contain("Ten").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Contain("higher pair").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("full house").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Match(@"\d+%"));
 
             CoachLesson lesson = LiveCoachRationale.FacingCall(12, 60, 27, hand);
             Assert.That(lesson.Lead, Does.Contain("pair of sixes").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("overcard").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("full house").IgnoreCase);
         }
 
         // User example style: 8♠ 7♦ on 5♠ A♥ 8♦ A♠ — two pair aces and eights.
