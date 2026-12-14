@@ -86,6 +86,31 @@ namespace CinematicPoker.Engine.Tests
                 .Or.Contain("79%").IgnoreCase);
         }
 
+        // Same hand facing a bet on the turn (A-J-3-6): RAISE TO $414 roast —
+        // must name jacks and explain the fat raise in plain English.
+        [Test]
+        public void SecondPairJacksFacingRaiseExplainsFatValueRaise()
+        {
+            var hole = new[] { Card.Parse("Jh"), Card.Parse("Qd") };
+            var board = new[]
+            {
+                Card.Parse("3c"), Card.Parse("Js"), Card.Parse("Ah"), Card.Parse("6c")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 78);
+            CoachLesson lesson = LiveCoachRationale.FacingRaise(78, 26, hand);
+
+            Assert.That(lesson.Lead, Does.StartWith("You have a pair of jacks"));
+            Assert.That(lesson.Lead, Does.Contain("Raise for value").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("overcard").IgnoreCase);
+            Assert.That(lesson.Detail, Does.StartWith("There is a higher card out there, the Ace"));
+            Assert.That(lesson.Detail, Does.Contain("only about").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("pocket pair higher than jacks").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("26%").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("78%").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("value").IgnoreCase);
+        }
+
         // Learner phrasing: 5♦9♣ on 9♥ K♣ Q♥ A♥ — pair of nines under three
         // overcards, with a plain-English higher-pair percent.
         [Test]

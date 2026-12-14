@@ -272,13 +272,31 @@ namespace CinematicPoker.Engine.Coaching
         public static CoachLesson FacingRaise(
             int winPercent,
             int potOddsPercent,
-            LiveCoachHandContext hand = default) =>
-            WithHand(
-                hand,
-                "You're ahead often enough to charge them. Raise for value and get paid when they call.",
-                "Around " + winPercent
+            LiveCoachHandContext hand = default)
+        {
+            // J♥Q♦ on A-J-x facing a bet: a fat raise looks reckless unless we
+            // say in plain English why the Ace rarely has you beat already.
+            bool overcardOnBoard = hand.HasName
+                && !string.IsNullOrEmpty(hand.RiskNote)
+                && hand.RiskNote.IndexOf(
+                    "higher card out there", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            string lead = overcardOnBoard
+                ? "Raise for value anyway — that overcard rarely has you beat already, and weaker one-pair hands will pay. Charge them."
+                : "You're ahead often enough to charge them. Raise for value and get paid when they call.";
+
+            string detail = overcardOnBoard
+                ? "To merely call you only need about "
+                    + potOddsPercent
+                    + "% equity; we count roughly "
+                    + winPercent
+                    + "%. That fat surplus is why a big raise is still value, not a bluff: most hands that call are worse than your pair, and the chance they already hold the overcard or a bigger pocket pair is small (see the percent above). Raising builds the pot while you are ahead and makes draws pay for another card."
+                : "Around " + winPercent
                     + "% equity clears the " + potOddsPercent
-                    + "% break-even for a call by a wide margin — you are not just good enough to continue, you are good enough to make them pay more. Raising builds a bigger pot with the best of it and denies cheap cards to drawing hands.");
+                    + "% break-even for a call by a wide margin — you are not just good enough to continue, you are good enough to make them pay more. Raising builds a bigger pot with the best of it and denies cheap cards to drawing hands.";
+
+            return WithHand(hand, lead, detail);
+        }
 
         /// <summary>
         /// Learners need the holding named first. Risk notes (higher flush,
