@@ -198,6 +198,8 @@ namespace CinematicPoker.Engine.Coaching
             // out the overcards instead (river $244 nines roast).
             if (higher >= 3) return "bottom pair under overcards";
             if (higher == 2) return "low pair under overcards";
+            // JQ on A-J-3: one overcard → "second pair", not vague "mid".
+            if (higher == 1) return "second pair";
             if (idx == 0) return "top pair";
             if (idx == unpaired.Count - 1) return unpaired.Count >= 3 ? "bottom pair" : "low pair";
             return "a mid pair";
@@ -219,6 +221,29 @@ namespace CinematicPoker.Engine.Coaching
 
             if (overcards.Count > 0)
             {
+                // J♥Q♦ on 3♣J♠A♥ value-bet: name the Ace and the tight
+                // "Ace or pocket QQ+" chance — not a vague "or better".
+                if (overcards.Count == 1 && !weakPair)
+                {
+                    string overName = Title(HandOutcomeExplainer.Word(overcards[0]));
+                    int aceOrOverpairPct = ApproxOvercardOrOverpairPercent(
+                        hole, board, pairRank, overcards, opponents);
+                    string overArticle = "aeiou".IndexOf(
+                        char.ToLowerInvariant(overName[0])) >= 0
+                        ? "an "
+                        : "a ";
+                    return "There is a higher card out there, the "
+                        + overName
+                        + ", but only about "
+                        + aceOrOverpairPct
+                        + "% of random hands already have "
+                        + overArticle
+                        + overName
+                        + " or a pocket pair higher than "
+                        + HandOutcomeExplainer.Plural(pairRank)
+                        + ".";
+                }
+
                 string cardList = JoinRanks(overcards);
                 string higherCards = overcards.Count == 1
                     ? "there is one higher card out there (" + cardList + ")"
@@ -480,6 +505,55 @@ namespace CinematicPoker.Engine.Coaching
             if (total == 0) return 0;
             double oneOpp = (double)hits / total;
             // Soft multiway: chance at least one of N random opponents hits.
+            double any = 1.0 - Math.Pow(1.0 - oneOpp, Math.Max(1, opponents));
+            return (int)Math.Round(100.0 * any);
+        }
+
+        /// <summary>
+        /// Learner framing for second pair under one overcard: share of random
+        /// hands that already hold that overcard (e.g. an Ace) or a pocket
+        /// pair higher than hero's pair (QQ+ vs jacks) — not every two-pair/set.
+        /// </summary>
+        public static int ApproxOvercardOrOverpairPercent(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            Rank pairRank,
+            IReadOnlyList<Rank> overcards,
+            int opponents)
+        {
+            if (overcards == null || overcards.Count == 0) return 0;
+
+            var dead = new bool[52];
+            foreach (Card card in hole) dead[card.Index] = true;
+            foreach (Card card in board) dead[card.Index] = true;
+
+            int total = 0;
+            int hits = 0;
+            for (int a = 0; a < 52; a++)
+            {
+                if (dead[a]) continue;
+                for (int b = a + 1; b < 52; b++)
+                {
+                    if (dead[b]) continue;
+                    total++;
+                    Rank ra = Card.FromIndex(a).Rank;
+                    Rank rb = Card.FromIndex(b).Rank;
+                    bool hasOvercard = false;
+                    for (int i = 0; i < overcards.Count; i++)
+                    {
+                        if (ra == overcards[i] || rb == overcards[i])
+                        {
+                            hasOvercard = true;
+                            break;
+                        }
+                    }
+                    bool overpair = ra == rb && ra > pairRank;
+                    if (hasOvercard || overpair) hits++;
+                }
+            }
+
+            if (total == 0) return 0;
+            double oneOpp = (double)hits / total;
             double any = 1.0 - Math.Pow(1.0 - oneOpp, Math.Max(1, opponents));
             return (int)Math.Round(100.0 * any);
         }

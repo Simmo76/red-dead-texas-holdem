@@ -59,6 +59,33 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(lesson.Detail, Does.Contain("full house").IgnoreCase);
         }
 
+        // J♥Q♦ on 3♣J♠A♥ value-bet: name jacks + Ace, and the tight
+        // "Ace or pocket QQ+" chance (not vague "or better").
+        [Test]
+        public void SecondPairJacksUnderAceNamesAceOrOverpairChance()
+        {
+            var hole = new[] { Card.Parse("Jh"), Card.Parse("Qd") };
+            var board = new[]
+            {
+                Card.Parse("3c"), Card.Parse("Js"), Card.Parse("Ah")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 79);
+            CoachLesson lesson = LiveCoachRationale.UnopenedBet(79, boardCards: 3, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("pair of jacks").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("second pair").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("higher card out there, the Ace").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("only about").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Match(@"only about \d+%"));
+            Assert.That(hand.RiskNote, Does.Contain("an Ace").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("pocket pair higher than jacks").IgnoreCase);
+            Assert.That(lesson.Lead, Does.StartWith("You have a pair of jacks"));
+            Assert.That(lesson.Detail, Does.StartWith("There is a higher card out there, the Ace"));
+            Assert.That(lesson.Detail, Does.Contain("bet for value").IgnoreCase
+                .Or.Contain("79%").IgnoreCase);
+        }
+
         // Learner phrasing: 5♦9♣ on 9♥ K♣ Q♥ A♥ — pair of nines under three
         // overcards, with a plain-English higher-pair percent.
         [Test]

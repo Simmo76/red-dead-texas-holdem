@@ -291,8 +291,10 @@ namespace CinematicPoker.Engine.Coaching
             if (hand.HasName)
             {
                 namedLead = "You have " + hand.YouHave + ". " + lead;
+                // Risk first so learners see Ace / higher-pair % before the
+                // equity essay scrolls off the plaque (JQ on A-J-x roast).
                 if (!string.IsNullOrEmpty(hand.RiskNote))
-                    namedDetail = detail + " " + hand.RiskNote;
+                    namedDetail = hand.RiskNote + " " + detail;
             }
 
             return new CoachLesson(namedLead, namedDetail);
