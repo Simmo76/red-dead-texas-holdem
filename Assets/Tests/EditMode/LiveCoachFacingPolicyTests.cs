@@ -900,8 +900,9 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
         }
 
+        // Gutshots are real draws — not "no real draw" air. When priced, call.
         [Test]
-        public void GutshotRemainsAirAndFoldsWhenPriced()
+        public void GutshotIsNotAirAndCallsWhenPriced()
         {
             var hole = new[] { Card.Parse("Kh"), Card.Parse("Td") };
             var board = new[]
@@ -911,7 +912,8 @@ namespace CinematicPoker.Engine.Tests
             var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
 
             Assert.That(shape.HasOpenEndedStraightDraw, Is.False);
-            Assert.That(shape.IsAir, Is.True);
+            Assert.That(shape.HasGutshotStraightDraw, Is.True);
+            Assert.That(shape.IsAir, Is.False);
 
             var action = LiveCoachFacingPolicy.Decide(
                 equity: 0.37,
@@ -921,7 +923,7 @@ namespace CinematicPoker.Engine.Tests
                 canRaise: false,
                 shape);
 
-            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
         }
 
         // Mirror of the flush-draw carve-out: an open-ender on a paired board

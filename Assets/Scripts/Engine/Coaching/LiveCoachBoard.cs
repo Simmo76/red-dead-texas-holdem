@@ -171,6 +171,81 @@ namespace CinematicPoker.Engine.Coaching
         }
 
         /// <summary>
+        /// Inside straight (gutshot): exactly one rank short of a five-card
+        /// straight, using a hole card. A♥K♦ on Q♥T♣9♥ needs a Jack.
+        /// </summary>
+        public static bool HasGutshotStraightDraw(IReadOnlyList<Card> hole, IReadOnlyList<Card> board) =>
+            TryGutshotCompletingRank(hole, board, out _);
+
+        /// <summary>
+        /// When <see cref="HasGutshotStraightDraw"/>, the rank that fills the
+        /// inside straight (e.g. Jack for A-K on Q-T-9).
+        /// </summary>
+        public static bool TryGutshotCompletingRank(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            out Rank completingRank)
+        {
+            completingRank = Rank.Two;
+            if (hole == null || hole.Count < 1 || board == null || board.Count < 3)
+                return false;
+            if (board.Count >= 5) return false;
+            if (HandEvaluator.Evaluate(hole, board).Category >= HandCategory.Straight)
+                return false;
+            // Prefer teaching the open-ender when both apply.
+            if (HasOpenEndedStraightDraw(hole, board)) return false;
+
+            var present = new bool[13];
+            var fromHole = new bool[13];
+            foreach (Card card in hole)
+            {
+                int r = RankIndex(card.Rank);
+                present[r] = true;
+                fromHole[r] = true;
+            }
+            foreach (Card card in board)
+                present[RankIndex(card.Rank)] = true;
+
+            // Five-rank windows: A-2-3-4-5 (wheel) then 2-3-4-5-6 … T-J-Q-K-A.
+            for (int w = 0; w < 10; w++)
+            {
+                int[] window = w == 0
+                    ? new[] { 12, 0, 1, 2, 3 } // A,2,3,4,5
+                    : new[] { w - 1, w, w + 1, w + 2, w + 3 }; // 2..A high
+
+                int missing = -1;
+                int have = 0;
+                bool usesHole = false;
+                for (int i = 0; i < 5; i++)
+                {
+                    int r = window[i];
+                    if (present[r])
+                    {
+                        have++;
+                        if (fromHole[r]) usesHole = true;
+                    }
+                    else if (missing < 0) missing = r;
+                    else
+                    {
+                        missing = -2; // more than one gap
+                        break;
+                    }
+                }
+
+                if (have != 4 || missing < 0 || !usesHole) continue;
+
+                // Double-ended (OESD-shaped) windows are handled above.
+                bool missingIsEnd = missing == window[0] || missing == window[4];
+                if (missingIsEnd) continue;
+
+                completingRank = (Rank)(missing + 2);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Highest hole-card rank that is not part of a board pair (the
         /// kicker when playing the board's pair).
         /// </summary>

@@ -85,6 +85,47 @@ namespace CinematicPoker.Engine.Tests
                 .Or.Contain("full house").IgnoreCase);
         }
 
+        // A♥K♦ on Q♥T♣9♥ facing a bet: name the Jack gutshot + two cards to come.
+        [Test]
+        public void AceKingGutshotOnQueenTenNineNamesInsideStraight()
+        {
+            var hole = new[] { Card.Parse("Ah"), Card.Parse("Kd") };
+            var board = new[]
+            {
+                Card.Parse("Qh"), Card.Parse("Tc"), Card.Parse("9h")
+            };
+
+            Assert.That(LiveCoachBoard.HasGutshotStraightDraw(hole, board), Is.True);
+            Assert.That(LiveCoachBoard.TryGutshotCompletingRank(hole, board, out Rank need), Is.True);
+            Assert.That(need, Is.EqualTo(Rank.Jack));
+
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+            Assert.That(shape.IsAir, Is.False);
+            Assert.That(shape.HasGutshotStraightDraw, Is.True);
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 59);
+            Assert.That(hand.YouHave, Does.Contain("inside straight").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("Jack").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("Jack").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("Two cards are still to come").IgnoreCase);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.59,
+                potOdds: 0.30,
+                tightness: 0.55,
+                riskTolerance: 0.45,
+                canRaise: true,
+                shape);
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+
+            CoachLesson call = LiveCoachRationale.FacingCall(52, 59, 30, hand);
+            Assert.That(call.Lead, Does.StartWith("You have"));
+            Assert.That(call.Lead, Does.Contain("inside straight").IgnoreCase);
+            Assert.That(call.Detail, Does.Contain("Jack").IgnoreCase);
+            Assert.That(call.Detail, Does.Contain("Two cards are still to come").IgnoreCase);
+            Assert.That(call.Lead + call.Detail, Does.Not.Contain("no real draw").IgnoreCase);
+        }
+
         // Pocket JJ on 6♦K♠Q♦ check: name jacks + two overcards, free card.
         [Test]
         public void PocketJacksUnderKingQueenCheckNamesOvercards()

@@ -68,7 +68,7 @@ assert(
     && facingTests.includes('FlushDrawStillFoldsInsideProfessionalCushion')
     && facingTests.includes('CheapPreflopThirtyTwoVsFortyStillCallsInsideImpliedOdds')
     && facingTests.includes('QueenKickerOnBoardPairStillAutoFoldsWhenPriced')
-    && facingTests.includes('GutshotRemainsAirAndFoldsWhenPriced'),
+    && facingTests.includes('GutshotIsNotAirAndCallsWhenPriced'),
   'NUnit: similar-issue smoke / watch cases are named',
 );
 assert(

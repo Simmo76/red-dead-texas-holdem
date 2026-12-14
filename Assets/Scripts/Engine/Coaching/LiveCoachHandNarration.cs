@@ -61,7 +61,7 @@ namespace CinematicPoker.Engine.Coaching
             switch (value.Category)
             {
                 case HandCategory.HighCard:
-                    return "high card only (" + HandOutcomeExplainer.Word(breaks[0]) + " high)";
+                    return DescribeHighCard(hole, board, breaks);
                 case HandCategory.Pair:
                     return DescribePair(hole, board, breaks[0]);
                 case HandCategory.TwoPair:
@@ -127,16 +127,66 @@ namespace CinematicPoker.Engine.Coaching
                             + losePercent + "% of the time you lose from here."
                         : string.Empty;
                 case HandCategory.HighCard:
-                    return losePercent >= 20
-                        ? "Without a pair you are usually behind — you lose about "
-                            + losePercent + "% of the time from here."
-                        : string.Empty;
+                    return HighCardRisk(hole, board, losePercent);
                 default:
                     return losePercent >= 15
                         ? "You still lose about " + losePercent
                             + "% of the time to better hands."
                         : string.Empty;
             }
+        }
+
+        private static string DescribeHighCard(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            Rank[] breaks)
+        {
+            string highs;
+            if (hole != null && hole.Count >= 2)
+            {
+                Rank a = hole[0].Rank;
+                Rank b = hole[1].Rank;
+                if (a < b) { Rank t = a; a = b; b = t; }
+                highs = HandOutcomeExplainer.Word(a) + "-" + HandOutcomeExplainer.Word(b) + " high";
+            }
+            else
+            {
+                highs = "high card only (" + HandOutcomeExplainer.Word(breaks[0]) + " high)";
+            }
+
+            if (LiveCoachBoard.TryGutshotCompletingRank(hole, board, out Rank need))
+            {
+                return highs
+                    + " with an inside straight draw (a "
+                    + Title(HandOutcomeExplainer.Word(need))
+                    + " completes it)";
+            }
+
+            return "high card only (" + HandOutcomeExplainer.Word(breaks[0]) + " high)";
+        }
+
+        private static string HighCardRisk(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            int losePercent)
+        {
+            int boardCards = board?.Count ?? 0;
+            if (LiveCoachBoard.TryGutshotCompletingRank(hole, board, out Rank need))
+            {
+                string cardsLeft = boardCards >= 4
+                    ? "One card is still to come."
+                    : "Two cards are still to come (turn and river), so you get two chances.";
+                return "An inside straight needs a "
+                    + Title(HandOutcomeExplainer.Word(need))
+                    + " — only four of those left in the deck. "
+                    + cardsLeft
+                    + " That is a real draw to name, but it is still only four outs and no pair yet.";
+            }
+
+            return losePercent >= 20
+                ? "Without a pair you are usually behind — you lose about "
+                    + losePercent + "% of the time from here."
+                : string.Empty;
         }
 
         private static string DescribePair(IReadOnlyList<Card> hole, IReadOnlyList<Card> board, Rank pairRank)

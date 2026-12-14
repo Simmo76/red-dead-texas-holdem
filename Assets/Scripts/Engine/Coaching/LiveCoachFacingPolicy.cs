@@ -75,6 +75,7 @@ namespace CinematicPoker.Engine.Coaching
             public int BoardCards { get; }
             public bool HasFlushDraw { get; }
             public bool HasOpenEndedStraightDraw { get; }
+            public bool HasGutshotStraightDraw { get; }
             public Rank BoardPairKicker { get; }
             /// <summary>Rank of the board's pair when <see cref="BoardPaired"/>.</summary>
             public Rank BoardPairRank { get; }
@@ -91,7 +92,8 @@ namespace CinematicPoker.Engine.Coaching
                 bool hasOpenEndedStraightDraw = false,
                 Rank boardPairKicker = Rank.Two,
                 Rank boardPairRank = Rank.Two,
-                bool boardPairIsTop = false)
+                bool boardPairIsTop = false,
+                bool hasGutshotStraightDraw = false)
             {
                 HeroCategory = heroCategory;
                 BoardPaired = boardPaired;
@@ -100,6 +102,7 @@ namespace CinematicPoker.Engine.Coaching
                 BoardCards = boardCards;
                 HasFlushDraw = hasFlushDraw;
                 HasOpenEndedStraightDraw = hasOpenEndedStraightDraw;
+                HasGutshotStraightDraw = hasGutshotStraightDraw;
                 BoardPairKicker = boardPairKicker;
                 BoardPairRank = boardPairRank;
                 BoardPairIsTop = boardPairIsTop;
@@ -139,20 +142,22 @@ namespace CinematicPoker.Engine.Coaching
                     LiveCoachBoard.HasOpenEndedStraightDraw(hole, board),
                     LiveCoachBoard.HighestUnpairedHoleRank(hole, board),
                     pairRank,
-                    pairIsTop);
+                    pairIsTop,
+                    LiveCoachBoard.HasGutshotStraightDraw(hole, board));
             }
 
             /// <summary>
-            /// Postflop with no made hand, no flush draw, and no open-ended
-            /// straight draw — jack-high on A-K boards, etc. Uniform equity
-            /// vs random still clears cheap pot odds; that call does not
-            /// survive review (hand #3833). Open-enders are not air.
+            /// Postflop with no made hand, no flush draw, and no straight
+            /// draw (open-ender or gutshot) — jack-high on A-K boards, etc.
+            /// Uniform equity vs random still clears cheap pot odds; that
+            /// call does not survive review (hand #3833). Draws are not air.
             /// </summary>
             public bool IsAir =>
                 BoardCards >= 3
                 && HeroCategory == HandCategory.HighCard
                 && !HasFlushDraw
-                && !HasOpenEndedStraightDraw;
+                && !HasOpenEndedStraightDraw
+                && !HasGutshotStraightDraw;
 
             /// <summary>
             /// Only the board's pair, no hole card in the pair, no flush draw,
@@ -272,7 +277,9 @@ namespace CinematicPoker.Engine.Coaching
                 // Open-enders and Ace/King board-pair kickers: the pot odds
                 // are the line. Do not add the Professional cushion on top
                 // and then teach a fold of a hand the price is paying.
-                if ((shape.HasOpenEndedStraightDraw || shape.HasStrongBoardPairKicker)
+                if ((shape.HasOpenEndedStraightDraw
+                        || shape.HasGutshotStraightDraw
+                        || shape.HasStrongBoardPairKicker)
                     && equity >= potOdds)
                     return Action.Call;
                 return Action.Fold;

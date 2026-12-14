@@ -214,6 +214,20 @@ namespace CinematicPoker.Engine.Coaching
                         + "%. That looks cheap, but you are playing their pair with a side card. Anyone with a better kicker or a real hole-card pair has you crushed. Fold the board pair and wait for a hand of your own.");
             }
 
+            if (shape.HasGutshotStraightDraw && !shape.HasOpenEndedStraightDraw && !shape.HasFlushDraw)
+            {
+                // A♥K♦ on Q-T-9: name the Jack gutshot and cards to come even
+                // when we still fold (thin price / cushion). Never "no draw."
+                return WithHand(
+                    hand,
+                    "You have an inside straight draw and cards still to come — but only four outs and no pair, so we fold this price.",
+                    "An inside straight is real — name the card that completes it (see above). Turn and river still give you chances to hit, yet four outs rarely cover a bet that needs "
+                        + potOddsPercent
+                        + "% when you only count "
+                        + winPercent
+                        + "%. Fold and wait for a stronger draw or a made hand.");
+            }
+
             if (shape.IsAir)
             {
                 return WithHand(
