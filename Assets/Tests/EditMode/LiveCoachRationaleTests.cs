@@ -77,9 +77,26 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.That(why.Lead, Does.Contain("Calling $22"));
             Assert.That(why.Lead, Does.Contain("pot covers the price").IgnoreCase);
-            Assert.That(why.Detail, Does.Contain("30%"));
-            Assert.That(why.Detail, Does.Contain("33%"));
+            Assert.That(why.Detail, Does.Contain("30 times out of 100"));
+            Assert.That(why.Detail, Does.Contain("win about 33"));
             Assert.That(why.Detail, Does.Contain("break even").IgnoreCase);
+        }
+
+        [Test]
+        public void PostflopCallLeadNamesTheHoldingFirst()
+        {
+            var hand = new LiveCoachHandContext(
+                "a pair of sixes — bottom pair",
+                "Queen and Ten are overcards. About 35% of random hands already hold a higher pair.",
+                HandCategory.Pair,
+                hasBoard: true);
+
+            CoachLesson why = LiveCoachRationale.FacingCall(12, 60, 27, hand);
+
+            Assert.That(why.Lead, Does.StartWith("You have a pair of sixes"));
+            Assert.That(why.Lead, Does.Contain("Calling $12"));
+            Assert.That(why.Detail, Does.Contain("overcards").IgnoreCase);
+            Assert.That(why.Detail, Does.Contain("35%"));
         }
 
         [Test]
@@ -93,7 +110,7 @@ namespace CinematicPoker.Engine.Tests
 
             CoachLesson bet = LiveCoachRationale.UnopenedBet(83);
             Assert.That(bet.Lead, Does.Contain("bet for value"));
-            Assert.That(bet.Detail, Does.Contain("83%"));
+            Assert.That(bet.Detail, Does.Contain("83 times out of 100"));
             Assert.That(bet.Detail, Does.Contain("Checking would gift").IgnoreCase);
 
             CoachLesson free = LiveCoachRationale.UnopenedCheck(45);
@@ -102,7 +119,7 @@ namespace CinematicPoker.Engine.Tests
 
             CoachLesson weak = LiveCoachRationale.UnopenedCheck(20);
             Assert.That(weak.Lead, Does.Contain("Weak hand"));
-            Assert.That(weak.Detail, Does.Contain("20%"));
+            Assert.That(weak.Detail, Does.Contain("20%").Or.Contain("win about 20"));
 
             CoachLesson check = LiveCoachRationale.NoPrice(true);
             Assert.That(check.Lead, Does.Contain("check"));
@@ -132,9 +149,12 @@ namespace CinematicPoker.Engine.Tests
         [Test]
         public void RiverStraightCheckDoesNotCallTheHandWeakOrInventACard()
         {
+            var hand = new LiveCoachHandContext(
+                "a nine-high straight", string.Empty, HandCategory.Straight, true);
             CoachLesson why = LiveCoachRationale.UnopenedCheck(
-                40, boardCards: 5, HandCategory.Straight);
+                40, boardCards: 5, HandCategory.Straight, hand);
 
+            Assert.That(why.Lead, Does.Contain("You have a nine-high straight"));
             Assert.That(why.Lead, Does.Contain("strong made hand").IgnoreCase);
             Assert.That(why.Lead + why.Detail, Does.Not.Contain("Weak").IgnoreCase);
             Assert.That(why.Lead + why.Detail, Does.Not.Contain("free card").IgnoreCase);
@@ -147,9 +167,12 @@ namespace CinematicPoker.Engine.Tests
         [Test]
         public void HighEquityRiverFlushCheckDoesNotClaimManyHandsBeatYou()
         {
+            var hand = new LiveCoachHandContext(
+                "an ace-high flush", string.Empty, HandCategory.Flush, true);
             CoachLesson why = LiveCoachRationale.UnopenedCheck(
-                89, boardCards: 5, HandCategory.Flush);
+                89, boardCards: 5, HandCategory.Flush, hand);
 
+            Assert.That(why.Lead, Does.Contain("flush").IgnoreCase);
             Assert.That(why.Lead + why.Detail, Does.Not.Contain("many hands").IgnoreCase);
             Assert.That(why.Lead + why.Detail, Does.Not.Contain("free card").IgnoreCase);
             Assert.That(why.Lead + why.Detail, Does.Not.Contain("not a clear favourite").IgnoreCase);
@@ -160,9 +183,12 @@ namespace CinematicPoker.Engine.Tests
         [Test]
         public void HighEquityRiverCheckNamesAClearFavourite()
         {
+            var hand = new LiveCoachHandContext(
+                "two pair, aces and eights", string.Empty, HandCategory.TwoPair, true);
             CoachLesson why = LiveCoachRationale.UnopenedCheck(
-                83, boardCards: 5, HandCategory.TwoPair);
+                83, boardCards: 5, HandCategory.TwoPair, hand);
 
+            Assert.That(why.Lead, Does.Contain("two pair").IgnoreCase);
             Assert.That(why.Lead + why.Detail, Does.Not.Contain("not a clear favourite").IgnoreCase);
             Assert.That(why.Detail, Does.Contain("clear favourite").IgnoreCase);
             Assert.That(why.Detail, Does.Contain("83%"));

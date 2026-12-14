@@ -519,6 +519,7 @@ namespace CinematicPoker.Engine.Tests
             var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
 
             Assert.That(shape.IsPlayingBoardPair, Is.True);
+            Assert.That(shape.BoardPairIsTop, Is.True);
             Assert.That(shape.HasStrongBoardPairKicker, Is.True);
             Assert.That(shape.BoardPairKicker, Is.EqualTo(Rank.Ace));
 
@@ -531,6 +532,66 @@ namespace CinematicPoker.Engine.Tests
                 shape);
 
             Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
+        }
+
+        // Hand #4136: A♣7♠ on K♣3♠2♠ / turn 3♦ — flop ace-high "weak", then
+        // turn board-pairs and the old Ace-kicker carve-out called Casey's
+        // bets; showdown lost to JJ for jacks and threes.
+        [Test]
+        public void Hand4136AceHighUnderpairBoardPairFoldsFacingBet()
+        {
+            var hole = new[] { Card.Parse("Ac"), Card.Parse("7s") };
+            var turn = new[]
+            {
+                Card.Parse("Kc"), Card.Parse("3s"), Card.Parse("2s"), Card.Parse("3d")
+            };
+            var river = new[]
+            {
+                Card.Parse("Kc"), Card.Parse("3s"), Card.Parse("2s"), Card.Parse("3d"),
+                Card.Parse("6s")
+            };
+
+            foreach (var board in new[] { turn, river })
+            {
+                var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(
+                    hole, board, facingRaise: false);
+                Assert.That(shape.IsPlayingBoardPair, Is.True);
+                Assert.That(shape.BoardPairIsTop, Is.False);
+                Assert.That(shape.HasStrongBoardPairKicker, Is.False);
+
+                var action = LiveCoachFacingPolicy.Decide(
+                    equity: 0.35,
+                    potOdds: 0.28,
+                    tightness: Tightness,
+                    riskTolerance: RiskTolerance,
+                    canRaise: true,
+                    shape);
+
+                Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+            }
+        }
+
+        [Test]
+        public void AceKickerOnTopBoardPairStillFoldsToRaise()
+        {
+            var hole = new[] { Card.Parse("Ah"), Card.Parse("Th") };
+            var board = new[]
+            {
+                Card.Parse("7c"), Card.Parse("Kc"), Card.Parse("Kh"), Card.Parse("2d")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: true);
+
+            Assert.That(shape.HasStrongBoardPairKicker, Is.True);
+
+            var action = LiveCoachFacingPolicy.Decide(
+                equity: 0.60,
+                potOdds: 0.22,
+                tightness: Tightness,
+                riskTolerance: RiskTolerance,
+                canRaise: true,
+                shape);
+
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
         }
 
         [Test]
@@ -676,18 +737,43 @@ namespace CinematicPoker.Engine.Tests
                 Is.False);
         }
 
-        // Watch item: 73% two pair on a paired board still sits under the
-        // 75% floor from the Queens-on-eights roast. Taste, not a patch.
+        // Watch item: 73% two pair on a paired board on the flop/turn still
+        // sits under the 75% floor from the Queens-on-eights roast.
         [Test]
         public void PairedBoardTwoPairAtSeventyThreeStillChecks()
         {
             var shape = new LiveCoachFacingPolicy.RaiseShape(
-                HandCategory.TwoPair, boardPaired: true, boardWet: false, facingRaise: false);
+                HandCategory.TwoPair, boardPaired: true, boardWet: false, facingRaise: false,
+                boardCards: 3);
 
             Assert.That(
                 LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.73, betThreshold: 0.52, shape),
                 Is.False);
             Assert.That(LiveCoachFacingPolicy.PairedBoardTwoPairValueEquityFloor, Is.EqualTo(0.75));
+        }
+
+        // Pocket JJ on 6♦K♠Q♦5♥Q♠ — queens+jacks ~59% vs 2. Checked-to river
+        // must allow a small value bet (Gallery $30 win roast).
+        [Test]
+        public void RiverQueensAndJacksMayUnopenedValueBetVsTwo()
+        {
+            var hole = new[] { Card.Parse("Jd"), Card.Parse("Jh") };
+            var board = new[]
+            {
+                Card.Parse("6d"), Card.Parse("Ks"), Card.Parse("Qd"),
+                Card.Parse("5h"), Card.Parse("Qs")
+            };
+            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
+
+            Assert.That(shape.HeroCategory, Is.EqualTo(HandCategory.TwoPair));
+            Assert.That(shape.BoardPaired, Is.True);
+            Assert.That(shape.BoardCards, Is.EqualTo(5));
+            Assert.That(
+                LiveCoachFacingPolicy.AllowsUnopenedValueBet(0.594, betThreshold: 0.52, shape),
+                Is.True);
+            Assert.That(
+                LiveCoachFacingPolicy.PairedBoardTwoPairRiverValueEquityFloor,
+                Is.EqualTo(0.58));
         }
 
         [Test]
@@ -814,8 +900,9 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
         }
 
+        // Gutshots are real draws — not "no real draw" air. When priced, call.
         [Test]
-        public void GutshotRemainsAirAndFoldsWhenPriced()
+        public void GutshotIsNotAirAndCallsWhenPriced()
         {
             var hole = new[] { Card.Parse("Kh"), Card.Parse("Td") };
             var board = new[]
@@ -825,7 +912,8 @@ namespace CinematicPoker.Engine.Tests
             var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, board, facingRaise: false);
 
             Assert.That(shape.HasOpenEndedStraightDraw, Is.False);
-            Assert.That(shape.IsAir, Is.True);
+            Assert.That(shape.HasGutshotStraightDraw, Is.True);
+            Assert.That(shape.IsAir, Is.False);
 
             var action = LiveCoachFacingPolicy.Decide(
                 equity: 0.37,
@@ -835,7 +923,7 @@ namespace CinematicPoker.Engine.Tests
                 canRaise: false,
                 shape);
 
-            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
         }
 
         // Mirror of the flush-draw carve-out: an open-ender on a paired board

@@ -59,6 +59,42 @@ namespace CinematicPoker.Engine.Coaching
             return hand;
         }
 
+        /// <summary>
+        /// Bottom nines under A/K/Q lose to kings (Casey Trigger roast).
+        /// Showdown copy must name both pairs, not "pair beat pair".
+        /// </summary>
+        public static CompletedHandRecord KingsBeatNines()
+        {
+            var hand = Base("fixture-kings-nines", 0, "You");
+            hand.SeatNames[1] = "Casey Trigger";
+            hand.FinalBoard = Cards("9h", "Kc", "Qh", "Ah", "3d");
+            hand.HeroHoleCards = Cards("5d", "9c");
+            hand.RevealedHands.Add(Shown(0, "5d", "9c"));
+            hand.RevealedHands.Add(Shown(1, "Kh", "Tc"));
+            Award(hand, 0, 794, 1, false);
+            hand.HeroNet = -397;
+            hand.Complete = true;
+            return hand;
+        }
+
+        /// <summary>
+        /// J♥Q♦ wins $2740 with aces+jacks on paired aces — closing note must
+        /// still teach the trips/boat risk in plain English (no equity jargon).
+        /// </summary>
+        public static CompletedHandRecord TwoPairAcesJacksWin()
+        {
+            var hand = Base("fixture-aces-jacks-win", 0, "You");
+            hand.SeatNames[1] = "Opponent";
+            hand.FinalBoard = Cards("3c", "Js", "Ah", "6c", "Ac");
+            hand.HeroHoleCards = Cards("Jh", "Qd");
+            hand.RevealedHands.Add(Shown(0, "Jh", "Qd"));
+            hand.RevealedHands.Add(Shown(1, "Td", "9s"));
+            Award(hand, 0, 2740, 0, false);
+            hand.HeroNet = 1370;
+            hand.Complete = true;
+            return hand;
+        }
+
         public static CompletedHandRecord BoardPlays()
         {
             var hand = Base("fixture-d", 0, "You");

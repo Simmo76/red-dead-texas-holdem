@@ -67,6 +67,16 @@ assert(
   'LiveCoachAdvisor: unopened bet uses LiveCoachRationale',
 );
 assert(
+  advisor.includes('LiveCoachHandNarration.From')
+    || advisor.includes('HandContext('),
+  'LiveCoachAdvisor: postflop lessons get a named hand context',
+);
+assert(
+  rationale.includes('You have ')
+    && rationale.includes('WithHand'),
+  'LiveCoachRationale: lessons prepend You have <holding>',
+);
+assert(
   home.includes('RationaleLead') && home.includes('RationaleDetail'),
   'Home.razor: advice stores lead + detail paragraphs',
 );

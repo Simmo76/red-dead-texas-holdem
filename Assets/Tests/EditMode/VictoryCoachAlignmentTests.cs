@@ -49,7 +49,7 @@ namespace CinematicPoker.Engine.Tests
             Assert.IsTrue(VictoryCoachAlignment.CopyAgrees(
                 "YOU WON with a pair",
                 "WHY YOU WON",
-                "Your pair beat their high card."));
+                "Your pair of eights beat their high card."));
         }
 
         [Test]
@@ -58,11 +58,11 @@ namespace CinematicPoker.Engine.Tests
             Assert.IsTrue(VictoryCoachAlignment.CopyAgrees(
                 "YOU WON with a full house",
                 "WHY YOU WON",
-                "Your full house beat their two pair."));
+                "Your full house beat their two pair, kings and nines."));
             Assert.IsFalse(VictoryCoachAlignment.CopyAgrees(
                 "YOU WON with two pair",
                 "WHY YOU WON",
-                "Your pair beat their high card."));
+                "Your pair of eights beat their high card."));
         }
 
         [Test]

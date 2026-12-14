@@ -328,13 +328,30 @@ namespace CinematicPoker.Engine.Coaching
             string lead = winnerIsHero ? "Your" : "Their";
             string other = winnerIsHero ? "their" : "your";
             if (winner.Category != loser.Category)
-                return lead + " " + ShortCategory(winner.Category) + " beat " + other + " " + ShortCategory(loser.Category) + ".";
+            {
+                // Prefer named pairs ("two pair, aces and jacks") over bare
+                // "two pair" so Gallery wins still teach the holding.
+                return lead + " " + CategoryPhrase(winner)
+                    + " beat " + other + " " + CategoryPhrase(loser) + ".";
+            }
 
             Rank[] winBreaks = BestFiveCards.TieBreaks(winner);
             Rank[] loseBreaks = BestFiveCards.TieBreaks(loser);
-            if (winner.Category == HandCategory.Pair && winBreaks[0] != 0 && winBreaks[1] != loseBreaks[1] && loseBreaks[1] != 0)
+            if (winner.Category == HandCategory.Pair && winBreaks[0] != 0 && loseBreaks[0] != 0)
             {
-                return lead + " pair of " + Plural(winBreaks[0]) + ", " + Word(winBreaks[1]) + " kicker, beat " + other + " " + Word(loseBreaks[1]) + " kicker.";
+                // Different pair ranks (kings vs nines) — name both so a
+                // learner sees why the overcard won, not just "pair beat pair".
+                if (winBreaks[0] != loseBreaks[0])
+                {
+                    return lead + " pair of " + Plural(winBreaks[0])
+                        + " beat " + other + " pair of " + Plural(loseBreaks[0]) + ".";
+                }
+
+                if (winBreaks[1] != loseBreaks[1] && winBreaks[1] != 0 && loseBreaks[1] != 0)
+                {
+                    return lead + " pair of " + Plural(winBreaks[0]) + ", " + Word(winBreaks[1])
+                        + " kicker, beat " + other + " " + Word(loseBreaks[1]) + " kicker.";
+                }
             }
 
             if (winner.Category == HandCategory.Straight || winner.Category == HandCategory.StraightFlush)
@@ -501,12 +518,32 @@ namespace CinematicPoker.Engine.Coaching
                 if (high == Rank.Five) return "five-high straight";
             }
             if (value.Category == HandCategory.RoyalFlush) return "royal flush";
+            // Name the pairs so Gallery / coach feedback is not just "two pair".
+            if (value.Category == HandCategory.TwoPair)
+            {
+                Rank[] breaks = BestFiveCards.TieBreaks(value);
+                return "two pair, " + Plural(breaks[0]) + " and " + Plural(breaks[1]);
+            }
+            if (value.Category == HandCategory.Pair)
+            {
+                Rank[] breaks = BestFiveCards.TieBreaks(value);
+                return "pair of " + Plural(breaks[0]);
+            }
             return ShortCategory(value.Category);
         }
 
-        private static string WithArticle(string phrase) =>
-            phrase.StartsWith("a ") || phrase.StartsWith("the ") ? phrase : (
-                "aeiou".IndexOf(char.ToLowerInvariant(phrase[0])) >= 0 ? "an " + phrase : "a " + phrase);
+        private static string WithArticle(string phrase)
+        {
+            if (string.IsNullOrEmpty(phrase)) return phrase;
+            if (phrase.StartsWith("a ", StringComparison.Ordinal)
+                || phrase.StartsWith("an ", StringComparison.Ordinal)
+                || phrase.StartsWith("the ", StringComparison.Ordinal)
+                || phrase.StartsWith("two pair", StringComparison.Ordinal))
+                return phrase;
+            return "aeiou".IndexOf(char.ToLowerInvariant(phrase[0])) >= 0
+                ? "an " + phrase
+                : "a " + phrase;
+        }
 
         private static string StraightName(Rank high) =>
             high == Rank.Five ? "five-high straight" : Word(high) + "-high straight";

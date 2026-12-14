@@ -94,6 +94,14 @@ namespace CinematicPoker.Engine.Coaching
             HandValue loser = heroWins ? other.Value : hero.Value;
             string name = HandOutcomeExplainer.SeatName(hand, otherSeat);
 
+            // JQ on A-A-J-x win: still teach the paired-board crush in plain
+            // English — do not leave the learner with equity jargon only.
+            if (heroWins)
+            {
+                string pairedWin = PairedBoardWinNote(hand, hero.Value);
+                if (pairedWin != null) return pairedWin;
+            }
+
             if (winner.Category == loser.Category)
                 return SameCategoryNote(hand, heroWins, winner, loser, name);
 
@@ -105,6 +113,29 @@ namespace CinematicPoker.Engine.Coaching
             return CategoryLossNote(hand, winner, loser, name);
         }
 
+        /// <summary>
+        /// Won with two pair (or worse) on a paired board — name the survivor
+        /// risk without "equity" / pot-odds jargon.
+        /// </summary>
+        private static string PairedBoardWinNote(CompletedHandRecord hand, HandValue hero)
+        {
+            if (hand.FinalBoard == null || hand.FinalBoard.Count < 5) return null;
+            if (!LiveCoachBoard.IsPaired(hand.FinalBoard)) return null;
+            if (hero.Category > HandCategory.TwoPair) return null;
+
+            Rank boardPair = LiveCoachBoard.BoardPairRank(hand.FinalBoard);
+            string pairName = HandOutcomeExplainer.Plural(boardPair);
+            string yours = LiveCoachHandNarration.Describe(
+                hand.HeroHoleCards, hand.FinalBoard, hero);
+            return "You won with "
+                + yours
+                + ", but the board was paired ("
+                + pairName
+                + "). Anyone with one of those already had three "
+                + pairName
+                + " — or a full house — that beats two pair. One thing to try: when the board pairs, name that crush before you call a big bet — this time they did not have it.";
+        }
+
         private static string SameCategoryNote(
             CompletedHandRecord hand,
             bool heroWins,
@@ -114,6 +145,27 @@ namespace CinematicPoker.Engine.Coaching
         {
             Rank[] winBreaks = BestFiveCards.TieBreaks(winner);
             Rank[] loseBreaks = BestFiveCards.TieBreaks(loser);
+
+            if (winner.Category == HandCategory.Pair
+                && winBreaks.Length > 0
+                && loseBreaks.Length > 0
+                && winBreaks[0] != 0
+                && loseBreaks[0] != 0
+                && winBreaks[0] != loseBreaks[0])
+            {
+                // Nines under A/K/Q lost to kings — name both pairs so the
+                // live overcard warning is confirmed at showdown.
+                if (heroWins)
+                {
+                    return "Your pair of " + HandOutcomeExplainer.Plural(winBreaks[0])
+                        + " beat their pair of " + HandOutcomeExplainer.Plural(loseBreaks[0])
+                        + ". One thing to try: when overcards are on the board, name which higher pairs still beat you before you call a big bet.";
+                }
+
+                return otherName + "'s pair of " + HandOutcomeExplainer.Plural(winBreaks[0])
+                    + " beat your pair of " + HandOutcomeExplainer.Plural(loseBreaks[0])
+                    + ". One thing to try: when overcards are on the board, name which higher pairs still beat you before you call a big bet.";
+            }
 
             if (winner.Category == HandCategory.Pair
                 && winBreaks.Length > 1
@@ -196,6 +248,9 @@ namespace CinematicPoker.Engine.Coaching
         {
             if (HeroWonMain(hand))
             {
+                string pairedWin = PairedBoardWinNote(hand, hero);
+                if (pairedWin != null) return pairedWin;
+
                 return "You took it with " + WithArticle(HandOutcomeExplainer.CategoryPhrase(hero))
                     + ". One thing to try: when opponents never show, judge the hand by the price you paid, not by the cards you held.";
             }
@@ -242,6 +297,19 @@ namespace CinematicPoker.Engine.Coaching
 
             if (code == "favourable_call" && hand.HeroNet > 0)
             {
+                if (hand.FinalBoard != null
+                    && hand.FinalBoard.Count >= 5
+                    && hand.HeroHoleCards != null
+                    && hand.HeroHoleCards.Count == 2)
+                {
+                    HandValue? hero = Score(hand.HeroHoleCards, hand.FinalBoard);
+                    if (hero.HasValue)
+                    {
+                        string pairedWin = PairedBoardWinNote(hand, hero.Value);
+                        if (pairedWin != null) return pairedWin;
+                    }
+                }
+
                 return "You won and the price was on your side. One thing to try: note what made this call worth it so you recognise the same spot next time.";
             }
 

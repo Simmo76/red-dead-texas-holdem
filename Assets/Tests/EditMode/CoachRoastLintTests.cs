@@ -42,8 +42,10 @@ namespace CinematicPoker.Engine.Tests
         [Test]
         public void CurrentRiverCheckCopyDoesNotFail()
         {
+            var hand = new LiveCoachHandContext(
+                "two pair, kings and nines", string.Empty, HandCategory.TwoPair, true);
             CoachLesson lesson = LiveCoachRationale.UnopenedCheck(
-                83, boardCards: 5, HandCategory.TwoPair);
+                83, boardCards: 5, HandCategory.TwoPair, hand);
             var advice = Advice("CHECK", "check", 83, lesson.Lead, lesson.Detail);
             var facts = Facts(boardCards: 5, category: HandCategory.TwoPair);
 
@@ -53,9 +55,48 @@ namespace CinematicPoker.Engine.Tests
         }
 
         [Test]
+        public void UnnamedPostflopMadeHandFails()
+        {
+            var advice = Advice(
+                "BET $45",
+                "bet",
+                97,
+                "This hand wins often enough to bet for value — make them pay to see the next card.",
+                "Your 97% equity means you are ahead.");
+            var facts = Facts(boardCards: 4, category: HandCategory.Flush);
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "unnamed-made-hand"), Is.Not.Null);
+        }
+
+        [Test]
+        public void NamedFlushValueBetDoesNotFailUnnamedRule()
+        {
+            var hand = new LiveCoachHandContext(
+                "an ace-high flush",
+                "This is not the nut flush — a higher flush still beats you (about 8% of random hands).",
+                HandCategory.Flush,
+                true);
+            CoachLesson lesson = LiveCoachRationale.UnopenedBet(97, boardCards: 4, hand);
+            var advice = Advice("BET $45", "bet", 97, lesson.Lead, lesson.Detail);
+            var facts = Facts(boardCards: 4, category: HandCategory.Flush);
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "unnamed-made-hand"), Is.Null);
+            Assert.That(Fails(flags), Is.Empty);
+        }
+
+        [Test]
         public void AirCallFails()
         {
-            var advice = Advice("CALL $80", "call", 37, "Calling $80 is worth it.", "");
+            var advice = Advice(
+                "CALL $80",
+                "call",
+                37,
+                "You have high card only (jack high). Calling $80 is worth it.",
+                "");
             var facts = Facts(boardCards: 4, category: HandCategory.HighCard, isAir: true, facingBet: true);
             facts.PotOddsPercent = 31;
             advice.PotOddsPercent = 31;
@@ -68,7 +109,12 @@ namespace CinematicPoker.Engine.Tests
         [Test]
         public void BoardPairCallFails()
         {
-            var advice = Advice("CALL $80", "call", 37, "Calling $80 is worth it.", "");
+            var advice = Advice(
+                "CALL $80",
+                "call",
+                37,
+                "You have a pair of queens — on a paired board. Calling $80 is worth it.",
+                "");
             var facts = Facts(
                 boardCards: 5,
                 category: HandCategory.Pair,
@@ -85,7 +131,12 @@ namespace CinematicPoker.Engine.Tests
         [Test]
         public void AceKickerBoardPairCallDoesNotFail()
         {
-            var advice = Advice("CALL $22", "call", 60, "Calling $22 is worth it.", "");
+            var advice = Advice(
+                "CALL $22",
+                "call",
+                60,
+                "You have a pair of queens — on a paired board. Calling $22 is worth it.",
+                "");
             var facts = Facts(
                 boardCards: 4,
                 category: HandCategory.Pair,
@@ -98,6 +149,7 @@ namespace CinematicPoker.Engine.Tests
             IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
 
             Assert.That(Id(flags, "board-pair-call"), Is.Null);
+            Assert.That(Id(flags, "unnamed-made-hand"), Is.Null);
             Assert.That(Fails(flags), Is.Empty);
         }
 
@@ -105,8 +157,17 @@ namespace CinematicPoker.Engine.Tests
         public void FatPriceBarelyCopyFails()
         {
             CoachLesson lesson = LiveCoachRationale.FacingFold(42, 40, 2);
-            var advice = Advice("FOLD", "fold", 60, lesson.Lead, lesson.Detail);
-            var facts = Facts(boardCards: 4, facingBet: true, isPlayingBoardPair: true);
+            var advice = Advice(
+                "FOLD",
+                "fold",
+                60,
+                "You have a pair of jacks — on a paired board. " + lesson.Lead,
+                lesson.Detail);
+            var facts = Facts(
+                boardCards: 4,
+                facingBet: true,
+                isPlayingBoardPair: true,
+                category: HandCategory.Pair);
             facts.PotOddsPercent = 22;
             advice.PotOddsPercent = 22;
 
@@ -118,7 +179,12 @@ namespace CinematicPoker.Engine.Tests
         [Test]
         public void HighCardValueBetFails()
         {
-            var advice = Advice("BET $40", "bet", 52, "This hand wins often enough to bet for value.", "");
+            var advice = Advice(
+                "BET $40",
+                "bet",
+                52,
+                "You have high card only (king high). This hand wins often enough to bet for value.",
+                "");
             var facts = Facts(boardCards: 3, category: HandCategory.HighCard);
 
             IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
@@ -157,7 +223,9 @@ namespace CinematicPoker.Engine.Tests
         [Test]
         public void ValueBetDetailPayOrFoldIsNotAFoldLead()
         {
-            CoachLesson lesson = LiveCoachRationale.UnopenedBet(72, boardCards: 3);
+            var hand = new LiveCoachHandContext(
+                "a pair of tens — the highest pair out there", string.Empty, HandCategory.Pair, true);
+            CoachLesson lesson = LiveCoachRationale.UnopenedBet(72, boardCards: 3, hand);
             var advice = Advice("BET $22", "bet", 72, lesson.Lead, lesson.Detail);
             var facts = Facts(boardCards: 3, category: HandCategory.Pair);
 
@@ -165,6 +233,7 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.That(Id(flags, "fold-copy-on-raise"), Is.Null);
             Assert.That(Id(flags, "strong-called-weak"), Is.Null);
+            Assert.That(Id(flags, "unnamed-made-hand"), Is.Null);
             Assert.That(Fails(flags), Is.Empty);
         }
 
@@ -184,13 +253,16 @@ namespace CinematicPoker.Engine.Tests
         [Test]
         public void WeakerHandsInValueCopyIsNotAWeakLabel()
         {
-            CoachLesson lesson = LiveCoachRationale.UnopenedBet(70, boardCards: 5);
+            var hand = new LiveCoachHandContext(
+                "a nine-high straight", string.Empty, HandCategory.Straight, true);
+            CoachLesson lesson = LiveCoachRationale.UnopenedBet(70, boardCards: 5, hand);
             var advice = Advice("BET $98", "bet", 70, lesson.Lead, lesson.Detail);
             var facts = Facts(boardCards: 5, category: HandCategory.Straight);
 
             IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
 
             Assert.That(Id(flags, "strong-called-weak"), Is.Null);
+            Assert.That(Id(flags, "unnamed-made-hand"), Is.Null);
             Assert.That(Fails(flags), Is.Empty);
         }
 
@@ -210,7 +282,12 @@ namespace CinematicPoker.Engine.Tests
         [Test]
         public void OnePairRaiseIntoRaiseFails()
         {
-            var advice = Advice("RAISE TO $246", "raise", 77, "Raise for value.", "");
+            var advice = Advice(
+                "RAISE TO $246",
+                "raise",
+                77,
+                "You have a pair of tens — the highest pair out there. Raise for value.",
+                "");
             var facts = Facts(
                 boardCards: 5,
                 category: HandCategory.Pair,
@@ -225,7 +302,9 @@ namespace CinematicPoker.Engine.Tests
         [Test]
         public void ThinFoldCopyDoesNotClaimBadPrice()
         {
-            CoachLesson lesson = LiveCoachRationale.FacingFold(42, 40, 2);
+            var hand = new LiveCoachHandContext(
+                "high card only (jack high)", string.Empty, HandCategory.HighCard, true);
+            CoachLesson lesson = LiveCoachRationale.FacingFold(42, 40, 2, hand: hand);
             var advice = Advice("FOLD", "fold", 42, lesson.Lead, lesson.Detail);
             var facts = Facts(boardCards: 3, facingBet: true);
             facts.PotOddsPercent = 40;
@@ -235,6 +314,7 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.That(Id(flags, "thin-fold-bad-price"), Is.Null);
             Assert.That(Id(flags, "thin-fold"), Is.Not.Null);
+            Assert.That(Id(flags, "unnamed-made-hand"), Is.Null);
             Assert.That(Fails(flags), Is.Empty);
         }
 

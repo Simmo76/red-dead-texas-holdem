@@ -38,6 +38,45 @@ namespace CinematicPoker.Engine.Coaching
             return false;
         }
 
+        /// <summary>Rank of the first pair found on the board (highest if several).</summary>
+        public static Rank BoardPairRank(IReadOnlyList<Card> board)
+        {
+            var counts = new int[15];
+            Rank best = Rank.Two;
+            bool any = false;
+            if (board != null)
+            {
+                foreach (Card card in board)
+                    counts[(int)card.Rank]++;
+                for (int r = 14; r >= 2; r--)
+                {
+                    if (counts[r] < 2) continue;
+                    best = (Rank)r;
+                    any = true;
+                    break;
+                }
+            }
+            return any ? best : Rank.Two;
+        }
+
+        /// <summary>
+        /// True when <paramref name="pairRank"/> is at least as high as every
+        /// unpaired board card (shared top pair, not underpair threes under a King).
+        /// </summary>
+        public static bool BoardPairIsTop(IReadOnlyList<Card> board, Rank pairRank)
+        {
+            if (board == null) return false;
+            var counts = new int[15];
+            foreach (Card card in board)
+                counts[(int)card.Rank]++;
+            foreach (Card card in board)
+            {
+                if (counts[(int)card.Rank] != 1) continue;
+                if (card.Rank > pairRank) return false;
+            }
+            return counts[(int)pairRank] >= 2;
+        }
+
         /// <summary>
         /// Connected enough that straights are a live concern for one-pair
         /// value raises (four distinct ranks spanning a 4-gap window, or a
@@ -92,8 +131,21 @@ namespace CinematicPoker.Engine.Coaching
         /// wheel) using at least one hole card, and not already a made
         /// straight. Eight-out draws must not be taught as "air."
         /// </summary>
-        public static bool HasOpenEndedStraightDraw(IReadOnlyList<Card> hole, IReadOnlyList<Card> board)
+        public static bool HasOpenEndedStraightDraw(IReadOnlyList<Card> hole, IReadOnlyList<Card> board) =>
+            TryOpenEndedCompletingRanks(hole, board, out _, out _);
+
+        /// <summary>
+        /// When <see cref="HasOpenEndedStraightDraw"/>, the two ranks that
+        /// complete the straight (e.g. Seven and Queen for T-9 on J-8-x).
+        /// </summary>
+        public static bool TryOpenEndedCompletingRanks(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            out Rank lowOut,
+            out Rank highOut)
         {
+            lowOut = Rank.Two;
+            highOut = Rank.Two;
             if (hole == null || hole.Count < 1 || board == null || board.Count < 3)
                 return false;
             if (board.Count >= 5) return false;
@@ -126,8 +178,103 @@ namespace CinematicPoker.Engine.Coaching
                     }
                     if (fromHole[r]) usesHole = true;
                 }
-                if (all && usesHole) return true;
+                if (!all || !usesHole) continue;
+
+                // Completing ranks at each end of the four-run.
+                // 8-9-T-J (lo=6): Seven + Queen. 2-3-4-5: Ace + Six.
+                // J-Q-K-A (lo=9): only Ten (both outs equal — still a draw).
+                if (lo == 0)
+                {
+                    lowOut = Rank.Ace;
+                    highOut = Rank.Six;
+                }
+                else if (lo + 4 > 12)
+                {
+                    lowOut = (Rank)(lo - 1 + 2);
+                    highOut = lowOut;
+                }
+                else
+                {
+                    lowOut = (Rank)(lo - 1 + 2);
+                    highOut = (Rank)(lo + 4 + 2);
+                }
+                return true;
             }
+            return false;
+        }
+
+        /// <summary>
+        /// Inside straight (gutshot): exactly one rank short of a five-card
+        /// straight, using a hole card. A♥K♦ on Q♥T♣9♥ needs a Jack.
+        /// </summary>
+        public static bool HasGutshotStraightDraw(IReadOnlyList<Card> hole, IReadOnlyList<Card> board) =>
+            TryGutshotCompletingRank(hole, board, out _);
+
+        /// <summary>
+        /// When <see cref="HasGutshotStraightDraw"/>, the rank that fills the
+        /// inside straight (e.g. Jack for A-K on Q-T-9).
+        /// </summary>
+        public static bool TryGutshotCompletingRank(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            out Rank completingRank)
+        {
+            completingRank = Rank.Two;
+            if (hole == null || hole.Count < 1 || board == null || board.Count < 3)
+                return false;
+            if (board.Count >= 5) return false;
+            if (HandEvaluator.Evaluate(hole, board).Category >= HandCategory.Straight)
+                return false;
+            // Prefer teaching the open-ender when both apply.
+            if (HasOpenEndedStraightDraw(hole, board)) return false;
+
+            var present = new bool[13];
+            var fromHole = new bool[13];
+            foreach (Card card in hole)
+            {
+                int r = RankIndex(card.Rank);
+                present[r] = true;
+                fromHole[r] = true;
+            }
+            foreach (Card card in board)
+                present[RankIndex(card.Rank)] = true;
+
+            // Five-rank windows: A-2-3-4-5 (wheel) then 2-3-4-5-6 … T-J-Q-K-A.
+            for (int w = 0; w < 10; w++)
+            {
+                int[] window = w == 0
+                    ? new[] { 12, 0, 1, 2, 3 } // A,2,3,4,5
+                    : new[] { w - 1, w, w + 1, w + 2, w + 3 }; // 2..A high
+
+                int missing = -1;
+                int have = 0;
+                bool usesHole = false;
+                for (int i = 0; i < 5; i++)
+                {
+                    int r = window[i];
+                    if (present[r])
+                    {
+                        have++;
+                        if (fromHole[r]) usesHole = true;
+                    }
+                    else if (missing < 0) missing = r;
+                    else
+                    {
+                        missing = -2; // more than one gap
+                        break;
+                    }
+                }
+
+                if (have != 4 || missing < 0 || !usesHole) continue;
+
+                // Double-ended (OESD-shaped) windows are handled above.
+                bool missingIsEnd = missing == window[0] || missing == window[4];
+                if (missingIsEnd) continue;
+
+                completingRank = (Rank)(missing + 2);
+                return true;
+            }
+
             return false;
         }
 
@@ -166,8 +313,19 @@ namespace CinematicPoker.Engine.Coaching
         /// Hero has four+ cards to one suit including at least one hole card
         /// (a live flush draw). Completed board flushes are not "draws".
         /// </summary>
-        public static bool HasFlushDraw(IReadOnlyList<Card> hole, IReadOnlyList<Card> board)
+        public static bool HasFlushDraw(IReadOnlyList<Card> hole, IReadOnlyList<Card> board) =>
+            TryFlushDrawSuit(hole, board, out _);
+
+        /// <summary>
+        /// When <see cref="HasFlushDraw"/>, the suit of the four-flush
+        /// (e.g. hearts for A♥ on Q♥9♥5♥).
+        /// </summary>
+        public static bool TryFlushDrawSuit(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            out Suit suit)
         {
+            suit = Suit.Clubs;
             if (hole == null || hole.Count < 1 || board == null || board.Count < 3)
                 return false;
             if (board.Count >= 5) return false;
@@ -184,8 +342,13 @@ namespace CinematicPoker.Engine.Coaching
                 suits[(int)card.Suit]++;
 
             for (int s = 0; s < 4; s++)
+            {
                 if (holeSuits[s] && suits[s] >= 4 && suits[s] < 5)
+                {
+                    suit = (Suit)s;
                     return true;
+                }
+            }
             return false;
         }
     }
