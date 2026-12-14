@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-name-made-hand-and-draws",
+      "merge": "a2605e1",
+      "graphical": false,
+      "mustInclude": [
+        "pair of queens",
+        "flush draw",
+        "worth it",
+        "What would AI do"
+      ]
+    },
+    {
       "id": "coach-open-ender-paired-board-call",
       "merge": "495143f",
       "graphical": false,
@@ -98,17 +109,6 @@
         "wet",
         "Bet",
         "free card"
-      ]
-    },
-    {
-      "id": "coach-flush-value-paired-board",
-      "merge": "cb09975",
-      "graphical": false,
-      "mustInclude": [
-        "flush",
-        "paired",
-        "Bet",
-        "Check"
       ]
     }
   ]
