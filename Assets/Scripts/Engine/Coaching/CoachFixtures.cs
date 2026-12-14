@@ -59,6 +59,24 @@ namespace CinematicPoker.Engine.Coaching
             return hand;
         }
 
+        /// <summary>
+        /// Bottom nines under A/K/Q lose to kings (Casey Trigger roast).
+        /// Showdown copy must name both pairs, not "pair beat pair".
+        /// </summary>
+        public static CompletedHandRecord KingsBeatNines()
+        {
+            var hand = Base("fixture-kings-nines", 0, "You");
+            hand.SeatNames[1] = "Casey Trigger";
+            hand.FinalBoard = Cards("9h", "Kc", "Qh", "Ah", "3d");
+            hand.HeroHoleCards = Cards("5d", "9c");
+            hand.RevealedHands.Add(Shown(0, "5d", "9c"));
+            hand.RevealedHands.Add(Shown(1, "Kh", "Tc"));
+            Award(hand, 0, 794, 1, false);
+            hand.HeroNet = -397;
+            hand.Complete = true;
+            return hand;
+        }
+
         public static CompletedHandRecord BoardPlays()
         {
             var hand = Base("fixture-d", 0, "You");

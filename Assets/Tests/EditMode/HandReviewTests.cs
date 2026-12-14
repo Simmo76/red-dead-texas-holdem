@@ -59,6 +59,37 @@ namespace CinematicPoker.Engine.Tests
             CollectionAssert.Contains(review.HighlightCodes, "Ah");
         }
 
+        // Learner lost nines to kings under A/K/Q — must not say only "pair beat pair".
+        [Test]
+        public void KingsBeatNinesNamesBothPairs()
+        {
+            HandValue kings = HandEvaluator.Evaluate(
+                new[] { Card.Parse("Kh"), Card.Parse("Tc") },
+                new[]
+                {
+                    Card.Parse("9h"), Card.Parse("Kc"), Card.Parse("Qh"),
+                    Card.Parse("Ah"), Card.Parse("3d")
+                });
+            HandValue nines = HandEvaluator.Evaluate(
+                new[] { Card.Parse("5d"), Card.Parse("9c") },
+                new[]
+                {
+                    Card.Parse("9h"), Card.Parse("Kc"), Card.Parse("Qh"),
+                    Card.Parse("Ah"), Card.Parse("3d")
+                });
+
+            Assert.That(
+                HandOutcomeExplainer.Comparison(kings, nines, winnerIsHero: false),
+                Is.EqualTo("Their pair of kings beat your pair of nines."));
+
+            HandReview review = new HandReviewService().Explain(CoachFixtures.KingsBeatNines());
+            Assert.That(review.WhyWon, Does.Contain("pair of kings").IgnoreCase);
+            Assert.That(review.WhyWon, Does.Contain("pair of nines").IgnoreCase);
+            Assert.That(review.Assumptions, Does.Contain("pair of kings").IgnoreCase);
+            Assert.That(review.Assumptions, Does.Contain("pair of nines").IgnoreCase);
+            Assert.That(review.Assumptions, Does.Contain("overcards").IgnoreCase);
+        }
+
         [Test]
         public void ClosingNoteIsHandSpecificNotAFixedDisclaimer()
         {

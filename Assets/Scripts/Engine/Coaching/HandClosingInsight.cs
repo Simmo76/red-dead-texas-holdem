@@ -116,6 +116,27 @@ namespace CinematicPoker.Engine.Coaching
             Rank[] loseBreaks = BestFiveCards.TieBreaks(loser);
 
             if (winner.Category == HandCategory.Pair
+                && winBreaks.Length > 0
+                && loseBreaks.Length > 0
+                && winBreaks[0] != 0
+                && loseBreaks[0] != 0
+                && winBreaks[0] != loseBreaks[0])
+            {
+                // Nines under A/K/Q lost to kings — name both pairs so the
+                // live overcard warning is confirmed at showdown.
+                if (heroWins)
+                {
+                    return "Your pair of " + HandOutcomeExplainer.Plural(winBreaks[0])
+                        + " beat their pair of " + HandOutcomeExplainer.Plural(loseBreaks[0])
+                        + ". One thing to try: when overcards are on the board, name which higher pairs still beat you before you call a big bet.";
+                }
+
+                return otherName + "'s pair of " + HandOutcomeExplainer.Plural(winBreaks[0])
+                    + " beat your pair of " + HandOutcomeExplainer.Plural(loseBreaks[0])
+                    + ". One thing to try: when overcards are on the board, name which higher pairs still beat you before you call a big bet.";
+            }
+
+            if (winner.Category == HandCategory.Pair
                 && winBreaks.Length > 1
                 && loseBreaks.Length > 1
                 && winBreaks[0] == loseBreaks[0]

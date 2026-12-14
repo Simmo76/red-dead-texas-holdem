@@ -332,9 +332,21 @@ namespace CinematicPoker.Engine.Coaching
 
             Rank[] winBreaks = BestFiveCards.TieBreaks(winner);
             Rank[] loseBreaks = BestFiveCards.TieBreaks(loser);
-            if (winner.Category == HandCategory.Pair && winBreaks[0] != 0 && winBreaks[1] != loseBreaks[1] && loseBreaks[1] != 0)
+            if (winner.Category == HandCategory.Pair && winBreaks[0] != 0 && loseBreaks[0] != 0)
             {
-                return lead + " pair of " + Plural(winBreaks[0]) + ", " + Word(winBreaks[1]) + " kicker, beat " + other + " " + Word(loseBreaks[1]) + " kicker.";
+                // Different pair ranks (kings vs nines) — name both so a
+                // learner sees why the overcard won, not just "pair beat pair".
+                if (winBreaks[0] != loseBreaks[0])
+                {
+                    return lead + " pair of " + Plural(winBreaks[0])
+                        + " beat " + other + " pair of " + Plural(loseBreaks[0]) + ".";
+                }
+
+                if (winBreaks[1] != loseBreaks[1] && winBreaks[1] != 0 && loseBreaks[1] != 0)
+                {
+                    return lead + " pair of " + Plural(winBreaks[0]) + ", " + Word(winBreaks[1])
+                        + " kicker, beat " + other + " " + Word(loseBreaks[1]) + " kicker.";
+                }
             }
 
             if (winner.Category == HandCategory.Straight || winner.Category == HandCategory.StraightFlush)
