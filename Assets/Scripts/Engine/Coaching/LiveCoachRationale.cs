@@ -41,11 +41,26 @@ namespace CinematicPoker.Engine.Coaching
                 && hand.RiskNote.IndexOf(
                     "board is paired", StringComparison.OrdinalIgnoreCase) >= 0;
 
+            // Q♠J♥ on 9♦2♣Q♣: name the holding via WithHand, then say bet for
+            // value with a plain win-chance percent — not bare "this hand wins
+            // often enough" / equity jargon.
+            bool namedPairOrBetter = hand.HasName
+                && hand.Category >= HandCategory.Pair;
+            string valueLead = namedPairOrBetter
+                ? "Bet for value — your chance of winning is about "
+                    + winPercent
+                    + "%. Make them pay to see the next card."
+                : "This hand wins often enough to bet for value — make them pay to see the next card.";
+
             if (boardCards >= 5)
             {
                 string lead = pairedBoardTwoPair
                     ? "Bet small for value — nobody has shown strength, and worse hands still call. The paired board can already crush you, so keep the size modest."
-                    : "This hand wins often enough to bet for value — make them pay off on the river.";
+                    : namedPairOrBetter
+                        ? "Bet for value — your chance of winning is about "
+                            + winPercent
+                            + "%. Make them pay off on the river."
+                        : "This hand wins often enough to bet for value — make them pay off on the river.";
                 string detail = pairedBoardTwoPair
                     ? "You win about "
                         + winPercent
@@ -58,7 +73,7 @@ namespace CinematicPoker.Engine.Coaching
 
             return WithHand(
                 hand,
-                "This hand wins often enough to bet for value — make them pay to see the next card.",
+                valueLead,
                 "You win about "
                     + winPercent
                     + " times out of 100 if we dealt the rest of the cards many times. Betting builds the pot while you are ahead, so weaker hands must pay or fold. Checking would gift free cards that can catch up and erase that edge.");

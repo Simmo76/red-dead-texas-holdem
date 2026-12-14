@@ -382,7 +382,8 @@ namespace CinematicPoker.Engine.Coaching
             if (higher == 2) return "low pair under overcards";
             // JQ on A-J-3: one overcard → "second pair", not vague "mid".
             if (higher == 1) return "second pair";
-            if (idx == 0) return "top pair";
+            // Learners: "highest pair out there" reads clearer than "top pair".
+            if (idx == 0) return "the highest pair out there";
             if (idx == unpaired.Count - 1) return unpaired.Count >= 3 ? "bottom pair" : "low pair";
             return "a mid pair";
         }

@@ -224,7 +224,7 @@ namespace CinematicPoker.Engine.Tests
         public void ValueBetDetailPayOrFoldIsNotAFoldLead()
         {
             var hand = new LiveCoachHandContext(
-                "a pair of tens — top pair", string.Empty, HandCategory.Pair, true);
+                "a pair of tens — the highest pair out there", string.Empty, HandCategory.Pair, true);
             CoachLesson lesson = LiveCoachRationale.UnopenedBet(72, boardCards: 3, hand);
             var advice = Advice("BET $22", "bet", 72, lesson.Lead, lesson.Detail);
             var facts = Facts(boardCards: 3, category: HandCategory.Pair);
@@ -286,7 +286,7 @@ namespace CinematicPoker.Engine.Tests
                 "RAISE TO $246",
                 "raise",
                 77,
-                "You have a pair of tens — top pair. Raise for value.",
+                "You have a pair of tens — the highest pair out there. Raise for value.",
                 "");
             var facts = Facts(
                 boardCards: 5,

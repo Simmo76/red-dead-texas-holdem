@@ -85,6 +85,30 @@ namespace CinematicPoker.Engine.Tests
                 .Or.Contain("full house").IgnoreCase);
         }
 
+        // Flop Q♠J♥ on 9♦2♣Q♣ BET: pair of queens, highest pair, win-chance %.
+        [Test]
+        public void TopPairQueensValueBetNamesHighestPairAndWinChance()
+        {
+            var hole = new[] { Card.Parse("Qs"), Card.Parse("Jh") };
+            var board = new[]
+            {
+                Card.Parse("9d"), Card.Parse("2c"), Card.Parse("Qc")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 76);
+            CoachLesson lesson = LiveCoachRationale.UnopenedBet(76, boardCards: 3, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("pair of queens").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("highest pair out there").IgnoreCase);
+            Assert.That(lesson.Lead, Does.StartWith("You have a pair of queens"));
+            Assert.That(lesson.Lead, Does.Contain("highest pair out there").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("Bet for value").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("chance of winning is about 76%").IgnoreCase);
+            Assert.That(lesson.Lead + lesson.Detail, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("76 times").IgnoreCase
+                .Or.Contain("win about 76").IgnoreCase);
+        }
+
         // Flop T♦9♠ on J♠8♦3♦ CALL $18: open-ended straight (7 or Q) — not bare "worth it".
         [Test]
         public void TenNineOpenEndedCallNamesPossibleStraight()
