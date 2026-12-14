@@ -77,8 +77,8 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.That(why.Lead, Does.Contain("Calling $22"));
             Assert.That(why.Lead, Does.Contain("pot covers the price").IgnoreCase);
-            Assert.That(why.Detail, Does.Contain("30%"));
-            Assert.That(why.Detail, Does.Contain("33%"));
+            Assert.That(why.Detail, Does.Contain("30 times out of 100"));
+            Assert.That(why.Detail, Does.Contain("win about 33"));
             Assert.That(why.Detail, Does.Contain("break even").IgnoreCase);
         }
 

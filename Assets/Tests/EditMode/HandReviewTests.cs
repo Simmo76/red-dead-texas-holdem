@@ -198,7 +198,7 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(review.WhyWon, Does.Not.Contain("60 profit"));
             Assert.That(string.Join(" ", review.PotLines), Does.Contain("80"));
             Assert.AreEqual("WHY YOU WON", review.Heading);
-            Assert.AreEqual("Your pair beat their high card.", review.WhyWon);
+            Assert.AreEqual("Your pair of aces beat their high card.", review.WhyWon);
             Assert.That(review.WhyWon, Does.Not.Contain("split"));
         }
 
@@ -207,7 +207,7 @@ namespace CinematicPoker.Engine.Tests
         {
             HandReview review = new HandReviewService().Explain(CoachFixtures.PairBeatsHighCard());
             Assert.AreEqual("WHY YOU WON", review.Heading);
-            Assert.AreEqual("Your pair beat their high card.", review.WhyWon);
+            Assert.AreEqual("Your pair of eights beat their high card.", review.WhyWon);
             Assert.That(review.WhyWon, Does.Not.Contain("split"));
             Assert.That(review.ChipDetail, Does.Contain("+300"));
         }
@@ -217,7 +217,7 @@ namespace CinematicPoker.Engine.Tests
         {
             HandReview review = new HandReviewService().Explain(CoachFixtures.FullHouseBeatsTwoPair());
             Assert.AreEqual("WHY YOU WON", review.Heading);
-            Assert.AreEqual("Your full house beat their two pair.", review.WhyWon);
+            Assert.AreEqual("Your full house beat their two pair, kings and nines.", review.WhyWon);
             Assert.That(review.WhyWon, Does.Not.Contain("split"));
         }
 
