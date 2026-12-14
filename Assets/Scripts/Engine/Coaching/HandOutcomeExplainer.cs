@@ -328,7 +328,12 @@ namespace CinematicPoker.Engine.Coaching
             string lead = winnerIsHero ? "Your" : "Their";
             string other = winnerIsHero ? "their" : "your";
             if (winner.Category != loser.Category)
-                return lead + " " + ShortCategory(winner.Category) + " beat " + other + " " + ShortCategory(loser.Category) + ".";
+            {
+                // Prefer named pairs ("two pair, aces and jacks") over bare
+                // "two pair" so Gallery wins still teach the holding.
+                return lead + " " + CategoryPhrase(winner)
+                    + " beat " + other + " " + CategoryPhrase(loser) + ".";
+            }
 
             Rank[] winBreaks = BestFiveCards.TieBreaks(winner);
             Rank[] loseBreaks = BestFiveCards.TieBreaks(loser);
@@ -513,12 +518,32 @@ namespace CinematicPoker.Engine.Coaching
                 if (high == Rank.Five) return "five-high straight";
             }
             if (value.Category == HandCategory.RoyalFlush) return "royal flush";
+            // Name the pairs so Gallery / coach feedback is not just "two pair".
+            if (value.Category == HandCategory.TwoPair)
+            {
+                Rank[] breaks = BestFiveCards.TieBreaks(value);
+                return "two pair, " + Plural(breaks[0]) + " and " + Plural(breaks[1]);
+            }
+            if (value.Category == HandCategory.Pair)
+            {
+                Rank[] breaks = BestFiveCards.TieBreaks(value);
+                return "pair of " + Plural(breaks[0]);
+            }
             return ShortCategory(value.Category);
         }
 
-        private static string WithArticle(string phrase) =>
-            phrase.StartsWith("a ") || phrase.StartsWith("the ") ? phrase : (
-                "aeiou".IndexOf(char.ToLowerInvariant(phrase[0])) >= 0 ? "an " + phrase : "a " + phrase);
+        private static string WithArticle(string phrase)
+        {
+            if (string.IsNullOrEmpty(phrase)) return phrase;
+            if (phrase.StartsWith("a ", StringComparison.Ordinal)
+                || phrase.StartsWith("an ", StringComparison.Ordinal)
+                || phrase.StartsWith("the ", StringComparison.Ordinal)
+                || phrase.StartsWith("two pair", StringComparison.Ordinal))
+                return phrase;
+            return "aeiou".IndexOf(char.ToLowerInvariant(phrase[0])) >= 0
+                ? "an " + phrase
+                : "a " + phrase;
+        }
 
         private static string StraightName(Rank high) =>
             high == Rank.Five ? "five-high straight" : Word(high) + "-high straight";

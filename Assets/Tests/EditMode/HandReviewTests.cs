@@ -21,7 +21,7 @@ namespace CinematicPoker.Engine.Tests
             HandReview review = new HandReviewService().Explain(CoachFixtures.FlushOverTwoPair());
 
             Assert.AreEqual("WHY THEY WON", review.Heading);
-            Assert.AreEqual("Their flush beat your two pair.", review.WhyWon);
+            Assert.AreEqual("Their flush beat your two pair, aces and kings.", review.WhyWon);
             Assert.AreEqual("When the third heart lands, pause before calling a big bet.", review.Lesson);
             CollectionAssert.AreEquivalent(new[] { "Ah", "Kh", "Qh", "Jh", "8h" }, review.HighlightCodes);
             Assert.LessOrEqual(HandReviewService.FirstPanelWords(review), 65);
@@ -57,6 +57,25 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual("Their pair of aces, king kicker, beat your queen kicker.", review.WhyWon);
             CollectionAssert.Contains(review.HighlightCodes, "Kc");
             CollectionAssert.Contains(review.HighlightCodes, "Ah");
+        }
+
+        // Won with aces+jacks on paired aces — still teach the crush in plain words.
+        [Test]
+        public void TwoPairAcesJacksWinTeachesPairedBoardRisk()
+        {
+            HandReview review = new HandReviewService().Explain(CoachFixtures.TwoPairAcesJacksWin());
+
+            Assert.That(review.WhyWon, Does.Contain("two pair").IgnoreCase);
+            Assert.That(review.WhyWon, Does.Contain("aces").IgnoreCase);
+            Assert.That(review.WhyWon, Does.Contain("jacks").IgnoreCase);
+            Assert.That(review.Assumptions, Does.Contain("two pair").IgnoreCase);
+            Assert.That(review.Assumptions, Does.Contain("board was paired").IgnoreCase);
+            Assert.That(review.Assumptions, Does.Contain("aces").IgnoreCase);
+            Assert.That(review.Assumptions, Does.Contain("three aces").IgnoreCase
+                .Or.Contain("full house").IgnoreCase);
+            Assert.That(review.Assumptions, Does.Contain("One thing to try"));
+            Assert.That(review.Assumptions, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(review.Assumptions, Does.Not.Contain("pot odds").IgnoreCase);
         }
 
         // Learner lost nines to kings under A/K/Q — must not say only "pair beat pair".
@@ -434,7 +453,7 @@ namespace CinematicPoker.Engine.Tests
             Assert.IsTrue(record.Complete);
             Assert.AreEqual(record.HeroNet, record.StackChanges[0]);
             HandReview review = new HandReviewService().Explain(record);
-            Assert.AreEqual("Their flush beat your two pair.", review.WhyWon);
+            Assert.AreEqual("Their flush beat your two pair, aces and kings.", review.WhyWon);
             Assert.AreEqual(deckAfterHand, deck.Remaining, "Explaining the hand must not draw cards.");
             long chips = game.Players.Sum(p => p.Stack);
             new HandReviewService().Explain(record);

@@ -271,15 +271,21 @@ namespace CinematicPoker.Engine.Coaching
                 lead = "You win often enough that the pot covers the price — calling is the play.";
             }
 
-            return WithHand(
-                hand,
-                lead,
-                "Pot odds say you need about " + potOddsPercent
-                    + "% to break even on this call; your equity is about " + winPercent
-                    + "%. That surplus is your expected profit if the betting stopped here. "
-                    + (dangerousCall
-                        ? "The maths still favour a call versus a random hand, but the board is dangerous — read the risk below before you pay."
-                        : "Call to realise it — folding would throw away a favourable price."));
+            // Learners struggle with "equity" — say win chance / break-even
+            // in plain words, especially on scary boards.
+            string priceDetail = dangerousCall
+                ? "To break even you only need to win about "
+                    + potOddsPercent
+                    + " times out of 100; we think you win about "
+                    + winPercent
+                    + " versus a random hand. The numbers still favour a call, but the board is dangerous — read the risk above before you pay."
+                : "To break even you need to win about "
+                    + potOddsPercent
+                    + " times out of 100; we think you win about "
+                    + winPercent
+                    + ". That gap is why calling is better than folding if the betting stopped here.";
+
+            return WithHand(hand, lead, priceDetail);
         }
 
         public static CoachLesson FacingRaise(
