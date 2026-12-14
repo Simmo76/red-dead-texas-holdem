@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Two Unity assets — product assessment</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #efece6; color: #1c2430;
+    font: 10.5px/1.36 Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm; height: 297mm;
+    padding: 9mm 11mm 8mm;
+    background: #f7f5f1;
+    position: relative; overflow: hidden;
+    page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; }
+  .mast {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;
+    border-bottom: 2.5px solid #16324f; padding-bottom: 7px;
+  }
+  .kicker {
+    font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: #8d6a32; font-weight: 700; margin: 0 0 2px;
+  }
+  h1 { margin: 0; font-size: 19px; line-height: 1.12; letter-spacing: -0.02em; font-weight: 720; color: #16324f; }
+  .meta { text-align: right; font-size: 9.5px; line-height: 1.35; color: #5c6770; }
+  .meta b { color: #1c2430; font-weight: 650; }
+  h2 {
+    margin: 9px 0 5px; font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: #16324f; font-weight: 750;
+  }
+  .verdict {
+    margin-top: 8px; background: #16324f; color: #f7f5f1;
+    border-radius: 6px; padding: 8px 12px;
+    display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: center;
+  }
+  .verdict .tag, .next .tag, .rule .tag {
+    font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: #e7c98a;
+  }
+  .verdict p, .next p, .rule p { margin: 0; font-size: 12px; line-height: 1.34; }
+  .scores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px; }
+  .score { border-radius: 5px; padding: 5px 8px 6px; border: 1px solid transparent; }
+  .score b { display: block; font-size: 12.5px; letter-spacing: -0.02em; line-height: 1.1; }
+  .score span { display: block; margin-top: 1px; font-size: 8.5px; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 650; }
+  .lead { background: #e5f6ec; border-color: #1f7a4d; color: #0f5c34; }
+  .borrow { background: #fff4d8; border-color: #c4891a; color: #7a4e08; }
+  .addon { background: #e7f1fb; border-color: #2d6eae; color: #1a4e82; }
+  .stop { background: #fdecea; border-color: #c2453a; color: #8e2a24; }
+
+  table { width: 100%; border-collapse: collapse; background: #fffcf8; border: 1px solid #ddd6c8; }
+  th {
+    text-align: left; font-size: 8.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #f7f5f1; background: #16324f; padding: 4px 7px; font-weight: 650;
+  }
+  td { vertical-align: top; padding: 5px 7px; border-top: 1px solid #ebe4d6; font-size: 10px; line-height: 1.32; }
+  td.area {
+    font-weight: 700; color: #16324f; width: 17%;
+    border-left: 4px solid #c9c2b4; background: #fbfaf7;
+  }
+  td.call {
+    width: 15%; text-align: center; font-weight: 750; font-size: 8.5px;
+    letter-spacing: 0.04em; text-transform: uppercase; vertical-align: middle;
+  }
+  tr.lead td.area { border-left-color: #1f7a4d; }
+  tr.lead td.call { background: #e5f6ec; color: #0f5c34; }
+  tr.borrow td.area { border-left-color: #c4891a; }
+  tr.borrow td.call { background: #fff4d8; color: #7a4e08; }
+  tr.addon td.area { border-left-color: #2d6eae; }
+  tr.addon td.call { background: #e7f1fb; color: #1a4e82; }
+  tr.stop td.area { border-left-color: #c2453a; }
+  tr.stop td.call { background: #fdecea; color: #8e2a24; }
+
+  .decide td.q { width: 18%; font-weight: 700; color: #16324f; background: #fbfaf7; }
+  .decide td { width: 41%; }
+  .decide td.stopc { background: #fdecea; }
+  .decide td.borrowc { background: #fff4d8; }
+  .decide td.addon { background: #e7f1fb; }
+  .pill {
+    display: inline-block; font-size: 8px; letter-spacing: 0.06em; text-transform: uppercase;
+    font-weight: 750; padding: 1px 5px; border-radius: 3px; margin-bottom: 2px;
+  }
+  .pill.stop { background: #c2453a; color: #fff; border: 0; }
+  .pill.borrow { background: #c4891a; color: #fff; border: 0; }
+  .pill.addon { background: #2d6eae; color: #fff; border: 0; }
+
+  .rule, .next {
+    margin-top: 8px; border-radius: 6px; background: #16324f; color: #f7f5f1; padding: 7px 12px 8px;
+  }
+  .foot {
+    position: absolute; left: 11mm; right: 11mm; bottom: 5.5mm;
+    display: flex; justify-content: space-between;
+    font-size: 8.5px; color: #7a7368; border-top: 1px solid #e0d9cc; padding-top: 3px;
+  }
+  .moves td { border-top: 1px solid #ebe4d6; padding: 5px 7px; background: #fffcf8; }
+  .num { width: 20px; font-weight: 750; color: #16324f; font-size: 13px; }
+  .move b { display: block; font-size: 11px; color: #16324f; margin-bottom: 1px; }
+  .where { width: 33%; color: #3d4752; }
+  .where em {
+    display: block; font-style: normal; font-size: 8px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #8d6a32; font-weight: 700; margin-bottom: 1px;
+  }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px; }
+  .box { border-radius: 6px; padding: 7px 10px 8px; border: 1px solid #ddd6c8; background: #fffcf8; }
+  .box h3 { margin: 0 0 3px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #16324f; }
+  .box ul { margin: 0; padding: 0 0 0 14px; }
+  .box li { margin: 0 0 2px; }
+  .box.stopbox { background: #fdecea; border-color: #e7c4c0; }
+  .box.proof { background: #e7f1fb; border-color: #c5daf0; }
+  .note { margin: 6px 0 0; font-size: 10px; color: #3d4752; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <header class="mast">
+    <div>
+      <p class="kicker">Cinematic Poker · Product assessment</p>
+      <h1>Two Unity assets. One call.</h1>
+    </div>
+    <div class="meta">
+      <b>15 December 2026</b> · Perth<br>
+      Reviewed from the packages and the store pages<br>
+      Internal · ideas only, files stay out of the repo
+    </div>
+  </header>
+
+  <div class="verdict">
+    <div class="tag">Verdict</div>
+    <p>Import neither package. Rewrite six poker behaviours into our own engine. Do not reverse engineer the behaviour-tree tool. Buy it later only if character performances become too tangled to author in code, and keep it off the betting brain.</p>
+  </div>
+
+  <h2>Integrate, or cherry-pick?</h2>
+  <table class="decide">
+    <thead>
+      <tr>
+        <th>Question</th>
+        <th>AI Poker Core · Lytchgate · $49.99</th>
+        <th>Behavior Designer Pro · Opsive · $145 / seat</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="q">What it is</td>
+        <td>v1.0. A demo Hold’em table and one heuristic opponent. Hand strength is a rank ladder, not a win chance. Useful part: how a seat should feel.</td>
+        <td>v3.3.5, 90 MB. A visual behaviour-tree editor aimed at patrol, combat, and crowds. The runner and the editor are compiled. The open scripts are generic Unity tasks.</td>
+      </tr>
+      <tr>
+        <td class="q">Integrate the package</td>
+        <td class="stopc"><span class="pill stop">No</span><br>Unity math calls, so it cannot join the brain the app and the browser share. Store licence blocks their source in the public repo. Their poker is the weaker of the two.</td>
+        <td class="stopc"><span class="pill stop">No</span><br>Requires Entities 1.3.8, Burst, and a licence gate. This project uses none of that. Six seated characters do not need a DOTS tree. The browser build cannot run it.</td>
+      </tr>
+      <tr>
+        <td class="q">Cherry-pick</td>
+        <td class="borrowc"><span class="pill borrow">Yes</span><br>Six behaviours, rewritten in our C#. Their files stay out. Page 3 lists them in the order a player would feel them.</td>
+        <td class="stopc"><span class="pill stop">No</span><br>Cloning it means rebuilding their DLLs. The open tasks are math, conversions, animation, audio, and navigation. None of them play poker.</td>
+      </tr>
+      <tr>
+        <td class="q">When to revisit</td>
+        <td class="addon"><span class="pill addon">Unlikely</span><br>Only if a later version offered a real equity engine in plain C# we could call. This version does not.</td>
+        <td class="addon"><span class="pill addon">Later, fenced</span><br>If designers cannot retune looks, chip-counts, and lines per scene in code. Then buy a seat. The tree watches the hand. It never bets. Above $200k revenue plus funding, the seat becomes $399 a year.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="rule">
+    <div class="tag">The rule that decides both</div>
+    <p>The poker brain is plain C# and is shared by the app and the browser. A Unity graph can dress a character. It cannot choose fold, call, or raise. Anything we take has to live in that shared brain, or in the character layer that only reacts to it.</p>
+  </div>
+
+  <p class="note">AI Poker Core is Asset Store #384282, released 5 August 2026, 1.7 MB. Behavior Designer Pro is Asset Store #368344. The package reviewed here is 3.3.5 and also pulls Graph Designer 3.5.2 and Opsive Shared 2.3.3. Personal use is $145 while combined revenue and funding stay under $200,000 for the past 12 months.</p>
+
+  <footer class="foot">
+    <span>Read page 2 for the poker comparison · page 4 for the tree tool</span>
+    <span>1 / 4</span>
+  </footer>
+</section>
+
+<section class="page">
+  <header class="mast">
+    <div>
+      <p class="kicker">Asset 1 · AI Poker Core</p>
+      <h1>Their brain versus ours</h1>
+    </div>
+    <div class="meta">
+      <b>Call: cherry-pick, do not import</b><br>
+      Lytchgate · v1.0 · US$49.99
+    </div>
+  </header>
+
+  <div class="scores">
+    <div class="score lead"><b>3</b><span>We lead</span></div>
+    <div class="score borrow"><b>2</b><span>Borrow the idea</span></div>
+    <div class="score addon"><b>1</b><span>Add to what we have</span></div>
+    <div class="score stop"><b>1</b><span>Do not import</span></div>
+  </div>
+
+  <h2>Comparison</h2>
+  <table>
+    <thead>
+      <tr><th>Area</th><th>Cinematic Poker</th><th>AI Poker Core</th><th>Call</th></tr>
+    </thead>
+    <tbody>
+      <tr class="lead">
+        <td class="area">The decision</td>
+        <td>Deals out the rest of the hand many times, estimates the chance of winning, then compares that to the price of a call. Weaker players misread the price on purpose.</td>
+        <td>Scores the made hand on a ladder from high card to straight flush. Preflop is high cards, pairs, suited, and connected. No win-chance simulation.</td>
+        <td class="call">We lead</td>
+      </tr>
+      <tr class="lead">
+        <td class="area">The character</td>
+        <td>Twelve dials and five presets: calling station, rock, maniac, pro, regular. Tilt, fear, confidence, and drink move the same decision.</td>
+        <td>Skill, aggression, risk, and confidence, plus bluff bias, trap bias, and randomness. No mood that survives the hand.</td>
+        <td class="call">We lead</td>
+      </tr>
+      <tr class="addon">
+        <td class="area">Reading a player</td>
+        <td>Running counts, smoothed so the first hands stay sane: how often they enter, raise, re-raise, fold, and show a bluff.</td>
+        <td>Drifting averages per seat, plus a fast layer that swings inside a few hands: pressure, looseness, caution.</td>
+        <td class="call">Add the fast layer</td>
+      </tr>
+      <tr class="borrow">
+        <td class="area">Spots a pro gets right</td>
+        <td>A hand-reading dial is stored and scaled by difficulty, then ignored. Each action is chosen alone, so nobody sets a trap. Bluffs use one rule on every street.</td>
+        <td>Separates “I made this” from “the board made this,” and folds the board-only hand on the river. Arms a check-raise and fires it if that opponent bets. A river bluff needs someone who folds.</td>
+        <td class="call">Borrow</td>
+      </tr>
+      <tr class="borrow">
+        <td class="area">Why a seat feels alive</td>
+        <td>Tells are rolled from a list, including deliberate lies, with no link to the decision. The action record is only the chips.</td>
+        <td>Every action carries a plan — value, bluff, semi-bluff, trap, probe, pot control, survive — and one sentence. The seat looks back at its cards when memory fades, and counts chips before a large bet.</td>
+        <td class="call">Borrow the plan</td>
+      </tr>
+      <tr class="lead">
+        <td class="area">The poker itself</td>
+        <td>Side pots, heads-up blinds, split pots. The same brain runs in the app and in the browser. A 10,000-hand run checks the money.</td>
+        <td>A demo table good enough to watch the AI. Their pot and hand ranking are a subset of ours.</td>
+        <td class="call">We lead</td>
+      </tr>
+      <tr class="stop">
+        <td class="area">Shipping their files</td>
+        <td>Already the product. The brain has no Unity calls, so web and device stay in step.</td>
+        <td>Calls Unity math, so it cannot join that shared brain. The demo scene targets the old render pipeline. The store licence blocks their source in the public repo.</td>
+        <td class="call">Do not import</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <footer class="foot">
+    <span>Internal · package extracted and read, not copied</span>
+    <span>2 / 4</span>
+  </footer>
+</section>
+
+<section class="page">
+  <header class="mast">
+    <div>
+      <p class="kicker">Asset 1 · What to rewrite</p>
+      <h1>Six behaviours to build ourselves</h1>
+    </div>
+    <div class="meta">
+      Same order a player would feel them.<br>
+      Build in our engine. Keep their files out.
+    </div>
+  </header>
+
+  <h2>In order</h2>
+  <table class="moves">
+    <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="move"><b>Name the plan</b><span>Store an intent and a one-line reason on every NPC action. Hand review can say why a seat checked.</span></td>
+        <td class="where"><em>Player will notice</em>Coach and review stop describing a check as empty.</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="move"><b>Tells that match the moment</b><span>Recheck cards on a scary board. Count chips before a big commitment. Hesitate when unsure. Keep the false-tell rate, so a look never means “bluff.”</span></td>
+        <td class="where"><em>Player will notice</em>A glance or a chip count lines up with the hand, and still lies often enough to stay unreadable.</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="move"><b>Playing the board</b><span>Turn on the unused hand-reading dial. A skilled seat folds a river bet when it only has the board: a kicker on a paired board, board two pair, shared trips. Hole-made trips and a safe overpair keep betting.</span></td>
+        <td class="where"><em>Player will notice</em>Pros stop paying off with “I have the board too.”</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="move"><b>A trap that lasts one street</b><span>With a strong hand and an opponent who has been betting, check, remember that seat, and raise if they bet before the street ends.</span></td>
+        <td class="where"><em>Player will notice</em>A pro checks the nuts and then check-raises, on purpose.</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="move"><b>River bluffs need a folder</b><span>Bluff the river only when that opponent folds often enough. A weak pair needs more fold equity than air. Multiway, and a loose table, raise the bar.</span></td>
+        <td class="where"><em>Player will notice</em>Stations get value-bet. Rocks get bluffed. Weak pairs are checked back.</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="move"><b>This orbit, not just this career</b><span>Keep the lifetime counts. Add pressure and looseness that cool off every hand. When this seat’s bluff gets called, the next bluff gets smaller. That sits beside tilt. It is a lesson, not a mood.</span></td>
+        <td class="where"><em>Player will notice</em>A seat that just got caught eases off before a long losing streak would tilt it.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="split">
+    <div class="box proof">
+      <h3>Prove it with their scenarios</h3>
+      <ul>
+        <li>A pro folds 72o to a raise, and opens a premium.</li>
+        <li>A pro checks back air on a four-flush.</li>
+        <li>A pro does not bluff a weak pair into a calling station on the river.</li>
+        <li>A maniac still breaks several of those rules.</li>
+      </ul>
+    </div>
+    <div class="box stopbox">
+      <h3>Leave behind</h3>
+      <ul>
+        <li>Their table, pot, hand ranking, card art, and demo scene.</li>
+        <li>Fuzzy chip rounding. Our stacks are already exact.</li>
+        <li>Their numeric cutoffs. One of them, “adjusted aggression,” returns the same number either way.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="next">
+    <div class="tag">First build</div>
+    <p>Put an intent and a one-line trace on each NPC action. Then add board-ownership and the one-street trap, driven by the hand-reading dial that difficulty already sets.</p>
+  </div>
+
+  <footer class="foot">
+    <span>These six are the whole of what AI Poker Core is worth</span>
+    <span>3 / 4</span>
+  </footer>
+</section>
+
+<section class="page">
+  <header class="mast">
+    <div>
+      <p class="kicker">Asset 2 · Behavior Designer Pro</p>
+      <h1>A tree tool for a game that is not a crowd</h1>
+    </div>
+    <div class="meta">
+      <b>Call: do not import, do not clone</b><br>
+      Opsive · v3.3.5 · US$145 / seat
+    </div>
+  </header>
+
+  <div class="verdict">
+    <div class="tag">Verdict</div>
+    <p>This is an authoring product for combat and crowds, sold as a Unity editor. Our characters already react to the table in a short event list. The part worth money is compiled. The part we can read does not know what a bet is.</p>
+  </div>
+
+  <h2>Comparison</h2>
+  <table>
+    <thead>
+      <tr><th>Area</th><th>Cinematic Poker</th><th>Behavior Designer Pro</th><th>Call</th></tr>
+    </thead>
+    <tbody>
+      <tr class="lead">
+        <td class="area">The job</td>
+        <td>Two to six people at a table. Betting is a tested C# brain. The character layer listens for a bet, an all-in, or a pot, then looks, speaks, or gestures.</td>
+        <td>Marketed for patrol, chase, crowds, wildlife, and tactical combat. Sequence, selector, parallel, utility selector, subtrees, and conditional aborts that interrupt a running branch.</td>
+        <td class="call">Different job</td>
+      </tr>
+      <tr class="stop">
+        <td class="area">What is open</td>
+        <td>Our character controller is a few dozen lines we already own.</td>
+        <td>About 400 task scripts: 72 math actions, 37 type conversions, plus animator, audio, camera, physics, and navigation. The tree runner, baker, and graph editor are DLLs.</td>
+        <td class="call">Do not clone</td>
+      </tr>
+      <tr class="stop">
+        <td class="area">What it pulls in</td>
+        <td>URP, animation rigging, Cinemachine, input. No Entities package. No Burst.</td>
+        <td>Entities 1.3.8, Burst, Mathematics, Graph Designer, and Opsive Shared. GameObject tasks still require Entities. The editor stays shut until someone accepts the licence gate.</td>
+        <td class="call">Do not import</td>
+      </tr>
+      <tr class="stop">
+        <td class="area">Where it runs</td>
+        <td>The poker brain is the same in the app and in the browser.</td>
+        <td>Unity only. A tree on the device would have no twin in the browser build.</td>
+        <td class="call">Splits the product</td>
+      </tr>
+      <tr class="addon">
+        <td class="area">The one later use</td>
+        <td>Gaze, a chip count, a line, and a lie are still small enough to author in code. Tells stay probabilistic on purpose.</td>
+        <td>A graph could sequence those performances per scene, with a breakpoint when a branch sticks. Useful once that authoring is the bottleneck. Still an observer of the hand.</td>
+        <td class="call">Later, fenced</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="split">
+    <div class="box proof">
+      <h3>Ideas we already have a home for</h3>
+      <ul>
+        <li>Interrupt the current gesture when a bigger event lands. Our event list can do that without a tree.</li>
+        <li>Weight idle fidgets. The tell list already rolls with a probability, including lies.</li>
+        <li>A named reason on each action. That is item 1 on page 3, and it belongs on the poker brain, not in a graph.</li>
+      </ul>
+    </div>
+    <div class="box stopbox">
+      <h3>Leave behind</h3>
+      <ul>
+        <li>The DOTS runtime. Six seats will not pay it back.</li>
+        <li>Sample scenes, creatures, and navigation tasks.</li>
+        <li>Any plan to reimplement their editor. That is a second product, and the licence does not allow it.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="next">
+    <div class="tag">If a seat is bought later</div>
+    <p>Fence it. One tree per character, Unity presentation only, fed by table events. No task may change cards, bets, pots, or the legal action. The browser build keeps the C# character reactions it has now.</p>
+  </div>
+
+  <footer class="foot">
+    <span>Internal · v3.3.5 package indexed, runtime left as DLLs</span>
+    <span>4 / 4</span>
+  </footer>
+</section>
+
+</body>
+</html>
