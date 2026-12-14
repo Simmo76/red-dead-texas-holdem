@@ -103,16 +103,22 @@ namespace CinematicPoker.Engine.Coaching
                     "Postflop air is calling — uniform equity is overrating jack-high.");
 
             // Hand #3989: weak board-pair kickers must not call a barrel.
-            // Ace/King kicker is allowed to call when the price is good.
+            // Ace/King on the *top* board pair may call a bet when priced —
+            // never a raise, and never underpair board pairs (A-x on K-3-2-3).
+            if (facts.IsPlayingBoardPair && facts.FacingRaise && kind == "call")
+                Fail(flags, "board-pair-raise-call",
+                    "Only the board pair is calling a raise.");
+
             if (facts.IsPlayingBoardPair && !facts.HasStrongBoardPairKicker && kind == "call")
                 Fail(flags, "board-pair-call",
                     "Playing the board pair with kickers is calling a bet.");
 
             if (facts.IsPlayingBoardPair && facts.HasStrongBoardPairKicker && kind == "fold"
+                && !facts.FacingRaise
                 && facts.PotOddsPercent.HasValue
                 && win - facts.PotOddsPercent.Value >= 8)
                 Fail(flags, "ace-kicker-board-pair-fold",
-                    "Ace/King kicker on the board pair is folding a good price.");
+                    "Ace/King kicker on the top board pair is folding a good price.");
 
             if (facts.HasOpenEndedStraightDraw && kind == "fold"
                 && facts.PotOddsPercent.HasValue

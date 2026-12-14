@@ -151,6 +151,17 @@ namespace CinematicPoker.Engine.Coaching
                 return baseName + " — a mid pocket pair";
             }
 
+            bool holeHitsPair = hole[0].Rank == pairRank || hole[1].Rank == pairRank;
+            if (!holeHitsPair && LiveCoachBoard.IsPaired(board))
+            {
+                Rank kicker = LiveCoachBoard.HighestUnpairedHoleRank(hole, board);
+                return "only the board's pair of "
+                    + HandOutcomeExplainer.Plural(pairRank)
+                    + " with "
+                    + Article(HandOutcomeExplainer.Word(kicker) + " kicker")
+                    + " — not a pair from your hole cards";
+            }
+
             string relative = PairRelativeToBoard(pairRank, board);
             return string.IsNullOrEmpty(relative) ? baseName : baseName + " — " + relative;
         }
@@ -214,7 +225,7 @@ namespace CinematicPoker.Engine.Coaching
                 string later;
                 if (LiveCoachBoard.IsPaired(board))
                 {
-                    Rank boardPair = BoardPairRank(board);
+                    Rank boardPair = LiveCoachBoard.BoardPairRank(board);
                     int boatPct = ApproxHoleCardOfRankPercent(hole, board, boardPair, opponents);
                     later = "The board is paired ("
                         + HandOutcomeExplainer.Plural(boardPair)
@@ -243,7 +254,7 @@ namespace CinematicPoker.Engine.Coaching
 
             if (LiveCoachBoard.IsPaired(board))
             {
-                Rank boardPair = BoardPairRank(board);
+                Rank boardPair = LiveCoachBoard.BoardPairRank(board);
                 int setPct = ApproxHoleCardOfRankPercent(hole, board, boardPair, opponents);
                 return "The board is paired. They could have three "
                     + HandOutcomeExplainer.Plural(boardPair)
@@ -271,7 +282,7 @@ namespace CinematicPoker.Engine.Coaching
         {
             if (LiveCoachBoard.IsPaired(board) && losePercent >= 8)
             {
-                Rank boardPair = BoardPairRank(board);
+                Rank boardPair = LiveCoachBoard.BoardPairRank(board);
                 int boatPct = ApproxHoleCardOfRankPercent(hole, board, boardPair, opponents);
                 return "The board is paired ("
                     + HandOutcomeExplainer.Plural(boardPair)
@@ -514,18 +525,6 @@ namespace CinematicPoker.Engine.Coaching
             }
             ranks.Sort((a, b) => b.CompareTo(a));
             return ranks;
-        }
-
-        private static Rank BoardPairRank(IReadOnlyList<Card> board)
-        {
-            var counts = new int[15];
-            foreach (Card card in board)
-            {
-                counts[(int)card.Rank]++;
-                if (counts[(int)card.Rank] >= 2)
-                    return card.Rank;
-            }
-            return Rank.Two;
         }
 
         private static Rank HighestBoardRank(IReadOnlyList<Card> board)

@@ -117,5 +117,23 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(hand.HasName, Is.False);
             Assert.That(hand.YouHave, Is.Empty);
         }
+
+        // Casey Trigger: A♠9♥ on K♣3♠2♠3♦ — only the board's threes.
+        [Test]
+        public void BoardPairOnlyNamesSharedPairNotAMadePair()
+        {
+            var hole = new[] { Card.Parse("As"), Card.Parse("9h") };
+            var board = new[]
+            {
+                Card.Parse("Kc"), Card.Parse("3s"), Card.Parse("2s"), Card.Parse("3d")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 35);
+
+            Assert.That(hand.YouHave, Does.Contain("board's pair").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("threes").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("ace kicker").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("not a pair from your hole").IgnoreCase);
+        }
     }
 }

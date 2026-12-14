@@ -38,6 +38,45 @@ namespace CinematicPoker.Engine.Coaching
             return false;
         }
 
+        /// <summary>Rank of the first pair found on the board (highest if several).</summary>
+        public static Rank BoardPairRank(IReadOnlyList<Card> board)
+        {
+            var counts = new int[15];
+            Rank best = Rank.Two;
+            bool any = false;
+            if (board != null)
+            {
+                foreach (Card card in board)
+                    counts[(int)card.Rank]++;
+                for (int r = 14; r >= 2; r--)
+                {
+                    if (counts[r] < 2) continue;
+                    best = (Rank)r;
+                    any = true;
+                    break;
+                }
+            }
+            return any ? best : Rank.Two;
+        }
+
+        /// <summary>
+        /// True when <paramref name="pairRank"/> is at least as high as every
+        /// unpaired board card (shared top pair, not underpair threes under a King).
+        /// </summary>
+        public static bool BoardPairIsTop(IReadOnlyList<Card> board, Rank pairRank)
+        {
+            if (board == null) return false;
+            var counts = new int[15];
+            foreach (Card card in board)
+                counts[(int)card.Rank]++;
+            foreach (Card card in board)
+            {
+                if (counts[(int)card.Rank] != 1) continue;
+                if (card.Rank > pairRank) return false;
+            }
+            return counts[(int)pairRank] >= 2;
+        }
+
         /// <summary>
         /// Connected enough that straights are a live concern for one-pair
         /// value raises (four distinct ranks spanning a 4-gap window, or a

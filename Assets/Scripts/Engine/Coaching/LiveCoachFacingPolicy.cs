@@ -68,6 +68,10 @@ namespace CinematicPoker.Engine.Coaching
             public bool HasFlushDraw { get; }
             public bool HasOpenEndedStraightDraw { get; }
             public Rank BoardPairKicker { get; }
+            /// <summary>Rank of the board's pair when <see cref="BoardPaired"/>.</summary>
+            public Rank BoardPairRank { get; }
+            /// <summary>True when the board pair is also the highest board rank.</summary>
+            public bool BoardPairIsTop { get; }
 
             public RaiseShape(
                 HandCategory heroCategory,
@@ -77,7 +81,9 @@ namespace CinematicPoker.Engine.Coaching
                 int boardCards = 0,
                 bool hasFlushDraw = false,
                 bool hasOpenEndedStraightDraw = false,
-                Rank boardPairKicker = Rank.Two)
+                Rank boardPairKicker = Rank.Two,
+                Rank boardPairRank = Rank.Two,
+                bool boardPairIsTop = false)
             {
                 HeroCategory = heroCategory;
                 BoardPaired = boardPaired;
@@ -87,6 +93,8 @@ namespace CinematicPoker.Engine.Coaching
                 HasFlushDraw = hasFlushDraw;
                 HasOpenEndedStraightDraw = hasOpenEndedStraightDraw;
                 BoardPairKicker = boardPairKicker;
+                BoardPairRank = boardPairRank;
+                BoardPairIsTop = boardPairIsTop;
             }
 
             public static RaiseShape FromCards(
@@ -110,15 +118,20 @@ namespace CinematicPoker.Engine.Coaching
                 }
 
                 int boardCards = board?.Count ?? 0;
+                bool paired = LiveCoachBoard.IsPaired(board);
+                Rank pairRank = paired ? LiveCoachBoard.BoardPairRank(board) : Rank.Two;
+                bool pairIsTop = paired && LiveCoachBoard.BoardPairIsTop(board, pairRank);
                 return new RaiseShape(
                     category,
-                    LiveCoachBoard.IsPaired(board),
+                    paired,
                     LiveCoachBoard.IsWet(board),
                     facingRaise,
                     boardCards,
                     LiveCoachBoard.HasFlushDraw(hole, board),
                     LiveCoachBoard.HasOpenEndedStraightDraw(hole, board),
-                    LiveCoachBoard.HighestUnpairedHoleRank(hole, board));
+                    LiveCoachBoard.HighestUnpairedHoleRank(hole, board),
+                    pairRank,
+                    pairIsTop);
             }
 
             /// <summary>
@@ -151,11 +164,15 @@ namespace CinematicPoker.Engine.Coaching
                 && !HasOpenEndedStraightDraw;
 
             /// <summary>
-            /// Ace or King kicker on the board pair. Weak kickers still fold;
-            /// these continue when the price is good.
+            /// Ace or King kicker on the <em>top</em> board pair. Weak kickers
+            /// still fold. Ace-high under a King on a pair of threes is not
+            /// "strong" — that is still only the board's underpair (Casey
+            /// Trigger / JT ace-high call roast).
             /// </summary>
             public bool HasStrongBoardPairKicker =>
-                IsPlayingBoardPair && BoardPairKicker >= Rank.King;
+                IsPlayingBoardPair
+                && BoardPairIsTop
+                && BoardPairKicker >= Rank.King;
         }
 
         /// <summary>
@@ -231,10 +248,12 @@ namespace CinematicPoker.Engine.Coaching
                 return Action.Fold;
 
             // Hand #3989: J♥9♥ on 7♣K♠Q♥Q♠5♣ — "pair" is only the board queens
-            // with a jack kicker. Weak kickers still auto-fold. Ace/King
-            // kicker uses normal pot-odds math (do not teach folding ~60%
-            // when the pot asks ~22%).
-            if (shape.IsPlayingBoardPair && !shape.HasStrongBoardPairKicker)
+            // with a jack kicker. Weak kickers still auto-fold. Ace/King on
+            // the *top* board pair may call a bet when priced — but never a
+            // raise, and never when the board pair sits under an overcard
+            // (A-x on K-3-2-3 calling a raise after flopping ace-high air).
+            if (shape.IsPlayingBoardPair
+                && (!shape.HasStrongBoardPairKicker || shape.FacingRaise))
                 return Action.Fold;
 
             double requiredEdge = tightness * 0.08 - riskTolerance * 0.04;
