@@ -59,9 +59,10 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(lesson.Detail, Does.Contain("full house").IgnoreCase);
         }
 
-        // Hand #4130 river: same hole on 6♣ Q♣ T♥ 2♦ Q♠ — board paired queens.
+        // Hand #4130 river: 8♦ 6♦ on 6♣ Q♣ T♥ 2♦ Q♠ — two pair queens+sixes,
+        // still crushed by queens full (Jesse 2♣ Q♥).
         [Test]
-        public void Hand4130RiverPairedQueensWarnsFullHousePercent()
+        public void Hand4130RiverTwoPairWarnsFullHouseOnPairedQueens()
         {
             var hole = new[] { Card.Parse("8d"), Card.Parse("6d") };
             var board = new[]
@@ -72,13 +73,14 @@ namespace CinematicPoker.Engine.Tests
 
             LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 18);
 
-            Assert.That(hand.YouHave, Does.Contain("pair of sixes").IgnoreCase);
-            Assert.That(hand.RiskNote, Does.Contain("queens").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("two pair").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("queens").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("sixes").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Contain("full house").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Match(@"\d+%"));
 
             CoachLesson lesson = LiveCoachRationale.FacingCall(65, 18, 30, hand);
-            Assert.That(lesson.Lead, Does.Contain("pair of sixes").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("two pair").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("full house").IgnoreCase);
         }
 

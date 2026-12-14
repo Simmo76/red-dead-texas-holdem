@@ -118,7 +118,7 @@ namespace CinematicPoker.Engine.Coaching
                 case HandCategory.Pair:
                     return OnePairRisk(hole, board, BestFiveCards.TieBreaks(value)[0], losePercent, opponents);
                 case HandCategory.TwoPair:
-                    return TwoPairRisk(board, losePercent);
+                    return TwoPairRisk(hole, board, losePercent, opponents);
                 case HandCategory.ThreeOfAKind:
                     return TripsRisk(board, losePercent);
                 case HandCategory.FullHouse:
@@ -263,12 +263,23 @@ namespace CinematicPoker.Engine.Coaching
             return string.Empty;
         }
 
-        private static string TwoPairRisk(IReadOnlyList<Card> board, int losePercent)
+        private static string TwoPairRisk(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            int losePercent,
+            int opponents)
         {
             if (LiveCoachBoard.IsPaired(board) && losePercent >= 8)
             {
-                return "On a paired board, a full house or better still beats two pair — that is part of the roughly "
-                    + losePercent + "% of the time you lose.";
+                Rank boardPair = BoardPairRank(board);
+                int boatPct = ApproxHoleCardOfRankPercent(hole, board, boardPair, opponents);
+                return "The board is paired ("
+                    + HandOutcomeExplainer.Plural(boardPair)
+                    + "). Anyone with one of those already has a full house that beats two pair (about "
+                    + boatPct
+                    + "% of random hands). That is a big part of the roughly "
+                    + losePercent
+                    + "% of the time you lose.";
             }
 
             if (losePercent >= 15)
