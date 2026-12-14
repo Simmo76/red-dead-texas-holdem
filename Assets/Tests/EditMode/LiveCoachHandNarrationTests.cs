@@ -118,11 +118,11 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(hand.YouHave, Is.Empty);
         }
 
-        // Casey Trigger: A♠9♥ on K♣3♠2♠3♦ — only the board's threes.
+        // Hand #4136: A♣7♠ on K♣3♠2♠3♦ — only the board's threes.
         [Test]
-        public void BoardPairOnlyNamesSharedPairNotAMadePair()
+        public void Hand4136BoardPairOnlyNamesSharedPairNotAMadePair()
         {
-            var hole = new[] { Card.Parse("As"), Card.Parse("9h") };
+            var hole = new[] { Card.Parse("Ac"), Card.Parse("7s") };
             var board = new[]
             {
                 Card.Parse("Kc"), Card.Parse("3s"), Card.Parse("2s"), Card.Parse("3d")

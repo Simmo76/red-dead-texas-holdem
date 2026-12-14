@@ -534,31 +534,41 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Call));
         }
 
-        // Casey Trigger roast: A♠x on K♣3♠2♠3♦ — flop ace-high "weak" then
-        // turn board-pairs and the old Ace-kicker carve-out called a raise.
+        // Hand #4136: A♣7♠ on K♣3♠2♠ / turn 3♦ — flop ace-high "weak", then
+        // turn board-pairs and the old Ace-kicker carve-out called Casey's
+        // bets; showdown lost to JJ for jacks and threes.
         [Test]
-        public void AceHighUnderpairBoardPairFoldsToRaise()
+        public void Hand4136AceHighUnderpairBoardPairFoldsFacingBet()
         {
-            var hole = new[] { Card.Parse("As"), Card.Parse("9h") };
+            var hole = new[] { Card.Parse("Ac"), Card.Parse("7s") };
             var turn = new[]
             {
                 Card.Parse("Kc"), Card.Parse("3s"), Card.Parse("2s"), Card.Parse("3d")
             };
-            var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(hole, turn, facingRaise: true);
+            var river = new[]
+            {
+                Card.Parse("Kc"), Card.Parse("3s"), Card.Parse("2s"), Card.Parse("3d"),
+                Card.Parse("6s")
+            };
 
-            Assert.That(shape.IsPlayingBoardPair, Is.True);
-            Assert.That(shape.BoardPairIsTop, Is.False);
-            Assert.That(shape.HasStrongBoardPairKicker, Is.False);
+            foreach (var board in new[] { turn, river })
+            {
+                var shape = LiveCoachFacingPolicy.RaiseShape.FromCards(
+                    hole, board, facingRaise: false);
+                Assert.That(shape.IsPlayingBoardPair, Is.True);
+                Assert.That(shape.BoardPairIsTop, Is.False);
+                Assert.That(shape.HasStrongBoardPairKicker, Is.False);
 
-            var action = LiveCoachFacingPolicy.Decide(
-                equity: 0.35,
-                potOdds: 0.28,
-                tightness: Tightness,
-                riskTolerance: RiskTolerance,
-                canRaise: true,
-                shape);
+                var action = LiveCoachFacingPolicy.Decide(
+                    equity: 0.35,
+                    potOdds: 0.28,
+                    tightness: Tightness,
+                    riskTolerance: RiskTolerance,
+                    canRaise: true,
+                    shape);
 
-            Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+                Assert.That(action, Is.EqualTo(LiveCoachFacingPolicy.Action.Fold));
+            }
         }
 
         [Test]
