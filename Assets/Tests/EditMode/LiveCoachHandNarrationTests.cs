@@ -30,9 +30,11 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(lesson.Detail, Does.Contain("higher flush").IgnoreCase);
         }
 
-        // User example: 8♦ 6♦ on 6♣ Q♣ T♥ — bottom pair under overcards.
+        // Hand #4130 flop: 8♦ 6♦ on 6♣ Q♣ T♥ — called $12, later lost to
+        // Jesse's queens full (2♣ Q♥). Coach must name bottom sixes and the
+        // full-house crush class up front.
         [Test]
-        public void BottomPairNamesSixesAndWarnsOvercards()
+        public void Hand4130BottomPairNamesSixesAndWarnsOvercards()
         {
             var hole = new[] { Card.Parse("8d"), Card.Parse("6d") };
             var board = new[]
@@ -54,6 +56,29 @@ namespace CinematicPoker.Engine.Tests
             CoachLesson lesson = LiveCoachRationale.FacingCall(12, 60, 27, hand);
             Assert.That(lesson.Lead, Does.Contain("pair of sixes").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("overcard").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("full house").IgnoreCase);
+        }
+
+        // Hand #4130 river: same hole on 6♣ Q♣ T♥ 2♦ Q♠ — board paired queens.
+        [Test]
+        public void Hand4130RiverPairedQueensWarnsFullHousePercent()
+        {
+            var hole = new[] { Card.Parse("8d"), Card.Parse("6d") };
+            var board = new[]
+            {
+                Card.Parse("6c"), Card.Parse("Qc"), Card.Parse("Th"),
+                Card.Parse("2d"), Card.Parse("Qs")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 18);
+
+            Assert.That(hand.YouHave, Does.Contain("pair of sixes").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("queens").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("full house").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Match(@"\d+%"));
+
+            CoachLesson lesson = LiveCoachRationale.FacingCall(65, 18, 30, hand);
+            Assert.That(lesson.Lead, Does.Contain("pair of sixes").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("full house").IgnoreCase);
         }
 
