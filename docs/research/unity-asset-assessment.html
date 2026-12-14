@@ -112,7 +112,12 @@
   .box li { margin: 0 0 2px; }
   .box.stopbox { background: #fdecea; border-color: #e7c4c0; }
   .box.proof { background: #e7f1fb; border-color: #c5daf0; }
+  .box.borrowbox { background: #fff4d8; border-color: #ecd7a0; }
   .note { margin: 6px 0 0; font-size: 10px; color: #3d4752; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
+  .fact { background: #fffcf8; border: 1px solid #ddd6c8; border-radius: 5px; padding: 6px 8px; }
+  .fact b { display: block; font-size: 14px; color: #16324f; letter-spacing: -0.02em; }
+  .fact span { font-size: 9px; color: #5c6770; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 650; }
 </style>
 </head>
 <body>
@@ -125,14 +130,14 @@
     </div>
     <div class="meta">
       <b>15 December 2026</b> · Perth<br>
-      Reviewed from the packages and the store pages<br>
-      Internal · ideas only, files stay out of the repo
+      Packages owned and inspected · Opsive DLLs decompiled<br>
+      Internal · ideas only, their source stays out of the repo
     </div>
   </header>
 
   <div class="verdict">
     <div class="tag">Verdict</div>
-    <p>Import neither package. Rewrite six poker behaviours into our own engine. Do not reverse engineer the behaviour-tree tool. Buy it later only if character performances become too tangled to author in code, and keep it off the betting brain.</p>
+    <p>Import neither package. Rewrite six poker behaviours into our own engine. Owning Behavior Designer Pro’s DLLs does not change that: reverse engineering shows a DOTS tree product for combat and crowds, not a poker brain. Do not paste it into our betting code. Revisit it later only as a fenced character-performance authoring tool.</p>
   </div>
 
   <h2>Integrate, or cherry-pick?</h2>
@@ -141,43 +146,43 @@
       <tr>
         <th>Question</th>
         <th>AI Poker Core · Lytchgate · $49.99</th>
-        <th>Behavior Designer Pro · Opsive · $145 / seat</th>
+        <th>Behavior Designer Pro · Opsive · owned</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td class="q">What it is</td>
         <td>v1.0. A demo Hold’em table and one heuristic opponent. Hand strength is a rank ladder, not a win chance. Useful part: how a seat should feel.</td>
-        <td>v3.3.5, 90 MB. A visual behaviour-tree editor aimed at patrol, combat, and crowds. The runner and the editor are compiled. The open scripts are generic Unity tasks.</td>
+        <td>v3.3.5. A visual behaviour-tree editor and a DOTS runner. Decompiled: a 3,451-line <code>BehaviorTree</code> MonoBehaviour that creates Entities and walks buffers in Burst jobs. No poker types anywhere.</td>
       </tr>
       <tr>
         <td class="q">Integrate the package</td>
         <td class="stopc"><span class="pill stop">No</span><br>Unity math calls, so it cannot join the brain the app and the browser share. Store licence blocks their source in the public repo. Their poker is the weaker of the two.</td>
-        <td class="stopc"><span class="pill stop">No</span><br>Requires Entities 1.3.8, Burst, and a licence gate. This project uses none of that. Six seated characters do not need a DOTS tree. The browser build cannot run it.</td>
+        <td class="stopc"><span class="pill stop">No</span><br>Still pulls Entities 1.3.8, Burst, Graph Designer, and a licence gate. GameObject tasks still require Entities. Six seated characters do not need that stack. The browser build cannot run it.</td>
       </tr>
       <tr>
-        <td class="q">Cherry-pick</td>
-        <td class="borrowc"><span class="pill borrow">Yes</span><br>Six behaviours, rewritten in our C#. Their files stay out. Page 3 lists them in the order a player would feel them.</td>
-        <td class="stopc"><span class="pill stop">No</span><br>Cloning it means rebuilding their DLLs. The open tasks are math, conversions, animation, audio, and navigation. None of them play poker.</td>
+        <td class="q">Cherry-pick / reverse engineer</td>
+        <td class="borrowc"><span class="pill borrow">Yes · rewrite</span><br>Six behaviours, rewritten in our C#. Their files stay out. Page 3 lists them.</td>
+        <td class="borrowc"><span class="pill borrow">Ideas only</span><br>We decompiled the owned DLLs. Clone the product: no. Steal algorithms into the betting brain: no. Lift two ideas for the character layer: interrupt priority, and a short status lifecycle. Page 5.</td>
       </tr>
       <tr>
         <td class="q">When to revisit</td>
         <td class="addon"><span class="pill addon">Unlikely</span><br>Only if a later version offered a real equity engine in plain C# we could call. This version does not.</td>
-        <td class="addon"><span class="pill addon">Later, fenced</span><br>If designers cannot retune looks, chip-counts, and lines per scene in code. Then buy a seat. The tree watches the hand. It never bets. Above $200k revenue plus funding, the seat becomes $399 a year.</td>
+        <td class="addon"><span class="pill addon">Later, fenced</span><br>If designers cannot retune looks, chip-counts, and lines per scene in code. Then use the seat you already own. The tree watches the hand. It never bets.</td>
       </tr>
     </tbody>
   </table>
 
   <div class="rule">
     <div class="tag">The rule that decides both</div>
-    <p>The poker brain is plain C# and is shared by the app and the browser. A Unity graph can dress a character. It cannot choose fold, call, or raise. Anything we take has to live in that shared brain, or in the character layer that only reacts to it.</p>
+    <p>The poker brain is plain C# and is shared by the app and the browser. A Unity graph can dress a character. It cannot choose fold, call, or raise. Owning a DLL does not make it fit that rule. Anything we take has to live in that shared brain, or in the character layer that only reacts to it.</p>
   </div>
 
-  <p class="note">AI Poker Core is Asset Store #384282, released 5 August 2026, 1.7 MB. Behavior Designer Pro is Asset Store #368344. The package reviewed here is 3.3.5 and also pulls Graph Designer 3.5.2 and Opsive Shared 2.3.3. Personal use is $145 while combined revenue and funding stay under $200,000 for the past 12 months.</p>
+  <p class="note">AI Poker Core is Asset Store #384282, 1.7 MB. Behavior Designer Pro is Asset Store #368344, package 3.3.5 with Graph Designer 3.5.2 and Opsive Shared 2.3.3. Runtime and editor assemblies were decompiled with ILSpy for this brief; their code is not committed.</p>
 
   <footer class="foot">
-    <span>Read page 2 for the poker comparison · page 4 for the tree tool</span>
-    <span>1 / 4</span>
+    <span>Page 5 is the reverse-engineering brief for Behavior Designer Pro</span>
+    <span>1 / 5</span>
   </footer>
 </section>
 
@@ -253,7 +258,7 @@
 
   <footer class="foot">
     <span>Internal · package extracted and read, not copied</span>
-    <span>2 / 4</span>
+    <span>2 / 5</span>
   </footer>
 </section>
 
@@ -332,7 +337,7 @@
 
   <footer class="foot">
     <span>These six are the whole of what AI Poker Core is worth</span>
-    <span>3 / 4</span>
+    <span>3 / 5</span>
   </footer>
 </section>
 
@@ -343,14 +348,14 @@
       <h1>A tree tool for a game that is not a crowd</h1>
     </div>
     <div class="meta">
-      <b>Call: do not import, do not clone</b><br>
-      Opsive · v3.3.5 · US$145 / seat
+      <b>Call: do not import · ideas only from RE</b><br>
+      Opsive · v3.3.5 · seat already owned
     </div>
   </header>
 
   <div class="verdict">
     <div class="tag">Verdict</div>
-    <p>This is an authoring product for combat and crowds, sold as a Unity editor. Our characters already react to the table in a short event list. The part worth money is compiled. The part we can read does not know what a bet is.</p>
+    <p>You own the compiled product. We opened it. It is an authoring and DOTS execution stack for combat and crowds. Our seats already react in a short event list. Nothing inside bets, folds, or estimates equity. Use the seat later only if character performances become too tangled to author in code, and keep it off the betting brain.</p>
   </div>
 
   <h2>Comparison</h2>
@@ -366,15 +371,15 @@
         <td class="call">Different job</td>
       </tr>
       <tr class="stop">
-        <td class="area">What is open</td>
+        <td class="area">What we opened</td>
         <td>Our character controller is a few dozen lines we already own.</td>
-        <td>About 400 task scripts: 72 math actions, 37 type conversions, plus animator, audio, camera, physics, and navigation. The tree runner, baker, and graph editor are DLLs.</td>
+        <td>About 400 open task scripts, plus decompiled runtime and editor DLLs. The runner creates an Entity, fills <code>TaskComponent</code> buffers, and schedules Burst jobs. Private method names are obfuscated.</td>
         <td class="call">Do not clone</td>
       </tr>
       <tr class="stop">
         <td class="area">What it pulls in</td>
         <td>URP, animation rigging, Cinemachine, input. No Entities package. No Burst.</td>
-        <td>Entities 1.3.8, Burst, Mathematics, Graph Designer, and Opsive Shared. GameObject tasks still require Entities. The editor stays shut until someone accepts the licence gate.</td>
+        <td>Entities 1.3.8, Burst, Mathematics, Graph Designer, Opsive Shared. Even GameObject tasks still require Entities. The editor stays shut until the licence gate is accepted.</td>
         <td class="call">Do not import</td>
       </tr>
       <tr class="stop">
@@ -406,19 +411,106 @@
       <ul>
         <li>The DOTS runtime. Six seats will not pay it back.</li>
         <li>Sample scenes, creatures, and navigation tasks.</li>
-        <li>Any plan to reimplement their editor. That is a second product, and the licence does not allow it.</li>
+        <li>Reimplementing their editor or pasting decompiled sources into the repo. That is a second product, and the licence does not allow it.</li>
       </ul>
     </div>
   </div>
 
   <div class="next">
-    <div class="tag">If a seat is bought later</div>
+    <div class="tag">If the owned seat is used later</div>
     <p>Fence it. One tree per character, Unity presentation only, fed by table events. No task may change cards, bets, pots, or the legal action. The browser build keeps the C# character reactions it has now.</p>
   </div>
 
   <footer class="foot">
-    <span>Internal · v3.3.5 package indexed, runtime left as DLLs</span>
-    <span>4 / 4</span>
+    <span>Internal · owned package · DLLs decompiled for analysis only</span>
+    <span>4 / 5</span>
+  </footer>
+</section>
+
+<section class="page">
+  <header class="mast">
+    <div>
+      <p class="kicker">Asset 2 · Reverse engineering</p>
+      <h1>What is inside the owned DLLs</h1>
+    </div>
+    <div class="meta">
+      <b>ILSpy decompile · analysis only</b><br>
+      Decompiled code was not committed
+    </div>
+  </header>
+
+  <div class="verdict">
+    <div class="tag">Finding</div>
+    <p>Owning the binaries lets us read them. Reading them shows a full behaviour-tree product wired to Unity Entities. There is no poker module to lift. The call stays: do not import, do not clone, rewrite character interrupts in our own few dozen lines if we need them.</p>
+  </div>
+
+  <div class="facts">
+    <div class="fact"><b>3,451</b><span>Lines in BehaviorTree.cs</span></div>
+    <div class="fact"><b>316</b><span>Entity references in that file</span></div>
+    <div class="fact"><b>5</b><span>Task statuses: Inactive → Failure</span></div>
+  </div>
+
+  <h2>Architecture we recovered</h2>
+  <table>
+    <thead>
+      <tr><th>Layer</th><th>What it does</th><th>Coupling</th></tr>
+    </thead>
+    <tbody>
+      <tr class="stop">
+        <td class="area">BehaviorTree</td>
+        <td>MonoBehaviour facade: start, stop, tick, pause, save, set variables, inject subtrees. Creates a World entity and deserialises the graph into buffers.</td>
+        <td class="call">Unity + ECS</td>
+      </tr>
+      <tr class="stop">
+        <td class="area">Traversal cores</td>
+        <td><code>BehaviorTraversalCore</code> and <code>BeforeTraversalCore</code> walk <code>BranchComponent</code> and <code>TaskComponent</code> buffers. Conditional aborts: None, Self, Lower Priority, Both. Private helpers use obfuscated names.</td>
+        <td class="call">Burst jobs</td>
+      </tr>
+      <tr class="stop">
+        <td class="area">Open systems</td>
+        <td>Source under <code>Runtime/Systems</code> schedules the evaluation job and plays back an entity command buffer. That is the DOTS glue, not a portable brain.</td>
+        <td class="call">Entities API</td>
+      </tr>
+      <tr class="lead">
+        <td class="area">Open tasks</td>
+        <td>Hundreds of actions and conditionals: math, conversions, animator, audio, physics, navigation, utility selector. All assume the tree runtime above. None know a street, a pot, or a hand.</td>
+        <td class="call">Presentation</td>
+      </tr>
+      <tr class="addon">
+        <td class="area">Editor DLL</td>
+        <td>Graph window, task palette, inspectors, EULA gate, error window, sample hub. Authoring product, not gameplay logic.</td>
+        <td class="call">Editor only</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="split">
+    <div class="box borrowbox">
+      <h3>Two ideas worth rewriting ourselves</h3>
+      <ul>
+        <li><b>Interrupt priority.</b> Self / Lower Priority / Both. When an all-in lands, stop the idle fidget and start the reaction. A tiny priority on our event list does this. No tree required.</li>
+        <li><b>Status lifecycle.</b> Inactive, Queued, Running, Success, Failure. Useful labels if a gesture can be interrupted mid-play. Still presentation only.</li>
+      </ul>
+    </div>
+    <div class="box stopbox">
+      <h3>What reverse engineering does not unlock</h3>
+      <ul>
+        <li>A portable tree we can run in the browser.</li>
+        <li>Any equity, pot-odds, or opponent-modelling code.</li>
+        <li>A right to ship Opsive sources in our public repo.</li>
+        <li>A cheap clone: recreating the runner means rebuilding their ECS product.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="next">
+    <div class="tag">Integrate versus cherry-pick, after RE</div>
+    <p><b>AI Poker Core:</b> cherry-pick by rewriting the six behaviours. <b>Behavior Designer Pro:</b> do not integrate the package; do not clone the runtime; if anything is taken, rewrite the two interrupt ideas above in our character layer. The owned seat stays a future authoring option, fenced off the betting brain.</p>
+  </div>
+
+  <footer class="foot">
+    <span>Analysis used ILSpy on the owned v3.3.5 assemblies · no Opsive source committed</span>
+    <span>5 / 5</span>
   </footer>
 </section>
 
