@@ -280,8 +280,19 @@ namespace CinematicPoker.Engine.Coaching
         /// Hero has four+ cards to one suit including at least one hole card
         /// (a live flush draw). Completed board flushes are not "draws".
         /// </summary>
-        public static bool HasFlushDraw(IReadOnlyList<Card> hole, IReadOnlyList<Card> board)
+        public static bool HasFlushDraw(IReadOnlyList<Card> hole, IReadOnlyList<Card> board) =>
+            TryFlushDrawSuit(hole, board, out _);
+
+        /// <summary>
+        /// When <see cref="HasFlushDraw"/>, the suit of the four-flush
+        /// (e.g. hearts for A♥ on Q♥9♥5♥).
+        /// </summary>
+        public static bool TryFlushDrawSuit(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            out Suit suit)
         {
+            suit = Suit.Clubs;
             if (hole == null || hole.Count < 1 || board == null || board.Count < 3)
                 return false;
             if (board.Count >= 5) return false;
@@ -298,8 +309,13 @@ namespace CinematicPoker.Engine.Coaching
                 suits[(int)card.Suit]++;
 
             for (int s = 0; s < 4; s++)
+            {
                 if (holeSuits[s] && suits[s] >= 4 && suits[s] < 5)
+                {
+                    suit = (Suit)s;
                     return true;
+                }
+            }
             return false;
         }
     }

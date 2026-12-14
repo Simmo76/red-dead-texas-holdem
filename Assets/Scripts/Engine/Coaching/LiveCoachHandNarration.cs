@@ -154,7 +154,22 @@ namespace CinematicPoker.Engine.Coaching
                 highs = "high card only (" + HandOutcomeExplainer.Word(breaks[0]) + " high)";
             }
 
-            if (LiveCoachBoard.TryGutshotCompletingRank(hole, board, out Rank need))
+            bool flush = LiveCoachBoard.TryFlushDrawSuit(hole, board, out Suit flushSuit);
+            bool gutshot = LiveCoachBoard.TryGutshotCompletingRank(hole, board, out Rank need);
+            if (flush && gutshot)
+            {
+                return highs
+                    + " with a "
+                    + SuitWord(flushSuit)
+                    + " flush draw and an inside straight draw (a "
+                    + Title(HandOutcomeExplainer.Word(need))
+                    + " completes the straight)";
+            }
+            if (flush)
+            {
+                return highs + " with a " + SuitWord(flushSuit) + " flush draw";
+            }
+            if (gutshot)
             {
                 return highs
                     + " with an inside straight draw (a "
@@ -171,11 +186,38 @@ namespace CinematicPoker.Engine.Coaching
             int losePercent)
         {
             int boardCards = board?.Count ?? 0;
-            if (LiveCoachBoard.TryGutshotCompletingRank(hole, board, out Rank need))
+            string cardsLeft = boardCards >= 4
+                ? "One card is still to come."
+                : "Two cards are still to come (turn and river), so you get two chances.";
+
+            bool flush = LiveCoachBoard.TryFlushDrawSuit(hole, board, out Suit flushSuit);
+            bool gutshot = LiveCoachBoard.TryGutshotCompletingRank(hole, board, out Rank need);
+            if (flush && gutshot)
             {
-                string cardsLeft = boardCards >= 4
-                    ? "One card is still to come."
-                    : "Two cards are still to come (turn and river), so you get two chances.";
+                return "You are one "
+                    + SuitWord(flushSuit)
+                    + " away from a flush"
+                    + (flushSuit == Suit.Hearts && HoleHasAceOf(hole, Suit.Hearts)
+                        ? " (the nut flush with your Ace)"
+                        : "")
+                    + ", and an inside straight needs a "
+                    + Title(HandOutcomeExplainer.Word(need))
+                    + ". "
+                    + cardsLeft
+                    + " Those draws are why the call can be priced even without a pair yet.";
+            }
+            if (flush)
+            {
+                return "You are one "
+                    + SuitWord(flushSuit)
+                    + " away from a flush"
+                    + (HoleHasAceOf(hole, flushSuit) ? " (nut flush with your Ace)" : "")
+                    + ". "
+                    + cardsLeft
+                    + " That flush draw is the main reason to continue.";
+            }
+            if (gutshot)
+            {
                 return "An inside straight needs a "
                     + Title(HandOutcomeExplainer.Word(need))
                     + " — only four of those left in the deck. "
@@ -188,6 +230,23 @@ namespace CinematicPoker.Engine.Coaching
                     + losePercent + "% of the time from here."
                 : string.Empty;
         }
+
+        private static bool HoleHasAceOf(IReadOnlyList<Card> hole, Suit suit)
+        {
+            if (hole == null) return false;
+            foreach (Card card in hole)
+                if (card.Rank == Rank.Ace && card.Suit == suit) return true;
+            return false;
+        }
+
+        private static string SuitWord(Suit suit) => suit switch
+        {
+            Suit.Hearts => "heart",
+            Suit.Diamonds => "diamond",
+            Suit.Clubs => "club",
+            Suit.Spades => "spade",
+            _ => "suit"
+        };
 
         private static string DescribePair(IReadOnlyList<Card> hole, IReadOnlyList<Card> board, Rank pairRank)
         {

@@ -278,9 +278,14 @@ namespace CinematicPoker.Engine.Coaching
             switch (category)
             {
                 case HandCategory.HighCard:
+                    // "ace-king high with a heart flush draw" / gutshots name
+                    // the holding without the older "high card only" phrase.
                     return Contains(copy, "high card")
                         || Contains(copy, "No pair")
-                        || Contains(copy, "no pair");
+                        || Contains(copy, "no pair")
+                        || Contains(copy, "flush draw")
+                        || Contains(copy, "inside straight")
+                        || Contains(copy, " high");
                 case HandCategory.Pair:
                     return ContainsWord(copy, "pair");
                 case HandCategory.TwoPair:

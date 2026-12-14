@@ -290,6 +290,13 @@ namespace CinematicPoker.Engine.Coaching
                 && hand.Category == HandCategory.Pair
                 && !string.IsNullOrEmpty(hand.RiskNote)
                 && hand.RiskNote.IndexOf("higher card", StringComparison.OrdinalIgnoreCase) >= 0;
+            // A♥K♦ on Q♥T♣9♥5♥: call because of the heart flush (and Jack
+            // gutshot) — never bare "worth it" without naming the draws.
+            bool drawingCall = hand.HasName
+                && hand.Category == HandCategory.HighCard
+                && !string.IsNullOrEmpty(hand.YouHave)
+                && (hand.YouHave.IndexOf("flush draw", StringComparison.OrdinalIgnoreCase) >= 0
+                    || hand.YouHave.IndexOf("inside straight", StringComparison.OrdinalIgnoreCase) >= 0);
             bool dangerousCall = pairedBoardBoatRisk || overcardPairRisk;
 
             string lead;
@@ -302,6 +309,13 @@ namespace CinematicPoker.Engine.Coaching
             {
                 lead = "Calling $" + callAmount
                     + " clears pot odds on paper, but this is a big call with a vulnerable pair — higher cards on the board may already have you beat. Only put the chips in if you accept that risk.";
+            }
+            else if (drawingCall && callAmount > 0)
+            {
+                // Lead is prefixed with "You have … flush/straight draw" via
+                // WithHand — keep this clause about price, not bare "worth it".
+                lead = "Calling $" + callAmount
+                    + " is priced by those draws — the pot covers the call. Put the chips in.";
             }
             else if (callAmount > 0)
             {

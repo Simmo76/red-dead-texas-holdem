@@ -85,6 +85,44 @@ namespace CinematicPoker.Engine.Tests
                 .Or.Contain("full house").IgnoreCase);
         }
 
+        // Turn A♥K♦ on Q♥T♣9♥5♥: nut heart flush draw + Jack gutshot — name both.
+        [Test]
+        public void AceKingFlushAndGutshotCallNamesHeartsAndJack()
+        {
+            var hole = new[] { Card.Parse("Ah"), Card.Parse("Kd") };
+            var board = new[]
+            {
+                Card.Parse("Qh"), Card.Parse("Tc"), Card.Parse("9h"), Card.Parse("5h")
+            };
+
+            Assert.That(LiveCoachBoard.HasFlushDraw(hole, board), Is.True);
+            Assert.That(LiveCoachBoard.TryFlushDrawSuit(hole, board, out Suit suit), Is.True);
+            Assert.That(suit, Is.EqualTo(Suit.Hearts));
+            Assert.That(LiveCoachBoard.HasGutshotStraightDraw(hole, board), Is.True);
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 59);
+            CoachLesson lesson = LiveCoachRationale.FacingCall(127, 59, 30, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("flush draw").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("heart").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("inside straight").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("Jack").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("heart").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("nut flush").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("Jack").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("One card is still to come").IgnoreCase);
+            Assert.That(lesson.Lead, Does.StartWith("You have"));
+            Assert.That(lesson.Lead, Does.Contain("flush draw").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("heart").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("inside straight").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("Jack").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("priced by those draws").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Not.Contain("is worth it").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("flush").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("heart").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("nut flush").IgnoreCase);
+        }
+
         // A♥K♦ on Q♥T♣9♥ facing a bet: name the Jack gutshot + two cards to come.
         [Test]
         public void AceKingGutshotOnQueenTenNineNamesInsideStraight()
