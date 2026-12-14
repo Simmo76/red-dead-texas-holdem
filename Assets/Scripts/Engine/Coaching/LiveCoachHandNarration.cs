@@ -459,7 +459,7 @@ namespace CinematicPoker.Engine.Coaching
 
                 string strength = weakPair
                     ? "With bottom/mid pair under overcards, that risk is why the call is never free. "
-                    : "Even with top pair, those overcards can still make a better hand. ";
+                    : "Even with the highest pair, those overcards can still make a better hand. ";
                 return "But "
                     + higherCards
                     + ". "
@@ -485,13 +485,134 @@ namespace CinematicPoker.Engine.Coaching
                     + "% of the time.";
             }
 
-            if (losePercent >= 20)
+            // Beginners: never leave top pair with a vague "better hands beat you".
+            // Name how you improve on later streets and what they can hold/make.
+            return BeginnerOnePairOutlook(hole, board, pairRank, losePercent, pocket);
+        }
+
+        /// <summary>
+        /// Plain-English outlook for one pair with no overcards on board:
+        /// what you can make next, and what opponents can have or complete.
+        /// </summary>
+        private static string BeginnerOnePairOutlook(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            Rank pairRank,
+            int losePercent,
+            bool pocket)
+        {
+            int boardCards = board?.Count ?? 0;
+            var parts = new List<string>();
+
+            if (boardCards > 0 && boardCards < 5)
             {
-                return "Better pairs, two pair, and sets are common beaters — you lose about "
-                    + losePercent + "% of the time from here.";
+                string streets = boardCards >= 4
+                    ? "On the river"
+                    : "On the turn or river";
+                if (pocket)
+                {
+                    parts.Add(
+                        streets
+                        + " you can improve to a set (three "
+                        + HandOutcomeExplainer.Plural(pairRank)
+                        + ") or a full house if the board pairs.");
+                }
+                else
+                {
+                    Rank kicker = HoleKicker(hole, pairRank);
+                    parts.Add(
+                        streets
+                        + " you can improve to two pair (a "
+                        + Title(HandOutcomeExplainer.Word(kicker))
+                        + ") or three "
+                        + HandOutcomeExplainer.Plural(pairRank)
+                        + ".");
+                }
             }
 
-            return string.Empty;
+            var threats = new List<string>();
+            if (!pocket && pairRank < Rank.Ace)
+            {
+                threats.Add(
+                    "an overpair (pocket cards higher than "
+                    + HandOutcomeExplainer.Plural(pairRank)
+                    + ")");
+            }
+            threats.Add("a set (three of a kind using a board card)");
+            if (LiveCoachBoard.IsConnected(board))
+                threats.Add("a straight (or a straight draw that gets there)");
+            if (TryBoardFlushThreatSuit(board, out Suit flushSuit, out int suitCount))
+            {
+                threats.Add(
+                    suitCount >= 3
+                        ? "a "
+                            + SuitWord(flushSuit)
+                            + " flush already, or a higher one"
+                        : "a "
+                            + SuitWord(flushSuit)
+                            + " flush if another "
+                            + SuitWord(flushSuit)
+                            + " comes");
+            }
+
+            parts.Add(
+                "Opponents can still beat you with "
+                + JoinEnglishList(threats)
+                + ".");
+
+            if (losePercent >= 8)
+            {
+                parts.Add(
+                    "That is part of the roughly "
+                    + losePercent
+                    + "% of the time you lose from here.");
+            }
+
+            return string.Join(" ", parts);
+        }
+
+        private static Rank HoleKicker(IReadOnlyList<Card> hole, Rank pairRank)
+        {
+            if (hole == null || hole.Count < 2) return Rank.Two;
+            if (hole[0].Rank == pairRank) return hole[1].Rank;
+            if (hole[1].Rank == pairRank) return hole[0].Rank;
+            return hole[0].Rank > hole[1].Rank ? hole[0].Rank : hole[1].Rank;
+        }
+
+        private static bool TryBoardFlushThreatSuit(
+            IReadOnlyList<Card> board,
+            out Suit suit,
+            out int count)
+        {
+            suit = Suit.Clubs;
+            count = 0;
+            if (board == null || board.Count < 2) return false;
+            var suits = new int[4];
+            foreach (Card card in board)
+                suits[(int)card.Suit]++;
+            for (int s = 0; s < 4; s++)
+            {
+                if (suits[s] >= 2 && suits[s] > count)
+                {
+                    count = suits[s];
+                    suit = (Suit)s;
+                }
+            }
+            return count >= 2;
+        }
+
+        private static string JoinEnglishList(IReadOnlyList<string> items)
+        {
+            if (items == null || items.Count == 0) return string.Empty;
+            if (items.Count == 1) return items[0];
+            if (items.Count == 2) return items[0] + " or " + items[1];
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (i > 0) sb.Append(i == items.Count - 1 ? ", or " : ", ");
+                sb.Append(items[i]);
+            }
+            return sb.ToString();
         }
 
         private static string TwoPairRisk(
@@ -519,6 +640,20 @@ namespace CinematicPoker.Engine.Coaching
                     + tripPct
                     + "% of random hands)."
                     + loseBit;
+            }
+
+            int boardCards = board?.Count ?? 0;
+            if (boardCards > 0 && boardCards < 5)
+            {
+                string streets = boardCards >= 4 ? "On the river" : "On the turn or river";
+                string improve = streets
+                    + " you can improve to a full house if the board pairs or you hit trips.";
+                string beats = losePercent >= 8
+                    ? " Opponents can still have a set or a better two pair — about "
+                        + losePercent
+                        + "% of the time you lose from here."
+                    : " Opponents can still have a set or a better two pair.";
+                return improve + beats;
             }
 
             if (losePercent >= 15)

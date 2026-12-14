@@ -100,11 +100,20 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.That(hand.YouHave, Does.Contain("pair of queens").IgnoreCase);
             Assert.That(hand.YouHave, Does.Contain("highest pair out there").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("two pair").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("Jack").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("three queens").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("overpair").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("set").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("club").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Not.Contain("Better pairs, two pair, and sets are common beaters").IgnoreCase);
             Assert.That(lesson.Lead, Does.StartWith("You have a pair of queens"));
             Assert.That(lesson.Lead, Does.Contain("highest pair out there").IgnoreCase);
             Assert.That(lesson.Lead, Does.Contain("Bet for value").IgnoreCase);
             Assert.That(lesson.Lead, Does.Contain("chance of winning is about 76%").IgnoreCase);
             Assert.That(lesson.Lead + lesson.Detail, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("two pair").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("Jack").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("76 times").IgnoreCase
                 .Or.Contain("win about 76").IgnoreCase);
         }
