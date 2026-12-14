@@ -131,8 +131,21 @@ namespace CinematicPoker.Engine.Coaching
         /// wheel) using at least one hole card, and not already a made
         /// straight. Eight-out draws must not be taught as "air."
         /// </summary>
-        public static bool HasOpenEndedStraightDraw(IReadOnlyList<Card> hole, IReadOnlyList<Card> board)
+        public static bool HasOpenEndedStraightDraw(IReadOnlyList<Card> hole, IReadOnlyList<Card> board) =>
+            TryOpenEndedCompletingRanks(hole, board, out _, out _);
+
+        /// <summary>
+        /// When <see cref="HasOpenEndedStraightDraw"/>, the two ranks that
+        /// complete the straight (e.g. Seven and Queen for T-9 on J-8-x).
+        /// </summary>
+        public static bool TryOpenEndedCompletingRanks(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            out Rank lowOut,
+            out Rank highOut)
         {
+            lowOut = Rank.Two;
+            highOut = Rank.Two;
             if (hole == null || hole.Count < 1 || board == null || board.Count < 3)
                 return false;
             if (board.Count >= 5) return false;
@@ -165,7 +178,27 @@ namespace CinematicPoker.Engine.Coaching
                     }
                     if (fromHole[r]) usesHole = true;
                 }
-                if (all && usesHole) return true;
+                if (!all || !usesHole) continue;
+
+                // Completing ranks at each end of the four-run.
+                // 8-9-T-J (lo=6): Seven + Queen. 2-3-4-5: Ace + Six.
+                // J-Q-K-A (lo=9): only Ten (both outs equal — still a draw).
+                if (lo == 0)
+                {
+                    lowOut = Rank.Ace;
+                    highOut = Rank.Six;
+                }
+                else if (lo + 4 > 12)
+                {
+                    lowOut = (Rank)(lo - 1 + 2);
+                    highOut = lowOut;
+                }
+                else
+                {
+                    lowOut = (Rank)(lo - 1 + 2);
+                    highOut = (Rank)(lo + 4 + 2);
+                }
+                return true;
             }
             return false;
         }

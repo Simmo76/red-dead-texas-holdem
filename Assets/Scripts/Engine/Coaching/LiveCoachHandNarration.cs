@@ -155,7 +155,18 @@ namespace CinematicPoker.Engine.Coaching
             }
 
             bool flush = LiveCoachBoard.TryFlushDrawSuit(hole, board, out Suit flushSuit);
+            bool oesd = LiveCoachBoard.TryOpenEndedCompletingRanks(
+                hole, board, out Rank oesdLow, out Rank oesdHigh);
             bool gutshot = LiveCoachBoard.TryGutshotCompletingRank(hole, board, out Rank need);
+            if (flush && oesd)
+            {
+                return highs
+                    + " with a "
+                    + SuitWord(flushSuit)
+                    + " flush draw and an open-ended straight draw ("
+                    + StraightOutPhrase(oesdLow, oesdHigh)
+                    + ")";
+            }
             if (flush && gutshot)
             {
                 return highs
@@ -164,6 +175,13 @@ namespace CinematicPoker.Engine.Coaching
                     + " flush draw and an inside straight draw (a "
                     + Title(HandOutcomeExplainer.Word(need))
                     + " completes the straight)";
+            }
+            if (oesd)
+            {
+                return highs
+                    + " with an open-ended straight draw ("
+                    + StraightOutPhrase(oesdLow, oesdHigh)
+                    + ")";
             }
             if (flush)
             {
@@ -191,7 +209,21 @@ namespace CinematicPoker.Engine.Coaching
                 : "Two cards are still to come (turn and river), so you get two chances.";
 
             bool flush = LiveCoachBoard.TryFlushDrawSuit(hole, board, out Suit flushSuit);
+            bool oesd = LiveCoachBoard.TryOpenEndedCompletingRanks(
+                hole, board, out Rank oesdLow, out Rank oesdHigh);
             bool gutshot = LiveCoachBoard.TryGutshotCompletingRank(hole, board, out Rank need);
+            if (flush && oesd)
+            {
+                return "You are one "
+                    + SuitWord(flushSuit)
+                    + " away from a flush"
+                    + (HoleHasAceOf(hole, flushSuit) ? " (nut flush with your Ace)" : "")
+                    + ", and "
+                    + OpenEndedRiskClause(oesdLow, oesdHigh)
+                    + " "
+                    + cardsLeft
+                    + " Those draws are why the call can be priced even without a pair yet.";
+            }
             if (flush && gutshot)
             {
                 return "You are one "
@@ -205,6 +237,14 @@ namespace CinematicPoker.Engine.Coaching
                     + ". "
                     + cardsLeft
                     + " Those draws are why the call can be priced even without a pair yet.";
+            }
+            if (oesd)
+            {
+                return "There is a possible straight — "
+                    + OpenEndedRiskClause(oesdLow, oesdHigh)
+                    + " "
+                    + cardsLeft
+                    + " That possible straight is why calling can be priced even without a pair yet.";
             }
             if (flush)
             {
@@ -229,6 +269,32 @@ namespace CinematicPoker.Engine.Coaching
                 ? "Without a pair you are usually behind — you lose about "
                     + losePercent + "% of the time from here."
                 : string.Empty;
+        }
+
+        private static string StraightOutPhrase(Rank low, Rank high)
+        {
+            if (low == high)
+                return "a " + Title(HandOutcomeExplainer.Word(low)) + " completes the straight";
+            return "a "
+                + Title(HandOutcomeExplainer.Word(low))
+                + " or a "
+                + Title(HandOutcomeExplainer.Word(high))
+                + " completes the straight";
+        }
+
+        private static string OpenEndedRiskClause(Rank low, Rank high)
+        {
+            if (low == high)
+            {
+                return "an open-ended straight needs a "
+                    + Title(HandOutcomeExplainer.Word(low))
+                    + ".";
+            }
+            return "an open-ended straight needs a "
+                + Title(HandOutcomeExplainer.Word(low))
+                + " or a "
+                + Title(HandOutcomeExplainer.Word(high))
+                + " (about eight outs).";
         }
 
         private static bool HoleHasAceOf(IReadOnlyList<Card> hole, Suit suit)

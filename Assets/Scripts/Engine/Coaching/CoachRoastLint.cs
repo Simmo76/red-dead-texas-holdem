@@ -285,6 +285,8 @@ namespace CinematicPoker.Engine.Coaching
                         || Contains(copy, "no pair")
                         || Contains(copy, "flush draw")
                         || Contains(copy, "inside straight")
+                        || Contains(copy, "open-ended straight")
+                        || Contains(copy, "possible straight")
                         || Contains(copy, " high");
                 case HandCategory.Pair:
                     return ContainsWord(copy, "pair");

@@ -85,6 +85,40 @@ namespace CinematicPoker.Engine.Tests
                 .Or.Contain("full house").IgnoreCase);
         }
 
+        // Flop T♦9♠ on J♠8♦3♦ CALL $18: open-ended straight (7 or Q) — not bare "worth it".
+        [Test]
+        public void TenNineOpenEndedCallNamesPossibleStraight()
+        {
+            var hole = new[] { Card.Parse("Td"), Card.Parse("9s") };
+            var board = new[]
+            {
+                Card.Parse("Js"), Card.Parse("8d"), Card.Parse("3d")
+            };
+
+            Assert.That(LiveCoachBoard.HasOpenEndedStraightDraw(hole, board), Is.True);
+            Assert.That(
+                LiveCoachBoard.TryOpenEndedCompletingRanks(hole, board, out Rank lo, out Rank hi),
+                Is.True);
+            Assert.That(lo, Is.EqualTo(Rank.Seven));
+            Assert.That(hi, Is.EqualTo(Rank.Queen));
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 43);
+            CoachLesson lesson = LiveCoachRationale.FacingCall(18, 43, 27, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("open-ended straight").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("Seven").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("Queen").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("possible straight").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("Seven").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("Queen").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("Two cards are still to come").IgnoreCase);
+            Assert.That(lesson.Lead, Does.StartWith("You have"));
+            Assert.That(lesson.Lead, Does.Contain("open-ended straight").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("priced by those draws").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Not.Contain("is worth it").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("possible straight").IgnoreCase);
+        }
+
         // Turn A♥K♦ on Q♥T♣9♥5♥: nut heart flush draw + Jack gutshot — name both.
         [Test]
         public void AceKingFlushAndGutshotCallNamesHeartsAndJack()

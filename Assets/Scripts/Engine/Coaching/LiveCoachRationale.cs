@@ -296,7 +296,8 @@ namespace CinematicPoker.Engine.Coaching
                 && hand.Category == HandCategory.HighCard
                 && !string.IsNullOrEmpty(hand.YouHave)
                 && (hand.YouHave.IndexOf("flush draw", StringComparison.OrdinalIgnoreCase) >= 0
-                    || hand.YouHave.IndexOf("inside straight", StringComparison.OrdinalIgnoreCase) >= 0);
+                    || hand.YouHave.IndexOf("inside straight", StringComparison.OrdinalIgnoreCase) >= 0
+                    || hand.YouHave.IndexOf("open-ended straight", StringComparison.OrdinalIgnoreCase) >= 0);
             bool dangerousCall = pairedBoardBoatRisk || overcardPairRisk;
 
             string lead;
