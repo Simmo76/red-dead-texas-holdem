@@ -52,8 +52,12 @@ assert(
   'LiveCoachFacingPolicy: playing-board-pair shape is named',
 );
 assert(
-  policy.includes('IsPlayingBoardPair && !shape.HasStrongBoardPairKicker'),
-  'LiveCoachFacingPolicy: weak board-pair kickers still auto-fold; Ace/King do not',
+  policy.includes('!shape.HasStrongBoardPairKicker || shape.FacingRaise'),
+  'LiveCoachFacingPolicy: board-pair-only folds weak kickers and all raises',
+);
+assert(
+  policy.includes('BoardPairIsTop'),
+  'LiveCoachFacingPolicy: Ace/King kicker only counts on the top board pair',
 );
 assert(
   tests.includes('PlayingBoardPairFacingBetFoldsEvenWhenEquityClearsPotOdds'),
@@ -61,7 +65,11 @@ assert(
 );
 assert(
   tests.includes('AceKickerOnBoardPairCallsWhenPriced'),
-  'NUnit: Ace kicker on a board pair calls a good price',
+  'NUnit: Ace kicker on a top board pair calls a good price',
+);
+assert(
+  tests.includes('Hand4136AceHighUnderpairBoardPairFoldsFacingBet'),
+  'NUnit: hand #4136 underpair board threes must fold ace-high',
 );
 assert(
   tests.includes('OpenEndedStraightDrawIsNotTreatedAsAir'),

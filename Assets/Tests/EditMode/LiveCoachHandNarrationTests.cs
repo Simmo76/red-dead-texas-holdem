@@ -46,7 +46,7 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.That(hand.YouHave, Does.Contain("pair of sixes").IgnoreCase);
             Assert.That(hand.YouHave, Does.Contain("bottom").IgnoreCase);
-            Assert.That(hand.RiskNote, Does.Contain("overcard").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("higher cards").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Contain("Queen").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Contain("Ten").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Contain("higher pair").IgnoreCase);
@@ -55,8 +55,31 @@ namespace CinematicPoker.Engine.Tests
 
             CoachLesson lesson = LiveCoachRationale.FacingCall(12, 60, 27, hand);
             Assert.That(lesson.Lead, Does.Contain("pair of sixes").IgnoreCase);
-            Assert.That(lesson.Detail, Does.Contain("overcard").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("higher cards").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("full house").IgnoreCase);
+        }
+
+        // Learner phrasing: 5♦9♣ on 9♥ K♣ Q♥ A♥ — pair of nines under three
+        // overcards, with a plain-English higher-pair percent.
+        [Test]
+        public void BottomNinesUnderAceKingQueenSpeaksEnglish()
+        {
+            var hole = new[] { Card.Parse("5d"), Card.Parse("9c") };
+            var board = new[]
+            {
+                Card.Parse("9h"), Card.Parse("Kc"), Card.Parse("Qh"), Card.Parse("Ah")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 49);
+            CoachLesson lesson = LiveCoachRationale.FacingCall(94, 49, 31, hand);
+
+            Assert.That(lesson.Lead, Does.StartWith("You have a pair of nines"));
+            Assert.That(lesson.Detail, Does.Contain("3 higher cards").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("Ace").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("King").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("Queen").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("higher pair").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Match(@"About \d+% of the time your opponent"));
         }
 
         // Hand #4130 river: 8♦ 6♦ on 6♣ Q♣ T♥ 2♦ Q♠ — two pair queens+sixes,

@@ -213,13 +213,14 @@ namespace CinematicPoker.Engine.Coaching
             if (overcards.Count > 0)
             {
                 string cardList = JoinRanks(overcards);
-                string over = overcards.Count == 1
-                    ? cardList + " is an overcard"
-                    : cardList + " are overcards";
+                string higherCards = overcards.Count == 1
+                    ? "there is one higher card out there (" + cardList + ")"
+                    : "there are " + overcards.Count
+                        + " higher cards out there (" + cardList + ")";
                 string chance = threatPct > 0
                     ? "About " + threatPct
-                        + "% of random hands already beat you with a higher pair, two pair, or a set using those cards"
-                    : "They can already have a higher pair, two pair, or a set using those cards";
+                        + "% of the time your opponent already has a higher pair (or better) using those cards"
+                    : "Your opponent can already have a higher pair (or better) using those cards";
                 // Hand #4130: bottom 6s under Q/T — name the crush class so a
                 // queens-full showdown does not make the call look blind.
                 string later;
@@ -241,8 +242,9 @@ namespace CinematicPoker.Engine.Coaching
                 string strength = weakPair
                     ? "With bottom/mid pair under overcards, that risk is why the call is never free. "
                     : "Even with top pair, those overcards can still make a better hand. ";
-                return over
-                    + " on the board. "
+                return "But "
+                    + higherCards
+                    + ". "
                     + chance
                     + ". "
                     + later
