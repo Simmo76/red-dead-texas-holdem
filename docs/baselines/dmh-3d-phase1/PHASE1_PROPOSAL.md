@@ -4,7 +4,7 @@
 **Branch:** `cursor/dmh-3d-phase1-baseline-b19c`  
 **Base commit audited:** `4eaad25` (`origin/main` at audit time)  
 **Amendment:** Treats *Dead Man’s Hand 3D Upgrade Plan* as an amendment to the existing strategy.  
-**PO art direction (2026-12-15):** Drop Jeremy (too cartoon). Target look = supplied RDR2 poker stills (inspiration only — no Rockstar assets).
+**PO art direction (2026-12-15):** Drop Jeremy (too cartoon). Target look = supplied RDR2 poker stills (inspiration only — no Rockstar assets), including **detailed weathered hands** on the card close-up.
 
 Baseline evidence lives outside shipping resources:
 
@@ -40,8 +40,11 @@ From the owner’s RDR2 poker stills (kept local; **not** committed — Rockstar
 3. Period grit: leather, wool, wood grain, worn felt — not glossy cartoon plastics.
 4. Believable seated weight; cards/chips as physical props under the lamp.
 5. Medium-high and close table framings; subtle atmosphere (smoke/haze only if cheap).
+6. **Detailed player hands** (owner callout): knuckle form, pores/grime read, dirt in creases, believable card pinch — first-person/over-shoulder hole-card framing must sell weathered skin and aged card stock, not plastic mittens.
 
-**Style budget:** premium stylised semi-realism that *reads* like those stills on an iPhone 13, not desktop AAA photorealism (no SSS skin, strand hair, realtime GI, SSR, or volumetric fog stacks).
+**Style budget:** premium stylised semi-realism that *reads* like those stills on an iPhone 13, not desktop AAA photorealism (no realtime SSS skin, strand hair, realtime GI, SSR, or volumetric fog stacks). Hand “detail” should come from **higher-priority hand albedo/normal (or packed) maps, roughness variation, and grip posing** — bake grime into textures rather than expensive skin shaders.
+
+**Implication for sequencing:** after the Phase 2 lighting pass, the two-character proof must treat **seat-0 hand + card hold** as a first-class acceptance shot (match the owner’s hand close-up still in spirit), not an afterthought of body idle clips.
 
 ---
 
@@ -172,8 +175,9 @@ Preserve: poker engine, HUD/GUI, coaching, NPC AI, regression harness. Feature-f
 
 **Reuse:** existing GLBs + mighty-cat clips.  
 **Add:** grip anchors, one chip push + one card peek presentation path driven by existing `pokerScene.action` / deal events — presentation timing must not block engine timers.  
-**Bake (needs Blender on builder):** strip unused Jacob outfit/head variants from shipping LOD0; generate LOD1/LOD2 offline via existing bake scripts pattern.  
-**Est. cash cost:** $0 if we stay on owned packs. **Only seek purchase** if owner rejects David Grette likeness after the lighting prototype.
+**Hands (PO priority):** author/verify `CardHold` offsets so thumbs read as pinching aged cards; prefer keeping **hand mesh detail + 1K hand textures** even when body LOD drops; optional offline bake of dirt/wear into Jacob hand albedo (no new pack). Compare fixed over-shoulder hand shot to owner still.  
+**Bake (needs Blender on builder):** strip unused Jacob outfit/head variants from shipping LOD0; generate LOD1/LOD2 offline via existing bake scripts pattern — **do not** decimate player hands as aggressively as torso/props.  
+**Est. cash cost:** $0 if we stay on owned packs. **Only seek purchase** if owner rejects David Grette likeness *or* hand fidelity after lighting + texture/grip work.
 
 ### Phase 4 — Full-table vertical slice
 
@@ -223,6 +227,7 @@ Event mapping (already partially present via snapshot + `action`/`emotion`): han
 | Download already ≫ 150 MB | Store rejection / install friction | Owner must pick budget or cut packs before adding content |
 | Character tris ≫ LOD budget | Heat / tier-2 cast reduction | Offline LOD + variant stripping in Blender |
 | David Grette look still “gamey” vs RDR2 stills | Owner dissatisfaction | Lighting prototype first; purchase gate only after that fails |
+| Hand close-up exposes low skin/finger fidelity | Breaks the shot the owner cares about most | Protect hand tris/textures in LOD; grit maps + grip pose before buying a hand pack |
 | No Blender/Unity on agent | Cannot bake LODs here | Install Blender locally in env, or bake on Mac CI |
 | No iPhone 13 on agent | FPS/thermal PENDING | Gate Phase 5 on physical device; do not claim pass from llvmpipe |
 | Animation tells leaking strength | Fairness | Cosmetic RNG independent of hole cards (already policy) |
@@ -247,7 +252,7 @@ Event mapping (already partially present via snapshot + `action`/`emotion`): han
 Phase 1 is accepted when owner agrees:
 
 1. Shipping renderer is **three.js**, not Unity.  
-2. **Jeremy is out**; RDR2 stills are art direction only.  
+2. **Jeremy is out**; RDR2 stills are art direction only, including **detailed hands** as a named priority for the player card close-up.  
 3. Baseline size (~292 MB staged) and scene cost (~0.7–1.0M tris) are acknowledged.  
 4. Download budget is either **raised** or a **size-cut list** is approved.  
 5. Next work is **lighting/material prototype only**, feature-flagged, no gameplay/GUI/coach/AI/harness changes.  
