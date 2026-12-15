@@ -86,6 +86,15 @@ jobs:
           # folders (and the store-design videos) so this preview stays
           # small enough to survive the next deploy.
           LIVE="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${REPO_NAME}"
+          # Keep branch-only GLBs that are not on live /models yet (preview
+          # otherwise rewrites every 'models/' path to main and 404s).
+          BRANCH_MODELS=()
+          if [ -f publish-preview/wwwroot/models/characters/western/Adventure.glb ]; then
+            mkdir -p /tmp/preview-branch-models
+            cp publish-preview/wwwroot/models/characters/western/Adventure.glb \
+              /tmp/preview-branch-models/Adventure.glb
+            BRANCH_MODELS+=(Adventure.glb)
+          fi
           find publish-preview/wwwroot/js -type f -name '*.js' ! -path '*/vendor/*' -print0 |
             xargs -0 -r sed -i \
               -e "s|'models/|'${LIVE}/models/|g" \
@@ -93,6 +102,14 @@ jobs:
           rm -rf publish-preview/wwwroot/models \
                  publish-preview/wwwroot/audio \
                  publish-preview/wwwroot/appstore-design
+          if [ ${#BRANCH_MODELS[@]} -gt 0 ]; then
+            mkdir -p publish-preview/wwwroot/models/characters/western
+            cp /tmp/preview-branch-models/Adventure.glb \
+              publish-preview/wwwroot/models/characters/western/Adventure.glb
+            find publish-preview/wwwroot/js -type f -name '*.js' ! -path '*/vendor/*' -print0 |
+              xargs -0 -r sed -i \
+                -e "s|'${LIVE}/models/characters/western/Adventure.glb|'models/characters/western/Adventure.glb|g"
+          fi
           printf '{"version":"%s","built":"%s","preview":"%s","branch":"%s"}\n' \
             "$DEPLOY_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$BRANCH_SLUG" "$BRANCH_NAME" \
             > publish-preview/wwwroot/version.json
