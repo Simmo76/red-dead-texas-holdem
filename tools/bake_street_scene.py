@@ -193,6 +193,7 @@ MOOD_CLIPS = [
     "IdleTableObserveLeft01", "IdleTableObserveRight01",
     "IdleTableObserveLeftRight01", "IdleTableProtectCards01",
     "IdleSitThinking01", "IdleSitArmsFolded01",
+    "Yeehaw",
     "Win01", "Win02", "Win03",
     "Lose01", "Lose02", "Lose03", "Lose04",
 ]

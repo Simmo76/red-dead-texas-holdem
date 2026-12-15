@@ -37,7 +37,7 @@ export const SALOON_COACH_SCENE = {
 export const OCTAGON_COACH_SCENE = {
   id: 'octagon',
   displayName: 'Alex Iron-Fist',
-  model: 'models/characters/street/Fighter1.glb?v=3',
+  model: 'models/characters/street/Fighter1.glb?v=4',
   modelId: 'Fighter1',
   look: null,
   hide: [],
@@ -176,7 +176,7 @@ export function createCoachController(deps) {
     const jacob = (octagon ? assets.fighter : assets.bandit) || await loadGlb(active.model);
     const clips = octagon
       ? jacob
-      : (assets.clips || await loadGlb('models/characters/western/mighty-cat.glb?v=9'));
+      : (assets.clips || await loadGlb('models/characters/western/mighty-cat.glb?v=10'));
     const chairGltf = assets.chair || await loadGlb(active.chair);
     if (token === 0) {
       /* hide() bumped the token; abandon before attaching */

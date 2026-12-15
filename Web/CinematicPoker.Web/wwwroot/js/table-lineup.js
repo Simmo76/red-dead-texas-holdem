@@ -11,12 +11,12 @@ export const SEATS = 6;
 export const MIN_WOMEN = 2;
 
 export const FIGHTER_URLS = [
-  'models/characters/street/Fighter1.glb?v=3',
-  'models/characters/street/FemaleFighter1.glb?v=1',
-  'models/characters/street/Fighter2.glb?v=3',
-  'models/characters/street/FemaleFighter2.glb?v=1',
-  'models/characters/street/Fighter1-variation.glb?v=3',
-  'models/characters/street/Fighter2-variation.glb?v=3',
+  'models/characters/street/Fighter1.glb?v=4',
+  'models/characters/street/FemaleFighter1.glb?v=2',
+  'models/characters/street/Fighter2.glb?v=4',
+  'models/characters/street/FemaleFighter2.glb?v=2',
+  'models/characters/street/Fighter1-variation.glb?v=4',
+  'models/characters/street/Fighter2-variation.glb?v=4',
 ];
 
 // Outfit and head presets from the Cowboy 1 pack (SK_Jacob). Each game deals
