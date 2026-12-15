@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "five-dollar-bet-sizes",
-      "merge": "a302701",
+      "merge": "67bc837",
       "graphical": false,
       "mustInclude": [
         "$5",
