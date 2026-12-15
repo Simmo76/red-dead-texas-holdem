@@ -1619,9 +1619,15 @@ function makeCharacter(gltf, spec, extraClips) {
   const WIN_CLIPS = ['Win01', 'Win02', 'Win03'];
   const LOSE_CLIPS = ['Lose01', 'Lose02', 'Lose03', 'Lose04'];
 
-  const pickFallbackIdle = () => (
-    findMood('IdleSitThinking01') ? 'IdleSitThinking01' : 'Sit'
-  );
+  const isPlayer = !!spec.cards;
+  // Adventure carries only Sit / SitCards — not the mighty-cat catalogue.
+  const pickFallbackIdle = () => {
+    if (spec.kind === 'adventure') {
+      if (isPlayer && (findMood('SitCards') || findBody('SitCards'))) return 'SitCards';
+      if (findMood('Sit') || findBody('Sit')) return 'Sit';
+    }
+    return findMood('IdleSitThinking01') ? 'IdleSitThinking01' : 'Sit';
+  };
   const pickHoldCardsIdle = () => {
     const available = HOLD_CARDS_IDLES.filter((n) => findMood(n));
     return available.length ? pick(available) : pickFallbackIdle();
@@ -1630,7 +1636,6 @@ function makeCharacter(gltf, spec, extraClips) {
     const available = NPC_IDLES.filter((n) => findMood(n));
     return available.length ? pick(available) : pickFallbackIdle();
   };
-  const isPlayer = !!spec.cards;
   const idleName = (spec.idleName && findMood(spec.idleName))
     ? spec.idleName
     : (isPlayer ? pickHoldCardsIdle() : pickNpcIdle());
@@ -2446,7 +2451,11 @@ async function buildScene(canvas) {
   const streetScene = TABLE_SCENE === 'street';
   const jacobModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Jacob.glb?v=3');
   // Owner preview: Maksim Bugrimov Adventure Character as the human seat.
-  const adventureModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Adventure.glb?v=1');
+  // Prefer branch-models/ — preview CI rewrites models/ to live main and
+  // deletes the folder, so a branch-only GLB would 404 there.
+  const adventureModel = streetScene ? Promise.resolve(null)
+    : loadGlb(loader, 'branch-models/characters/western/Adventure.glb?v=1')
+        .then((g) => g || loadGlb(loader, 'models/characters/western/Adventure.glb?v=1'));
   const sheriffModel = (streetScene || GFX_ULTRA_LITE) ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Sheriff.glb?v=10');
   const banditModel = (streetScene || GFX_ULTRA_LITE) ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Bandit.glb?v=10');
   const girlModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/CowboyGirl.glb?v=1');
@@ -2646,6 +2655,9 @@ async function buildScene(canvas) {
       chair.userData.ghostParts = ghostParts;
       scene.add(chair);
       seat.chair = chair;
+      // Seat the chair immediately. If the character GLB 404s, align never
+      // runs — without this the chair sits at the world origin (table centre).
+      placeChairAt(chair, facing, seatPos(i, SEAT_RADIUS - 0.02), _CHAIR_SEAT_Y * CHAIR_SCALE);
     }
 
     // Seat 0 is always a man. Saloon preview seats the Adventure Character
@@ -2677,7 +2689,15 @@ async function buildScene(canvas) {
       const deal = loaded[6];
       const fighters = loaded.slice(7);
       spec.idleName = deal[i];
-      const gltf = adventurePlayer ? adventure
+      // Preview CI rewrites models/ to live main and strips the folder, so
+      // Adventure may miss until it is on main — fall back to Jacob then.
+      const adventureOk = adventurePlayer && !!adventure;
+      if (adventurePlayer && !adventureOk) {
+        spec.kind = pick.kind;
+        spec.look = pick.look;
+        spec.scale = WESTERN_SCALE;
+      }
+      const gltf = adventureOk ? adventure
         : pick.kind === 'sheriff' ? sheriff
         : pick.kind === 'bandit' ? bandit
         : pick.kind === 'girl' ? girl
@@ -2689,13 +2709,13 @@ async function buildScene(canvas) {
       // proportions survive (see stripClipPositions). Adventure uses its
       // own Sit/SitCards hold — mighty-cat curves target Jacob's bind.
       let clips = fighterRig ? (gltf && gltf.animations)
-        : adventurePlayer ? (gltf && gltf.animations)
+        : adventureOk ? (gltf && gltf.animations)
         : (mc && mc.animations);
       if (pick.kind === 'girl') clips = stripClipPositions(clips);
       const character = makeCharacter(gltf, spec, clips);
       if (!character) return;
       character.variant = i;
-      character.kind = pick.kind;
+      character.kind = adventureOk ? 'adventure' : pick.kind;
       character.castLook = pick.look || null;
       character.castModel = pick.model != null ? pick.model : null;
       character.castSkinTone = pick.skinTone || null;

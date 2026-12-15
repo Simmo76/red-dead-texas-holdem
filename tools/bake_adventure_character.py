@@ -9,7 +9,10 @@ from mathutils import Euler, Vector
 
 FBX = Path("/tmp/adventure-char/tree/Assets/Adventure_Character/Mesh/Man_Mesh.FBX")
 TEX = Path("/tmp/adventure-char/tex1024")
-OUT = Path("/agent/repos/red-dead-texas-holdem/Web/CinematicPoker.Web/wwwroot/models/characters/western/Adventure.glb")
+WWW = Path("/agent/repos/red-dead-texas-holdem/Web/CinematicPoker.Web/wwwroot")
+OUT = WWW / "models/characters/western/Adventure.glb"
+# Preview CI strips models/; keep a twin outside that folder for branch Pages.
+OUT_PREVIEW = WWW / "branch-models/characters/western/Adventure.glb"
 KEEP = {
     "Man_Head_Mesh", "Man_Eyes_Mesh", "Man_Jaw_Mesh",
     "Man_Body_For_Jacket_Mesh", "Man_Jacket_Mesh", "Man_Pullover_For_Jacket_Mesh",
@@ -174,7 +177,10 @@ bpy.ops.export_scene.gltf(
     export_colors=False, export_animations=True, export_skins=True,
     export_morph=False, export_yup=True, export_anim_single_armature=True,
 )
+OUT_PREVIEW.parent.mkdir(parents=True, exist_ok=True)
+OUT_PREVIEW.write_bytes(OUT.read_bytes())
 print("wrote", OUT, OUT.stat().st_size)
+print("wrote", OUT_PREVIEW, OUT_PREVIEW.stat().st_size)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(OUT))
