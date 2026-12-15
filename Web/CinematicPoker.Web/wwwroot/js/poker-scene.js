@@ -1589,16 +1589,21 @@ function makeCharacter(gltf, spec, extraClips) {
     const shirt = spec.shirt && obj.name === 'jimmy_body_top' ? spec.shirt : null;
     const hatTint = spec.hatColor && isHatMesh(obj) ? spec.hatColor : null;
     const srcMats = Array.isArray(obj.material) ? obj.material : [obj.material];
-    // Adventure (and any Unity metallic-map bake) can ship a mono metal
-    // texture as metallicRoughnessTexture — glTF then reads roughness from G
-    // which is black on cloth → chrome. Force matte dielectrics for that kind.
-    if (spec.kind === 'adventure') {
-      for (const mat of srcMats) {
-        if (!mat) continue;
+    // RDR2 parlour read: cloth stays dielectric/matte; only hats keep a hint
+    // of sheen. Adventure Unity metallic maps also pack wrong into glTF G/B
+    // (black cloth → roughness 0 → chrome) — strip those maps entirely.
+    const hatMesh = isHatMesh(obj);
+    for (const mat of srcMats) {
+      if (!mat) continue;
+      if (spec.kind === 'adventure') {
         mat.metalnessMap = null;
         mat.roughnessMap = null;
-        if (mat.metalness !== undefined) mat.metalness = 0;
-        if (mat.roughness !== undefined) mat.roughness = Math.max(mat.roughness ?? 0.8, 0.75);
+      }
+      if (mat.metalness !== undefined) {
+        mat.metalness = Math.min(mat.metalness ?? 0, hatMesh ? 0.22 : 0.04);
+      }
+      if (mat.roughness !== undefined) {
+        mat.roughness = Math.max(mat.roughness ?? 0.75, hatMesh ? 0.55 : 0.74);
       }
     }
     const made = srcMats.map((mat) => characterMaterial(
@@ -2187,55 +2192,61 @@ async function buildScene(canvas) {
   setupLookControls(canvas, view);
   requestLandscapeLock();
 
-  // ---- lighting: RDR2-inspired saloon — warm conical lamp over the felt,
-  // deep falloff into the room, cool night windows. Keep fill restrained so
-  // faces stay readable without the old magenta arcade wash.
-  const ambient = new THREE.AmbientLight(0x2a1c14, 0.22);
+  // ---- lighting: RDR2 poker parlour recipe (cheap WebGL stand-in)
+  // Warm lantern key + soft central felt pool, deep seat falloff, cool rim on
+  // far shoulders. No volumetrics / IBL / extra shadow casters — one key
+  // shadow map (1024) keeps phone tiers alive.
+  const ambient = new THREE.AmbientLight(0x1a120e, 0.12);
   scene.add(ambient);
-  const hemi = new THREE.HemisphereLight(0x6a7a8c, 0x1a1008, 0.28);
+  const hemi = new THREE.HemisphereLight(0x5a6a7c, 0x100c08, 0.18);
   scene.add(hemi);
 
-  const lantern = new THREE.PointLight(0xffb45a, 42, 6.2, 2.05);
+  // Local warm glow under the visible shade (short range — not a second key).
+  const lantern = new THREE.PointLight(0xff9a3a, 26, 5.2, 2.25);
   lantern.position.set(0, 2.12, 0);
   scene.add(lantern);
 
-  // Shadow-casting key: tight warm pool hugging the table (hat-brim shadows).
-  const keyLight = new THREE.SpotLight(0xffc07a, 58, 7.2, Math.PI / 3.6, 0.42, 1.7);
-  keyLight.position.set(0.15, 2.85, 0.1);
+  // Shadow-casting key: soft amber pool on the baize that falls off at seats.
+  const keyLight = new THREE.SpotLight(0xffb86a, 46, 6.4, Math.PI / 4.1, 0.58, 1.85);
+  keyLight.position.set(0.08, 2.95, 0.06);
   keyLight.target.position.set(0, TABLE_TOP, 0);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
-  keyLight.shadow.bias = -0.00035;
-  keyLight.shadow.normalBias = 0.02;
-  keyLight.shadow.camera.near = 0.4;
-  keyLight.shadow.camera.far = 9;
-  keyLight.shadow.radius = 2.5;
+  keyLight.castShadow = !GFX_LITE;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.bias = -0.0004;
+  keyLight.shadow.normalBias = 0.025;
+  keyLight.shadow.camera.near = 0.5;
+  keyLight.shadow.camera.far = 8;
+  keyLight.shadow.radius = 3.2;
   scene.add(keyLight, keyLight.target);
 
-  // Soft warm bounce from the felt; cool window fill from the bar side.
-  const fill = new THREE.PointLight(0xffd2a0, 0.55, 7.5, 2.1);
-  fill.position.set(2.6, 1.55, 1.8);
+  // Felt bounce — weak warm under-light so leaning torsos catch a bit of green
+  // (RDR2 table bounce) without flattening faces.
+  const fill = new THREE.PointLight(0xffc090, 1.35, 2.35, 2.45);
+  fill.position.set(0, TABLE_TOP + 0.06, 0);
   scene.add(fill);
 
-  const backFill = new THREE.PointLight(0x7a90b8, 0.7, 10, 2.0);
-  backFill.position.set(-3.2, 2.4, -4.0);
-  scene.add(backFill);
+  // Cool rim from the bar / windows — edges hats and shoulders; no shadow.
+  const backFill = new THREE.SpotLight(0x8899bb, GFX_ULTRA_LITE ? 0 : 14, 9.5, Math.PI / 4.8, 0.62, 1.6);
+  backFill.position.set(-0.4, 2.55, -4.6);
+  backFill.target.position.set(0, 1.15, 0.2);
+  backFill.castShadow = false;
+  scene.add(backFill, backFill.target);
 
-  // Visible hanging lamp — warm tin shade, bright bulb.
+  // Visible hanging lamp — warm tin shade, bright bulb (unlit mesh cue only).
   const lampGroup = new THREE.Group();
   const cord = new THREE.Mesh(
     new THREE.CylinderGeometry(0.012, 0.012, 0.85, 8),
-    new THREE.MeshStandardMaterial({ color: 0x1a130c, roughness: 0.9 }));
+    new THREE.MeshStandardMaterial({ color: 0x1a130c, roughness: 0.9, metalness: 0 }));
   cord.position.y = 2.75;
   const shade = new THREE.Mesh(
     new THREE.ConeGeometry(0.30, 0.22, 24, 1, true),
     new THREE.MeshStandardMaterial({
-      color: 0x6a4a28, roughness: 0.55, metalness: 0.35, side: THREE.DoubleSide
+      color: 0x5a3e22, roughness: 0.72, metalness: 0.2, side: THREE.DoubleSide
     }));
   shade.position.y = 2.32;
   const bulb = new THREE.Mesh(
     new THREE.SphereGeometry(0.055, 12, 12),
-    new THREE.MeshBasicMaterial({ color: 0xffe0a8 }));
+    new THREE.MeshBasicMaterial({ color: 0xffd090 }));
   bulb.position.y = 2.20;
   lampGroup.add(cord, shade, bulb);
   scene.add(lampGroup);
@@ -2257,20 +2268,23 @@ async function buildScene(canvas) {
   loader.setMeshoptDecoder(MeshoptDecoder);
 
   // Saloon mood: warm lamp pool, cool night windows, dark room falloff.
-  scene.background.setHex(0x07060a);
-  scene.fog.color.setHex(0x07060a);
-  scene.fog.near = TABLE_SCENE === 'street' ? 12 : 5.5;
-  scene.fog.far = TABLE_SCENE === 'street' ? 46 : 18;
-  ambient.color.setHex(0x2a1c14); ambient.intensity = 0.20;
-  hemi.color.setHex(0x6a7a8c); hemi.groundColor.setHex(0x140e08); hemi.intensity = 0.26;
-  fill.color.setHex(0xffd2a0); fill.intensity = 0.55;
-  backFill.color.setHex(0x7a90b8); backFill.intensity = 0.65;
+  scene.background.setHex(0x060508);
+  scene.fog.color.setHex(0x060508);
+  scene.fog.near = TABLE_SCENE === 'street' ? 12 : 4.2;
+  scene.fog.far = TABLE_SCENE === 'street' ? 46 : 15.5;
+  ambient.color.setHex(0x1a120e); ambient.intensity = 0.11;
+  hemi.color.setHex(0x5a6a7c); hemi.groundColor.setHex(0x100c08); hemi.intensity = 0.16;
+  fill.color.setHex(0xffc090); fill.intensity = 1.35;
+  if (!GFX_ULTRA_LITE) {
+    backFill.color.setHex(0x8899bb); backFill.intensity = 14;
+  }
 
   // Cool moonlight through the windows — contrast against the warm lamp.
-  const moon = new THREE.DirectionalLight(0x8aa0c8, 0.38);
+  const moon = new THREE.DirectionalLight(0x7a90b0, GFX_ULTRA_LITE ? 0.12 : 0.22);
   moon.position.set(-9, 16, -5);
   scene.add(moon);
-  renderer.toneMappingExposure = 1.05;
+  // Slightly underexposed ACES — RDR2 poker reads dark with a lit table island.
+  renderer.toneMappingExposure = 0.92;
 
   let saloonLoad = null;
   let saloonRetries = 0;
@@ -2352,12 +2366,14 @@ async function buildScene(canvas) {
         [0xe0b0d0, 12, 30, [12.0, 8.0, -10.0]],
         [0xc8b0e0, 10, 28, [0.0, 7.5, 8.0]]
       ] : [
-        [0xe8a8d0, 5, 10, [0.0, 3.2, -6.5 + SALOON_BAR_NUDGE_Z]],   // bar face
-        [0xd090c8, 3.5, 9, [-5.5, 3.0, -2.0 + SALOON_BAR_NUDGE_Z]],  // left booths
-        [0xd090c8, 3.5, 9, [6.5, 3.0, -2.0 + SALOON_BAR_NUDGE_Z]],   // right booths
-        [0xc8a0d8, 4, 10, [0.0, 3.4, 3.5 + SALOON_BAR_NUDGE_Z]],    // behind player
-        [0xb878c8, 2.5, 8, [-7.0, 2.8, -7.0 + SALOON_BAR_NUDGE_Z]],  // far left corner
-        [0xb878c8, 2.5, 8, [8.0, 2.8, -7.0 + SALOON_BAR_NUDGE_Z]]    // far right corner
+        // Dimmer, warmer room pools so the table lantern stays the hero
+        // (RDR2: dark parlour, lit table island — not a magenta booth wash).
+        [0xe8b090, 2.8, 9, [0.0, 3.2, -6.5 + SALOON_BAR_NUDGE_Z]],   // bar face
+        [0xd0a080, 2.0, 8, [-5.5, 3.0, -2.0 + SALOON_BAR_NUDGE_Z]],  // left booths
+        [0xd0a080, 2.0, 8, [6.5, 3.0, -2.0 + SALOON_BAR_NUDGE_Z]],   // right booths
+        [0xc89878, 2.2, 9, [0.0, 3.4, 3.5 + SALOON_BAR_NUDGE_Z]],    // behind player
+        [0xb88870, 1.5, 7, [-7.0, 2.8, -7.0 + SALOON_BAR_NUDGE_Z]],  // far left corner
+        [0xb88870, 1.5, 7, [8.0, 2.8, -7.0 + SALOON_BAR_NUDGE_Z]]    // far right corner
       ];
       for (const [color, intensity, dist, pos] of lampSpecs) {
         const lamp = new THREE.PointLight(color, intensity, dist, 1.8);
@@ -2413,7 +2429,7 @@ async function buildScene(canvas) {
   // Classic green baize, the traditional card-table felt.
   const felt = new THREE.Mesh(
     new THREE.CylinderGeometry(TABLE_RADIUS, TABLE_RADIUS, 0.05, 48),
-    new THREE.MeshStandardMaterial({ map: feltTex, color: 0x2f6e3c, roughness: 0.97 }));
+    new THREE.MeshStandardMaterial({ map: feltTex, color: 0x2a6340, roughness: 0.98, metalness: 0 }));
   felt.position.y = TABLE_TOP - 0.025;
   felt.castShadow = true;
   felt.receiveShadow = true;
