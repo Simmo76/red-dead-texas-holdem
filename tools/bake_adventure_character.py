@@ -34,7 +34,14 @@ def load_img(p):
     return img
 
 
-def make_pbr(name, albedo, normal, metallic, ao):
+def make_pbr(name, albedo, normal, ao, *, roughness=0.78, ao_mix=0.35, lift=1.12):
+    """Albedo + normal web materials (match western NPC bake).
+
+    Do NOT wire Unity grayscale Metallic maps into Principled Metallic.
+    glTF packs metalness in B and roughness in G of metallicRoughnessTexture;
+    exporting a mono metallic map makes dark cloth sample roughness≈0 →
+    mirror-chrome highlights under the saloon lantern.
+    """
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -43,20 +50,31 @@ def make_pbr(name, albedo, normal, metallic, ao):
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    bsdf.inputs["Metallic"].default_value = 0.0
+    bsdf.inputs["Roughness"].default_value = roughness
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = load_img(albedo)
     tex.image.colorspace_settings.name = "sRGB"
-    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-    if ao.exists():
+    color_out = tex.outputs["Color"]
+    if lift != 1.0:
+        bright = nt.nodes.new("ShaderNodeMixRGB")
+        bright.blend_type = "MULTIPLY"
+        bright.inputs["Fac"].default_value = 1.0
+        bright.inputs["Color2"].default_value = (lift, lift, lift, 1.0)
+        nt.links.new(tex.outputs["Color"], bright.inputs["Color1"])
+        color_out = bright.outputs["Color"]
+    if ao.exists() and ao_mix > 0:
         aot = nt.nodes.new("ShaderNodeTexImage")
         aot.image = load_img(ao)
         aot.image.colorspace_settings.name = "Non-Color"
         mix = nt.nodes.new("ShaderNodeMixRGB")
         mix.blend_type = "MULTIPLY"
-        mix.inputs["Fac"].default_value = 1
-        nt.links.new(tex.outputs["Color"], mix.inputs["Color1"])
+        mix.inputs["Fac"].default_value = ao_mix
+        nt.links.new(color_out, mix.inputs["Color1"])
         nt.links.new(aot.outputs["Color"], mix.inputs["Color2"])
         nt.links.new(mix.outputs["Color"], bsdf.inputs["Base Color"])
+    else:
+        nt.links.new(color_out, bsdf.inputs["Base Color"])
     if normal.exists():
         nt_img = nt.nodes.new("ShaderNodeTexImage")
         nt_img.image = load_img(normal)
@@ -64,22 +82,20 @@ def make_pbr(name, albedo, normal, metallic, ao):
         nmap = nt.nodes.new("ShaderNodeNormalMap")
         nt.links.new(nt_img.outputs["Color"], nmap.inputs["Color"])
         nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
-    if metallic.exists():
-        mt = nt.nodes.new("ShaderNodeTexImage")
-        mt.image = load_img(metallic)
-        mt.image.colorspace_settings.name = "Non-Color"
-        nt.links.new(mt.outputs["Color"], bsdf.inputs["Metallic"])
-        bsdf.inputs["Roughness"].default_value = 0.65
-    else:
-        bsdf.inputs["Metallic"].default_value = 0.0
-        bsdf.inputs["Roughness"].default_value = 0.72
     mat.use_backface_culling = True
     return mat
 
 
-body = make_pbr("Body", TEX / "Man_Body_Albedo.jpg", TEX / "Man_Body_Normals.png", TEX / "Man_Body_Metallic.jpg", TEX / "Man_Body_Ao.jpg")
-up = make_pbr("ClothUp", TEX / "Man_Cloth_Up_Albedo_01.jpg", TEX / "Man_Cloth_Up_Normals.png", TEX / "Man_Cloth_Up_Metallic.jpg", TEX / "Man_Cloth_Up_Ao.jpg")
-down = make_pbr("ClothDown", TEX / "Man_Cloth_Down_Albedo_01.jpg", TEX / "Man_Cloth_Down_Normals.png", TEX / "Man_Cloth_Down_Metallic.jpg", TEX / "Man_Cloth_Down_Ao.jpg")
+# Skin a bit softer/shinier than cloth; cloth stays matte like Jacob/Sheriff.
+body = make_pbr(
+    "Body", TEX / "Man_Body_Albedo.jpg", TEX / "Man_Body_Normals.png",
+    TEX / "Man_Body_Ao.jpg", roughness=0.62, ao_mix=0.25, lift=1.05)
+up = make_pbr(
+    "ClothUp", TEX / "Man_Cloth_Up_Albedo_01.jpg", TEX / "Man_Cloth_Up_Normals.png",
+    TEX / "Man_Cloth_Up_Ao.jpg", roughness=0.82, ao_mix=0.30, lift=1.18)
+down = make_pbr(
+    "ClothDown", TEX / "Man_Cloth_Down_Albedo_01.jpg", TEX / "Man_Cloth_Down_Normals.png",
+    TEX / "Man_Cloth_Down_Ao.jpg", roughness=0.80, ao_mix=0.30, lift=1.12)
 for o in bpy.data.objects:
     if o.type != "MESH":
         continue

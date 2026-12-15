@@ -1589,6 +1589,18 @@ function makeCharacter(gltf, spec, extraClips) {
     const shirt = spec.shirt && obj.name === 'jimmy_body_top' ? spec.shirt : null;
     const hatTint = spec.hatColor && isHatMesh(obj) ? spec.hatColor : null;
     const srcMats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    // Adventure (and any Unity metallic-map bake) can ship a mono metal
+    // texture as metallicRoughnessTexture — glTF then reads roughness from G
+    // which is black on cloth → chrome. Force matte dielectrics for that kind.
+    if (spec.kind === 'adventure') {
+      for (const mat of srcMats) {
+        if (!mat) continue;
+        mat.metalnessMap = null;
+        mat.roughnessMap = null;
+        if (mat.metalness !== undefined) mat.metalness = 0;
+        if (mat.roughness !== undefined) mat.roughness = Math.max(mat.roughness ?? 0.8, 0.75);
+      }
+    }
     const made = srcMats.map((mat) => characterMaterial(
       mat, shirt, obj.name, hatTint, skinToneFor(spec.skinTone, mat.name, spec.kind)));
     obj.material = made.length === 1 ? made[0] : made;
@@ -2454,8 +2466,8 @@ async function buildScene(canvas) {
   // Prefer branch-models/ — preview CI rewrites models/ to live main and
   // deletes the folder, so a branch-only GLB would 404 there.
   const adventureModel = streetScene ? Promise.resolve(null)
-    : loadGlb(loader, 'branch-models/characters/western/Adventure.glb?v=1')
-        .then((g) => g || loadGlb(loader, 'models/characters/western/Adventure.glb?v=1'));
+    : loadGlb(loader, 'branch-models/characters/western/Adventure.glb?v=2')
+        .then((g) => g || loadGlb(loader, 'models/characters/western/Adventure.glb?v=2'));
   const sheriffModel = (streetScene || GFX_ULTRA_LITE) ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Sheriff.glb?v=10');
   const banditModel = (streetScene || GFX_ULTRA_LITE) ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Bandit.glb?v=10');
   const girlModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/CowboyGirl.glb?v=1');
