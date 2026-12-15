@@ -3,15 +3,16 @@
 // repo owner's licensed Unity pub scene (see tools/build_saloon_backdrop.py).
 // The settings panel can swap in the arcade boxing ring and its fighters.
 // That swap changes meshes only: the poker clips and the saloon music stay.
-// The player is always a random outfit of David Grette's Jacob cowboy.
-// NPC seats draw from Jacob outfits plus the Sheriff, Bandit and Cowboy Girl
-// characters from the same Western series (baked web GLBs; see
-// tools/bake_western_npc.py and tools/bake_cowgirl_npc.py). Every scene seats
-// at least two women for the whole session (table-lineup.js). The octagon
-// uses two distinct female fighters. The saloon stays on western bodies and
-// seats two Cowboy Girls with different skin tones — she is the only woman
-// in that pack. No other character model sits twice: each special body takes
-// at most one chair, and Jacob seats each wear a different outfit look.
+// The saloon player seat uses Maksim Bugrimov's Adventure Character
+// (tools/bake_adventure_character.py → Adventure.glb). NPC seats draw from
+// Jacob outfits plus the Sheriff, Bandit and Cowboy Girl characters from the
+// David Grette Western series (baked web GLBs; see tools/bake_western_npc.py
+// and tools/bake_cowgirl_npc.py). Every scene seats at least two women for
+// the whole session (table-lineup.js). The octagon uses two distinct female
+// fighters. The saloon keeps western NPC bodies and seats two Cowboy Girls
+// with different skin tones — she is the only woman in that pack. No other
+// character model sits twice: each special body takes at most one chair, and
+// Jacob NPC seats each wear a different outfit look.
 // Each seat keeps the same chair and accent colour for the whole session.
 // Switching saloon ↔ octagon reloads the meshes and swaps the displayed
 // nickname (western vs fighter) while positions stay put — see
@@ -234,6 +235,9 @@ const HAND_RADIUS = TABLE_RADIUS - 0.08;
 // Jacob is exported in metres. This scale matches his seated height (boots to
 // the top of the hat) to the build the table and camera were framed for.
 const WESTERN_SCALE = 1.098;
+// Adventure Character ships in centimetres (~180 unit standing height).
+// Scale to the same seated metres the western cast uses.
+const ADVENTURE_SCALE = WESTERN_SCALE * 0.01;
 // Fighters are exported in metres (standing height ~1.8). The seat placer
 // drops the posed hands onto the felt, same as the cowboys.
 const FIGHTER_SCALE = 1;
@@ -2166,54 +2170,56 @@ async function buildScene(canvas) {
   setupLookControls(canvas, view);
   requestLandscapeLock();
 
-  // ---- lighting: warm lantern pool over the felt, with a soft purple/pink
-  // room wash (the old arcade magenta spill) so the saloon background reads
-  // with that slight rose hue without competing with the table.
-  const ambient = new THREE.AmbientLight(0x7a5088, 0.38);
+  // ---- lighting: RDR2-inspired saloon — warm conical lamp over the felt,
+  // deep falloff into the room, cool night windows. Keep fill restrained so
+  // faces stay readable without the old magenta arcade wash.
+  const ambient = new THREE.AmbientLight(0x2a1c14, 0.22);
   scene.add(ambient);
-  const hemi = new THREE.HemisphereLight(0xc888b0, 0x1a1020, 0.34);
+  const hemi = new THREE.HemisphereLight(0x6a7a8c, 0x1a1008, 0.28);
   scene.add(hemi);
 
-  const lantern = new THREE.PointLight(0xffc477, 28, 7.0, 1.85);
-  lantern.position.set(0, 2.15, 0);
+  const lantern = new THREE.PointLight(0xffb45a, 42, 6.2, 2.05);
+  lantern.position.set(0, 2.12, 0);
   scene.add(lantern);
 
-  // Shadow-casting key light from the lamp: grounds characters and props.
-  // Tighter cone so the pool hugs the table rather than the room.
-  const keyLight = new THREE.SpotLight(0xffc98a, 36, 8.0, Math.PI / 3.0, 0.5, 1.55);
-  keyLight.position.set(0, 2.7, 0);
-  keyLight.target.position.set(0, 0, 0);
+  // Shadow-casting key: tight warm pool hugging the table (hat-brim shadows).
+  const keyLight = new THREE.SpotLight(0xffc07a, 58, 7.2, Math.PI / 3.6, 0.42, 1.7);
+  keyLight.position.set(0.15, 2.85, 0.1);
+  keyLight.target.position.set(0, TABLE_TOP, 0);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
-  keyLight.shadow.bias = -0.0004;
-  keyLight.shadow.normalBias = 0.025;
-  keyLight.shadow.camera.near = 0.5;
-  keyLight.shadow.camera.far = 11;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.bias = -0.00035;
+  keyLight.shadow.normalBias = 0.02;
+  keyLight.shadow.camera.near = 0.4;
+  keyLight.shadow.camera.far = 9;
+  keyLight.shadow.radius = 2.5;
   scene.add(keyLight, keyLight.target);
 
-  // Cool rose fills for the room — quiet enough that faces stay readable.
-  const fill = new THREE.PointLight(0xd8a0c8, 0.85, 8, 2);
-  fill.position.set(3.2, 2.0, 2.6);
+  // Soft warm bounce from the felt; cool window fill from the bar side.
+  const fill = new THREE.PointLight(0xffd2a0, 0.55, 7.5, 2.1);
+  fill.position.set(2.6, 1.55, 1.8);
   scene.add(fill);
 
-  const backFill = new THREE.PointLight(0xe08ad8, 1.1, 9, 2);
-  backFill.position.set(-2.4, 2.2, -3.6);
+  const backFill = new THREE.PointLight(0x7a90b8, 0.7, 10, 2.0);
+  backFill.position.set(-3.2, 2.4, -4.0);
   scene.add(backFill);
 
-  // Visible hanging lamp.
+  // Visible hanging lamp — warm tin shade, bright bulb.
   const lampGroup = new THREE.Group();
   const cord = new THREE.Mesh(
     new THREE.CylinderGeometry(0.012, 0.012, 0.85, 8),
-    new THREE.MeshStandardMaterial({ color: 0x1a130c }));
+    new THREE.MeshStandardMaterial({ color: 0x1a130c, roughness: 0.9 }));
   cord.position.y = 2.75;
   const shade = new THREE.Mesh(
-    new THREE.ConeGeometry(0.28, 0.2, 24, 1, true),
-    new THREE.MeshStandardMaterial({ color: 0x27408b, roughness: 0.6, side: THREE.DoubleSide }));
+    new THREE.ConeGeometry(0.30, 0.22, 24, 1, true),
+    new THREE.MeshStandardMaterial({
+      color: 0x6a4a28, roughness: 0.55, metalness: 0.35, side: THREE.DoubleSide
+    }));
   shade.position.y = 2.32;
   const bulb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.05, 12, 12),
-    new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
-  bulb.position.y = 2.22;
+    new THREE.SphereGeometry(0.055, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffe0a8 }));
+  bulb.position.y = 2.20;
   lampGroup.add(cord, shade, bulb);
   scene.add(lampGroup);
 
@@ -2233,21 +2239,21 @@ async function buildScene(canvas) {
   const chipMeshPromise = loadGlb(loader, 'models/props/chips/chip.glb?v=1');
   loader.setMeshoptDecoder(MeshoptDecoder);
 
-  // Saloon mood: warm lantern over the felt + rose room wash. bg doubles as
-  // the fog colour so distant geometry melts into the dark.
-  scene.background.setHex(0x0a0610);
-  scene.fog.color.setHex(0x0a0610);
-  scene.fog.near = TABLE_SCENE === 'street' ? 12 : 6;
-  scene.fog.far = TABLE_SCENE === 'street' ? 46 : 22;
-  ambient.color.setHex(0x6a4a78); ambient.intensity = 0.32;
-  hemi.color.setHex(0xb878a8); hemi.groundColor.setHex(0x1a1020); hemi.intensity = 0.28;
-  fill.color.setHex(0xd8a0c8); fill.intensity = 0.85;
-  backFill.color.setHex(0xe08ad8); backFill.intensity = 1.1;
+  // Saloon mood: warm lamp pool, cool night windows, dark room falloff.
+  scene.background.setHex(0x07060a);
+  scene.fog.color.setHex(0x07060a);
+  scene.fog.near = TABLE_SCENE === 'street' ? 12 : 5.5;
+  scene.fog.far = TABLE_SCENE === 'street' ? 46 : 18;
+  ambient.color.setHex(0x2a1c14); ambient.intensity = 0.20;
+  hemi.color.setHex(0x6a7a8c); hemi.groundColor.setHex(0x140e08); hemi.intensity = 0.26;
+  fill.color.setHex(0xffd2a0); fill.intensity = 0.55;
+  backFill.color.setHex(0x7a90b8); backFill.intensity = 0.65;
 
-  // Soft violet key through the windows — held back so the room stays moody.
-  const moon = new THREE.DirectionalLight(0xc8a0e0, 0.32);
-  moon.position.set(-8, 18, -6);
+  // Cool moonlight through the windows — contrast against the warm lamp.
+  const moon = new THREE.DirectionalLight(0x8aa0c8, 0.38);
+  moon.position.set(-9, 16, -5);
   scene.add(moon);
+  renderer.toneMappingExposure = 1.05;
 
   let saloonLoad = null;
   let saloonRetries = 0;
@@ -2439,11 +2445,14 @@ async function buildScene(canvas) {
   // Ultra-lite saloon skips Sheriff/Bandit but keeps both Cowboy Girls.
   const streetScene = TABLE_SCENE === 'street';
   const jacobModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Jacob.glb?v=3');
+  // Owner preview: Maksim Bugrimov Adventure Character as the human seat.
+  const adventureModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Adventure.glb?v=1');
   const sheriffModel = (streetScene || GFX_ULTRA_LITE) ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Sheriff.glb?v=10');
   const banditModel = (streetScene || GFX_ULTRA_LITE) ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Bandit.glb?v=10');
   const girlModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/CowboyGirl.glb?v=1');
   const mightyCatModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/mighty-cat.glb?v=9');
   jacobModel.then((g) => { state.jacobGltf = g; });
+  adventureModel.then((g) => { state.adventureGltf = g; });
   banditModel.then((g) => { state.banditGltf = g; });
   mightyCatModel.then((g) => { state.mightyCatGltf = g; });
   // Every tier loads the full fighter list: FIGHTER_URLS carries exactly one
@@ -2639,32 +2648,37 @@ async function buildScene(canvas) {
       seat.chair = chair;
     }
 
-    // Seat 0 is always a man (Jacob in the saloon, a male fighter in the
-    // octagon). NPC seats include at least two women. Hats are tinted in the
-    // seat's accent colour (the HUD paints that player's name in the same
-    // colour).
+    // Seat 0 is always a man. Saloon preview seats the Adventure Character
+    // (PBR jacket set) in the player chair; NPCs stay on the western pack.
+    // Octagon still uses the fighter GLBs. Hats are tinted in the seat's
+    // accent colour (the HUD paints that player's name in the same colour).
     const pick = lineup[i];
     const fighterRig = pick.kind === 'fighter';
+    const adventurePlayer = !streetScene && i === 0;
     const spec = {
-      kind: pick.kind,
-      look: pick.look, cards: i === 0,
-      scale: fighterRig ? FIGHTER_SCALE : WESTERN_SCALE,
+      kind: adventurePlayer ? 'adventure' : pick.kind,
+      look: adventurePlayer ? null : pick.look,
+      cards: i === 0,
+      scale: fighterRig ? FIGHTER_SCALE
+        : (adventurePlayer ? ADVENTURE_SCALE : WESTERN_SCALE),
       hatColor: SEAT_COLORS[i % SEAT_COLORS.length],
       skinTone: pick.skinTone || null
     };
     charPromises.push(Promise.all([
-      jacobModel, sheriffModel, banditModel, girlModel, mightyCatModel, idleDeal,
+      jacobModel, adventureModel, sheriffModel, banditModel, girlModel, mightyCatModel, idleDeal,
       ...(streetScene ? fighterModels : [])
     ]).then((loaded) => {
       const jacob = loaded[0];
-      const sheriff = loaded[1];
-      const bandit = loaded[2];
-      const girl = loaded[3];
-      const mc = loaded[4];
-      const deal = loaded[5];
-      const fighters = loaded.slice(6);
+      const adventure = loaded[1];
+      const sheriff = loaded[2];
+      const bandit = loaded[3];
+      const girl = loaded[4];
+      const mc = loaded[5];
+      const deal = loaded[6];
+      const fighters = loaded.slice(7);
       spec.idleName = deal[i];
-      const gltf = pick.kind === 'sheriff' ? sheriff
+      const gltf = adventurePlayer ? adventure
+        : pick.kind === 'sheriff' ? sheriff
         : pick.kind === 'bandit' ? bandit
         : pick.kind === 'girl' ? girl
         : pick.kind === 'fighter' ? fighters[pick.model]
@@ -2672,8 +2686,11 @@ async function buildScene(canvas) {
       // Fighters carry the retargeted poker catalogue on their own bones.
       // Cowboys keep playing the shared mighty-cat clips; the girl plays
       // them with Jacob's male bone positions stripped so her female
-      // proportions survive (see stripClipPositions).
-      let clips = fighterRig ? (gltf && gltf.animations) : (mc && mc.animations);
+      // proportions survive (see stripClipPositions). Adventure uses its
+      // own Sit/SitCards hold — mighty-cat curves target Jacob's bind.
+      let clips = fighterRig ? (gltf && gltf.animations)
+        : adventurePlayer ? (gltf && gltf.animations)
+        : (mc && mc.animations);
       if (pick.kind === 'girl') clips = stripClipPositions(clips);
       const character = makeCharacter(gltf, spec, clips);
       if (!character) return;

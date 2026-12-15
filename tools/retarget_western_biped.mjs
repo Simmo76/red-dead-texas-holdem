@@ -32,6 +32,7 @@
 import { NodeIO } from '@gltf-transform/core';
 import { prune } from '@gltf-transform/functions';
 import { mat4 } from 'gl-matrix';
+import { existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
 
@@ -160,7 +161,18 @@ async function retarget(jacobPath, targetPath) {
   console.log('wrote', targetPath);
 }
 
-for (const name of ['Sheriff', 'Bandit']) {
+// Adventure Character uses its own seated bake (not Jacob bone re-frame).
+const targets = (process.env.ONLY || 'Sheriff,Bandit')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+for (const name of targets) {
+  const targetPath = path.join(MODELS, `${name}.glb`);
+  if (!existsSync(targetPath)) {
+    console.warn(`skip missing ${targetPath}`);
+    continue;
+  }
   console.log(`=== re-framing ${name} onto Jacob's biped ===`);
-  await retarget(path.join(MODELS, 'Jacob.glb'), path.join(MODELS, `${name}.glb`));
+  await retarget(path.join(MODELS, 'Jacob.glb'), targetPath);
 }
