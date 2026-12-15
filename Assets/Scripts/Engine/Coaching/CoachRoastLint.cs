@@ -77,23 +77,31 @@ namespace CinematicPoker.Engine.Coaching
                         "River copy invents a flush completing on a later card.");
             }
 
-            // One-pair lessons must name live board flush / straight threats
-            // (three hearts flop, four-club river, Q9 straight on K-T-J).
+            // One-pair and two-pair lessons must name live board flush /
+            // straight threats (three hearts flop, four-club river, Q9
+            // straight on K-T-J). Hand #4428: QT two pair on four clubs
+            // only said "sets and better two pair".
             if (boardCards >= 3
-                && facts.Category == HandCategory.Pair
+                && (facts.Category == HandCategory.Pair
+                    || facts.Category == HandCategory.TwoPair)
                 && !facts.AceKingCheap
                 && !facts.CheapPreflop)
             {
+                string holding = facts.Category == HandCategory.TwoPair
+                    ? "Two-pair"
+                    : "One-pair";
                 if (facts.BoardFlushSuitCount >= 3
                     && !MentionsFlushThreat(copy))
                     Fail(flags, "unnamed-flush-threat",
-                        "One-pair copy never names the "
+                        holding
+                        + " copy never names the "
                         + facts.BoardFlushSuitCount
                         + "-flush board threat.");
                 if (facts.HasMadeStraightThreat
                     && !ContainsWord(copy, "straight"))
                     Fail(flags, "unnamed-straight-threat",
-                        "One-pair copy never names a makeable straight on this board.");
+                        holding
+                        + " copy never names a makeable straight on this board.");
             }
 
             // Hand #3981 / #3887: never call a clear favourite "not a clear favourite".

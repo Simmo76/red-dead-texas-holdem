@@ -55,6 +55,45 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(Id(flags, "unnamed-flush-threat"), Is.Not.Null);
         }
 
+        // Hand #4428: two pair on a four-club river must name the flush.
+        [Test]
+        public void TwoPairOnFourClubRiverMustNameFlushThreat()
+        {
+            var advice = Advice("BET $411", "bet", 60,
+                "You have two pair, queens and tens. Bet for value — your chance of winning is about 60%. Make them pay off on the river.",
+                "Sets and better two-pair combinations still beat you — about 40% of the time you lose from here. You win about 60 times out of 100 on this river.");
+            var facts = Facts(boardCards: 5, category: HandCategory.TwoPair);
+            facts.BoardFlushSuitCount = 4;
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "unnamed-flush-threat"), Is.Not.Null);
+        }
+
+        [Test]
+        public void FixedRiverTwoPairFourClubCopyDoesNotFailTextureRules()
+        {
+            var hole = new[] { Card.Parse("Th"), Card.Parse("Qd") };
+            var board = new[]
+            {
+                Card.Parse("4c"), Card.Parse("Qs"), Card.Parse("Tc"),
+                Card.Parse("9c"), Card.Parse("3c")
+            };
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 60);
+            CoachLesson lesson = LiveCoachRationale.UnopenedBet(60, boardCards: 5, hand);
+            var advice = Advice("BET $411", "bet", 60, lesson.Lead, lesson.Detail);
+            var facts = Facts(boardCards: 5, category: HandCategory.TwoPair);
+            facts.BoardFlushSuitCount = LiveCoachBoard.MaxSuitCount(board);
+            facts.HasMadeStraightThreat = LiveCoachBoard.HasMadeStraightThreat(board);
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "unnamed-flush-threat"), Is.Null);
+            Assert.That(Id(flags, "unnamed-straight-threat"), Is.Null);
+            Assert.That(Id(flags, "river-flush-draw-invented"), Is.Null);
+            Assert.That(Fails(flags), Is.Empty);
+        }
+
         [Test]
         public void FixedRiverUnderpairCopyDoesNotFailTextureRules()
         {
