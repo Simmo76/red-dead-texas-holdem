@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-two-pair-flush-threat",
+      "merge": "6fdba45",
+      "graphical": false,
+      "mustInclude": [
+        "two pair",
+        "four clubs",
+        "flush",
+        "What would AI do"
+      ]
+    },
+    {
       "id": "five-dollar-bet-sizes",
       "merge": "67bc837",
       "graphical": false,
@@ -98,17 +109,6 @@
         "Folds",
         "pot odds",
         "barely clears break-even"
-      ]
-    },
-    {
-      "id": "coach-fold-board-pair-kickers",
-      "merge": "ea932ec",
-      "graphical": false,
-      "mustInclude": [
-        "board pair",
-        "Fold",
-        "Jack-Nine",
-        "pot odds"
       ]
     }
   ]

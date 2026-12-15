@@ -708,6 +708,10 @@ namespace CinematicPoker.Engine.Coaching
             int losePercent,
             int opponents)
         {
+            // Hand #4428 river QT on 4♣Q♠T♣9♣3♣: always name the four-club
+            // flush — "sets and better two pair" alone left the suit threat silent.
+            string texture = BoardTextureRiskSentence(board);
+
             // J♥Q♦ on A-A-J-6-3 calling $740: always name trips/boat on the
             // paired board — never leave "worth it" as the only story.
             if (LiveCoachBoard.IsPaired(board))
@@ -726,7 +730,8 @@ namespace CinematicPoker.Engine.Coaching
                     + " — or a full house — that beats two pair (about "
                     + tripPct
                     + "% of random hands)."
-                    + loseBit;
+                    + loseBit
+                    + texture;
             }
 
             int boardCards = board?.Count ?? 0;
@@ -740,13 +745,27 @@ namespace CinematicPoker.Engine.Coaching
                         + losePercent
                         + "% of the time you lose from here."
                     : " Opponents can still have a set or a better two pair.";
-                return improve + beats;
+                return improve + beats + texture;
             }
 
             if (losePercent >= 15)
             {
                 return "Sets and better two-pair combinations still beat you — about "
-                    + losePercent + "% of the time you lose from here.";
+                    + losePercent + "% of the time you lose from here."
+                    + texture;
+            }
+
+            // Strong two pair on a wet board with a low lose% still needs the
+            // flush / straight named (roast lint: unnamed-flush-threat).
+            if (!string.IsNullOrEmpty(texture))
+            {
+                string trimmed = texture.TrimStart();
+                return losePercent >= 8
+                    ? trimmed
+                        + " Overall you lose about "
+                        + losePercent
+                        + "% of the time from here."
+                    : trimmed;
             }
 
             return string.Empty;

@@ -560,5 +560,36 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(lesson.Detail, Does.Contain("flush").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("straight").IgnoreCase);
         }
+
+        // Hand #4428 river: T♥Q♦ on 4♣Q♠T♣9♣3♣ — two pair on a four-club
+        // board. Coach used to say only "sets and better two pair" and omit
+        // the flush (anyone with a club already has one).
+        [Test]
+        public void Hand4428RiverTwoPairOnFourClubsNamesClubFlush()
+        {
+            var hole = new[] { Card.Parse("Th"), Card.Parse("Qd") };
+            var board = new[]
+            {
+                Card.Parse("4c"), Card.Parse("Qs"), Card.Parse("Tc"),
+                Card.Parse("9c"), Card.Parse("3c")
+            };
+
+            Assert.That(LiveCoachBoard.MaxSuitCount(board), Is.EqualTo(4));
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 60);
+            CoachLesson lesson = LiveCoachRationale.UnopenedBet(60, boardCards: 5, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("queens").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("tens").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("set").IgnoreCase
+                .Or.Contain("Sets").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("club").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("flush").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Not.Contain("if another").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Not.Contain("flush draw").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("two pair").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("club").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("flush").IgnoreCase);
+        }
     }
 }
