@@ -224,7 +224,8 @@ namespace CinematicPoker.Engine.Coaching
         private static void SetAggressiveLabel(DecisionContext ctx, LiveCoachAdvice advice, long desired)
         {
             LegalActions legal = ctx.Legal;
-            long to = Math.Max(legal.MinBetOrRaiseTo, Math.Min(desired, legal.MaxBetOrRaiseTo));
+            // Same $5 chips as the raise slider. All-in stays the exact stack.
+            long to = ChipIncrement.Snap(desired, legal.MinBetOrRaiseTo, legal.MaxBetOrRaiseTo);
             if (to >= legal.MaxBetOrRaiseTo && legal.CanAllIn)
                 advice.ActionLabel = "ALL-IN";
             else if (legal.CanBet)
