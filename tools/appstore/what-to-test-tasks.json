@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "five-dollar-bet-sizes",
+      "merge": "a302701",
+      "graphical": false,
+      "mustInclude": [
+        "$5",
+        "slider",
+        "Poker Coach",
+        "All-in"
+      ]
+    },
+    {
       "id": "coach-name-flush-straight-threats",
       "merge": "6f521e0",
       "graphical": false,
@@ -98,17 +109,6 @@
         "Fold",
         "Jack-Nine",
         "pot odds"
-      ]
-    },
-    {
-      "id": "coach-paired-two-pair-value",
-      "merge": "ea932ec",
-      "graphical": false,
-      "mustInclude": [
-        "two pair",
-        "paired",
-        "Bet",
-        "clear favourite"
       ]
     }
   ]
