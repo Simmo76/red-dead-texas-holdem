@@ -2,7 +2,7 @@ What to test in this build:
 
 1. Fade between hands
 Finish a hand and tap NEXT HAND.
-Expect the table to fade to black, then fade back in on the new deal — not an instant cut from the result to the next cards.
+Expect a clear fade to black, then a clear fade back in on the new deal — about a second each way, not an instant cut from the result to the next cards.
 
 Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#1
 

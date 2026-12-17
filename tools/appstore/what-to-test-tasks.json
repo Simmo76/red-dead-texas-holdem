@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "next-hand-scene-fade",
-      "merge": "1cfdb48",
+      "merge": "89a196a",
       "graphical": true,
       "preview": "handfadepreview=1",
       "ready": ".hand-transition-veil.opaque",
