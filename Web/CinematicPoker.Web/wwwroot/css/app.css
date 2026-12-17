@@ -1425,6 +1425,30 @@ html.resume-play .boot-screen .intro-tap-mark {
     to { opacity: 1; }
 }
 
+/* Hand break: after NEXT HAND, a near-black curtain covers the whole
+   scene (canvas + HUD + result) so the old hand dissolves and the new
+   deal appears under cover. z above coach/HUD (24–30), below modal
+   overlays (50). Clicks are blocked for the duration. */
+.hand-transition-veil {
+    position: absolute;
+    inset: 0;
+    background: #060804;
+    z-index: 40;
+    pointer-events: all;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+.hand-transition-veil.opaque {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hand-transition-veil {
+        transition: none;
+    }
+}
+
 /* Result / winners window: 1.5x the previous size so the pot amount,
    winning cards and "wins with…" line read clearly over the hand strip. */
 .banner {

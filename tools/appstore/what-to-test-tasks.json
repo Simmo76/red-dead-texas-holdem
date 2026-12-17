@@ -3,8 +3,22 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "next-hand-scene-fade",
+      "merge": "e04ce2c",
+      "graphical": true,
+      "preview": "handfadepreview=1",
+      "ready": ".hand-transition-veil.opaque",
+      "settleMs": 400,
+      "mustInclude": [
+        "NEXT HAND",
+        "fade to black",
+        "fade back in",
+        "new deal"
+      ]
+    },
+    {
       "id": "coach-two-pair-flush-threat",
-      "merge": "cecc838",
+      "merge": "879628b",
       "graphical": false,
       "mustInclude": [
         "two pair",
@@ -99,16 +113,6 @@
         "bottom pair",
         "Check",
         "for value"
-      ]
-    },
-    {
-      "id": "coach-fold-copy-fat-price",
-      "merge": "9500478",
-      "graphical": false,
-      "mustInclude": [
-        "Folds",
-        "pot odds",
-        "barely clears break-even"
       ]
     }
   ]
