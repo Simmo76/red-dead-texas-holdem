@@ -21,6 +21,14 @@
 
     <canvas id="poker-canvas"></canvas>
 
+    @* Full-screen curtain between hands: fade to black on NEXT HAND, deal
+       under cover, then fade back so the table reads as a clean hand break. *@
+    @if (_handTransitionVeil)
+    {
+        <div class="hand-transition-veil @(_handTransitionOpaque ? "opaque" : "")"
+             aria-hidden="true"></div>
+    }
+
     @if (!_introStarted)
     {
         <div class="intro-overlay intro-splash @(_introFading ? "fading" : "") @(_namePromptOpen ? "prompting" : "")"
@@ -1750,6 +1758,13 @@
     private bool _skipToNextHand;
     private bool _awaitingNextHand;
     private bool _handHasCompleted;
+    // Curtain between hands: mounted while true; .opaque drives the fade.
+    private bool _handTransitionVeil;
+    private bool _handTransitionOpaque;
+
+    /* Matches .hand-transition-veil { transition: opacity 0.35s }. */
+    private const int HandTransitionFadeMs = 350;
+    private const int HandTransitionPaintMs = 32;
 
     private bool HumanIsBusted => _game != null && _game.HasHumanLost;
 
@@ -1779,6 +1794,39 @@
     // One tap, no more waits: every remaining pacing pause in this hand is
     // cut short and the result hold is bypassed, straight to the next deal.
     private void SkipToNextHand() => _skipToNextHand = true;
+
+    private int HandTransitionDelayMs => _quickMode ? 120 : HandTransitionFadeMs;
+
+    private void ClearHandTransitionVeil()
+    {
+        _handTransitionVeil = false;
+        _handTransitionOpaque = false;
+    }
+
+    // Fade the scene to black before the next deal. Mounts the veil at
+    // opacity 0, paints one frame, then drives .opaque so CSS can animate.
+    private async Task AwaitHandSceneFadeOut(int token)
+    {
+        _handTransitionVeil = true;
+        _handTransitionOpaque = false;
+        StateHasChanged();
+        await Task.Delay(HandTransitionPaintMs);
+        if (token != _loopToken) { ClearHandTransitionVeil(); return; }
+        _handTransitionOpaque = true;
+        StateHasChanged();
+        await Task.Delay(HandTransitionDelayMs);
+        if (token != _loopToken) ClearHandTransitionVeil();
+    }
+
+    // Lift the curtain after HandStarted has cleared the old result UI.
+    private async Task AwaitHandSceneFadeIn(int token)
+    {
+        _handTransitionOpaque = false;
+        StateHasChanged();
+        await Task.Delay(HandTransitionDelayMs);
+        ClearHandTransitionVeil();
+        if (token == _loopToken) StateHasChanged();
+    }
 
     // A pacing wait the fast-forward buttons can cut short. A SKIP tap skips
     // at most one wait, so skipped actions still land on the table one by
@@ -2851,6 +2899,9 @@
 
             if (_game.Phase == GamePhase.WaitingForHand || tableSettled)
             {
+                // True only when leaving a finished hand for the next deal —
+                // not the session's first deal, and not a bust CONTINUE.
+                bool fadeBetweenHands = false;
                 if (_handHasCompleted && _skipToNextHand && !tableSettled)
                 {
                     // The player asked for the next hand while spectating:
@@ -2859,6 +2910,7 @@
                     // final result can never be skipped past.
                     _skipToNextHand = false;
                     _skipRequested = false;
+                    fadeBetweenHands = true;
                 }
                 else if (_handHasCompleted)
                 {
@@ -2880,6 +2932,7 @@
                         await Task.Delay(50);
                     _skipRequested = false;
                     _awaitingNextHand = false;
+                    fadeBetweenHands = !tableSettled;
                 }
                 else if (_game.Phase == GamePhase.WaitingForHand)
                 {
@@ -2899,9 +2952,36 @@
                     return;
                 }
 
+                if (fadeBetweenHands)
+                {
+                    await AwaitHandSceneFadeOut(token);
+                    if (token != _loopToken) return;
+                }
+
                 _handHasCompleted = false;
                 _game.StartHand();
                 if (_remote.Count > 0) BroadcastHand();
+
+                if (fadeBetweenHands)
+                {
+                    // Clear the old result UI while fully veiled so the
+                    // fade-in reveals a clean table, not the last banner.
+                    // Leave the rest of the deal queue for DrainEvents.
+                    if (_pending.Count > 0 && _pending.Peek() is HandStarted)
+                    {
+                        ApplyEvent(_pending.Dequeue());
+                        StateHasChanged();
+                        if (_sceneReady)
+                        {
+                            try { await PushSceneState(); }
+                            catch (JSException) { }
+                            catch (InvalidOperationException) { }
+                        }
+                    }
+                    await AwaitHandSceneFadeIn(token);
+                    if (token != _loopToken) return;
+                }
+
                 await DrainEvents(token);
                 continue;
             }
