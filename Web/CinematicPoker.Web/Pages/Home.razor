@@ -620,7 +620,7 @@
                     <span class="hud-stack-icon" aria-hidden="true"></span>
                 }
                 <span class="hud-stack-name">@PlayerName.ToUpperInvariant()</span>
-                <span class="hud-stack-amt">$@ShownStack(0)</span>
+                <span class="hud-stack-amt">@VictoryScreen.FormatMoney(ShownStack(0))</span>
             </div>
         }
         @if (_awaitingHuman && _legal != null && !_showSlider)
@@ -5601,7 +5601,7 @@
                     <span class="actor-stack-cap actor-stack-cap-r"></span>
                 </span>
                 <span class="actor-stack-amt">
-                    @(ShownOut(actor.Seat) ? "OUT" : $"${ShownStack(actor.Seat)}")
+                    @(ShownOut(actor.Seat) ? "OUT" : VictoryScreen.FormatMoney(ShownStack(actor.Seat)))
                 </span>
             </div>
             @if (!string.IsNullOrEmpty(status) && !ShownOut(actor.Seat))

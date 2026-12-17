@@ -825,6 +825,15 @@ function statPlateInsets(h) {
   };
 }
 
+// Match VictoryScreen.FormatMoney: $ with commas, no locale dependency.
+function formatMoney(amount) {
+  const n = Math.trunc(Number(amount) || 0);
+  const sign = n < 0 ? '-' : '';
+  const digits = String(Math.abs(n));
+  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return sign + '$' + grouped;
+}
+
 function drawStatPlate(ctx, x, y, w, h, muted) {
   // Prefer the baked greyscale canvas on muted seats (iOS-safe). Fall back
   // to the colour PNG if the bake has not finished yet.
@@ -868,7 +877,7 @@ function drawLabel(label, seat) {
   const name = seat.name;
   let line = 'OUT';
   if (!seat.out) {
-    line = '$' + seat.stack;
+    line = formatMoney(seat.stack);
     if (seat.status) line += '   ·   ' + seat.status;
   }
 

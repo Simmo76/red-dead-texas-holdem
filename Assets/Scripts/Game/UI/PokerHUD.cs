@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CinematicPoker.Engine.Coaching;
 using CinematicPoker.Engine.Poker;
 using CinematicPoker.Game.Presentation;
 using UnityEngine;
@@ -51,7 +52,7 @@ namespace CinematicPoker.Game.UI
                         ? TryGetSeat(game, player.Seat)
                         : null;
                     long stack = seatState?.Stack ?? player.Stack;
-                    stackLabels[player.Seat].text = stack.ToString();
+                    stackLabels[player.Seat].text = VictoryScreen.FormatMoney(stack);
                 }
 
                 if (player.Seat < turnIndicators.Length && turnIndicators[player.Seat] != null)
