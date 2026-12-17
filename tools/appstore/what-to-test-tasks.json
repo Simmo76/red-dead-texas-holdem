@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "chip-amounts-thousands-commas",
+      "merge": "8774c31",
+      "graphical": false,
+      "mustInclude": [
+        "commas",
+        "stack plaque",
+        "$13,863",
+        "$13863"
+      ]
+    },
+    {
       "id": "next-hand-scene-fade",
       "merge": "89a196a",
       "graphical": true,
@@ -102,17 +113,6 @@
         "Call",
         "Fold",
         "air"
-      ]
-    },
-    {
-      "id": "coach-no-junk-value-bet",
-      "merge": "9500478",
-      "graphical": false,
-      "mustInclude": [
-        "King-high",
-        "bottom pair",
-        "Check",
-        "for value"
       ]
     }
   ]
