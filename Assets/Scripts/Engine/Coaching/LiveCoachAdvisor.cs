@@ -205,7 +205,9 @@ namespace CinematicPoker.Engine.Coaching
                 return;
             }
 
-            advice.ActionLabel = legal.CanCall ? "CALL $" + legal.CallAmount : "CHECK";
+            advice.ActionLabel = legal.CanCall
+                ? "CALL " + VictoryScreen.FormatMoney(legal.CallAmount)
+                : "CHECK";
             ApplyLesson(advice, aceKingCheap
                 ? LiveCoachRationale.AceKingCheapPreflop(raising: false)
                 : cheapPreflop
@@ -229,9 +231,9 @@ namespace CinematicPoker.Engine.Coaching
             if (to >= legal.MaxBetOrRaiseTo && legal.CanAllIn)
                 advice.ActionLabel = "ALL-IN";
             else if (legal.CanBet)
-                advice.ActionLabel = "BET $" + to;
+                advice.ActionLabel = "BET " + VictoryScreen.FormatMoney(to);
             else
-                advice.ActionLabel = "RAISE TO $" + to;
+                advice.ActionLabel = "RAISE TO " + VictoryScreen.FormatMoney(to);
         }
     }
 }

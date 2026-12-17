@@ -1,4 +1,5 @@
 using System;
+using CinematicPoker.Engine.Coaching;
 using CinematicPoker.Engine.Poker;
 using UnityEngine;
 using UnityEngine.UI;
@@ -55,7 +56,7 @@ namespace CinematicPoker.Game.UI
         private void UpdateLabel()
         {
             if (amountLabel != null)
-                amountLabel.text = ((long)slider.value).ToString();
+                amountLabel.text = VictoryScreen.FormatMoney((long)slider.value);
         }
 
         private void Confirm()

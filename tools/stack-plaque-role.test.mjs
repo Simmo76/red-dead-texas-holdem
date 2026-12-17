@@ -91,8 +91,20 @@ assert(
 
 assert(home.includes('hud-stack-amt'), 'Home.razor: stack $ uses hud-stack-amt capsule');
 assert(
+  home.includes('VictoryScreen.FormatMoney(ShownStack(0))'),
+  'Home.razor: stack plaque $ uses FormatMoney commas',
+);
+assert(
+  home.includes('VictoryScreen.FormatMoney(ShownStack(actor.Seat))'),
+  'Home.razor: actor stack $ uses FormatMoney commas',
+);
+assert(
   !/<div class="hud-stack[^"]*"[^>]*>[\s\S]*?<b>\$@ShownStack/.test(home),
   'Home.razor: stack $ is no longer bare <b> chrome type',
+);
+assert(
+  !/hud-stack-amt">\$@ShownStack/.test(home),
+  'Home.razor: stack plaque does not print bare $@ShownStack',
 );
 
 const shinyRule = css.match(
@@ -133,6 +145,18 @@ assert(
 assert(
   /font-size:\s*calc\(var\(--stack-h\)\s*\*\s*0\.38\)/.test(stackAmtRule[1]),
   'css: stack $ type tracks plaque height like slice-amt',
+);
+
+const scene = readFileSync(join(root, 'Web/CinematicPoker.Web/wwwroot/js/poker-scene.js'), 'utf8');
+assert(/function formatMoney\(amount\)/.test(scene), 'poker-scene.js: formatMoney helper');
+assert(
+  /line\s*=\s*formatMoney\(seat\.stack\)/.test(scene),
+  'poker-scene.js: seat nameplate stack uses formatMoney',
+);
+assert(
+  /digits\.replace\(\/\\B\(\?\=\(\d\{3\}\)\\\+\(\?!\\d\)\)\/g,\s*','\)/.test(scene)
+    || scene.includes("replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',')"),
+  'poker-scene.js: formatMoney inserts thousands commas',
 );
 
 for (const name of [

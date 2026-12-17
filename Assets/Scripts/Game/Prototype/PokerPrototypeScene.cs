@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CinematicPoker.Engine.AI;
+using CinematicPoker.Engine.Coaching;
 using CinematicPoker.Engine.Players;
 using CinematicPoker.Engine.Poker;
 using CinematicPoker.Game.Mobile;
@@ -583,7 +584,7 @@ namespace CinematicPoker.Game.Prototype
                 else if (inHand && player.Seat == round.BigBlindSeat) blind = " (BB)";
                 else if (inHand && player.Seat == round.DealerSeat) blind = " (D)";
 
-                label.text = $"{player.Name}{blind}\n${stack}{status}";
+                label.text = $"{player.Name}{blind}\n{VictoryScreen.FormatMoney(stack)}{status}";
             }
 
             int actorSeat = game.CurrentSeat;
@@ -600,7 +601,7 @@ namespace CinematicPoker.Game.Prototype
             }
 
             _hud.SetStatus(inHand
-                ? $"Hand {game.HandNumber}  •  {round.Phase}  •  Pot ${round.PotTotal}"
+                ? $"Hand {game.HandNumber}  •  {round.Phase}  •  Pot {VictoryScreen.FormatMoney(round.PotTotal)}"
                 : $"Hand {game.HandNumber} complete");
         }
 

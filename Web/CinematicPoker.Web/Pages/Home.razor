@@ -74,7 +74,7 @@
                  alt="Dead Man's Hand" />
             @if (Round != null)
             {
-                <div class="hud-pot">POT&nbsp;<b>$@Round.PotTotal</b></div>
+                <div class="hud-pot">POT&nbsp;<b>@VictoryScreen.FormatMoney(Round.PotTotal)</b></div>
             }
         </div>
         <div class="topbar-right toolbar-controls">
@@ -367,7 +367,7 @@
                     <div class="banner-result-text">
                         @if (_bannerAmount.HasValue)
                         {
-                            <div class="banner-amount">$@_bannerAmount.Value</div>
+                            <div class="banner-amount">@VictoryScreen.FormatMoney(_bannerAmount.Value)</div>
                         }
                         <div class="banner-line">@_banner</div>
                         @if (!string.IsNullOrEmpty(_bannerReason))
@@ -620,7 +620,7 @@
                     <span class="hud-stack-icon" aria-hidden="true"></span>
                 }
                 <span class="hud-stack-name">@PlayerName.ToUpperInvariant()</span>
-                <span class="hud-stack-amt">$@ShownStack(0)</span>
+                <span class="hud-stack-amt">@VictoryScreen.FormatMoney(ShownStack(0))</span>
             </div>
         }
         @if (_awaitingHuman && _legal != null && !_showSlider)
@@ -663,7 +663,7 @@
                 <div class="slider-control">
                     <input type="range" min="0" max="@BetSliderSteps" step="1"
                            value="@_sliderPosition" aria-label="Bet amount"
-                           aria-valuetext="$@_sliderValue"
+                           aria-valuetext="@VictoryScreen.FormatMoney(_sliderValue)"
                            @oninput="OnSliderInput"
                            @onpointerdown="BeginSliderInteraction"
                            @onpointerup="EndSliderInteraction"
@@ -671,10 +671,10 @@
                     <span class="slider-thumb-symbol" aria-hidden="true"
                           style="left: @SliderThumbPosition;"></span>
                     <span class="slider-tooltip @(_sliderInteracting ? "visible" : "")" role="tooltip"
-                          style="left: @SliderThumbPosition;">$@_sliderValue</span>
+                          style="left: @SliderThumbPosition;">@VictoryScreen.FormatMoney(_sliderValue)</span>
                 </div>
                 <div class="slider-row">
-                    <span class="slider-amount plaque" aria-label="@($"Bet ${_sliderValue}")">$@_sliderValue</span>
+                    <span class="slider-amount plaque" aria-label="@($"Bet {VictoryScreen.FormatMoney(_sliderValue)}")">@VictoryScreen.FormatMoney(_sliderValue)</span>
                     @* Confirm / Back sit on the far right of the action bar
                        (margin-left: auto), same idea as Fold vs Call/Raise. *@
                     <div class="slider-row-actions">
@@ -2339,7 +2339,7 @@
             string status =
                 folded ? "folded"
                 : s != null && s.AllIn ? "ALL-IN"
-                : s != null && s.CommittedThisStreet > 0 ? $"bet ${s.CommittedThisStreet}"
+                : s != null && s.CommittedThisStreet > 0 ? $"bet {VictoryScreen.FormatMoney(s.CommittedThisStreet)}"
                 : acting && !p.IsHuman ? "thinking…"
                 : "";
             return new
@@ -5536,7 +5536,7 @@
             ? _banner
             : $"{_banner} — {_bannerReason.ToLowerInvariant()}";
         _statusLine = _bannerAmount.HasValue
-            ? $"{statusResult}  ·  ${_bannerAmount.Value}"
+            ? $"{statusResult}  ·  {VictoryScreen.FormatMoney(_bannerAmount.Value)}"
             : statusResult;
 
         if (_playerWonPot)
@@ -5601,7 +5601,7 @@
                     <span class="actor-stack-cap actor-stack-cap-r"></span>
                 </span>
                 <span class="actor-stack-amt">
-                    @(ShownOut(actor.Seat) ? "OUT" : $"${ShownStack(actor.Seat)}")
+                    @(ShownOut(actor.Seat) ? "OUT" : VictoryScreen.FormatMoney(ShownStack(actor.Seat)))
                 </span>
             </div>
             @if (!string.IsNullOrEmpty(status) && !ShownOut(actor.Seat))
@@ -5660,7 +5660,8 @@
             if (actor == null) return null;
             SeatState s = SeatOf(actor.Seat);
             if (s != null && s.AllIn) return "ALL-IN";
-            if (s != null && s.CommittedThisStreet > 0) return $"bet ${s.CommittedThisStreet}";
+            if (s != null && s.CommittedThisStreet > 0)
+                return $"bet {VictoryScreen.FormatMoney(s.CommittedThisStreet)}";
             if (actor.IsHuman) return null;
             return "thinking…";
         }
@@ -5841,7 +5842,7 @@
             Slice("img/victory/ui/winnings_pill_slices/");
             builder.OpenElement(seq++, "div");
             builder.AddAttribute(seq++, "class", "banner-amount");
-            builder.AddContent(seq++, $"${amt}");
+            builder.AddContent(seq++, VictoryScreen.FormatMoney(amt));
             builder.CloseElement();
             builder.CloseElement();
         }
@@ -6203,7 +6204,7 @@
         _bannerReason = null;
         _awaitingNextHand = true;
         _statusLine = _bannerAmount.HasValue
-            ? $"{_banner}  ·  ${_bannerAmount.Value}"
+            ? $"{_banner}  ·  {VictoryScreen.FormatMoney(_bannerAmount.Value)}"
             : _banner;
     }
 
