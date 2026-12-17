@@ -1,3 +1,4 @@
+using CinematicPoker.Engine.Coaching;
 using CinematicPoker.Engine.Poker;
 using CinematicPoker.Game.Presentation;
 using UnityEngine;
@@ -57,7 +58,9 @@ namespace CinematicPoker.Game.UI
             allInButton?.gameObject.SetActive(legal.CanAllIn);
 
             if (callAmountLabel != null)
-                callAmountLabel.text = legal.CanCall ? legal.CallAmount.ToString() : string.Empty;
+                callAmountLabel.text = legal.CanCall
+                    ? VictoryScreen.FormatMoney(legal.CallAmount)
+                    : string.Empty;
         }
 
         private void OpenBetPanel()

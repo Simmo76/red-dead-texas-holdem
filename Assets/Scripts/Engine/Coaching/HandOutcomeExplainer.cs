@@ -404,7 +404,9 @@ namespace CinematicPoker.Engine.Coaching
         {
             var text = new StringBuilder();
             text.Append("Net ");
-            text.Append(hand.HeroNet > 0 ? "+" + hand.HeroNet : hand.HeroNet.ToString());
+            text.Append(hand.HeroNet > 0
+                ? "+" + VictoryScreen.FormatGrouped(hand.HeroNet)
+                : VictoryScreen.FormatGrouped(hand.HeroNet));
             text.Append('.');
             long returned = 0;
             if (hand.Returns != null)
@@ -413,7 +415,9 @@ namespace CinematicPoker.Engine.Coaching
                     if (item.Seat == hand.HeroSeat) returned += item.Amount;
             }
             if (returned > 0)
-                text.Append(' ').Append(returned).Append(" was returned uncalled and is not profit.");
+                text.Append(' ')
+                    .Append(VictoryScreen.FormatGrouped(returned))
+                    .Append(" was returned uncalled and is not profit.");
             return text.ToString();
         }
 

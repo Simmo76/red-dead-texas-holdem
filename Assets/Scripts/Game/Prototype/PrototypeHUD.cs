@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CinematicPoker.Engine.Coaching;
 using CinematicPoker.Engine.Poker;
 using CinematicPoker.Game.Mobile;
 using CinematicPoker.Game.Presentation;
@@ -145,7 +146,7 @@ namespace CinematicPoker.Game.Prototype
             _raiseButton.gameObject.SetActive(legal.CanRaise);
             _allInButton.gameObject.SetActive(legal.CanAllIn);
 
-            if (legal.CanCall) _callLabel.text = $"CALL {legal.CallAmount}";
+            if (legal.CanCall) _callLabel.text = $"CALL {VictoryScreen.FormatGrouped(legal.CallAmount)}";
             if (legal.CanBet) _betLabel.text = "BET";
             if (legal.CanRaise) _raiseLabel.text = "RAISE";
         }
@@ -194,7 +195,7 @@ namespace CinematicPoker.Game.Prototype
 
         private void UpdateSliderLabel()
         {
-            _sliderAmountLabel.text = ((long)_slider.value).ToString();
+            _sliderAmountLabel.text = VictoryScreen.FormatMoney((long)_slider.value);
         }
 
         // ------------------------------------------------------ construction

@@ -119,8 +119,8 @@ assert(
   'SliceActionButton: the bottom suit mark stays',
 );
 assert(
-  razor.includes('ToString("N0"') && (razor.match(/ToString\("N0"/g) || []).length >= 2,
-  'SliceActionButton: the amount and its aria label use thousands separators',
+  (razor.match(/VictoryScreen\.FormatMoney\(amount\)/g) || []).length >= 2,
+  'SliceActionButton: the amount and its aria label use FormatMoney commas',
 );
 assert(
   /button\.act\.slice-btn \.slice-mid\s*\{[^}]*margin:\s*0\s+-\d+px/.test(css),

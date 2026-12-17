@@ -39,7 +39,7 @@ namespace CinematicPoker.Game.UI
 
             long pot = game.Phase == GamePhase.HandInProgress ? game.CurrentRound.PotTotal : 0;
             if (potLabel != null)
-                potLabel.text = pot > 0 ? pot.ToString() : string.Empty;
+                potLabel.text = pot > 0 ? VictoryScreen.FormatMoney(pot) : string.Empty;
             betSlider?.SetPotSize(pot);
 
             foreach (var player in game.Players)
