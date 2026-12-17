@@ -2,7 +2,7 @@ What to test in this build:
 
 1. Chip amounts show commas
 At the table, check the pot, your stack plaque, opponent stacks, Call / Bet / Raise amounts, and the raise slider.
-Expect thousands commas — for example $13,863, not $13863.
+Expect thousands separators (commas) — for example $13,863, not $13863.
 
 2. Fade between hands
 Finish a hand and tap NEXT HAND.
