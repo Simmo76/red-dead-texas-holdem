@@ -2100,6 +2100,7 @@
         NoteFfPreviewFromUrl();
         NoteShowdownPreviewFromUrl();
         NoteResultPreviewFromUrl();
+        NoteHandFadePreviewFromUrl();
         NoteThinkingPreviewFromUrl();
         NoteVictoryGalleryPreviewFromUrl();
     }
@@ -2705,6 +2706,11 @@
         else if (_showdownPreview)
         {
             ShowShowdownPreview();
+            run = false;
+        }
+        else if (_handFadePreview)
+        {
+            ShowHandFadePreview();
             run = false;
         }
         else if (_resultPreview)
@@ -6315,12 +6321,25 @@
 
     // ?resultpreview=1 shows the opponent pot window (burgundy plaque, gold
     // frame) without playing a hand down. Same idea as ?showdownpreview=1.
+    // ?handfadepreview=1 freezes that same result under the between-hand
+    // curtain (fully opaque) for What to Test before/after stills.
     private bool _resultPreview;
+    private bool _handFadePreview;
 
     private void NoteResultPreviewFromUrl()
     {
         _resultPreview = Nav.Uri.Contains("resultpreview=1", StringComparison.OrdinalIgnoreCase);
         if (!_resultPreview) return;
+        _introStarted = true;
+        if (string.IsNullOrEmpty(_playerName))
+            _playerName = "Simmoo";
+    }
+
+    private void NoteHandFadePreviewFromUrl()
+    {
+        _handFadePreview = Nav.Uri.Contains("handfadepreview=1", StringComparison.OrdinalIgnoreCase);
+        if (!_handFadePreview) return;
+        _resultPreview = true;
         _introStarted = true;
         if (string.IsNullOrEmpty(_playerName))
             _playerName = "Simmoo";
@@ -6351,6 +6370,14 @@
             HandName = "",
             Winner = true
         });
+    }
+
+    private void ShowHandFadePreview()
+    {
+        ShowResultPreview();
+        _handTransitionVeil = true;
+        _handTransitionOpaque = true;
+        _statusLine = "Preview — between-hand fade curtain";
     }
 
     // ?showdownpreview=1 lands on the table with the three-hand compare strip
