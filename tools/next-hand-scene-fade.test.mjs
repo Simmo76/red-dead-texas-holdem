@@ -80,8 +80,12 @@ assert(
   'css: .opaque brings the curtain in',
 );
 assert(
-  /\.hand-transition-veil\s*\{[^}]*transition:\s*opacity\s+0\.35s/.test(css),
-  'css: 350ms opacity transition',
+  /\.hand-transition-veil\s*\{[^}]*transition:\s*opacity\s+1\.05s/.test(css),
+  'css: 1050ms opacity transition',
+);
+assert(
+  home.includes('HandTransitionFadeMs = 1050'),
+  'Home.razor: fade delay matches the 1.05s CSS transition',
 );
 assert(
   /prefers-reduced-motion:\s*reduce[\s\S]*?\.hand-transition-veil[\s\S]*?transition:\s*none/.test(css),

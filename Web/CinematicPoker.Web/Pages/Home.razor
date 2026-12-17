@@ -1762,8 +1762,8 @@
     private bool _handTransitionVeil;
     private bool _handTransitionOpaque;
 
-    /* Matches .hand-transition-veil { transition: opacity 0.35s }. */
-    private const int HandTransitionFadeMs = 350;
+    /* Matches .hand-transition-veil { transition: opacity 1.05s }. */
+    private const int HandTransitionFadeMs = 1050;
     private const int HandTransitionPaintMs = 32;
 
     private bool HumanIsBusted => _game != null && _game.HasHumanLost;
@@ -1795,7 +1795,7 @@
     // cut short and the result hold is bypassed, straight to the next deal.
     private void SkipToNextHand() => _skipToNextHand = true;
 
-    private int HandTransitionDelayMs => _quickMode ? 120 : HandTransitionFadeMs;
+    private int HandTransitionDelayMs => _quickMode ? 360 : HandTransitionFadeMs;
 
     private void ClearHandTransitionVeil()
     {
