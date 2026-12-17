@@ -1436,7 +1436,7 @@ html.resume-play .boot-screen .intro-tap-mark {
     z-index: 40;
     pointer-events: all;
     opacity: 0;
-    transition: opacity 0.35s ease;
+    transition: opacity 1.05s ease;
 }
 
 .hand-transition-veil.opaque {
