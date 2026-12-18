@@ -2,7 +2,7 @@ What to test in this build:
 
 1. Coach names your flush draw on a board pair
 When you only have the board's pair and also a flush draw (for example Ace-Three of clubs on paired sixes with two clubs on the flop), tap What would AI do?
-Expect Why this play to name your club flush draw over the next cards — and ace-high / the nut flush when you hold that Ace — not only a warning that opponents can make a flush.
+Expect Why this play to name your club flush draw over the next two cards — and ace-high / the nut flush when you hold that Ace — not only a warning that opponents can make a flush.
 
 2. Chip amounts show commas
 At the table, check the pot, your stack plaque, opponent stacks, Call / Bet / Raise amounts, and the raise slider.
