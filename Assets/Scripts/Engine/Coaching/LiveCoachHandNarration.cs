@@ -318,34 +318,87 @@ namespace CinematicPoker.Engine.Coaching
         {
             string baseName = "a pair of " + HandOutcomeExplainer.Plural(pairRank);
             bool pocket = hole[0].Rank == hole[1].Rank && hole[0].Rank == pairRank;
+            string described;
             if (pocket)
             {
                 Rank boardHigh = HighestBoardRank(board);
-                if (pairRank > boardHigh) return baseName + " — an overpair";
+                if (pairRank > boardHigh) described = baseName + " — an overpair";
                 // JJ on K-Q-6: name the overcards, not vague "mid pocket pair".
-                var overs = OvercardRanks(pairRank, board);
-                if (overs.Count >= 2)
-                    return baseName + " — under overcards";
-                if (overs.Count == 1)
-                    return baseName + " — under the "
-                        + Title(HandOutcomeExplainer.Word(overs[0]));
-                if (pairRank < LowestUnpairedBoardRank(board)) return baseName + " — an underpair";
-                return baseName + " — a mid pocket pair";
+                else
+                {
+                    var overs = OvercardRanks(pairRank, board);
+                    if (overs.Count >= 2)
+                        described = baseName + " — under overcards";
+                    else if (overs.Count == 1)
+                        described = baseName + " — under the "
+                            + Title(HandOutcomeExplainer.Word(overs[0]));
+                    else if (pairRank < LowestUnpairedBoardRank(board))
+                        described = baseName + " — an underpair";
+                    else
+                        described = baseName + " — a mid pocket pair";
+                }
             }
-
-            bool holeHitsPair = hole[0].Rank == pairRank || hole[1].Rank == pairRank;
-            if (!holeHitsPair && LiveCoachBoard.IsPaired(board))
+            else
             {
-                Rank kicker = LiveCoachBoard.HighestUnpairedHoleRank(hole, board);
-                return "only the board's pair of "
-                    + HandOutcomeExplainer.Plural(pairRank)
-                    + " with "
-                    + Article(HandOutcomeExplainer.Word(kicker) + " kicker")
-                    + " — not a pair from your hole cards";
+                bool holeHitsPair = hole[0].Rank == pairRank || hole[1].Rank == pairRank;
+                if (!holeHitsPair && LiveCoachBoard.IsPaired(board))
+                {
+                    Rank kicker = LiveCoachBoard.HighestUnpairedHoleRank(hole, board);
+                    described = "only the board's pair of "
+                        + HandOutcomeExplainer.Plural(pairRank)
+                        + " with "
+                        + Article(HandOutcomeExplainer.Word(kicker) + " kicker")
+                        + " — not a pair from your hole cards";
+                }
+                else
+                {
+                    string relative = PairRelativeToBoard(pairRank, board);
+                    described = string.IsNullOrEmpty(relative)
+                        ? baseName
+                        : baseName + " — " + relative;
+                }
             }
 
-            string relative = PairRelativeToBoard(pairRank, board);
-            return string.IsNullOrEmpty(relative) ? baseName : baseName + " — " + relative;
+            // A♣3♣ on 6♣8♣6♠: board pair + club flush draw — name the draw
+            // in YouHave so the lead says what can still improve.
+            return AppendHeroFlushDrawHolding(described, hole, board);
+        }
+
+        /// <summary>
+        /// Appends " with a club flush draw" when hero has a live four-flush.
+        /// </summary>
+        private static string AppendHeroFlushDrawHolding(
+            string described,
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board)
+        {
+            if (string.IsNullOrEmpty(described)) return described;
+            if (!LiveCoachBoard.TryFlushDrawSuit(hole, board, out Suit flushSuit))
+                return described;
+            return described + " with a " + SuitWord(flushSuit) + " flush draw";
+        }
+
+        /// <summary>
+        /// One-pair risk add-on: hero's own flush draw (and nut Ace note),
+        /// distinct from board-texture "Watch also for a possible club flush".
+        /// </summary>
+        private static string HeroFlushDrawRiskSuffix(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board)
+        {
+            if (!LiveCoachBoard.TryFlushDrawSuit(hole, board, out Suit flushSuit))
+                return string.Empty;
+
+            int boardCards = board?.Count ?? 0;
+            string cardsLeft = boardCards >= 4
+                ? "One card is still to come."
+                : "Two cards are still to come (turn and river), so you get two chances.";
+            return " You are also one "
+                + SuitWord(flushSuit)
+                + " away from a flush"
+                + (HoleHasAceOf(hole, flushSuit) ? " (ace-high — the nut flush with your Ace)" : "")
+                + ". "
+                + cardsLeft;
         }
 
         private static string DescribeTrips(IReadOnlyList<Card> hole, Rank tripRank)
@@ -405,6 +458,7 @@ namespace CinematicPoker.Engine.Coaching
                 // Pocket JJ under K/Q: PairRelativeToBoard is empty — still weak.
                 || (pocket && overcards.Count > 0);
 
+            string note;
             if (overcards.Count > 0)
             {
                 // J♥Q♦ on 3♣J♠A♥ value-bet: name the Ace and the tight
@@ -420,7 +474,7 @@ namespace CinematicPoker.Engine.Coaching
                         : "a ";
                     // Hand #4165 flop 9♣4♣ on 5♣K♣9♥: still name the club
                     // flush threat — overcard copy used to skip board texture.
-                    return "There is a higher card out there, the "
+                    note = "There is a higher card out there, the "
                         + overName
                         + ", but only about "
                         + aceOrOverpairPct
@@ -432,64 +486,65 @@ namespace CinematicPoker.Engine.Coaching
                         + "."
                         + BoardTextureRiskSentence(board);
                 }
-
-                string cardList = JoinRanks(overcards);
-                string higherCards = overcards.Count == 1
-                    ? "there is one higher card out there (" + cardList + ")"
-                    : "there are " + overcards.Count
-                        + " higher cards out there (" + cardList + ")";
-                string chance = threatPct > 0
-                    ? "About " + threatPct
-                        + "% of the time your opponent already has a higher pair (or better) using those cards"
-                    : "Your opponent can already have a higher pair (or better) using those cards";
-                // Hand #4130: bottom 6s under Q/T — name the crush class so a
-                // queens-full showdown does not make the call look blind.
-                // River: never invent "later streets" (hand #4194 roast).
-                int boardCards = board?.Count ?? 0;
-                string later;
-                if (LiveCoachBoard.IsPaired(board))
-                {
-                    Rank boardPair = LiveCoachBoard.BoardPairRank(board);
-                    int boatPct = ApproxHoleCardOfRankPercent(hole, board, boardPair, opponents);
-                    later = "The board is paired ("
-                        + HandOutcomeExplainer.Plural(boardPair)
-                        + ") — about "
-                        + boatPct
-                        + "% of random hands have one of those for a full house that crushes this pair. ";
-                }
-                else if (boardCards >= 5)
-                {
-                    later = "Those overcards can already be a higher pair, two pair, or better that crush this pair. ";
-                }
                 else
                 {
-                    later = "Later streets can turn those overcards into a full house that crushes this pair. ";
+                    string cardList = JoinRanks(overcards);
+                    string higherCards = overcards.Count == 1
+                        ? "there is one higher card out there (" + cardList + ")"
+                        : "there are " + overcards.Count
+                            + " higher cards out there (" + cardList + ")";
+                    string chance = threatPct > 0
+                        ? "About " + threatPct
+                            + "% of the time your opponent already has a higher pair (or better) using those cards"
+                        : "Your opponent can already have a higher pair (or better) using those cards";
+                    // Hand #4130: bottom 6s under Q/T — name the crush class so a
+                    // queens-full showdown does not make the call look blind.
+                    // River: never invent "later streets" (hand #4194 roast).
+                    int boardCards = board?.Count ?? 0;
+                    string later;
+                    if (LiveCoachBoard.IsPaired(board))
+                    {
+                        Rank boardPair = LiveCoachBoard.BoardPairRank(board);
+                        int boatPct = ApproxHoleCardOfRankPercent(hole, board, boardPair, opponents);
+                        later = "The board is paired ("
+                            + HandOutcomeExplainer.Plural(boardPair)
+                            + ") — about "
+                            + boatPct
+                            + "% of random hands have one of those for a full house that crushes this pair. ";
+                    }
+                    else if (boardCards >= 5)
+                    {
+                        later = "Those overcards can already be a higher pair, two pair, or better that crush this pair. ";
+                    }
+                    else
+                    {
+                        later = "Later streets can turn those overcards into a full house that crushes this pair. ";
+                    }
+
+                    string texture = BoardTextureRiskSentence(board);
+                    string strength = weakPair
+                        ? "With bottom/mid pair under overcards, that risk is why the call is never free. "
+                        : "Even with the highest pair, those overcards can still make a better hand. ";
+                    note = "But "
+                        + higherCards
+                        + ". "
+                        + chance
+                        + ". "
+                        + later
+                        + texture
+                        + strength
+                        + "Overall you lose about "
+                        + Math.Max(losePercent, threatPct)
+                        + "% of the time from here.";
                 }
-
-                string texture = BoardTextureRiskSentence(board);
-                string strength = weakPair
-                    ? "With bottom/mid pair under overcards, that risk is why the call is never free. "
-                    : "Even with the highest pair, those overcards can still make a better hand. ";
-                return "But "
-                    + higherCards
-                    + ". "
-                    + chance
-                    + ". "
-                    + later
-                    + texture
-                    + strength
-                    + "Overall you lose about "
-                    + Math.Max(losePercent, threatPct)
-                    + "% of the time from here.";
             }
-
-            if (LiveCoachBoard.IsPaired(board))
+            else if (LiveCoachBoard.IsPaired(board))
             {
                 Rank boardPair = LiveCoachBoard.BoardPairRank(board);
                 int setPct = ApproxHoleCardOfRankPercent(hole, board, boardPair, opponents);
                 // Still name flush / straight texture (e.g. three hearts on a
                 // paired board) — roast lint flags silent suit threats.
-                return "The board is paired. They could have three "
+                note = "The board is paired. They could have three "
                     + HandOutcomeExplainer.Plural(boardPair)
                     + " (about "
                     + setPct
@@ -498,10 +553,16 @@ namespace CinematicPoker.Engine.Coaching
                     + "% of the time."
                     + BoardTextureRiskSentence(board);
             }
+            else
+            {
+                // Beginners: never leave top pair with a vague "better hands beat you".
+                // Name how you improve on later streets and what they can hold/make.
+                note = BeginnerOnePairOutlook(hole, board, pairRank, losePercent, pocket);
+            }
 
-            // Beginners: never leave top pair with a vague "better hands beat you".
-            // Name how you improve on later streets and what they can hold/make.
-            return BeginnerOnePairOutlook(hole, board, pairRank, losePercent, pocket);
+            // Board-pair A♣3♣ on 6♣8♣6♠: "Watch also for a possible club flush"
+            // is opponent texture — also name *your* ace-high club draw.
+            return note + HeroFlushDrawRiskSuffix(hole, board);
         }
 
         /// <summary>
