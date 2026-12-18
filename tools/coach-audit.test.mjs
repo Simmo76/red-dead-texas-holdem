@@ -48,7 +48,8 @@ assert(
     && lint.includes('ace-king-cheap-fold')
     && lint.includes('cheap-preflop-fold')
     && lint.includes('thin-value-raise')
-    && lint.includes('board-pair-call'),
+    && lint.includes('board-pair-call')
+    && lint.includes('unnamed-hero-flush-draw'),
   'CoachRoastLint: known roast classes are named Fail rules',
 );
 assert(

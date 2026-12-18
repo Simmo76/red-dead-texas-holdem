@@ -462,6 +462,38 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(hand.YouHave, Does.Contain("not a pair from your hole").IgnoreCase);
         }
 
+        // Flop A♣3♣ on 6♣8♣6♠: board's sixes + ace-high club flush draw — must
+        // name *your* draw, not only opponent "possible club flush" texture.
+        [Test]
+        public void BoardPairWithAceHighClubFlushDrawNamesHeroDrawAndNuts()
+        {
+            var hole = new[] { Card.Parse("Ac"), Card.Parse("3c") };
+            var board = new[]
+            {
+                Card.Parse("6c"), Card.Parse("8c"), Card.Parse("6s")
+            };
+
+            Assert.That(LiveCoachBoard.HasFlushDraw(hole, board), Is.True);
+            Assert.That(LiveCoachBoard.TryFlushDrawSuit(hole, board, out Suit suit), Is.True);
+            Assert.That(suit, Is.EqualTo(Suit.Clubs));
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 55);
+            CoachLesson lesson = LiveCoachRationale.UnopenedCheck(
+                55, boardCards: 3, HandCategory.Pair, hand);
+
+            Assert.That(hand.YouHave, Does.Contain("board's pair").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("sixes").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("club flush draw").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("club").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("away from a flush").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("ace-high").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("nut flush").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("Two cards are still to come").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("club flush draw").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("ace-high").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Contain("nut flush").IgnoreCase);
+        }
+
         // River K♥A♦ on 8♣K♣T♥3♥J♠: top pair — name Q9 straight, never invent
         // "club flush if another club comes" with five cards out.
         [Test]
@@ -512,7 +544,8 @@ namespace CinematicPoker.Engine.Tests
         }
 
         // Hand #4165 flop: 9♣4♣ on 5♣K♣9♥ — second pair under King still names
-        // the possible club flush (overcard copy used to skip texture).
+        // the possible club flush (overcard copy used to skip texture) and
+        // hero's own club flush draw.
         [Test]
         public void Hand4165SecondPairUnderKingNamesPossibleClubFlush()
         {
@@ -522,14 +555,20 @@ namespace CinematicPoker.Engine.Tests
                 Card.Parse("5c"), Card.Parse("Kc"), Card.Parse("9h")
             };
 
+            Assert.That(LiveCoachBoard.HasFlushDraw(hole, board), Is.True);
+
             LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 72);
             CoachLesson lesson = LiveCoachRationale.FacingRaise(72, 26, hand);
 
             Assert.That(hand.YouHave, Does.Contain("pair of nines").IgnoreCase);
+            Assert.That(hand.YouHave, Does.Contain("club flush draw").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Contain("King").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Contain("club").IgnoreCase);
             Assert.That(hand.RiskNote, Does.Contain("flush").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("away from a flush").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Not.Contain("nut flush").IgnoreCase);
             Assert.That(lesson.Detail, Does.Contain("flush").IgnoreCase);
+            Assert.That(lesson.Lead, Does.Contain("club flush draw").IgnoreCase);
         }
 
         // Hand #4194 river: 6♥6♠ on Q♥K♣J♣5♣7♣ — no "later streets"; name the

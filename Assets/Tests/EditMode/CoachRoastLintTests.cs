@@ -55,6 +55,45 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(Id(flags, "unnamed-flush-threat"), Is.Not.Null);
         }
 
+        // A♣3♣ on 6♣8♣6♠: board-pair copy that only warns about opponent
+        // "possible club flush" must Fail when hero has the draw too.
+        [Test]
+        public void OnePairWithHeroFlushDrawMustNameHeroDraw()
+        {
+            var advice = Advice("CHECK", "check", 55,
+                "You have only the board's pair of sixes with an ace kicker — not a pair from your hole cards. Decent hand with that pair, but there are higher cards out there — check and take the free card.",
+                "There is a higher card out there, the Eight, but only about 30% of random hands already have an Eight or a pocket pair higher than sixes. Watch also for a possible club flush if more clubs come.");
+            var facts = Facts(boardCards: 3, category: HandCategory.Pair);
+            facts.HasFlushDraw = true;
+            facts.BoardFlushSuitCount = 2;
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "unnamed-hero-flush-draw"), Is.Not.Null);
+        }
+
+        [Test]
+        public void FixedBoardPairAceHighClubFlushDrawCopyDoesNotFail()
+        {
+            var hole = new[] { Card.Parse("Ac"), Card.Parse("3c") };
+            var board = new[]
+            {
+                Card.Parse("6c"), Card.Parse("8c"), Card.Parse("6s")
+            };
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 55);
+            CoachLesson lesson = LiveCoachRationale.UnopenedCheck(
+                55, boardCards: 3, HandCategory.Pair, hand);
+            var advice = Advice("CHECK", "check", 55, lesson.Lead, lesson.Detail);
+            var facts = Facts(boardCards: 3, category: HandCategory.Pair);
+            facts.HasFlushDraw = LiveCoachBoard.HasFlushDraw(hole, board);
+            facts.BoardFlushSuitCount = LiveCoachBoard.MaxSuitCount(board);
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "unnamed-hero-flush-draw"), Is.Null);
+            Assert.That(Fails(flags), Is.Empty);
+        }
+
         // Hand #4428: two pair on a four-club river must name the flush.
         [Test]
         public void TwoPairOnFourClubRiverMustNameFlushThreat()

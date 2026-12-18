@@ -104,6 +104,21 @@ namespace CinematicPoker.Engine.Coaching
                         + " copy never names a makeable straight on this board.");
             }
 
+            // Board-pair (or any one-pair) with a live flush draw must name
+            // *hero's* draw — not only "Watch also for a possible club flush"
+            // for opponents (A♣3♣ on 6♣8♣6♠ roast).
+            if (boardCards >= 3
+                && boardCards < 5
+                && facts.Category == HandCategory.Pair
+                && facts.HasFlushDraw
+                && !facts.AceKingCheap
+                && !facts.CheapPreflop
+                && !MentionsHeroFlushDraw(copy))
+            {
+                Fail(flags, "unnamed-hero-flush-draw",
+                    "One-pair copy never names hero's live flush draw.");
+            }
+
             // Hand #3981 / #3887: never call a clear favourite "not a clear favourite".
             if (win >= 65 && Contains(copy, "not a clear favourite"))
                 Fail(flags, "favourite-denied",
@@ -328,6 +343,14 @@ namespace CinematicPoker.Engine.Coaching
             || Contains(copy, "four spades");
 
         /// <summary>
+        /// Hero's own flush draw (not opponent board-texture "possible flush").
+        /// </summary>
+        private static bool MentionsHeroFlushDraw(string copy) =>
+            Contains(copy, "flush draw")
+            || Contains(copy, "away from a flush")
+            || Contains(copy, "nut flush");
+
+        /// <summary>
         /// True when the lesson names the category in beginner language.
         /// Sets may say "set of" / "three sixes" instead of "three of a kind".
         /// </summary>
@@ -389,6 +412,7 @@ namespace CinematicPoker.Engine.Coaching
         public bool IsPlayingBoardPair;
         public bool HasStrongBoardPairKicker;
         public bool HasOpenEndedStraightDraw;
+        public bool HasFlushDraw;
         public bool AceKingCheap;
         public bool CheapPreflop;
         public bool FacingBet;
@@ -422,6 +446,7 @@ namespace CinematicPoker.Engine.Coaching
                 IsPlayingBoardPair = shape.IsPlayingBoardPair,
                 HasStrongBoardPairKicker = shape.HasStrongBoardPairKicker,
                 HasOpenEndedStraightDraw = shape.HasOpenEndedStraightDraw,
+                HasFlushDraw = shape.HasFlushDraw,
                 AceKingCheap = advice != null && advice.AceKingCheap,
                 CheapPreflop = advice != null && advice.CheapPreflop,
                 FacingBet = advice != null && advice.FacingBet,
