@@ -3,15 +3,16 @@
 // repo owner's licensed Unity pub scene (see tools/build_saloon_backdrop.py).
 // The settings panel can swap in the arcade boxing ring and its fighters.
 // That swap changes meshes only: the poker clips and the saloon music stay.
-// The player is always a random outfit of David Grette's Jacob cowboy.
-// NPC seats draw from Jacob outfits plus the Sheriff, Bandit and Cowboy Girl
-// characters from the same Western series (baked web GLBs; see
-// tools/bake_western_npc.py and tools/bake_cowgirl_npc.py). Every scene seats
-// at least two women for the whole session (table-lineup.js). The octagon
-// uses two distinct female fighters. The saloon stays on western bodies and
-// seats two Cowboy Girls with different skin tones — she is the only woman
-// in that pack. No other character model sits twice: each special body takes
-// at most one chair, and Jacob seats each wear a different outfit look.
+// The saloon player seat uses Maksim Bugrimov's Adventure Character
+// (tools/bake_adventure_character.py → Adventure.glb). NPC seats draw from
+// Jacob outfits plus the Sheriff, Bandit and Cowboy Girl characters from the
+// David Grette Western series (baked web GLBs; see tools/bake_western_npc.py
+// and tools/bake_cowgirl_npc.py). Every scene seats at least two women for
+// the whole session (table-lineup.js). The octagon uses two distinct female
+// fighters. The saloon keeps western NPC bodies and seats two Cowboy Girls
+// with different skin tones — she is the only woman in that pack. No other
+// character model sits twice: each special body takes at most one chair, and
+// Jacob NPC seats each wear a different outfit look.
 // Each seat keeps the same chair and accent colour for the whole session.
 // Switching saloon ↔ octagon reloads the meshes and swaps the displayed
 // nickname (western vs fighter) while positions stay put — see
@@ -234,6 +235,9 @@ const HAND_RADIUS = TABLE_RADIUS - 0.08;
 // Jacob is exported in metres. This scale matches his seated height (boots to
 // the top of the hat) to the build the table and camera were framed for.
 const WESTERN_SCALE = 1.098;
+// Adventure Character ships in centimetres (~180 unit standing height).
+// Scale to the same seated metres the western cast uses.
+const ADVENTURE_SCALE = WESTERN_SCALE * 0.01;
 // Fighters are exported in metres (standing height ~1.8). The seat placer
 // drops the posed hands onto the felt, same as the cowboys.
 const FIGHTER_SCALE = 1;
@@ -1594,6 +1598,23 @@ function makeCharacter(gltf, spec, extraClips) {
     const shirt = spec.shirt && obj.name === 'jimmy_body_top' ? spec.shirt : null;
     const hatTint = spec.hatColor && isHatMesh(obj) ? spec.hatColor : null;
     const srcMats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    // RDR2 parlour read: cloth stays dielectric/matte; only hats keep a hint
+    // of sheen. Adventure Unity metallic maps also pack wrong into glTF G/B
+    // (black cloth → roughness 0 → chrome) — strip those maps entirely.
+    const hatMesh = isHatMesh(obj);
+    for (const mat of srcMats) {
+      if (!mat) continue;
+      if (spec.kind === 'adventure') {
+        mat.metalnessMap = null;
+        mat.roughnessMap = null;
+      }
+      if (mat.metalness !== undefined) {
+        mat.metalness = Math.min(mat.metalness ?? 0, hatMesh ? 0.22 : 0.04);
+      }
+      if (mat.roughness !== undefined) {
+        mat.roughness = Math.max(mat.roughness ?? 0.75, hatMesh ? 0.55 : 0.74);
+      }
+    }
     const made = srcMats.map((mat) => characterMaterial(
       mat, shirt, obj.name, hatTint, skinToneFor(spec.skinTone, mat.name, spec.kind)));
     obj.material = made.length === 1 ? made[0] : made;
@@ -1624,9 +1645,15 @@ function makeCharacter(gltf, spec, extraClips) {
   const WIN_CLIPS = ['Win01', 'Win02', 'Win03'];
   const LOSE_CLIPS = ['Lose01', 'Lose02', 'Lose03', 'Lose04'];
 
-  const pickFallbackIdle = () => (
-    findMood('IdleSitThinking01') ? 'IdleSitThinking01' : 'Sit'
-  );
+  const isPlayer = !!spec.cards;
+  // Adventure carries only Sit / SitCards — not the mighty-cat catalogue.
+  const pickFallbackIdle = () => {
+    if (spec.kind === 'adventure') {
+      if (isPlayer && (findMood('SitCards') || findBody('SitCards'))) return 'SitCards';
+      if (findMood('Sit') || findBody('Sit')) return 'Sit';
+    }
+    return findMood('IdleSitThinking01') ? 'IdleSitThinking01' : 'Sit';
+  };
   const pickHoldCardsIdle = () => {
     const available = HOLD_CARDS_IDLES.filter((n) => findMood(n));
     return available.length ? pick(available) : pickFallbackIdle();
@@ -1635,7 +1662,6 @@ function makeCharacter(gltf, spec, extraClips) {
     const available = NPC_IDLES.filter((n) => findMood(n));
     return available.length ? pick(available) : pickFallbackIdle();
   };
-  const isPlayer = !!spec.cards;
   const idleName = (spec.idleName && findMood(spec.idleName))
     ? spec.idleName
     : (isPlayer ? pickHoldCardsIdle() : pickNpcIdle());
@@ -2175,54 +2201,62 @@ async function buildScene(canvas) {
   setupLookControls(canvas, view);
   requestLandscapeLock();
 
-  // ---- lighting: warm lantern pool over the felt, with a soft purple/pink
-  // room wash (the old arcade magenta spill) so the saloon background reads
-  // with that slight rose hue without competing with the table.
-  const ambient = new THREE.AmbientLight(0x7a5088, 0.38);
+  // ---- lighting: RDR2 poker parlour recipe (cheap WebGL stand-in)
+  // Warm lantern key + soft central felt pool, deep seat falloff, cool rim on
+  // far shoulders. No volumetrics / IBL / extra shadow casters — one key
+  // shadow map (1024) keeps phone tiers alive.
+  const ambient = new THREE.AmbientLight(0x1a120e, 0.12);
   scene.add(ambient);
-  const hemi = new THREE.HemisphereLight(0xc888b0, 0x1a1020, 0.34);
+  const hemi = new THREE.HemisphereLight(0x5a6a7c, 0x100c08, 0.18);
   scene.add(hemi);
 
-  const lantern = new THREE.PointLight(0xffc477, 28, 7.0, 1.85);
-  lantern.position.set(0, 2.15, 0);
+  // Local warm glow under the visible shade (short range — not a second key).
+  const lantern = new THREE.PointLight(0xff9a3a, 26, 5.2, 2.25);
+  lantern.position.set(0, 2.12, 0);
   scene.add(lantern);
 
-  // Shadow-casting key light from the lamp: grounds characters and props.
-  // Tighter cone so the pool hugs the table rather than the room.
-  const keyLight = new THREE.SpotLight(0xffc98a, 36, 8.0, Math.PI / 3.0, 0.5, 1.55);
-  keyLight.position.set(0, 2.7, 0);
-  keyLight.target.position.set(0, 0, 0);
-  keyLight.castShadow = true;
+  // Shadow-casting key: soft amber pool on the baize that falls off at seats.
+  const keyLight = new THREE.SpotLight(0xffb86a, 46, 6.4, Math.PI / 4.1, 0.58, 1.85);
+  keyLight.position.set(0.08, 2.95, 0.06);
+  keyLight.target.position.set(0, TABLE_TOP, 0);
+  keyLight.castShadow = !GFX_LITE;
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.bias = -0.0004;
   keyLight.shadow.normalBias = 0.025;
   keyLight.shadow.camera.near = 0.5;
-  keyLight.shadow.camera.far = 11;
+  keyLight.shadow.camera.far = 8;
+  keyLight.shadow.radius = 3.2;
   scene.add(keyLight, keyLight.target);
 
-  // Cool rose fills for the room — quiet enough that faces stay readable.
-  const fill = new THREE.PointLight(0xd8a0c8, 0.85, 8, 2);
-  fill.position.set(3.2, 2.0, 2.6);
+  // Felt bounce — weak warm under-light so leaning torsos catch a bit of green
+  // (RDR2 table bounce) without flattening faces.
+  const fill = new THREE.PointLight(0xffc090, 1.35, 2.35, 2.45);
+  fill.position.set(0, TABLE_TOP + 0.06, 0);
   scene.add(fill);
 
-  const backFill = new THREE.PointLight(0xe08ad8, 1.1, 9, 2);
-  backFill.position.set(-2.4, 2.2, -3.6);
-  scene.add(backFill);
+  // Cool rim from the bar / windows — edges hats and shoulders; no shadow.
+  const backFill = new THREE.SpotLight(0x8899bb, GFX_ULTRA_LITE ? 0 : 14, 9.5, Math.PI / 4.8, 0.62, 1.6);
+  backFill.position.set(-0.4, 2.55, -4.6);
+  backFill.target.position.set(0, 1.15, 0.2);
+  backFill.castShadow = false;
+  scene.add(backFill, backFill.target);
 
-  // Visible hanging lamp.
+  // Visible hanging lamp — warm tin shade, bright bulb (unlit mesh cue only).
   const lampGroup = new THREE.Group();
   const cord = new THREE.Mesh(
     new THREE.CylinderGeometry(0.012, 0.012, 0.85, 8),
-    new THREE.MeshStandardMaterial({ color: 0x1a130c }));
+    new THREE.MeshStandardMaterial({ color: 0x1a130c, roughness: 0.9, metalness: 0 }));
   cord.position.y = 2.75;
   const shade = new THREE.Mesh(
-    new THREE.ConeGeometry(0.28, 0.2, 24, 1, true),
-    new THREE.MeshStandardMaterial({ color: 0x27408b, roughness: 0.6, side: THREE.DoubleSide }));
+    new THREE.ConeGeometry(0.30, 0.22, 24, 1, true),
+    new THREE.MeshStandardMaterial({
+      color: 0x5a3e22, roughness: 0.72, metalness: 0.2, side: THREE.DoubleSide
+    }));
   shade.position.y = 2.32;
   const bulb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.05, 12, 12),
-    new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
-  bulb.position.y = 2.22;
+    new THREE.SphereGeometry(0.055, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffd090 }));
+  bulb.position.y = 2.20;
   lampGroup.add(cord, shade, bulb);
   scene.add(lampGroup);
 
@@ -2242,21 +2276,24 @@ async function buildScene(canvas) {
   const chipMeshPromise = loadGlb(loader, 'models/props/chips/chip.glb?v=1');
   loader.setMeshoptDecoder(MeshoptDecoder);
 
-  // Saloon mood: warm lantern over the felt + rose room wash. bg doubles as
-  // the fog colour so distant geometry melts into the dark.
-  scene.background.setHex(0x0a0610);
-  scene.fog.color.setHex(0x0a0610);
-  scene.fog.near = TABLE_SCENE === 'street' ? 12 : 6;
-  scene.fog.far = TABLE_SCENE === 'street' ? 46 : 22;
-  ambient.color.setHex(0x6a4a78); ambient.intensity = 0.32;
-  hemi.color.setHex(0xb878a8); hemi.groundColor.setHex(0x1a1020); hemi.intensity = 0.28;
-  fill.color.setHex(0xd8a0c8); fill.intensity = 0.85;
-  backFill.color.setHex(0xe08ad8); backFill.intensity = 1.1;
+  // Saloon mood: warm lamp pool, cool night windows, dark room falloff.
+  scene.background.setHex(0x060508);
+  scene.fog.color.setHex(0x060508);
+  scene.fog.near = TABLE_SCENE === 'street' ? 12 : 4.2;
+  scene.fog.far = TABLE_SCENE === 'street' ? 46 : 15.5;
+  ambient.color.setHex(0x1a120e); ambient.intensity = 0.11;
+  hemi.color.setHex(0x5a6a7c); hemi.groundColor.setHex(0x100c08); hemi.intensity = 0.16;
+  fill.color.setHex(0xffc090); fill.intensity = 1.35;
+  if (!GFX_ULTRA_LITE) {
+    backFill.color.setHex(0x8899bb); backFill.intensity = 14;
+  }
 
-  // Soft violet key through the windows — held back so the room stays moody.
-  const moon = new THREE.DirectionalLight(0xc8a0e0, 0.32);
-  moon.position.set(-8, 18, -6);
+  // Cool moonlight through the windows — contrast against the warm lamp.
+  const moon = new THREE.DirectionalLight(0x7a90b0, GFX_ULTRA_LITE ? 0.12 : 0.22);
+  moon.position.set(-9, 16, -5);
   scene.add(moon);
+  // Slightly underexposed ACES — RDR2 poker reads dark with a lit table island.
+  renderer.toneMappingExposure = 0.92;
 
   let saloonLoad = null;
   let saloonRetries = 0;
@@ -2338,12 +2375,14 @@ async function buildScene(canvas) {
         [0xe0b0d0, 12, 30, [12.0, 8.0, -10.0]],
         [0xc8b0e0, 10, 28, [0.0, 7.5, 8.0]]
       ] : [
-        [0xe8a8d0, 5, 10, [0.0, 3.2, -6.5 + SALOON_BAR_NUDGE_Z]],   // bar face
-        [0xd090c8, 3.5, 9, [-5.5, 3.0, -2.0 + SALOON_BAR_NUDGE_Z]],  // left booths
-        [0xd090c8, 3.5, 9, [6.5, 3.0, -2.0 + SALOON_BAR_NUDGE_Z]],   // right booths
-        [0xc8a0d8, 4, 10, [0.0, 3.4, 3.5 + SALOON_BAR_NUDGE_Z]],    // behind player
-        [0xb878c8, 2.5, 8, [-7.0, 2.8, -7.0 + SALOON_BAR_NUDGE_Z]],  // far left corner
-        [0xb878c8, 2.5, 8, [8.0, 2.8, -7.0 + SALOON_BAR_NUDGE_Z]]    // far right corner
+        // Dimmer, warmer room pools so the table lantern stays the hero
+        // (RDR2: dark parlour, lit table island — not a magenta booth wash).
+        [0xe8b090, 2.8, 9, [0.0, 3.2, -6.5 + SALOON_BAR_NUDGE_Z]],   // bar face
+        [0xd0a080, 2.0, 8, [-5.5, 3.0, -2.0 + SALOON_BAR_NUDGE_Z]],  // left booths
+        [0xd0a080, 2.0, 8, [6.5, 3.0, -2.0 + SALOON_BAR_NUDGE_Z]],   // right booths
+        [0xc89878, 2.2, 9, [0.0, 3.4, 3.5 + SALOON_BAR_NUDGE_Z]],    // behind player
+        [0xb88870, 1.5, 7, [-7.0, 2.8, -7.0 + SALOON_BAR_NUDGE_Z]],  // far left corner
+        [0xb88870, 1.5, 7, [8.0, 2.8, -7.0 + SALOON_BAR_NUDGE_Z]]    // far right corner
       ];
       for (const [color, intensity, dist, pos] of lampSpecs) {
         const lamp = new THREE.PointLight(color, intensity, dist, 1.8);
@@ -2399,7 +2438,7 @@ async function buildScene(canvas) {
   // Classic green baize, the traditional card-table felt.
   const felt = new THREE.Mesh(
     new THREE.CylinderGeometry(TABLE_RADIUS, TABLE_RADIUS, 0.05, 48),
-    new THREE.MeshStandardMaterial({ map: feltTex, color: 0x2f6e3c, roughness: 0.97 }));
+    new THREE.MeshStandardMaterial({ map: feltTex, color: 0x2a6340, roughness: 0.98, metalness: 0 }));
   felt.position.y = TABLE_TOP - 0.025;
   felt.castShadow = true;
   felt.receiveShadow = true;
@@ -2448,11 +2487,18 @@ async function buildScene(canvas) {
   // Ultra-lite saloon skips Sheriff/Bandit but keeps both Cowboy Girls.
   const streetScene = TABLE_SCENE === 'street';
   const jacobModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Jacob.glb?v=3');
+  // Owner preview: Maksim Bugrimov Adventure Character as the human seat.
+  // Prefer branch-models/ — preview CI rewrites models/ to live main and
+  // deletes the folder, so a branch-only GLB would 404 there.
+  const adventureModel = streetScene ? Promise.resolve(null)
+    : loadGlb(loader, 'branch-models/characters/western/Adventure.glb?v=2')
+        .then((g) => g || loadGlb(loader, 'models/characters/western/Adventure.glb?v=2'));
   const sheriffModel = (streetScene || GFX_ULTRA_LITE) ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Sheriff.glb?v=10');
   const banditModel = (streetScene || GFX_ULTRA_LITE) ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/Bandit.glb?v=10');
   const girlModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/CowboyGirl.glb?v=1');
   const mightyCatModel = streetScene ? Promise.resolve(null) : loadGlb(loader, 'models/characters/western/mighty-cat.glb?v=9');
   jacobModel.then((g) => { state.jacobGltf = g; });
+  adventureModel.then((g) => { state.adventureGltf = g; });
   banditModel.then((g) => { state.banditGltf = g; });
   mightyCatModel.then((g) => { state.mightyCatGltf = g; });
   // Every tier loads the full fighter list: FIGHTER_URLS carries exactly one
@@ -2646,34 +2692,50 @@ async function buildScene(canvas) {
       chair.userData.ghostParts = ghostParts;
       scene.add(chair);
       seat.chair = chair;
+      // Seat the chair immediately. If the character GLB 404s, align never
+      // runs — without this the chair sits at the world origin (table centre).
+      placeChairAt(chair, facing, seatPos(i, SEAT_RADIUS - 0.02), _CHAIR_SEAT_Y * CHAIR_SCALE);
     }
 
-    // Seat 0 is always a man (Jacob in the saloon, a male fighter in the
-    // octagon). NPC seats include at least two women. Hats are tinted in the
-    // seat's accent colour (the HUD paints that player's name in the same
-    // colour).
+    // Seat 0 is always a man. Saloon preview seats the Adventure Character
+    // (PBR jacket set) in the player chair; NPCs stay on the western pack.
+    // Octagon still uses the fighter GLBs. Hats are tinted in the seat's
+    // accent colour (the HUD paints that player's name in the same colour).
     const pick = lineup[i];
     const fighterRig = pick.kind === 'fighter';
+    const adventurePlayer = !streetScene && i === 0;
     const spec = {
-      kind: pick.kind,
-      look: pick.look, cards: i === 0,
-      scale: fighterRig ? FIGHTER_SCALE : WESTERN_SCALE,
+      kind: adventurePlayer ? 'adventure' : pick.kind,
+      look: adventurePlayer ? null : pick.look,
+      cards: i === 0,
+      scale: fighterRig ? FIGHTER_SCALE
+        : (adventurePlayer ? ADVENTURE_SCALE : WESTERN_SCALE),
       hatColor: SEAT_COLORS[i % SEAT_COLORS.length],
       skinTone: pick.skinTone || null
     };
     charPromises.push(Promise.all([
-      jacobModel, sheriffModel, banditModel, girlModel, mightyCatModel, idleDeal,
+      jacobModel, adventureModel, sheriffModel, banditModel, girlModel, mightyCatModel, idleDeal,
       ...(streetScene ? fighterModels : [])
     ]).then((loaded) => {
       const jacob = loaded[0];
-      const sheriff = loaded[1];
-      const bandit = loaded[2];
-      const girl = loaded[3];
-      const mc = loaded[4];
-      const deal = loaded[5];
-      const fighters = loaded.slice(6);
+      const adventure = loaded[1];
+      const sheriff = loaded[2];
+      const bandit = loaded[3];
+      const girl = loaded[4];
+      const mc = loaded[5];
+      const deal = loaded[6];
+      const fighters = loaded.slice(7);
       spec.idleName = deal[i];
-      const gltf = pick.kind === 'sheriff' ? sheriff
+      // Preview CI rewrites models/ to live main and strips the folder, so
+      // Adventure may miss until it is on main — fall back to Jacob then.
+      const adventureOk = adventurePlayer && !!adventure;
+      if (adventurePlayer && !adventureOk) {
+        spec.kind = pick.kind;
+        spec.look = pick.look;
+        spec.scale = WESTERN_SCALE;
+      }
+      const gltf = adventureOk ? adventure
+        : pick.kind === 'sheriff' ? sheriff
         : pick.kind === 'bandit' ? bandit
         : pick.kind === 'girl' ? girl
         : pick.kind === 'fighter' ? fighters[pick.model]
@@ -2681,13 +2743,16 @@ async function buildScene(canvas) {
       // Fighters carry the retargeted poker catalogue on their own bones.
       // Cowboys keep playing the shared mighty-cat clips; the girl plays
       // them with Jacob's male bone positions stripped so her female
-      // proportions survive (see stripClipPositions).
-      let clips = fighterRig ? (gltf && gltf.animations) : (mc && mc.animations);
+      // proportions survive (see stripClipPositions). Adventure uses its
+      // own Sit/SitCards hold — mighty-cat curves target Jacob's bind.
+      let clips = fighterRig ? (gltf && gltf.animations)
+        : adventureOk ? (gltf && gltf.animations)
+        : (mc && mc.animations);
       if (pick.kind === 'girl') clips = stripClipPositions(clips);
       const character = makeCharacter(gltf, spec, clips);
       if (!character) return;
       character.variant = i;
-      character.kind = pick.kind;
+      character.kind = adventureOk ? 'adventure' : pick.kind;
       character.castLook = pick.look || null;
       character.castModel = pick.model != null ? pick.model : null;
       character.castSkinTone = pick.skinTone || null;
