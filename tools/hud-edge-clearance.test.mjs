@@ -206,26 +206,25 @@ for (const phone of phones) {
   );
 }
 
-// ---------- Geometry: action-bar All-in vs right housing ----------
-// Mirrors tools/slice-action-button.test.mjs row budget under a right notch.
-function sliceRowWidth(vw) {
-  const h = phoneActionH(vw);
-  // Stack (~name) + Fold/Call/Raise/All-in; keep the same budget spirit as
-  // slice-action-button: row must fit once the right housing is inset.
-  const stack = h * 2.4;
-  const btn = h * 2.1;
-  return stack + 4 * btn + 5 * 6; // 4 gaps between 5 plaques + padding slack
-}
+// ---------- Geometry: action-bar scrollport vs right housing ----------
+// The visible bar stays inside the screen. A grown All-in amount may be
+// wider than that port; the player thumbs the row instead of losing the
+// label under the housing. Right-notch padding still insets the port.
+assert(
+  /(?:^|\n)\.actionbar\s*\{[^}]*overflow-x:\s*auto/.test(css)
+    && /(?:^|\n)\.actionbar\s*\{[^}]*min-width:\s*0/.test(css)
+    && /(?:^|\n)\.actionbar\s*\{[^}]*max-width:\s*100%/.test(css),
+  'action bar is a sideways scrollport no wider than the screen',
+);
 
 for (const phone of [
   { name: 'iPhone 13 mini', w: 812, safe: 47 },
   { name: 'iPhone 14', w: 844, safe: 47 },
 ]) {
   const padRight = Math.max(10, phone.safe); // html.notch-right .actionbar
-  const used = sliceRowWidth(phone.w) + padRight;
   assert(
-    used <= phone.w,
-    `${phone.name}: action row ${used.toFixed(0)}px must fit with right housing (${phone.w}px)`,
+    padRight < phone.w / 2,
+    `${phone.name}: right housing inset ${padRight}px leaves a usable scrollport`,
   );
 }
 

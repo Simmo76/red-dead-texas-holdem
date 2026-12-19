@@ -2397,6 +2397,9 @@ html.resume-play .boot-screen .intro-tap-mark {
     min-height: 0;
     padding-top: 0;
     pointer-events: none;
+    /* NEXT HAND is position:fixed inside this bar. A sideways scrollport
+       would clip that plaque, and the victory row does not need to pan. */
+    overflow: visible;
 }
 
 .game3d.banner-victory .hud-bottom .actionbar-right {
@@ -2581,11 +2584,14 @@ html.notch-right .game3d.banner-victory {
     flex-direction: column;
     z-index: 8;
     overflow: visible;
+    min-width: 0;
+    max-width: 100%;
     /* Empty space between the windows stays tappable for the 3D scene. */
     pointer-events: none;
 }
 
 .hud-bottom .actionbar,
+.hud-bottom .actionbar-scroll,
 .hud-bottom .ai-advice {
     pointer-events: auto;
 }
@@ -2605,15 +2611,76 @@ html.notch-right .game3d.banner-victory {
     align-items: flex-end;
     justify-content: flex-start;
     gap: 12px;
-    overflow: visible;
+    /* Stay as wide as the screen. A long name or a comma amount can make
+       the row wider than that; the player thumbs the bar sideways instead
+       of losing ALL-IN or the stack figures off the right edge. */
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+    scroll-padding-inline: 8px;
+    /* The gold thumb under the row is the visible control. Hide the
+       native bar so iOS and desktop share one affordance. */
+    scrollbar-width: none;
     --actionbar-pad-top: 8px;
     padding-top: var(--actionbar-pad-top);
     padding-left: calc(18px + env(safe-area-inset-left));
     padding-right: calc(18px + env(safe-area-inset-right));
     /* Hug the screen edge: safe-area clears the home indicator; the pad
        keeps amount badges and plaque glow inside the viewport when
-       safe-area is zero (desktop / some in-browser previews). */
+       safe-area is zero (desktop / some in-browser previews).
+       overflow-y is hidden with overflow-x, so this pad also keeps the
+       hanging suit marks inside the scrollport. */
     padding-bottom: max(var(--actionbar-bottom-pad), env(safe-area-inset-bottom, 0px));
+}
+
+.actionbar::-webkit-scrollbar {
+    display: none;
+    height: 0;
+}
+
+/* Gold track under the action row. Shown only while labels or amounts
+   run past the screen, so a thumb can drag the row or swipe the buttons. */
+.actionbar-scroll {
+    display: block;
+    padding: 2px calc(14px + env(safe-area-inset-right)) 6px calc(14px + env(safe-area-inset-left));
+}
+
+.actionbar-scroll[hidden] {
+    display: none;
+}
+
+.actionbar-scroll-track {
+    position: relative;
+    height: 16px;
+    border-radius: 999px;
+    background: rgba(8, 6, 4, 0.78);
+    border: 1px solid rgba(230, 197, 106, 0.7);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+    touch-action: none;
+}
+
+.actionbar-scroll-thumb {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 0;
+    width: 44px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f6e2a4 0%, #e0b24a 46%, #b07a22 100%);
+    box-shadow:
+        0 0 0 1px #6e4e22,
+        0 1px 2px rgba(0, 0, 0, 0.55);
+    touch-action: none;
+    cursor: grab;
+}
+
+.actionbar-scroll-thumb:active {
+    cursor: grabbing;
 }
 
 /* Safari / Chrome tab still reports a safe-area, but browser chrome
@@ -5969,8 +6036,14 @@ html.notch-right .settings-overlay {
     animation: board-hint-pulse 2s ease-in-out infinite;
 }
 
-.game3d.coach-open:not(.coach-live) .actionbar {
+.game3d.coach-open:not(.coach-live) .actionbar,
+.game3d.coach-open:not(.coach-live) .actionbar-scroll,
+.game3d.banner-victory .actionbar-scroll {
     visibility: hidden;
+}
+
+.game3d.banner-victory .actionbar-scroll {
+    display: none;
 }
 
 .coach-layer {

@@ -1,8 +1,8 @@
 // Acceptance for the Fold / Call / Raise / All-in slice buttons.
 // Guards the contracts from the button pass: one shared height, one letter
 // size, no top diamond, thousands-separated amounts, and a landscape row
-// that stays on an iPhone (the 58px row was wider than the screen and
-// All-in was clipped on the right).
+// that stays on an iPhone for an opening stack. Larger comma amounts can
+// run past the screen; the action bar then pans under a thumb.
 // Run: node tools/slice-action-button.test.mjs
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -243,11 +243,15 @@ for (const phone of phones) {
     shown <= phone.width - 16,
     `${phone.name}: Fold/Call/Raise/All-in row is ${shown.toFixed(0)}px in a ${phone.width}px screen`,
   );
-  const wide = rowWidth(phone.width, '$1,000', null, '$10,000');
-  assert(
-    wide <= phone.width,
-    `${phone.name}: a larger pot still stays on screen (${wide.toFixed(0)}px of ${phone.width}px)`,
-  );
+  const wide = rowWidth(phone.width, '$1,000', null, '$20,828');
+  // Opening stacks still fit. A grown stack such as $20,828 can be wider
+  // than the phone; the scroll contract lives in actionbar-thumb-scroll.
+  if (wide > phone.width) {
+    assert(
+      /overflow-x:\s*auto/.test(css) && /actionbar-scroll-thumb/.test(css),
+      `${phone.name}: ${wide.toFixed(0)}px row needs the sideways thumb scroll`,
+    );
+  }
 }
 
 const hangPad = num(bar, /--actionbar-bottom-pad:\s*([\d.]+)px/, 'landscape ornament pad');
@@ -277,8 +281,15 @@ assert(
 const notched = rowWidth(812, '$26', null, '$1,000') - 10 + 47;
 assert(
   notched <= 812,
-  `notched iPhone: row is ${notched.toFixed(0)}px once the housing side is inset`,
+  `notched iPhone: opening row is ${notched.toFixed(0)}px once the housing side is inset`,
 );
+const notchedWide = rowWidth(812, '$1,000', null, '$20,828') - 10 + 47;
+if (notchedWide > 812) {
+  assert(
+    /overflow-x:\s*auto/.test(css),
+    `notched iPhone: ${notchedWide.toFixed(0)}px grown row must pan sideways`,
+  );
+}
 
 console.log(
   `slice-action-button: OK (SE ${rowWidth(667, '$26', null, '$1,000').toFixed(0)}px, `
