@@ -3,6 +3,20 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-advice-hand-card-glow",
+      "merge": "735dcd1",
+      "graphical": true,
+      "preview": "play:advice",
+      "ready": ".ai-advice-why-lead",
+      "settleMs": 0,
+      "mustInclude": [
+        "hole cards",
+        "glow",
+        "Why this play",
+        "two pair"
+      ]
+    },
+    {
       "id": "coach-board-pair-hero-flush-draw",
       "merge": "0345562",
       "graphical": false,
@@ -102,17 +116,6 @@
         "Call",
         "Fold",
         "one big blind"
-      ]
-    },
-    {
-      "id": "coach-ace-kicker-board-pair-call",
-      "merge": "9500478",
-      "graphical": false,
-      "mustInclude": [
-        "Ace",
-        "board pair",
-        "Call",
-        "Fold"
       ]
     }
   ]
