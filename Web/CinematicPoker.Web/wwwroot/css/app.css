@@ -2541,16 +2541,59 @@ html.notch-right .game3d.banner-victory {
     box-shadow: 0 0 14px rgba(230, 195, 106, 0.32);
 }
 
+/* Name sits on the same gold stadium pill as the pot chip. The plaque
+   grows with the words (YOU stays narrow; FRANKIE FAST-HAND widens the
+   mid). Type is the chrome-gold Georgia used on the stack plaque and
+   the sliced action pills — not seat-coloured display caps. */
 .showdown-name {
-    font-size: 21px;
-    letter-spacing: 2.25px;
-    color: var(--text-dim);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: none;
+    margin: 0;
+    padding: 1px 4px 2px;
+    border-style: solid;
+    border-color: transparent;
+    border-width: 7px 22px;
+    border-radius: 0;
+    border-image: url("../img/ui/pot-plaque.png?v=1") 36 83 32 85 fill / 7px 22px / 0 stretch;
+    background-color: #120c09;
+    background-clip: padding-box;
+    box-shadow: none;
+}
+
+.showdown-name-text {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    line-height: 1;
     text-transform: uppercase;
     text-align: center;
     white-space: nowrap;
+    color: #f0c850;
+    background-image: linear-gradient(
+        180deg,
+        #fff8d8 0%,
+        #f4de9a 22%,
+        #f2cc55 42%,
+        #fff6d0 50%,
+        #e8b830 58%,
+        #d09020 82%,
+        #a06014 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0.4px #5a3810;
+    paint-order: stroke fill;
+    filter:
+        drop-shadow(0 -1px 0 rgba(255, 250, 230, 0.85))
+        drop-shadow(0 1px 0 #6a4010)
+        drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));
 }
-
-.showdown-seat.winner .showdown-name { color: var(--gold); }
 
 .showdown-cards { display: flex; gap: 9px; }
 .showdown-cards .hud-card { width: 87px; }
@@ -5624,7 +5667,8 @@ html.notch-right .settings-overlay {
     }
     .showdown-seat { padding: 9px 12px; gap: 8px; }
     .showdown-cards .hud-card { width: 69px; }
-    .showdown-name, .showdown-hand { font-size: 18px; }
+    .showdown-name { border-width: 6px 16px; border-image-width: 6px 16px; }
+    .showdown-name-text, .showdown-hand { font-size: 16px; }
     .hud-bottom-row { gap: 8px; padding: 0 calc(10px + env(safe-area-inset-right)) 2px calc(10px + env(safe-area-inset-left)); }
     .ai-advice-plate { width: 318px; }
     .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 14px 16px 16px 46px; gap: 7px; }
@@ -5779,7 +5823,8 @@ html.notch-right .settings-overlay {
     }
     .showdown-seat { padding: 8px 12px; gap: 6px; }
     .showdown-cards .hud-card { width: 63px; }
-    .showdown-name, .showdown-hand { font-size: 17px; }
+    .showdown-name { border-width: 6px 16px; border-image-width: 6px 16px; }
+    .showdown-name-text, .showdown-hand { font-size: 15px; }
     .hud-bottom-row { gap: 8px; padding: 0 14px; }
     .ai-advice-plate { width: 330px; }
     .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 14px 16px 16px 46px; gap: 7px; }
