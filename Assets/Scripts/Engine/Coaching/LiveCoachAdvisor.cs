@@ -23,6 +23,11 @@ namespace CinematicPoker.Engine.Coaching
         public bool FacingBet;
         public bool AceKingCheap;
         public bool CheapPreflop;
+        /// <summary>Hole-card codes ("4d", "9h") the why-copy should ring.</summary>
+        public System.Collections.Generic.List<string> HighlightCodes =
+            new System.Collections.Generic.List<string>();
+        /// <summary>Named holding from the lesson, e.g. "two pair, nines and fours".</summary>
+        public string HighlightHand;
     }
 
     /// <summary>
@@ -75,7 +80,22 @@ namespace CinematicPoker.Engine.Coaching
                 AdviseFacingBet(ctx, advice, equity);
 
             advice.ActionKind = ActionKindOf(advice.ActionLabel);
+            FillHandHighlights(ctx, advice);
             return advice;
+        }
+
+        // Why-copy names the hole cards and the made hand. The table rings
+        // those phrases so the lesson throbs with the same cards.
+        private static void FillHandHighlights(DecisionContext ctx, LiveCoachAdvice advice)
+        {
+            advice.HighlightCodes = new System.Collections.Generic.List<string>();
+            if (ctx?.HoleCards == null) return;
+            foreach (Card card in ctx.HoleCards)
+                advice.HighlightCodes.Add(BestFiveCards.Code(card));
+
+            LiveCoachHandContext hand = HandContext(ctx, advice);
+            if (hand.HasName)
+                advice.HighlightHand = hand.YouHave;
         }
 
         public static bool IsFacingRaise(DecisionContext ctx)

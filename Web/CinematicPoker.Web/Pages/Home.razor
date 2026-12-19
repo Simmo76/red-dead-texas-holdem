@@ -181,7 +181,7 @@
         @if (!_overheadView)
         {
         <div class="hud-hand-rail @(_hudBoardExpanded ? "board-expanded-rail" : "")">
-        <div class="hud-board @(_hudBoardExpanded ? "expanded" : "") @(ShowCardWindowGlow ? "hint-active" : "")"
+        <div class="hud-board @(_hudBoardExpanded ? "expanded" : "") @(ShowCardWindowGlow ? "hint-active" : "") @(AdviceHandGlow ? "advice-hand-glow" : "")"
              @onclick="ToggleHudBoard" @onclick:stopPropagation="true">
                 <div class="hud-row hud-card-cue-row">
                 @* Dealt cards fill from the right so they hug the border,
@@ -236,7 +236,7 @@
                 {
                     if (i < hudHole.Count)
                     {
-                        <img class="hud-card" src="@CardImage(hudHole[i])" alt="" />
+                        <img class="hud-card @(AdviceHoleGlows(hudHole[i]) ? "hand-glow" : null)" src="@CardImage(hudHole[i])" alt="" />
                     }
                     else
                     {
@@ -585,10 +585,10 @@
                             @if (!_adviceLessonCollapsed)
                             {
                                 <div class="ai-advice-why">
-                                    <p class="ai-advice-why-lead">@_advice.RationaleLead</p>
+                                    <p class="ai-advice-why-lead">@AdviceHighlighted(_advice.RationaleLead)</p>
                                     @if (!string.IsNullOrEmpty(_advice.RationaleDetail))
                                     {
-                                        <p class="ai-advice-why-detail">@_advice.RationaleDetail</p>
+                                        <p class="ai-advice-why-detail">@AdviceHighlighted(_advice.RationaleDetail)</p>
                                     }
                                 </div>
                                 <div class="ai-advice-sig">— @CoachDisplayName, card counter</div>
@@ -3262,6 +3262,47 @@
 
     private bool CoachAdvicePanelOpen =>
         ShowAiAdvice && !_adviceCollapsed && _advice != null;
+
+    /// <summary>Open coach read: hole cards and the matching why-copy throb together.</summary>
+    private bool AdviceHandGlow =>
+        CoachAdvicePanelOpen
+        && _advice.HighlightCodes != null
+        && _advice.HighlightCodes.Count > 0;
+
+    private bool AdviceHoleGlows(Card card) =>
+        AdviceHandGlow
+        && _advice.HighlightCodes.Any(code =>
+            string.Equals(code, BestFiveCards.Code(card), StringComparison.OrdinalIgnoreCase));
+
+    private RenderFragment AdviceHighlighted(string text) => builder =>
+    {
+        if (string.IsNullOrEmpty(text))
+            return;
+
+        if (!AdviceHandGlow)
+        {
+            builder.AddContent(0, text);
+            return;
+        }
+
+        IReadOnlyList<CoachHighlightMarkup.TextSegment> segments =
+            CoachHighlightMarkup.SegmentLive(text, _advice.HighlightCodes, _advice.HighlightHand);
+        int seq = 0;
+        foreach (CoachHighlightMarkup.TextSegment segment in segments)
+        {
+            if (segment.Highlight)
+            {
+                builder.OpenElement(seq++, "span");
+                builder.AddAttribute(seq++, "class", "ai-advice-hot");
+                builder.AddContent(seq++, segment.Text);
+                builder.CloseElement();
+            }
+            else
+            {
+                builder.AddContent(seq++, segment.Text);
+            }
+        }
+    };
 
     /// <summary>Gold pulse on the bar button that matches the open advice pill.</summary>
     private string CoachAdvisedClass(string kind) =>

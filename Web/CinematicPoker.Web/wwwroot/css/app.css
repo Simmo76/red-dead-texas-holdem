@@ -1243,6 +1243,31 @@ html.resume-play .boot-screen .intro-tap-mark {
     transition: width 0.15s ease;
 }
 
+/* Open Poker Coach: the hole cards throb so the glowing why-copy
+   names the same pair the player is holding. */
+.hud-board.advice-hand-glow .hud-hole .hud-card.hand-glow {
+    box-shadow:
+        0 0 0 2px #f3d35f,
+        0 0 10px rgba(243, 211, 95, 0.75);
+    animation: advice-hand-card-glow 1.7s ease-in-out infinite;
+}
+
+@keyframes advice-hand-card-glow {
+    0%, 100% {
+        box-shadow:
+            0 0 0 1px rgba(243, 211, 95, 0.5),
+            0 0 6px rgba(243, 211, 95, 0.4);
+        filter: brightness(1);
+    }
+    50% {
+        box-shadow:
+            0 0 0 2px #fff0a3,
+            0 0 16px rgba(243, 211, 95, 0.95),
+            0 0 0 4px rgba(243, 211, 95, 0.16);
+        filter: brightness(1.12);
+    }
+}
+
 .hud-board.card-cue-active .hud-card {
     border: 2px solid #f3d35f;
     animation: card-cue-pulse 1.7s ease-in-out infinite;
@@ -1404,6 +1429,13 @@ html.resume-play .boot-screen .intro-tap-mark {
     .hud-board.card-cue-active,
     .hud-board.card-cue-active::before,
     .board-hint { animation: none; }
+    .hud-board.advice-hand-glow .hud-hole .hud-card.hand-glow {
+        animation: none;
+        filter: none;
+        box-shadow:
+            0 0 0 2px #f3d35f,
+            0 0 10px rgba(243, 211, 95, 0.75);
+    }
 }
 
 /* Result spotlight: while the win/lose banner is up, this veil darkens
@@ -3829,6 +3861,40 @@ button.act.plaque.ff-next:hover {
     color: #e4d4b2;
     font-size: 0.92em;
     line-height: 1.5;
+}
+
+/* Rank and hand-name words throb on the same 1.7s gold pulse as the
+   hole cards, so "nines and fours" reads as those two cards. */
+.ai-advice-hot {
+    color: #fff6cc;
+    text-shadow:
+        0 0 6px rgba(255, 228, 140, 0.95),
+        0 0 14px rgba(243, 211, 95, 0.7);
+    animation: advice-hand-text-glow 1.7s ease-in-out infinite;
+}
+
+@keyframes advice-hand-text-glow {
+    0%, 100% {
+        color: #f0d78a;
+        text-shadow:
+            0 0 2px rgba(243, 211, 95, 0.35),
+            0 0 6px rgba(243, 211, 95, 0.2);
+    }
+    50% {
+        color: #fffbe8;
+        text-shadow:
+            0 0 6px rgba(255, 248, 214, 1),
+            0 0 14px rgba(255, 220, 120, 0.95),
+            0 0 24px rgba(243, 211, 95, 0.8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ai-advice-hot {
+        animation: none;
+        color: #fff4c4;
+        text-shadow: 0 0 8px rgba(243, 211, 95, 0.8);
+    }
 }
 
 .ai-advice-sig {
