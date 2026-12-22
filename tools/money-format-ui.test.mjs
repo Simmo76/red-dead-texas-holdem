@@ -30,7 +30,7 @@ const outcome = readFileSync(
 const homeSites = [
   ['hud pot', 'VictoryScreen.FormatMoney(Round.PotTotal)'],
   ['win banner', 'VictoryScreen.FormatMoney(_bannerAmount.Value)'],
-  ['stack plaque', 'VictoryScreen.FormatMoney(ShownStack(0))'],
+  ['stack plaque', 'VictoryScreen.FormatMoney(ShownActionStack(0))'],
   ['slider tooltip', 'VictoryScreen.FormatMoney(_sliderValue)'],
   ['actor stack', 'VictoryScreen.FormatMoney(ShownStack(actor.Seat))'],
   ['street bet status', 'VictoryScreen.FormatMoney(s.CommittedThisStreet)'],
@@ -39,6 +39,10 @@ const homeSites = [
 for (const [label, needle] of homeSites) {
   assert(home.includes(needle), `Home.razor: ${label} uses FormatMoney`);
 }
+assert(
+  /ShownActionStack\(int seat\)[\s\S]*ShownStack\(seat\)/.test(home),
+  'Home.razor: the action-bar stack still formats the live ShownStack',
+);
 
 assert(
   !/\$@Round\.PotTotal/.test(home),

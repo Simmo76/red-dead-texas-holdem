@@ -91,7 +91,7 @@ assert(
 
 assert(home.includes('hud-stack-amt'), 'Home.razor: stack $ uses hud-stack-amt capsule');
 assert(
-  home.includes('VictoryScreen.FormatMoney(ShownStack(0))'),
+  home.includes('VictoryScreen.FormatMoney(ShownActionStack(0))'),
   'Home.razor: stack plaque $ uses FormatMoney commas',
 );
 assert(
