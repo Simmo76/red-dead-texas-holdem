@@ -420,7 +420,7 @@
                 @foreach (var row in _showdownView)
                 {
                     <div class="showdown-seat @(row.Winner ? "winner" : "")">
-                        <div class="showdown-name" style="color:@SeatColor(row.Seat)">@row.Name</div>
+                        <div class="showdown-name" style="--seat:@SeatColor(row.Seat)"><span class="showdown-name-text">@row.Name</span></div>
                         <div class="showdown-cards">
                             @foreach (var card in row.Cards)
                             {

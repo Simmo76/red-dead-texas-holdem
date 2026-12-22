@@ -2541,16 +2541,66 @@ html.notch-right .game3d.banner-victory {
     box-shadow: 0 0 14px rgba(230, 195, 106, 0.32);
 }
 
+/* Player box on the hand-compare strip. The capsule grows with the
+   handle, the fill follows that seat's accent, and the gold rim matches
+   the other stadium plaques. */
 .showdown-name {
-    font-size: 21px;
-    letter-spacing: 2.25px;
-    color: var(--text-dim);
+    --seat: #e0b84a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: none;
+    margin: 0;
+    padding: 9px 22px 8px;
+    border-radius: 999px;
+    border: 2px solid #e6c36a;
+    background-color: #140c08;
+    background-image:
+        linear-gradient(180deg, rgba(255, 236, 184, 0.22) 0%, transparent 46%),
+        linear-gradient(180deg,
+            color-mix(in srgb, var(--seat) 62%, #2a0c10) 0%,
+            color-mix(in srgb, var(--seat) 38%, #0c0806) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 244, 210, 0.42),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.5),
+        0 0 0 1px #6e4e22,
+        0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Shiny plaque type — same chrome-gold as the stack plaque and action pills:
+   pale top, warm gold, specular mid band, burnished base, dark outline. */
+.showdown-name-text {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    line-height: 1;
     text-transform: uppercase;
     text-align: center;
     white-space: nowrap;
+    color: #f0c850;
+    background-image: linear-gradient(
+        180deg,
+        #fff8d8 0%,
+        #f4de9a 22%,
+        #f2cc55 42%,
+        #fff6d0 50%,
+        #e8b830 58%,
+        #d09020 82%,
+        #a06014 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0.45px #5a3810;
+    paint-order: stroke fill;
+    filter:
+        drop-shadow(0 -1px 0 rgba(255, 250, 230, 0.95))
+        drop-shadow(0 1px 0 #6a4010)
+        drop-shadow(0 2px 2px rgba(0, 0, 0, 0.85));
 }
-
-.showdown-seat.winner .showdown-name { color: var(--gold); }
 
 .showdown-cards { display: flex; gap: 9px; }
 .showdown-cards .hud-card { width: 87px; }
@@ -5625,7 +5675,8 @@ html.notch-right .settings-overlay {
     }
     .showdown-seat { padding: 9px 12px; gap: 8px; }
     .showdown-cards .hud-card { width: 69px; }
-    .showdown-name, .showdown-hand { font-size: 18px; }
+    .showdown-name { padding: 7px 16px 6px; }
+    .showdown-name-text, .showdown-hand { font-size: 17px; }
     .hud-bottom-row { gap: 8px; padding: 0 calc(10px + env(safe-area-inset-right)) 2px calc(10px + env(safe-area-inset-left)); }
     .ai-advice-plate { width: 318px; }
     .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 14px 16px 16px 46px; gap: 7px; }
@@ -5780,7 +5831,8 @@ html.notch-right .settings-overlay {
     }
     .showdown-seat { padding: 8px 12px; gap: 6px; }
     .showdown-cards .hud-card { width: 63px; }
-    .showdown-name, .showdown-hand { font-size: 17px; }
+    .showdown-name { padding: 7px 16px 6px; }
+    .showdown-name-text, .showdown-hand { font-size: 16px; }
     .hud-bottom-row { gap: 8px; padding: 0 14px; }
     .ai-advice-plate { width: 330px; }
     .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 14px 16px 16px 46px; gap: 7px; }
