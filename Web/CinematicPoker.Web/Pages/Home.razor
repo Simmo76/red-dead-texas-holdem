@@ -625,7 +625,7 @@
                     <span class="hud-stack-icon" aria-hidden="true"></span>
                 }
                 <span class="hud-stack-name">@PlayerName.ToUpperInvariant()</span>
-                <span class="hud-stack-amt">@VictoryScreen.FormatMoney(ShownStack(0))</span>
+                <span class="hud-stack-amt">@VictoryScreen.FormatMoney(ShownActionStack(0))</span>
             </div>
         }
         @if (_awaitingHuman && _legal != null && !_showSlider)
@@ -643,7 +643,7 @@
                 }
                 @if (_legal.CanCall)
                 {
-                    <SliceActionButton Kind="call" Label="Call" Amount="_legal.CallAmount" CssClass="@CoachAdvisedClass("call")" OnClick="@(_ => Act(PlayerAction.Call()))" />
+                    <SliceActionButton Kind="call" Label="Call" Amount="ShownCallAmount" CssClass="@CoachAdvisedClass("call")" OnClick="@(_ => Act(PlayerAction.Call()))" />
                 }
                 @if (_legal.CanBet)
                 {
@@ -655,7 +655,7 @@
                 }
                 @if (_legal.CanAllIn)
                 {
-                    <SliceActionButton Kind="allin" Label="All-in" Amount="ShownStack(0)" CssClass="@CoachAdvisedClass("allin")" OnClick="@(_ => Act(PlayerAction.AllIn()))" />
+                    <SliceActionButton Kind="allin" Label="All-in" Amount="ShownActionStack(0)" CssClass="@CoachAdvisedClass("allin")" OnClick="@(_ => Act(PlayerAction.AllIn()))" />
                 }
             </div>
         }
@@ -2117,6 +2117,7 @@
         NoteResultPreviewFromUrl();
         NoteHandFadePreviewFromUrl();
         NoteThinkingPreviewFromUrl();
+        NoteActionbarPreviewFromUrl();
         NoteVictoryGalleryPreviewFromUrl();
     }
 
@@ -2185,6 +2186,15 @@
                 _settingsLoaded = true;
                 if (string.IsNullOrEmpty(_playerName))
                     _playerName = "JT";
+                if (_game == null)
+                    StartSessionCore(run: false);
+                StateHasChanged();
+            }
+            else if (_actionbarPreview)
+            {
+                _settingsLoaded = true;
+                if (string.IsNullOrEmpty(_playerName))
+                    _playerName = "PLAYER";
                 if (_game == null)
                     StartSessionCore(run: false);
                 StateHasChanged();
@@ -2738,6 +2748,11 @@
         else if (_thinkingPreview)
         {
             ShowThinkingPreview();
+            run = false;
+        }
+        else if (_actionbarPreview)
+        {
+            ShowActionbarPreview();
             run = false;
         }
         else if (_victoryGalleryPreview)
@@ -5401,6 +5416,16 @@
     // Stack as the table currently shows it: winnings (and returned uncalled
     // bets) that are still queued behind the reveal pauses are hidden, so
     // nobody's chip count gives away the result before it is announced.
+    // ?actionbarpreview=1 paints a long stack and call figure so the bottom
+    // row runs past a landscape phone. The engine stack stays the real buy-in.
+    private const long ActionbarPreviewChips = 120828;
+
+    private long ShownActionStack(int seat) =>
+        _actionbarPreview && seat == 0 ? ActionbarPreviewChips : ShownStack(seat);
+
+    private long ShownCallAmount =>
+        _actionbarPreview ? ActionbarPreviewChips : (_legal?.CallAmount ?? 0);
+
     private long ShownStack(int seat)
     {
         long stack = SeatOf(seat)?.Stack ?? _game.GetPlayer(seat).Stack;
@@ -6359,6 +6384,59 @@
         _awaitingNextHand = false;
         _awaitingHuman = false;
         _statusLine = "Preview — Skip and Next controls";
+    }
+
+    // ?actionbarpreview=1 skips the title and opens the player's turn with
+    // stack, Call, and All-in figures long enough to run past a landscape
+    // phone. The gold thumb under the row brings the clipped buttons back.
+    private bool _actionbarPreview;
+
+    private void NoteActionbarPreviewFromUrl()
+    {
+        _actionbarPreview = Nav.Uri.Contains("actionbarpreview=1", StringComparison.OrdinalIgnoreCase);
+        if (!_actionbarPreview) return;
+        _introStarted = true;
+        if (string.IsNullOrEmpty(_playerName))
+            _playerName = "PLAYER";
+    }
+
+    private void ShowActionbarPreview()
+    {
+        _awaitingNextHand = false;
+        _showSlider = false;
+        if (_game.Phase == GamePhase.WaitingForHand)
+            _game.StartHand();
+
+        // Let opponents check or call until the player is on the clock, so
+        // Fold / Call / Raise / All-in are the real buttons for this spot.
+        for (int guard = 0; guard < 48; guard++)
+        {
+            while (_pending.Count > 0)
+                ApplyEvent(_pending.Dequeue());
+
+            if (_game.Phase != GamePhase.HandInProgress || _game.CurrentPlayer == null)
+                break;
+            if (_game.CurrentPlayer.IsHuman)
+                break;
+
+            LegalActions legal = _game.GetLegalActions();
+            PlayerAction? action = legal.CanCall ? PlayerAction.Call()
+                : legal.CanCheck ? PlayerAction.Check()
+                : legal.CanFold ? PlayerAction.Fold()
+                : null;
+            if (action == null)
+                break;
+            try { _game.SubmitAction(action.Value); }
+            catch (IllegalActionException) { break; }
+        }
+
+        while (_pending.Count > 0)
+            ApplyEvent(_pending.Dequeue());
+
+        if (_game.Phase == GamePhase.HandInProgress && _game.CurrentPlayer is { IsHuman: true })
+            PromptHuman();
+        else
+            _awaitingHuman = false;
     }
 
     // ?thinkingpreview=1 skips the title and freezes the table on an

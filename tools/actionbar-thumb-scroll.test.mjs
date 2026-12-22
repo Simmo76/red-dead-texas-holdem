@@ -31,6 +31,8 @@ assert(
 );
 
 assert(/class="actionbar-scroll"/.test(home), 'Home: thumb rail sits under the action bar');
+assert(home.includes('actionbarpreview=1'), 'Home: ?actionbarpreview=1 opens the overflowing action row');
+assert(home.includes('ActionbarPreviewChips = 120828'), 'Home: preview paints a long player amount');
 assert(/actionbar-scroll-thumb/.test(home), 'Home: thumb handle is in the rail');
 assert(/poker-actionbar-scroll\.js/.test(index), 'index: action-bar scroll script is loaded');
 assert(/scrollLeft/.test(js) && /actionbar-scroll-thumb/.test(js), 'script: thumb tracks and drives the bar');
