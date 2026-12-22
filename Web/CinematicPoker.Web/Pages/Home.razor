@@ -515,14 +515,18 @@
        hand for you. *@
     @if (ShowAiAdvice && !_overheadView)
     {
-        @* Collapsed chip opens on tap. Open plate: tap the upper summary
-           (title / action / stats) to close the whole window; WHY THIS PLAY
-           stays a secondary toggle; outside / felt tap still closes via
-           CollapseHudBoard / DismissCoachAdviceFromFelt — without switching
-           to the overhead camera. No full-plate click — that steals finger-pan. *@
+        @* Collapsed chip opens on tap. Open plate: a tap on the coach
+           portrait, the left plaque, the upper summary, or the Why this play
+           explanation closes the whole window. WHY THIS PLAY stays a
+           secondary toggle. A finger-pan on the plate must not close it.
+           Outside / felt tap still closes via CollapseHudBoard /
+           DismissCoachAdviceFromFelt — without switching to the overhead
+           camera. *@
         <div class="ai-advice @(_adviceCollapsed ? "collapsed" : "")"
              @onclick="OnAdviceChipClick" @onclick:stopPropagation="true"
-             title="Tap and @CoachDisplayName counts the cards and tells you what he'd do">
+             role="@(_adviceCollapsed ? null : "button")"
+             aria-label="@(_adviceCollapsed ? null : "Close coach advice")"
+             title="@(_adviceCollapsed ? $"Tap and {CoachDisplayName} counts the cards and tells you what he'd do" : "Close coach advice")">
             <img class="ai-advice-icon" @key="@($"{_tableScene}:{ActiveCoachPortrait.Id}")"
                  src="@CoachAdviceIcon" alt="" aria-hidden="true" />
             <div class="ai-advice-plate">
@@ -571,8 +575,9 @@
                             <img class="ai-advice-divider" src="img/victory/ui/title_divider.png" alt=""
                                  draggable="false" aria-hidden="true" />
                         </div>
-                        @* Secondary group: only the head toggles collapse so
-                           a finger-pan on the lesson text can scroll. *@
+                        @* Secondary group: the head toggles the lesson.
+                           A tap on the explanation closes the whole window;
+                           a finger-pan on the text still scrolls the plate. *@
                         <div class="ai-advice-lesson @(_adviceLessonCollapsed ? "collapsed" : "")"
                              aria-expanded="@(!_adviceLessonCollapsed)">
                             <div class="ai-advice-lesson-head"
@@ -584,14 +589,14 @@
                             </div>
                             @if (!_adviceLessonCollapsed)
                             {
-                                <div class="ai-advice-why">
+                                <div class="ai-advice-why" title="Close coach advice">
                                     <p class="ai-advice-why-lead">@AdviceHighlighted(_advice.RationaleLead)</p>
                                     @if (!string.IsNullOrEmpty(_advice.RationaleDetail))
                                     {
                                         <p class="ai-advice-why-detail">@AdviceHighlighted(_advice.RationaleDetail)</p>
                                     }
                                 </div>
-                                <div class="ai-advice-sig">— @CoachDisplayName, card counter</div>
+                                <div class="ai-advice-sig" title="Close coach advice">— @CoachDisplayName, card counter</div>
                             }
                         </div>
                     }
@@ -3345,25 +3350,33 @@
     }
 
     /// <summary>
-    /// Collapsed chip only. Open-plate dismiss lives on the upper summary
-    /// (<see cref="CloseOpenAdvice"/>) so finger-pan scroll still works.
-    /// Outside taps close via <see cref="CollapseHudBoard"/>.
+    /// Collapsed chip opens. Open plate: a tap on the portrait, left plaque,
+    /// explanation, or other chrome that bubbles here closes the window.
+    /// A pan does not close. Outside taps close via <see cref="CollapseHudBoard"/>.
     /// </summary>
-    private void OnAdviceChipClick()
+    private async Task OnAdviceChipClick()
     {
-        if (!_adviceCollapsed) return;
-        ToggleAdvice();
+        if (_adviceCollapsed)
+        {
+            ToggleAdvice();
+            return;
+        }
+        await CloseOpenAdvice();
     }
 
     /// <summary>
-    /// Tap the open plate's upper chrome (title / action / stats) to put
-    /// the whole coach window away — same as the old full-plate close.
+    /// Tap the open plate (portrait, upper chrome, or Why this play copy)
+    /// to put the whole coach window away. A finger-pan is ignored.
     /// Click sound comes from the global <c>[role="button"]</c> pointerdown
     /// handler; do not also call <c>pokerAudio.button</c> here.
     /// </summary>
-    private void CloseOpenAdvice()
+    private async Task CloseOpenAdvice()
     {
         if (_adviceCollapsed) return;
+        bool panned = false;
+        try { panned = await JS.InvokeAsync<bool>("pokerCoachStore.adviceWasPan"); }
+        catch (JSException) { /* store script missing; treat as a tap */ }
+        if (panned || _adviceCollapsed) return;
         SetAdviceCollapsed(true);
     }
 

@@ -1,45 +1,47 @@
 What to test in this build:
 
-1. Coach advice glows with your cards
+1. Coach glow marks only the named cards
 On your turn, tap What would AI do? and open Why this play.
-Expect the words that match your hole cards — for example two pair, fives and fours — to glow and pulse with those cards. Put the coach away and the pulse stops.
+Expect a gold ring only on the hole cards and board cards that make the hand the lesson names. Kickers and other cards stay plain.
 
 Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#1
 
-2. Coach names your flush draw on a board pair
+2. Coach advice glows with your cards
+On your turn, tap What would AI do? and open Why this play.
+Expect the words that match your hole cards — for example two pair, fives and fours — to glow and pulse with those cards. Put the coach away and the pulse stops.
+
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#2
+
+3. Coach names your flush draw on a board pair
 When you only have the board's pair and also a flush draw (for example Ace-Three of clubs on paired sixes with two clubs on the flop), tap What would AI do?
 Expect Why this play to name your club flush draw over the next two cards — and ace-high / the nut flush when you hold that Ace — not only a warning that opponents can make a flush.
 
-3. Chip amounts show commas
+4. Chip amounts show commas
 At the table, check the pot, your stack plaque, opponent stacks, Call / Bet / Raise amounts, and the raise slider.
 Expect thousands separators (commas) — for example $13,863, not $13863.
 
-4. Fade between hands
+5. Fade between hands
 Finish a hand and tap NEXT HAND.
 Expect a clear fade to black, then a clear fade back in on the new deal — about a second each way, not an instant cut from the result to the next cards.
 
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#4
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#5
 
-5. Coach names flush on two pair
+6. Coach names flush on two pair
 On a river with four clubs (or four of any suit) when you have two pair and no flush, tap What would AI do?
 Expect Why this play to name the flush risk (anyone with that suit already has a flush) — not only “sets and better two pair.”
 
-6. Five-dollar bet sizes
+7. Five-dollar bet sizes
 Open Bet or Raise and drag the slider.
 Expect the amount to move in $5 steps. Small bets still get more of the slider than a shove. Poker Coach bet and raise advice uses those same $5 steps. All-in can still be your exact stack.
 
-7. Coach names flush and straight threats
+8. Coach names flush and straight threats
 With one pair on a three-heart flop, a two-club flop, or a four-club river (or a board where Queen-Nine makes a straight), tap What would AI do?
 Expect Why this play to name the flush or straight risk. On the river it must not say another club is still to come, or talk about later streets.
 
-8. Coach names your hand and draws
+9. Coach names your hand and draws
 With top pair, a flush draw, or an open-ended / inside straight, tap What would AI do?
 Expect Why this play to name what you have (for example pair of queens — the highest pair out there, or a heart flush draw / Seven-or-Queen straight), what you can make next, and what can beat you — not bare “worth it” or equity jargon.
 
-9. Open-ender on a paired board
+10. Open-ender on a paired board
 On a flop with an open-ender when the board is already paired (for example Six-Seven on five-five-eight) facing a bet the pot covers, tap What would AI do?
 Expect Call. Queen-Nine on paired eights with no draw should still Fold.
-
-10. Cheap preflop continues
-On the button with King-Ten (or Queen-Seven suited), when it costs one big blind to see a flop (Call $10 into $15), tap What would AI do?
-Expect Call — not Fold. Ace-King in that spot should still Raise when Raise is available.

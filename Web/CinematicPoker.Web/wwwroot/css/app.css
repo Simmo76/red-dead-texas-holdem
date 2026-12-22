@@ -3849,6 +3849,7 @@ button.act.plaque.ff-next:hover {
     line-height: 1.45;
     color: #f0e2c8;
     text-align: left;
+    cursor: pointer;
 }
 
 .ai-advice-why-lead,

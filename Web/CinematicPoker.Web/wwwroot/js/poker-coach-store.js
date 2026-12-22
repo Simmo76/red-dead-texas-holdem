@@ -37,5 +37,34 @@ window.pokerCoachStore = {
       e.preventDefault();
       dotNet.invokeMethodAsync('CloseCoachFromKey');
     }, true);
+  },
+  // Open live coach: remember whether the finger panned, so a scroll does
+  // not count as the tap that closes the window. Capture phase so the
+  // plate-body pointerdown stop does not hide the gesture from us.
+  bindAdviceTap() {
+    if (this._adviceTapBound) return;
+    this._adviceTapBound = true;
+    const store = this;
+    const slop = 12;
+    document.addEventListener('pointerdown', function (e) {
+      const root = e.target && e.target.closest ? e.target.closest('.ai-advice') : null;
+      if (!root || root.classList.contains('collapsed')) {
+        store._advicePan = false;
+        store._adviceTapArmed = false;
+        return;
+      }
+      store._adviceTapArmed = true;
+      store._advicePan = false;
+      store._adviceTapX = e.clientX;
+      store._adviceTapY = e.clientY;
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+      if (!store._adviceTapArmed || store._advicePan) return;
+      if (Math.abs(e.clientX - store._adviceTapX) + Math.abs(e.clientY - store._adviceTapY) > slop)
+        store._advicePan = true;
+    }, true);
+  },
+  adviceWasPan() {
+    return !!this._advicePan;
   }
 };
