@@ -244,6 +244,7 @@ namespace CinematicPoker.Web.Pages
             {
                 _coachRef ??= DotNetObjectReference.Create(this);
                 await JS.InvokeVoidAsync("pokerCoachStore.bindEscape", _coachRef);
+                await JS.InvokeVoidAsync("pokerCoachStore.bindAdviceTap");
                 _coachEscapeBound = true;
             }
             catch (JSException) { }

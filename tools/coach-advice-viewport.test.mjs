@@ -74,11 +74,15 @@ assert(
 );
 assert(
   home.includes('OnAdviceChipClick'),
-  'Home.razor: only the collapsed chip opens advice (open plate stays scrollable)',
+  'Home.razor: collapsed chip opens advice; open plate tap can close it',
 );
 assert(
   home.includes('ai-advice-summary') && home.includes('CloseOpenAdvice'),
   'Home.razor: open upper chrome closes the whole window on tap',
+);
+assert(
+  home.includes('pokerCoachStore.adviceWasPan'),
+  'Home.razor: open plate stays finger-pannable; a pan does not close the window',
 );
 assert(
   home.includes('ai-advice-lesson') && home.includes('ToggleAdviceLesson'),
@@ -86,7 +90,7 @@ assert(
 );
 assert(
   /ai-advice-lesson-head[\s\S]*ToggleAdviceLesson/.test(home),
-  'Home.razor: only the lesson head toggles collapse so text can finger-pan',
+  'Home.razor: lesson head toggles collapse; explanation tap closes the window',
 );
 
 console.log('coach-advice-viewport: ok');
