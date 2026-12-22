@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-advice-tap-close",
+      "merge": "dec660b",
+      "graphical": false,
+      "mustInclude": [
+        "close",
+        "portrait",
+        "Why this play",
+        "finger-pan"
+      ]
+    },
+    {
       "id": "coach-glow-named-cards-only",
       "merge": "ceae847",
       "graphical": true,
@@ -108,17 +119,6 @@
         "flush draw",
         "worth it",
         "What would AI do"
-      ]
-    },
-    {
-      "id": "coach-open-ender-paired-board-call",
-      "merge": "495143f",
-      "graphical": false,
-      "mustInclude": [
-        "open-ender",
-        "paired",
-        "Call",
-        "Fold"
       ]
     }
   ]
