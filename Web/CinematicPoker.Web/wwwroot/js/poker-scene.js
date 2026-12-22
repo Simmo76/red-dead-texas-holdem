@@ -447,6 +447,7 @@ const state = {
   // the Blazor root / DismissCoachAdviceFromFelt) and must not also lift
   // the camera into overhead — that read as "switch views" while coaching.
   coachAdviceOpen: false,
+  adviceGlow: new Set(),
   lastActivity: 0       // performance.now() of the last input/game-state event
 };
 
@@ -600,6 +601,7 @@ function makeCard(path, w = 0.18, unlit = false) {
       });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = false;
+  mesh.userData.face = path;
   return mesh;
 }
 
@@ -655,6 +657,76 @@ function addZoomGlow(card) {
   frame.position.z = 0.0015;
   frame.renderOrder = card.renderOrder;
   card.add(frame);
+}
+
+// Open Poker Coach: the same cards that throb in the HUD also throb on
+// the felt — the player's pair, and the board cards that complete the hand.
+const ADVICE_GLOW_HZ = 1 / 1.7;
+let _adviceGlowMat = null;
+function adviceGlowMaterial() {
+  if (_adviceGlowMat) return _adviceGlowMat;
+  _adviceGlowMat = new THREE.MeshBasicMaterial({
+    color: 0xf3d35f, transparent: true, opacity: 0.9,
+    side: THREE.DoubleSide, depthWrite: false
+  });
+  return _adviceGlowMat;
+}
+
+function adviceFaceKey(url) {
+  const text = String(url || '');
+  const path = text.split('?')[0].split('#')[0];
+  const slash = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+  return (slash >= 0 ? path.slice(slash + 1) : path).toLowerCase();
+}
+
+function adviceGlowSet(urls) {
+  const set = new Set();
+  const list = urls == null ? [] : Array.from(urls);
+  list.forEach((url) => {
+    if (!url) return;
+    set.add(adviceFaceKey(url));
+  });
+  return set;
+}
+
+function clearAdviceGlow(card) {
+  const frame = card.getObjectByName('AdviceGlow');
+  if (frame) card.remove(frame);
+}
+
+function applyAdviceGlow() {
+  const hot = state.adviceGlow || new Set();
+  const paint = (card) => {
+    clearAdviceGlow(card);
+    if (!hot.size || !card.userData.face) return;
+    if (!hot.has(adviceFaceKey(card.userData.face))) return;
+    const frame = new THREE.Mesh(
+      glowFrameGeometry(card.geometry.parameters.width), adviceGlowMaterial());
+    frame.name = 'AdviceGlow';
+    // Outside the zoom frame so both cues can sit on the same card.
+    frame.position.z = 0.0024;
+    frame.scale.setScalar(1.08);
+    frame.renderOrder = card.renderOrder;
+    card.add(frame);
+  };
+  for (const card of state.boardCards) paint(card);
+  for (const card of state.holeCards) paint(card);
+}
+
+function setZoomFramesVisible(on) {
+  const visit = (card) => {
+    const frame = card.getObjectByName('ZoomGlow');
+    if (frame) frame.visible = on;
+  };
+  for (const card of state.boardCards) visit(card);
+  for (const card of state.holeCards) visit(card);
+}
+
+function setAdviceGlowUrls(urls) {
+  state.adviceGlow = adviceGlowSet(urls);
+  applyAdviceGlow();
+  // While the coach read is up, only the cards that lesson names should glow.
+  setZoomFramesVisible(!(state.adviceGlow && state.adviceGlow.size));
 }
 
 // Table cards lie flat on the felt in world space, like real dealt cards.
@@ -2910,6 +2982,16 @@ async function buildScene(canvas) {
       }
     }
 
+    if (_adviceGlowMat && state.adviceGlow && state.adviceGlow.size) {
+      const reduce = window.matchMedia
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const advicePulse = reduce
+        ? 1
+        : 0.5 + 0.5 * Math.sin(t * ADVICE_GLOW_HZ * 2 * Math.PI);
+      _adviceGlowMat.opacity = 0.35 + 0.6 * advicePulse;
+      _adviceGlowMat.color.lerpColors(_outlineColorDim, _outlineColorHot, advicePulse);
+    }
+
     // Press-and-hold magnifier: the held community card eases to 2x and
     // lifts slightly so it reads cleanly over its neighbours.
     for (const card of state.boardCards) {
@@ -4385,6 +4467,12 @@ window.pokerScene = {
   // felt tap dismisses the plaque without switching to the overhead camera.
   setCoachAdviceOpen(on) {
     state.coachAdviceOpen = !!on;
+    if (!on) setAdviceGlowUrls([]);
+  },
+
+  // Card faces the open coach read is naming. Empty clears the felt pulse.
+  setAdviceGlow(urls) {
+    setAdviceGlowUrls(urls);
   },
 
   // Scripted close-up on an opponent's revealed hole cards (showdown wins).
@@ -4550,6 +4638,12 @@ window.pokerScene = {
     }
     if (!prev || JSON.stringify(prev.hole) !== JSON.stringify(snapshot.hole)) {
       updateHole(snapshot.hole || []);
+    }
+    if (!prev
+        || JSON.stringify(prev.board) !== JSON.stringify(snapshot.board)
+        || JSON.stringify(prev.hole) !== JSON.stringify(snapshot.hole)
+        || JSON.stringify(prev.adviceGlow || []) !== JSON.stringify(snapshot.adviceGlow || [])) {
+      setAdviceGlowUrls(snapshot.adviceGlow || []);
     }
     if (!prev || prev.pot !== snapshot.pot) updatePot(snapshot.pot);
 

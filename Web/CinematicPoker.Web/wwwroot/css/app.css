@@ -1243,9 +1243,9 @@ html.resume-play .boot-screen .intro-tap-mark {
     transition: width 0.15s ease;
 }
 
-/* Open Poker Coach: the hole cards throb so the glowing why-copy
-   names the same pair the player is holding. */
-.hud-board.advice-hand-glow .hud-hole .hud-card.hand-glow {
+/* Open Poker Coach: the hole cards and the board cards that complete
+   that hand throb so the glowing why-copy names the same cards. */
+.hud-board.advice-hand-glow .hud-card.hand-glow {
     box-shadow:
         0 0 0 2px #f3d35f,
         0 0 10px rgba(243, 211, 95, 0.75);
@@ -1429,7 +1429,7 @@ html.resume-play .boot-screen .intro-tap-mark {
     .hud-board.card-cue-active,
     .hud-board.card-cue-active::before,
     .board-hint { animation: none; }
-    .hud-board.advice-hand-glow .hud-hole .hud-card.hand-glow {
+    .hud-board.advice-hand-glow .hud-card.hand-glow {
         animation: none;
         filter: none;
         box-shadow:
@@ -3864,7 +3864,7 @@ button.act.plaque.ff-next:hover {
 }
 
 /* Rank and hand-name words throb on the same 1.7s gold pulse as the
-   hole cards, so "nines and fours" reads as those two cards. */
+   hole cards and the board cards that complete them. */
 .ai-advice-hot {
     color: #fff6cc;
     text-shadow:
