@@ -2668,7 +2668,6 @@ html.notch-right .game3d.banner-victory {
 }
 
 .hud-bottom .actionbar,
-.hud-bottom .actionbar-scroll,
 .hud-bottom .ai-advice {
     pointer-events: auto;
 }
@@ -2700,8 +2699,8 @@ html.notch-right .game3d.banner-victory {
     overscroll-behavior-x: contain;
     touch-action: pan-x;
     scroll-padding-inline: 8px;
-    /* The gold thumb under the row is the visible control. Hide the
-       native bar so iOS and desktop share one affordance. */
+    /* Swipe the row. No track or thumb under the buttons, so the plaques
+       stay on the same baseline they had before the row could pan. */
     scrollbar-width: none;
     --actionbar-pad-top: 8px;
     padding-top: var(--actionbar-pad-top);
@@ -2718,46 +2717,6 @@ html.notch-right .game3d.banner-victory {
 .actionbar::-webkit-scrollbar {
     display: none;
     height: 0;
-}
-
-/* Gold track under the action row. Shown only while labels or amounts
-   run past the screen, so a thumb can drag the row or swipe the buttons. */
-.actionbar-scroll {
-    display: block;
-    padding: 2px calc(14px + env(safe-area-inset-right)) 6px calc(14px + env(safe-area-inset-left));
-}
-
-.actionbar-scroll[hidden] {
-    display: none;
-}
-
-.actionbar-scroll-track {
-    position: relative;
-    height: 16px;
-    border-radius: 999px;
-    background: rgba(8, 6, 4, 0.78);
-    border: 1px solid rgba(230, 197, 106, 0.7);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
-    touch-action: none;
-}
-
-.actionbar-scroll-thumb {
-    position: absolute;
-    top: 2px;
-    bottom: 2px;
-    left: 0;
-    width: 44px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, #f6e2a4 0%, #e0b24a 46%, #b07a22 100%);
-    box-shadow:
-        0 0 0 1px #6e4e22,
-        0 1px 2px rgba(0, 0, 0, 0.55);
-    touch-action: none;
-    cursor: grab;
-}
-
-.actionbar-scroll-thumb:active {
-    cursor: grabbing;
 }
 
 /* Safari / Chrome tab still reports a safe-area, but browser chrome
@@ -6116,14 +6075,8 @@ html.notch-right .settings-overlay {
     animation: board-hint-pulse 2s ease-in-out infinite;
 }
 
-.game3d.coach-open:not(.coach-live) .actionbar,
-.game3d.coach-open:not(.coach-live) .actionbar-scroll,
-.game3d.banner-victory .actionbar-scroll {
+.game3d.coach-open:not(.coach-live) .actionbar {
     visibility: hidden;
-}
-
-.game3d.banner-victory .actionbar-scroll {
-    display: none;
 }
 
 .coach-layer {

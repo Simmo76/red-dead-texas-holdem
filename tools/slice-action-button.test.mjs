@@ -248,8 +248,8 @@ for (const phone of phones) {
   // than the phone; the scroll contract lives in actionbar-thumb-scroll.
   if (wide > phone.width) {
     assert(
-      /overflow-x:\s*auto/.test(css) && /actionbar-scroll-thumb/.test(css),
-      `${phone.name}: ${wide.toFixed(0)}px row needs the sideways thumb scroll`,
+      /overflow-x:\s*auto/.test(css) && !/actionbar-scroll-thumb/.test(css),
+      `${phone.name}: ${wide.toFixed(0)}px row needs sideways pan without a slider track`,
     );
   }
 }

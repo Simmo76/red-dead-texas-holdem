@@ -758,12 +758,6 @@
         }
     </div>
 
-    <div class="actionbar-scroll" hidden aria-hidden="true">
-        <div class="actionbar-scroll-track">
-            <div class="actionbar-scroll-thumb"></div>
-        </div>
-    </div>
-
     </div>
 
     @if (_sessionOver)
@@ -6388,7 +6382,7 @@
 
     // ?actionbarpreview=1 skips the title and opens the player's turn with
     // stack, Call, and All-in figures long enough to run past a landscape
-    // phone. The gold thumb under the row brings the clipped buttons back.
+    // phone. Swiping the row brings the clipped buttons back.
     private bool _actionbarPreview;
 
     private void NoteActionbarPreviewFromUrl()
