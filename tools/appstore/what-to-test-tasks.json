@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "showdown-name-shiny-capsules",
-      "merge": "a855ff8",
+      "merge": "c7095cb",
       "graphical": true,
       "preview": "showdownpreview=1",
       "ready": ".showdown-strip",
