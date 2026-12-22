@@ -110,11 +110,17 @@ namespace CinematicPoker.Engine.Coaching
         /// </summary>
         public static IReadOnlyList<string> LivePhrases(
             IReadOnlyList<string> holeCodes,
-            string handName)
+            string handName,
+            IReadOnlyList<string> boardCodes = null)
         {
             var phrases = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             IReadOnlyList<string> holePhrases = Phrases(holeCodes);
             foreach (string phrase in holePhrases)
+                phrases.Add(phrase);
+
+            // Board ranks the lesson named ("aces and tens") throb with those
+            // community cards. A board-only pair is left out of boardCodes.
+            foreach (string phrase in Phrases(boardCodes))
                 phrases.Add(phrase);
 
             var cards = ParseCodes(holeCodes);
@@ -132,7 +138,10 @@ namespace CinematicPoker.Engine.Coaching
                 // hole ranks (the kicker) and leave the board pair plain.
                 bool boardOnlyPair = lowerHand.IndexOf("board's pair", StringComparison.Ordinal) >= 0
                     || lowerHand.IndexOf("not a pair from your hole", StringComparison.Ordinal) >= 0;
-                if (!boardOnlyPair && HoleNamedIn(lowerHand, HoleRankWords(holeCodes)))
+                HashSet<string> namedRanks = HoleRankWords(holeCodes);
+                foreach (string word in HoleRankWords(boardCodes))
+                    namedRanks.Add(word);
+                if (!boardOnlyPair && HoleNamedIn(lowerHand, namedRanks))
                 {
                     foreach (HandCategory category in LiveCategories)
                     {
@@ -148,6 +157,17 @@ namespace CinematicPoker.Engine.Coaching
                     if (lowerHand.IndexOf("inside straight draw", StringComparison.Ordinal) >= 0)
                         phrases.Add("inside straight draw");
                 }
+
+                // A named draw still rings its suit when the board pair itself
+                // stays plain.
+                if (lowerHand.IndexOf("flush draw", StringComparison.Ordinal) >= 0)
+                {
+                    if (lowerHand.IndexOf("club", StringComparison.Ordinal) >= 0) phrases.Add("club");
+                    if (lowerHand.IndexOf("heart", StringComparison.Ordinal) >= 0) phrases.Add("heart");
+                    if (lowerHand.IndexOf("diamond", StringComparison.Ordinal) >= 0) phrases.Add("diamond");
+                    if (lowerHand.IndexOf("spade", StringComparison.Ordinal) >= 0) phrases.Add("spade");
+                    phrases.Add("flush draw");
+                }
             }
 
             return phrases
@@ -159,13 +179,17 @@ namespace CinematicPoker.Engine.Coaching
         public static IReadOnlyList<TextSegment> SegmentLive(
             string text,
             IReadOnlyList<string> holeCodes,
-            string handName)
+            string handName,
+            IReadOnlyList<string> boardCodes = null)
         {
+            HashSet<string> namedRanks = HoleRankWords(holeCodes);
+            foreach (string word in HoleRankWords(boardCodes))
+                namedRanks.Add(word);
             return SegmentPhrases(
                 text,
-                LivePhrases(holeCodes, handName),
+                LivePhrases(holeCodes, handName, boardCodes),
                 wholeWords: true,
-                HoleRankWords(holeCodes));
+                namedRanks);
         }
 
         // "King-Ten" in a lesson is an example hand, not the ten in your hole

@@ -191,7 +191,7 @@
                     var dealt = i - (5 - _shownBoard.Count);
                     if (dealt >= 0)
                     {
-                        <img class="hud-card" src="@CardImage(_shownBoard[dealt])" alt="" />
+                        <img class="hud-card @(AdviceBoardGlows(_shownBoard[dealt]) ? "hand-glow" : null)" src="@CardImage(_shownBoard[dealt])" alt="" />
                     }
                     else
                     {
@@ -2388,6 +2388,7 @@
             actorSeat,
             board = boardCards.Select(SceneCardImage).ToArray(),
             hole = holeImages,
+            adviceGlow = AdviceGlowSceneUrls(),
             seats
         };
 
@@ -3263,16 +3264,31 @@
     private bool CoachAdvicePanelOpen =>
         ShowAiAdvice && !_adviceCollapsed && _advice != null;
 
-    /// <summary>Open coach read: hole cards and the matching why-copy throb together.</summary>
+    /// <summary>Open coach read: hole cards, the board cards that complete the hand, and the matching why-copy throb together.</summary>
     private bool AdviceHandGlow =>
         CoachAdvicePanelOpen
-        && _advice.HighlightCodes != null
-        && _advice.HighlightCodes.Count > 0;
+        && ((_advice.HighlightCodes != null && _advice.HighlightCodes.Count > 0)
+            || (_advice.BoardHighlightCodes != null && _advice.BoardHighlightCodes.Count > 0));
 
     private bool AdviceHoleGlows(Card card) =>
         AdviceHandGlow
-        && _advice.HighlightCodes.Any(code =>
-            string.Equals(code, BestFiveCards.Code(card), StringComparison.OrdinalIgnoreCase));
+        && CodeListed(_advice.HighlightCodes, card);
+
+    private bool AdviceBoardGlows(Card card) =>
+        AdviceHandGlow
+        && CodeListed(_advice.BoardHighlightCodes, card);
+
+    private static bool CodeListed(IReadOnlyList<string> codes, Card card)
+    {
+        if (codes == null) return false;
+        string want = BestFiveCards.Code(card);
+        foreach (string code in codes)
+        {
+            if (string.Equals(code, want, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
 
     private RenderFragment AdviceHighlighted(string text) => builder =>
     {
@@ -3286,7 +3302,8 @@
         }
 
         IReadOnlyList<CoachHighlightMarkup.TextSegment> segments =
-            CoachHighlightMarkup.SegmentLive(text, _advice.HighlightCodes, _advice.HighlightHand);
+            CoachHighlightMarkup.SegmentLive(
+                text, _advice.HighlightCodes, _advice.HighlightHand, _advice.BoardHighlightCodes);
         int seq = 0;
         foreach (CoachHighlightMarkup.TextSegment segment in segments)
         {
@@ -3377,6 +3394,25 @@
         bool open = !_adviceCollapsed && _advice != null;
         try { _ = JS.InvokeVoidAsync("pokerScene.setCoachAdviceOpen", open); }
         catch (JSException) { /* scene not ready; next open/close retries */ }
+        try { _ = JS.InvokeVoidAsync("pokerScene.setAdviceGlow", AdviceGlowSceneUrls()); }
+        catch (JSException) { /* scene not ready; the next snapshot retries */ }
+    }
+
+    private string[] AdviceGlowSceneUrls()
+    {
+        if (!AdviceHandGlow) return Array.Empty<string>();
+        var urls = new List<string>();
+        foreach (Card card in HoleCardsOf(0))
+        {
+            if (AdviceHoleGlows(card))
+                urls.Add(SceneCardImage(card));
+        }
+        foreach (Card card in _shownBoard)
+        {
+            if (AdviceBoardGlows(card))
+                urls.Add(SceneCardImage(card));
+        }
+        return urls.ToArray();
     }
 
     private void ToggleAdvice()

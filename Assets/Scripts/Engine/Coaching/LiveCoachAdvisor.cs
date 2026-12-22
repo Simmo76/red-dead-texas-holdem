@@ -26,6 +26,12 @@ namespace CinematicPoker.Engine.Coaching
         /// <summary>Hole-card codes ("4d", "9h") the why-copy should ring.</summary>
         public System.Collections.Generic.List<string> HighlightCodes =
             new System.Collections.Generic.List<string>();
+        /// <summary>
+        /// Board-card codes that belong to the named holding, e.g. the aces
+        /// and tens behind "two pair, aces and tens".
+        /// </summary>
+        public System.Collections.Generic.List<string> BoardHighlightCodes =
+            new System.Collections.Generic.List<string>();
         /// <summary>Named holding from the lesson, e.g. "two pair, nines and fours".</summary>
         public string HighlightHand;
     }
@@ -84,18 +90,24 @@ namespace CinematicPoker.Engine.Coaching
             return advice;
         }
 
-        // Why-copy names the hole cards and the made hand. The table rings
-        // those phrases so the lesson throbs with the same cards.
+        // Why-copy names the holding. The plaque and the table ring only the
+        // cards that holding uses — not a kicker sitting beside the hand.
         private static void FillHandHighlights(DecisionContext ctx, LiveCoachAdvice advice)
         {
             advice.HighlightCodes = new System.Collections.Generic.List<string>();
+            advice.BoardHighlightCodes = new System.Collections.Generic.List<string>();
             if (ctx?.HoleCards == null) return;
-            foreach (Card card in ctx.HoleCards)
-                advice.HighlightCodes.Add(BestFiveCards.Code(card));
 
             LiveCoachHandContext hand = HandContext(ctx, advice);
             if (hand.HasName)
                 advice.HighlightHand = hand.YouHave;
+
+            LiveCoachBoardHighlights.Fill(
+                ctx.HoleCards,
+                ctx.Board,
+                advice.HighlightHand,
+                advice.HighlightCodes,
+                advice.BoardHighlightCodes);
         }
 
         public static bool IsFacingRaise(DecisionContext ctx)
