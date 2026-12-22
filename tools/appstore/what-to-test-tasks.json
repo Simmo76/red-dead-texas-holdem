@@ -3,6 +3,31 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "showdown-name-shiny-capsules",
+      "merge": "a855ff8",
+      "graphical": true,
+      "preview": "showdownpreview=1",
+      "ready": ".showdown-strip",
+      "settleMs": 800,
+      "mustInclude": [
+        "showdown",
+        "gold-rimmed",
+        "shiny gold",
+        "dark outline"
+      ]
+    },
+    {
+      "id": "coach-advice-tap-close",
+      "merge": "dec660b",
+      "graphical": false,
+      "mustInclude": [
+        "close",
+        "portrait",
+        "Why this play",
+        "finger-pan"
+      ]
+    },
+    {
       "id": "coach-glow-named-cards-only",
       "merge": "ceae847",
       "graphical": true,
@@ -97,28 +122,6 @@
         "four-club",
         "later streets",
         "What would AI do"
-      ]
-    },
-    {
-      "id": "coach-name-made-hand-and-draws",
-      "merge": "a2605e1",
-      "graphical": false,
-      "mustInclude": [
-        "pair of queens",
-        "flush draw",
-        "worth it",
-        "What would AI do"
-      ]
-    },
-    {
-      "id": "coach-open-ender-paired-board-call",
-      "merge": "495143f",
-      "graphical": false,
-      "mustInclude": [
-        "open-ender",
-        "paired",
-        "Call",
-        "Fold"
       ]
     }
   ]
