@@ -3,6 +3,20 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-glow-named-cards-only",
+      "merge": "ceae847",
+      "graphical": true,
+      "preview": "play:advice",
+      "ready": ".ai-advice-why-lead",
+      "settleMs": 0,
+      "mustInclude": [
+        "named",
+        "Kickers",
+        "Why this play",
+        "gold ring"
+      ]
+    },
+    {
       "id": "coach-advice-hand-card-glow",
       "merge": "735dcd1",
       "graphical": true,
@@ -105,17 +119,6 @@
         "paired",
         "Call",
         "Fold"
-      ]
-    },
-    {
-      "id": "coach-cheap-preflop-king-ten-call",
-      "merge": "2d6e668",
-      "graphical": false,
-      "mustInclude": [
-        "King-Ten",
-        "Call",
-        "Fold",
-        "one big blind"
       ]
     }
   ]
