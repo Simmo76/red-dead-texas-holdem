@@ -86,7 +86,18 @@
         try { return sessionStorage.getItem(IN_GAME_KEY) === '1'; } catch (e) { return false; }
     }
 
+    function sceneFromQuery() {
+        try {
+            var forced = new URLSearchParams(w.location.search).get('scene');
+            if (forced === 'octagon') forced = 'street';
+            if (forced === 'street' || forced === 'saloon') return forced;
+        } catch (e) { }
+        return null;
+    }
+
     function scene() {
+        var forced = sceneFromQuery();
+        if (forced) return forced;
         try { return localStorage.getItem(SCENE_KEY) === 'street' ? 'street' : 'saloon'; } catch (e) { return 'saloon'; }
     }
 

@@ -31,6 +31,8 @@ assert(
 );
 assert(home.includes('src="img/intro-title.png'), 'Home.razor: shared intro-title.png');
 assert(home.includes('src="img/intro-tap.png'), 'Home.razor: shared intro-tap.png');
+assert(home.includes('scene=street'), 'Home.razor: ?scene=street opens the octagon title');
+assert(home.includes('scene=saloon'), 'Home.razor: ?scene=saloon opens the saloon title');
 
 assert(css.includes('intro-splash-street.jpg'), 'css: street splash asset');
 assert(css.includes('1819 / 865') || css.includes('1819/865'), 'css: street art aspect 1819×865');

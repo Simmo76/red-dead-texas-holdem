@@ -250,7 +250,18 @@ const STREET_BEAM_OPACITY = 0.25;
 // poker catalogue (see tools/bake_female_fighters.py and ASSET_LICENSES.md).
 const TABLE_SCENE_KEY = 'cinematic-poker-table-scene';
 
+function sceneFromQuery() {
+  try {
+    const forced = new URLSearchParams(location.search).get('scene');
+    if (forced === 'octagon') return 'street';
+    if (forced === 'street' || forced === 'saloon') return forced;
+  } catch (e) { }
+  return null;
+}
+
 function readTableScene() {
+  const forced = sceneFromQuery();
+  if (forced) return forced;
   try {
     return localStorage.getItem(TABLE_SCENE_KEY) === 'street' ? 'street' : 'saloon';
   } catch (e) {
