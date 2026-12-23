@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-board-straight-chop",
+      "merge": "a8158a6",
+      "graphical": false,
+      "mustInclude": [
+        "chop",
+        "higher straight",
+        "nut-flush",
+        "diamonds"
+      ]
+    },
+    {
       "id": "coach-ace-high-flush-warning",
       "merge": "31ff6d0",
       "graphical": false,
@@ -111,17 +122,6 @@
         "four clubs",
         "flush",
         "What would AI do"
-      ]
-    },
-    {
-      "id": "five-dollar-bet-sizes",
-      "merge": "67bc837",
-      "graphical": false,
-      "mustInclude": [
-        "$5",
-        "slider",
-        "Poker Coach",
-        "All-in"
       ]
     }
   ]
