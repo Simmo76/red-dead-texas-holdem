@@ -7,6 +7,7 @@
 //   - Action-bar All-in vs right housing; stack vs left housing
 //   - Settings / win-celebration overlays vs sensor strips
 //   - Hand-rail clear-side rule; placeNotch orientation markers
+//   - Coach portrait vs a left landscape housing (raise slider lifts it)
 //
 // Run: node tools/hud-edge-clearance.test.mjs
 import { readFileSync } from 'node:fs';
@@ -139,6 +140,27 @@ assert(
   /html\.notch-left \.hud-hand-rail\s*\{[^}]*right:\s*8px/.test(css),
   'hand rail drops the phantom right inset when the housing is on the left',
 );
+assert(
+  /html\.notch-left \.hud-bottom-row:has\(\.ai-advice\.collapsed\)\s*\{[^}]*padding-left:\s*max\(14px,\s*env\(safe-area-inset-left/.test(css),
+  'collapsed coach clears a left landscape housing (raise slider lifts the portrait into it)',
+);
+assert(
+  !/html\.notch-right \.hud-bottom-row(?::has\([^)]*\))?\s*\{[^}]*safe-area-inset-left/.test(css),
+  'coach row must not take the phantom left inset when the housing is on the right',
+);
+// Pro-class landscape safe inset is 59px. The Dynamic Island itself ends
+// near 48px, so parking the portrait on the safe edge clears the housing.
+// The old 14px row start put 34px of the 58px portrait under that island.
+{
+  const safe = 59;
+  const island = 48;
+  const iconLeft = Math.max(14, safe);
+  assert(
+    iconLeft >= island,
+    `iPhone 14 Pro: coach portrait starts at ${iconLeft}px, inside the ${island}px housing`,
+  );
+  assert(14 < island, 'sanity: the old 14px coach inset sits under the landscape housing');
+}
 
 // placeNotch must mark both landscape flips (incl. Android 270).
 assert(

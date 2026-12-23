@@ -5860,6 +5860,16 @@ html.notch-right .settings-overlay {
     .showdown-name { padding: 7px 16px 6px; }
     .showdown-name-text, .showdown-hand { font-size: 16px; }
     .hud-bottom-row { gap: 8px; padding: 0 14px; }
+    /* Raise slider lifts the collapsed coach into the vertical middle of
+       the left edge. A landscape Dynamic Island sits there and covers the
+       portrait when the row stays at 14px. Inset only that chip, and only
+       for the real left housing: the open plate already rises above the
+       housing, and shifting it covers the pot amount. The action bar below
+       still hugs the edge. iOS reports the inset on both sides, so
+       notch-right must not pull this phantom left gap. */
+    html.notch-left .hud-bottom-row:has(.ai-advice.collapsed) {
+        padding-left: max(14px, env(safe-area-inset-left, 0px));
+    }
     .ai-advice-plate { width: 330px; }
     .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 14px 16px 16px 46px; gap: 7px; }
     .ai-advice.collapsed .ai-advice-plate { width: auto; }
@@ -5924,9 +5934,10 @@ html.notch-right .settings-overlay {
         padding-bottom: max(var(--actionbar-bottom-pad), env(safe-area-inset-bottom, 0px));
     }
     /* iOS reports the landscape notch on both sides. A left housing must
-       not re-introduce the old ~47px stack gutter (the coach chip above
-       already sits near that edge). Only a right housing should inset,
-       so All-in stays clear of the sensor strip. */
+       not re-introduce the old ~47px stack gutter: the stack plaque sits
+       below the housing. The collapsed coach chip takes the left inset,
+       because the raise slider lifts that portrait into the housing. Only
+       a right housing should inset this bar, so All-in stays clear. */
     html.notch-left .actionbar {
         padding-left: 4px;
     }
