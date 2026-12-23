@@ -1,49 +1,49 @@
 What to test in this build:
 
-1. Showdown names shine on gold capsules
+1. Coach ace-high flush warning
+When you hold the ace of a flush and the board cannot make a higher flush against you, tap What would AI do?
+Expect Why this play to call it the nut flush. It must not say a higher flush can beat you. On a paired board it may warn that a full house or four of a kind can still beat the flush.
+
+2. Showdown names shine on gold capsules
 At showdown, look at the hand-compare names above the hole cards.
 Expect each handle on a gold-rimmed capsule, with shiny gold letters and a dark outline.
 
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#1
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#2
 
-2. Close Poker Coach with a tap
+3. Close Poker Coach with a tap
 On your turn, tap What would AI do? to open Poker Coach.
 Tap the coach portrait, the left edge of the plaque, or the Why this play explanation. Expect the window to close. WHY THIS PLAY still only opens or hides the lesson. A finger-pan on the open window should scroll the advice and leave it open.
 
-3. Coach glow marks only the named cards
+4. Coach glow marks only the named cards
 On your turn, tap What would AI do? and open Why this play.
 Expect a gold ring only on the hole cards and board cards that make the hand the lesson names. Kickers and other cards stay plain.
 
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#3
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#4
 
-4. Coach advice glows with your cards
+5. Coach advice glows with your cards
 On your turn, tap What would AI do? and open Why this play.
 Expect the words that match your hole cards — for example two pair, fives and fours — to glow and pulse with those cards. Put the coach away and the pulse stops.
 
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#4
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#5
 
-5. Coach names your flush draw on a board pair
+6. Coach names your flush draw on a board pair
 When you only have the board's pair and also a flush draw (for example Ace-Three of clubs on paired sixes with two clubs on the flop), tap What would AI do?
 Expect Why this play to name your club flush draw over the next two cards — and ace-high / the nut flush when you hold that Ace — not only a warning that opponents can make a flush.
 
-6. Chip amounts show commas
+7. Chip amounts show commas
 At the table, check the pot, your stack plaque, opponent stacks, Call / Bet / Raise amounts, and the raise slider.
 Expect thousands separators (commas) — for example $13,863, not $13863.
 
-7. Fade between hands
+8. Fade between hands
 Finish a hand and tap NEXT HAND.
 Expect a clear fade to black, then a clear fade back in on the new deal — about a second each way, not an instant cut from the result to the next cards.
 
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#7
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#8
 
-8. Coach names flush on two pair
+9. Coach names flush on two pair
 On a river with four clubs (or four of any suit) when you have two pair and no flush, tap What would AI do?
 Expect Why this play to name the flush risk (anyone with that suit already has a flush) — not only “sets and better two pair.”
 
-9. Five-dollar bet sizes
+10. Five-dollar bet sizes
 Open Bet or Raise and drag the slider.
 Expect the amount to move in $5 steps. Small bets still get more of the slider than a shove. Poker Coach bet and raise advice uses those same $5 steps. All-in can still be your exact stack.
-
-10. Coach names flush and straight threats
-With one pair on a three-heart flop, a two-club flop, or a four-club river (or a board where Queen-Nine makes a straight), tap What would AI do?
-Expect Why this play to name the flush or straight risk. On the river it must not say another club is still to come, or talk about later streets.
