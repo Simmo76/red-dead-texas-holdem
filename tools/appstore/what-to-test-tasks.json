@@ -3,6 +3,20 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "tap-to-play-glow",
+      "merge": "8b09e12",
+      "graphical": true,
+      "preview": "scene=saloon",
+      "ready": ".intro-overlay .intro-tap-mark",
+      "settleMs": 600,
+      "mustInclude": [
+        "TAP TO PLAY",
+        "gold glow",
+        "saloon",
+        "octagon"
+      ]
+    },
+    {
       "id": "coach-impossible-straight-flush-threats",
       "merge": "a8158a6",
       "graphical": false,
@@ -111,17 +125,6 @@
         "fade to black",
         "fade back in",
         "new deal"
-      ]
-    },
-    {
-      "id": "coach-two-pair-flush-threat",
-      "merge": "879628b",
-      "graphical": false,
-      "mustInclude": [
-        "two pair",
-        "four clubs",
-        "flush",
-        "What would AI do"
       ]
     }
   ]

@@ -1,50 +1,52 @@
 What to test in this build:
 
-1. Coach skips impossible straight and flush threats
+1. Tap to Play glows brighter
+Open the title screen in the saloon and the octagon.
+Expect the TAP TO PLAY plaque to brighten with a gold glow, then settle, over and over. The glow should be easy to see. Tap anywhere to start.
+
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#1
+
+2. Coach skips impossible straight and flush threats
 On a river where the board itself is the best straight, such as Queen-Jack-Ace-King-Ten, tap What would AI do?
 Expect Why this play to say the straight is often a chop. It must not warn that a higher straight or a flush can beat you. When a higher straight can still be made, the warning should name only that threat.
 On an ace-high gutshot flush draw in diamonds, clubs, or spades, expect the same nut-flush note the hearts draw already had.
 
-2. Coach ace-high flush warning
+3. Coach ace-high flush warning
 When you hold the ace of a flush and the board cannot make a higher flush against you, tap What would AI do?
 Expect Why this play to call it the nut flush. It must not say a higher flush can beat you. On a paired board it may warn that a full house or four of a kind can still beat the flush.
 
-3. Showdown names shine on gold capsules
+4. Showdown names shine on gold capsules
 At showdown, look at the hand-compare names above the hole cards.
 Expect each handle on a gold-rimmed capsule, with shiny gold letters and a dark outline.
 
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#3
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#4
 
-4. Close Poker Coach with a tap
+5. Close Poker Coach with a tap
 On your turn, tap What would AI do? to open Poker Coach.
 Tap the coach portrait, the left edge of the plaque, or the Why this play explanation. Expect the window to close. WHY THIS PLAY still only opens or hides the lesson. A finger-pan on the open window should scroll the advice and leave it open.
 
-5. Coach glow marks only the named cards
+6. Coach glow marks only the named cards
 On your turn, tap What would AI do? and open Why this play.
 Expect a gold ring only on the hole cards and board cards that make the hand the lesson names. Kickers and other cards stay plain.
 
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#5
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#6
 
-6. Coach advice glows with your cards
+7. Coach advice glows with your cards
 On your turn, tap What would AI do? and open Why this play.
 Expect the words that match your hole cards — for example two pair, fives and fours — to glow and pulse with those cards. Put the coach away and the pulse stops.
 
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#6
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#7
 
-7. Coach names your flush draw on a board pair
+8. Coach names your flush draw on a board pair
 When you only have the board's pair and also a flush draw (for example Ace-Three of clubs on paired sixes with two clubs on the flop), tap What would AI do?
 Expect Why this play to name your club flush draw over the next two cards — and ace-high / the nut flush when you hold that Ace — not only a warning that opponents can make a flush.
 
-8. Chip amounts show commas
+9. Chip amounts show commas
 At the table, check the pot, your stack plaque, opponent stacks, Call / Bet / Raise amounts, and the raise slider.
 Expect thousands separators (commas) — for example $13,863, not $13863.
 
-9. Fade between hands
+10. Fade between hands
 Finish a hand and tap NEXT HAND.
 Expect a clear fade to black, then a clear fade back in on the new deal — about a second each way, not an instant cut from the result to the next cards.
 
-Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#9
-
-10. Coach names flush on two pair
-On a river with four clubs (or four of any suit) when you have two pair and no flush, tap What would AI do?
-Expect Why this play to name the flush risk (anyone with that suit already has a flush) — not only “sets and better two pair.”
+Before and after: https://simmo76.github.io/red-dead-texas-holdem/what-to-test/#10
