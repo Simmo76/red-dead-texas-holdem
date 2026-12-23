@@ -124,6 +124,22 @@ namespace CinematicPoker.Engine.Coaching
                 Fail(flags, "favourite-denied",
                     win + "% copy still says the hand is not a clear favourite.");
 
+            // Hand #5270: A♦ flush on four diamonds. Copy must not say a
+            // higher flush can beat a hand no remaining flush beats.
+            if (facts.Category == HandCategory.Flush
+                && facts.HoleCards != null
+                && facts.Board != null
+                && facts.Board.Count >= 3
+                && Contains(copy, "higher flush"))
+            {
+                HandValue heroFlush = HandEvaluator.Evaluate(facts.HoleCards, facts.Board);
+                if (heroFlush.Category == HandCategory.Flush
+                    && !LiveCoachHandNarration.BetterFlushBeats(
+                        facts.HoleCards, facts.Board, heroFlush))
+                    Fail(flags, "impossible-higher-flush",
+                        "Flush copy says a higher flush can beat a hand no remaining flush beats.");
+            }
+
             // Hand #3853: a made straight+ on the river is not "weak".
             // Word match — value-bet copy says "weaker hands must pay".
             if (boardCards >= 5 && facts.Category >= HandCategory.Straight && ContainsWord(copy, "weak"))
@@ -422,6 +438,8 @@ namespace CinematicPoker.Engine.Coaching
         public int BoardFlushSuitCount;
         public bool HasMadeStraightThreat;
         public LegalActions Legal;
+        public IReadOnlyList<Card> HoleCards;
+        public IReadOnlyList<Card> Board;
 
         public static CoachRoastFacts From(LiveCoachAdvice advice, DecisionContext ctx)
         {
@@ -455,7 +473,9 @@ namespace CinematicPoker.Engine.Coaching
                 BoardWet = shape.BoardWet,
                 BoardFlushSuitCount = LiveCoachBoard.MaxSuitCount(board),
                 HasMadeStraightThreat = LiveCoachBoard.HasMadeStraightThreat(board),
-                Legal = ctx?.Legal
+                Legal = ctx?.Legal,
+                HoleCards = ctx?.HoleCards,
+                Board = board
             };
         }
     }

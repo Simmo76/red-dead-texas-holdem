@@ -869,8 +869,25 @@ namespace CinematicPoker.Engine.Coaching
                     + "% of the time from here.";
             }
 
-            return "A higher flush can still beat you — that is part of the roughly "
-                + losePercent + "% of the time you lose.";
+            // Hand #5270: A♦ on 4♦2♦K♠K♦9♦ is an ace-high flush. The ace is
+            // in hero's hand, so no remaining hand makes a higher flush.
+            // Do not blame the lose% on a flush that cannot exist.
+            if (losePercent < 5)
+                return string.Empty;
+
+            if (StraightFlushBeats(hole, board, value))
+            {
+                return "A straight flush can still beat this flush — about "
+                    + losePercent + "% of the time you lose from here.";
+            }
+
+            if (LiveCoachBoard.IsPaired(board))
+            {
+                return "No higher flush beats you, but a full house or four of a kind can — about "
+                    + losePercent + "% of the time you lose from here.";
+            }
+
+            return string.Empty;
         }
 
         private static string StraightRisk(IReadOnlyList<Card> board, int losePercent)
@@ -890,46 +907,74 @@ namespace CinematicPoker.Engine.Coaching
             return string.Empty;
         }
 
+        /// <summary>
+        /// True when no remaining two-card hand makes a flush, straight flush,
+        /// or royal flush that beats hero. Hero's own cards are dead, so an
+        /// ace-high flush is the nuts unless a straight flush is still possible.
+        /// </summary>
         public static bool IsNutFlush(IReadOnlyList<Card> hole, IReadOnlyList<Card> board, HandValue hero)
         {
             if (hero.Category != HandCategory.Flush) return false;
-            if (!TryFlushSuit(hole, board, out Suit suit)) return false;
-            HandValue nuts = BestPossibleFlush(board, suit);
-            return hero.CompareTo(nuts) >= 0;
+            return !BetterFlushBeats(hole, board, hero);
         }
 
-        private static HandValue BestPossibleFlush(IReadOnlyList<Card> board, Suit suit)
+        /// <summary>
+        /// True when some opponent holding beats hero with a flush or better
+        /// suit hand (flush, straight flush, or royal flush).
+        /// </summary>
+        public static bool BetterFlushBeats(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            HandValue hero)
         {
-            var onBoard = new bool[15];
-            foreach (Card card in board)
-                if (card.Suit == suit)
-                    onBoard[(int)card.Rank] = true;
-
-            var fill = new List<Card>(2);
-            for (int r = 14; r >= 2 && fill.Count < 2; r--)
-            {
-                if (onBoard[r]) continue;
-                fill.Add(new Card((Rank)r, suit));
-            }
-
-            return HandEvaluator.Evaluate(fill, board);
+            return CountBetterFlushHands(hole, board, hero, straightFlushOnly: false) > 0;
         }
 
-        private static bool TryFlushSuit(IReadOnlyList<Card> hole, IReadOnlyList<Card> board, out Suit suit)
+        private static bool StraightFlushBeats(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            HandValue hero)
         {
-            var counts = new int[4];
-            foreach (Card card in hole) counts[(int)card.Suit]++;
-            foreach (Card card in board) counts[(int)card.Suit]++;
-            for (int s = 0; s < 4; s++)
+            return CountBetterFlushHands(hole, board, hero, straightFlushOnly: true) > 0;
+        }
+
+        private static int CountBetterFlushHands(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            HandValue hero,
+            bool straightFlushOnly)
+        {
+            if (hole == null || board == null) return 0;
+
+            var dead = new bool[52];
+            foreach (Card card in hole) dead[card.Index] = true;
+            foreach (Card card in board) dead[card.Index] = true;
+
+            int better = 0;
+            for (int a = 0; a < 52; a++)
             {
-                if (counts[s] >= 5)
+                if (dead[a]) continue;
+                for (int b = a + 1; b < 52; b++)
                 {
-                    suit = (Suit)s;
-                    return true;
+                    if (dead[b]) continue;
+                    var oppHole = new[] { Card.FromIndex(a), Card.FromIndex(b) };
+                    HandValue opp = HandEvaluator.Evaluate(oppHole, board);
+                    if (opp.CompareTo(hero) <= 0) continue;
+                    if (straightFlushOnly)
+                    {
+                        if (opp.Category == HandCategory.StraightFlush
+                            || opp.Category == HandCategory.RoyalFlush)
+                            better++;
+                    }
+                    else if (opp.Category == HandCategory.Flush
+                        || opp.Category == HandCategory.StraightFlush
+                        || opp.Category == HandCategory.RoyalFlush)
+                    {
+                        better++;
+                    }
                 }
             }
-            suit = Suit.Clubs;
-            return false;
+            return better;
         }
 
         /// <summary>
@@ -964,6 +1009,23 @@ namespace CinematicPoker.Engine.Coaching
 
             if (total == 0) return 0;
             return (int)Math.Round(100.0 * higher / total);
+        }
+
+        private static bool TryFlushSuit(IReadOnlyList<Card> hole, IReadOnlyList<Card> board, out Suit suit)
+        {
+            var counts = new int[4];
+            foreach (Card card in hole) counts[(int)card.Suit]++;
+            foreach (Card card in board) counts[(int)card.Suit]++;
+            for (int s = 0; s < 4; s++)
+            {
+                if (counts[s] >= 5)
+                {
+                    suit = (Suit)s;
+                    return true;
+                }
+            }
+            suit = Suit.Clubs;
+            return false;
         }
 
         /// <summary>
