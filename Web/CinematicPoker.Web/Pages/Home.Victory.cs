@@ -31,6 +31,7 @@ namespace CinematicPoker.Web.Pages
         private bool _victoryBanner;
         private bool _victoryDivider;
         private bool _victoryRides;
+        private bool _victoryCageExit;
         private bool _victorySample;
         private int _victorySampleHands;
         private int _victorySampleRivals;
@@ -66,6 +67,19 @@ namespace CinematicPoker.Web.Pages
         }
 
         private bool ShowBiggestPot => _biggestPotWon > 0;
+
+        // Saloon winners ride off. Cage winners leave the octagon on foot.
+        private bool VictoryOctagonHaul => _tableScene == "street";
+
+        private bool VictoryHaulArtReady => VictoryOctagonHaul ? _victoryCageExit : _victoryRides;
+
+        private string VictoryHaulArt => VictoryOctagonHaul
+            ? VictoryRoot + "ui/exits_the_cage_with.png"
+            : VictoryRoot + "ui/rides_off_with.png";
+
+        private string VictoryHaulSpoken => VictoryOctagonHaul ? "Exits the cage with" : "Rides off with";
+
+        private string VictoryHaulFallback => VictoryOctagonHaul ? "EXITS THE CAGE WITH" : "RIDES OFF WITH";
 
         private IReadOnlyList<string> VictoryTableNameLines => FormatVictoryTableLines(VictoryTableRoster());
 
@@ -185,6 +199,7 @@ namespace CinematicPoker.Web.Pages
                 _victoryBanner = await VictoryFileExists(VictoryRoot + "ui/winner_takes_all.png");
                 _victoryDivider = await VictoryFileExists(VictoryRoot + "ui/title_divider.png");
                 _victoryRides = await VictoryFileExists(VictoryRoot + "ui/rides_off_with.png");
+                _victoryCageExit = await VictoryFileExists(VictoryRoot + "ui/exits_the_cage_with.png");
                 _victoryPackCards = await VictoryFileExists(VictoryRoot + "cards/AS.png");
                 await LoadGlyphs(VictoryRoot + "title_glyphs/metrics.json", _titleGlyphs);
                 await LoadGlyphs(VictoryRoot + "money_glyphs/metrics.json", _moneyGlyphs);
@@ -286,6 +301,7 @@ namespace CinematicPoker.Web.Pages
             if (_victoryBanner) urls.Add(VictoryRoot + "ui/winner_takes_all.png");
             if (_victoryDivider) urls.Add(VictoryRoot + "ui/title_divider.png");
             if (_victoryRides) urls.Add(VictoryRoot + "ui/rides_off_with.png");
+            if (_victoryCageExit) urls.Add(VictoryRoot + "ui/exits_the_cage_with.png");
             if (_winningsSlice.IsReady)
             {
                 urls.Add(VictoryRoot + "ui/winnings_pill_slices/left.png");
