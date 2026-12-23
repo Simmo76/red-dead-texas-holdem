@@ -2831,8 +2831,21 @@ async function buildScene(canvas) {
   // reduced rates.
   let frameAccum = 0;
 
+  // The title card covers the canvas until the player taps and the splash
+  // starts fading. Rendering the table underneath stalls the main thread,
+  // which froze the Tap to Play glow and could drop the plaque.
+  const titleCoveringTable = () => {
+    const overlay = document.querySelector('.intro-overlay');
+    return !!(overlay && !overlay.classList.contains('fading'));
+  };
+
   renderer.setAnimationLoop(() => {
-    frameAccum += state.clock.getDelta();
+    const delta = state.clock.getDelta();
+    if (titleCoveringTable()) {
+      frameAccum = 0;
+      return;
+    }
+    frameAccum += delta;
     const presenting = !!(coachControl && coachControl.api.presenting);
     const busy = sceneBusy();
     const budget = frameBudgetSeconds(presenting, busy);
