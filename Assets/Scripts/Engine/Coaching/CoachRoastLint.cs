@@ -140,6 +140,22 @@ namespace CinematicPoker.Engine.Coaching
                         "Flush copy says a higher flush can beat a hand no remaining flush beats.");
             }
 
+            // Board broadway: the coach must not say a higher straight can
+            // beat a straight that every remaining hand only chops with.
+            if (facts.Category == HandCategory.Straight
+                && facts.HoleCards != null
+                && facts.Board != null
+                && facts.Board.Count >= 3
+                && Contains(copy, "higher straight"))
+            {
+                HandValue heroStraight = HandEvaluator.Evaluate(facts.HoleCards, facts.Board);
+                if (heroStraight.Category == HandCategory.Straight
+                    && !LiveCoachHandNarration.BetterStraightBeats(
+                        facts.HoleCards, facts.Board, heroStraight))
+                    Fail(flags, "impossible-higher-straight",
+                        "Straight copy says a higher straight can beat a hand no remaining straight beats.");
+            }
+
             // Hand #3853: a made straight+ on the river is not "weak".
             // Word match — value-bet copy says "weaker hands must pay".
             if (boardCards >= 5 && facts.Category >= HandCategory.Straight && ContainsWord(copy, "weak"))

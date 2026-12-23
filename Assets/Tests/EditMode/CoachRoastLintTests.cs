@@ -245,6 +245,25 @@ namespace CinematicPoker.Engine.Tests
         }
 
         [Test]
+        public void ImpossibleHigherStraightCopyFails()
+        {
+            var advice = Advice("CHECK", "check", 50,
+                "You have an ace-high straight.",
+                "A higher straight or a flush can still beat you — about 50% of the time you lose from here.");
+            var facts = Facts(boardCards: 5, category: HandCategory.Straight);
+            facts.HoleCards = new[] { Card.Parse("8d"), Card.Parse("3s") };
+            facts.Board = new[]
+            {
+                Card.Parse("Qs"), Card.Parse("Jh"), Card.Parse("Ad"),
+                Card.Parse("Kh"), Card.Parse("Tc")
+            };
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "impossible-higher-straight"), Is.Not.Null);
+        }
+
+        [Test]
         public void NamedFlushValueBetDoesNotFailUnnamedRule()
         {
             var hand = new LiveCoachHandContext(
