@@ -3,6 +3,20 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-portrait-clears-housing",
+      "merge": "b9d1d6a",
+      "graphical": true,
+      "preview": "play:advice",
+      "ready": ".ai-advice.collapsed",
+      "settleMs": 0,
+      "mustInclude": [
+        "Poker Coach",
+        "Raise",
+        "housing",
+        "portrait"
+      ]
+    },
+    {
       "id": "cage-exits-the-cage",
       "merge": "62e7e4b",
       "graphical": true,
@@ -114,17 +128,6 @@
         "flush draw",
         "ace-high",
         "What would AI do"
-      ]
-    },
-    {
-      "id": "chip-amounts-thousands-commas",
-      "merge": "8774c31",
-      "graphical": false,
-      "mustInclude": [
-        "commas",
-        "stack plaque",
-        "$13,863",
-        "$13863"
       ]
     }
   ]
