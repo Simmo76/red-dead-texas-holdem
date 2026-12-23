@@ -114,7 +114,7 @@ namespace CinematicPoker.Engine.Coaching
                 case HandCategory.Flush:
                     return FlushRisk(hole, board, value, losePercent);
                 case HandCategory.Straight:
-                    return StraightRisk(board, losePercent);
+                    return StraightRisk(hole, board, value, losePercent);
                 case HandCategory.Pair:
                     return OnePairRisk(hole, board, BestFiveCards.TieBreaks(value)[0], losePercent, opponents);
                 case HandCategory.TwoPair:
@@ -229,9 +229,7 @@ namespace CinematicPoker.Engine.Coaching
                 return "You are one "
                     + SuitWord(flushSuit)
                     + " away from a flush"
-                    + (flushSuit == Suit.Hearts && HoleHasAceOf(hole, Suit.Hearts)
-                        ? " (the nut flush with your Ace)"
-                        : "")
+                    + (HoleHasAceOf(hole, flushSuit) ? " (the nut flush with your Ace)" : "")
                     + ", and an inside straight needs a "
                     + Title(HandOutcomeExplainer.Word(need))
                     + ". "
@@ -890,21 +888,99 @@ namespace CinematicPoker.Engine.Coaching
             return string.Empty;
         }
 
-        private static string StraightRisk(IReadOnlyList<Card> board, int losePercent)
+        private static string StraightRisk(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            HandValue hero,
+            int losePercent)
         {
-            if (LiveCoachBoard.IsFlushHeavy(board))
+            bool higherStraight = BetterStraightBeats(hole, board, hero);
+            bool flushBeats = FlushBeatsStraight(hole, board, hero);
+
+            if (LiveCoachBoard.IsFlushHeavy(board) && flushBeats)
             {
                 return "A flush beats a straight on this suit-heavy board. You lose about "
                     + losePercent + "% of the time — often to that flush.";
             }
 
-            if (losePercent >= 15)
+            if (losePercent < 15)
+                return string.Empty;
+
+            // Board Q-J-A-K-T plays the nut straight for everyone. The low
+            // win% is a chop, not a higher straight or a flush.
+            if (!higherStraight && !flushBeats)
+            {
+                return "This straight is often a chop. No better straight or flush beats you.";
+            }
+
+            if (higherStraight && flushBeats)
             {
                 return "A higher straight or a flush can still beat you — about "
                     + losePercent + "% of the time you lose from here.";
             }
 
-            return string.Empty;
+            if (higherStraight)
+            {
+                return "A higher straight can still beat you — about "
+                    + losePercent + "% of the time you lose from here.";
+            }
+
+            return "A flush can still beat you — about "
+                + losePercent + "% of the time you lose from here.";
+        }
+
+        /// <summary>
+        /// True when some opponent straight is higher than hero's straight.
+        /// </summary>
+        public static bool BetterStraightBeats(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            HandValue hero)
+        {
+            return CountStraightThreats(hole, board, hero, straightsOnly: true) > 0;
+        }
+
+        private static bool FlushBeatsStraight(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            HandValue hero)
+        {
+            return CountStraightThreats(hole, board, hero, straightsOnly: false) > 0;
+        }
+
+        private static int CountStraightThreats(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            HandValue hero,
+            bool straightsOnly)
+        {
+            if (hole == null || board == null) return 0;
+
+            var dead = new bool[52];
+            foreach (Card card in hole) dead[card.Index] = true;
+            foreach (Card card in board) dead[card.Index] = true;
+
+            int hits = 0;
+            for (int a = 0; a < 52; a++)
+            {
+                if (dead[a]) continue;
+                for (int b = a + 1; b < 52; b++)
+                {
+                    if (dead[b]) continue;
+                    var oppHole = new[] { Card.FromIndex(a), Card.FromIndex(b) };
+                    HandValue opp = HandEvaluator.Evaluate(oppHole, board);
+                    if (opp.CompareTo(hero) <= 0) continue;
+                    if (straightsOnly)
+                    {
+                        if (opp.Category == HandCategory.Straight) hits++;
+                    }
+                    else if (opp.Category >= HandCategory.Flush)
+                    {
+                        hits++;
+                    }
+                }
+            }
+            return hits;
         }
 
         /// <summary>

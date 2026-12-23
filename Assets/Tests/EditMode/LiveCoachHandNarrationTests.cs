@@ -63,6 +63,86 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(hand.RiskNote, Does.Not.Contain("higher flush").IgnoreCase);
         }
 
+        // Ace on the board: a ten-high flush is ace-high only because the
+        // ace is shared. A king of that suit still makes a higher flush.
+        [Test]
+        public void AceOnBoardFlushStillWarnsHigherFlush()
+        {
+            var hole = new[] { Card.Parse("2s"), Card.Parse("Ts") };
+            var board = new[]
+            {
+                Card.Parse("As"), Card.Parse("7h"), Card.Parse("8s"),
+                Card.Parse("9s"), Card.Parse("3d")
+            };
+
+            HandValue hero = HandEvaluator.Evaluate(hole, board);
+            Assert.That(hero.Category, Is.EqualTo(HandCategory.Flush));
+            Assert.That(LiveCoachHandNarration.IsNutFlush(hole, board, hero), Is.False);
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 70);
+            Assert.That(hand.RiskNote, Does.Contain("higher flush").IgnoreCase);
+        }
+
+        // Diamond ace + gutshot used to skip the nut-flush note, which only
+        // fired for hearts.
+        [Test]
+        public void DiamondAceGutshotNamesNutFlushDraw()
+        {
+            var hole = new[] { Card.Parse("Ad"), Card.Parse("Kd") };
+            var board = new[]
+            {
+                Card.Parse("Qd"), Card.Parse("Td"), Card.Parse("9c")
+            };
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 55);
+            Assert.That(hand.RiskNote, Does.Contain("nut flush").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("diamond").IgnoreCase);
+        }
+
+        // Board Q♠J♥A♦K♥T♣ is the nut straight. Every other hand chops, so
+        // the coach must not say a higher straight or a flush can beat it.
+        [Test]
+        public void BoardBroadwayStraightDoesNotWarnHigherStraightOrFlush()
+        {
+            var hole = new[] { Card.Parse("8d"), Card.Parse("3s") };
+            var board = new[]
+            {
+                Card.Parse("Qs"), Card.Parse("Jh"), Card.Parse("Ad"),
+                Card.Parse("Kh"), Card.Parse("Tc")
+            };
+
+            HandValue hero = HandEvaluator.Evaluate(hole, board);
+            Assert.That(hero.Category, Is.EqualTo(HandCategory.Straight));
+            Assert.That(LiveCoachHandNarration.BetterStraightBeats(hole, board, hero), Is.False);
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 50);
+            Assert.That(hand.YouHave, Does.Contain("straight").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("chop").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Not.Contain("can still beat").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Not.Contain("higher straight").IgnoreCase);
+        }
+
+        // Ten-high straight on T-9-8-2-3: jack-high is still possible, and a
+        // flush is not, so the warning must name the straight only.
+        [Test]
+        public void VulnerableStraightWarnsHigherStraightWithoutInventingAFlush()
+        {
+            var hole = new[] { Card.Parse("7h"), Card.Parse("6d") };
+            var board = new[]
+            {
+                Card.Parse("Tc"), Card.Parse("9s"), Card.Parse("8h"),
+                Card.Parse("2c"), Card.Parse("3d")
+            };
+
+            HandValue hero = HandEvaluator.Evaluate(hole, board);
+            Assert.That(hero.Category, Is.EqualTo(HandCategory.Straight));
+            Assert.That(LiveCoachHandNarration.BetterStraightBeats(hole, board, hero), Is.True);
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 70);
+            Assert.That(hand.RiskNote, Does.Contain("higher straight").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Not.Contain("flush").IgnoreCase);
+        }
+
         // Hand #4125 turn: 2♠ T♠ on A♠ 7♥ 8♠ 9♠ — made flush, not the nuts.
         [Test]
         public void FlushHandNamesFlushAndWarnsHigherFlush()
