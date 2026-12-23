@@ -847,14 +847,14 @@
                                         <div class="win-divider" aria-hidden="true"><span></span><i>★</i><span></span></div>
                                     }
                                     <div class="win-haul">
-                                        @if (_victoryRides)
+                                        @if (VictoryHaulArtReady)
                                         {
-                                            <img class="win-rides-img" src="img/victory/ui/rides_off_with.png" alt="" />
-                                            <span class="visually-hidden">Rides off with</span>
+                                            <img class="win-rides-img" src="@VictoryHaulArt" alt="" />
+                                            <span class="visually-hidden">@VictoryHaulSpoken</span>
                                         }
                                         else
                                         {
-                                            <div class="win-rides">RIDES OFF WITH</div>
+                                            <div class="win-rides">@VictoryHaulFallback</div>
                                         }
                                         <div class="v-pill v-pill-winnings @(_winningsSlice.IsReady ? "v-pill-sliced" : "")">
                                             @if (_winningsSlice.IsReady)
@@ -6605,7 +6605,7 @@
     }
 
     /// <summary>
-    /// Rolls the overlay's "rides off with" figure from 0 up to the final
+    /// Rolls the overlay's haul figure from 0 up to the final
     /// stack, slot-machine style. Token-guarded so a restart mid-roll stops
     /// the stale animation.
     /// </summary>

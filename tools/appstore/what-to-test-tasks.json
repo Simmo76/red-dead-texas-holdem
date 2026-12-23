@@ -3,8 +3,22 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "cage-exits-the-cage",
+      "merge": "62e7e4b",
+      "graphical": true,
+      "preview": "winpreview=1&scene=street",
+      "ready": ".win-rides-img",
+      "settleMs": 900,
+      "mustInclude": [
+        "EXITS THE CAGE WITH",
+        "RIDES OFF WITH",
+        "octagon",
+        "saloon"
+      ]
+    },
+    {
       "id": "tap-to-play-glow",
-      "merge": "8b09e12",
+      "merge": "f0d5fe2",
       "graphical": true,
       "preview": "scene=saloon",
       "ready": ".intro-overlay .intro-tap-mark",
@@ -111,20 +125,6 @@
         "stack plaque",
         "$13,863",
         "$13863"
-      ]
-    },
-    {
-      "id": "next-hand-scene-fade",
-      "merge": "89a196a",
-      "graphical": true,
-      "preview": "handfadepreview=1",
-      "ready": ".hand-transition-veil.opaque",
-      "settleMs": 400,
-      "mustInclude": [
-        "NEXT HAND",
-        "fade to black",
-        "fade back in",
-        "new deal"
       ]
     }
   ]

@@ -99,6 +99,23 @@ assert(
   'Home.razor: Sit new table plaque wired',
 );
 assert(home.includes('winpreview=1'), 'Home.razor: ?winpreview=1 hook present');
+const victory = readFileSync(join(root, 'Web/CinematicPoker.Web/Pages/Home.Victory.cs'), 'utf8');
+assert(
+  home.includes('VictoryHaulArt') && home.includes('VictoryHaulFallback'),
+  'Home.razor: haul banner follows the table world',
+);
+assert(
+  victory.includes('rides_off_with.png') && victory.includes('RIDES OFF WITH'),
+  'Home.Victory.cs: saloon haul stays rides off with',
+);
+assert(
+  victory.includes('exits_the_cage_with.png') && victory.includes('EXITS THE CAGE WITH'),
+  'Home.Victory.cs: octagon haul is exits the cage with',
+);
+assert(
+  /VictoryOctagonHaul => _tableScene == "street"/.test(victory),
+  'Home.Victory.cs: cage haul copy is used on the street scene',
+);
 assert(home.includes('win-table-panel'), 'Home.razor: THE TABLE roster panel on plaque');
 assert(
   /win-table-panel[\s\S]*?THE TABLE/.test(home),
