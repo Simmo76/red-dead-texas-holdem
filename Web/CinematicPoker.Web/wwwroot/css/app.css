@@ -2424,6 +2424,9 @@ html.resume-play .boot-screen .intro-tap-mark {
     min-height: 0;
     padding-top: 0;
     pointer-events: none;
+    /* NEXT HAND is position:fixed inside this bar. A sideways scrollport
+       would clip that plaque, and the victory row does not need to pan. */
+    overflow: visible;
 }
 
 .game3d.banner-victory .hud-bottom .actionbar-right {
@@ -2658,6 +2661,8 @@ html.notch-right .game3d.banner-victory {
     flex-direction: column;
     z-index: 8;
     overflow: visible;
+    min-width: 0;
+    max-width: 100%;
     /* Empty space between the windows stays tappable for the 3D scene. */
     pointer-events: none;
 }
@@ -2682,15 +2687,36 @@ html.notch-right .game3d.banner-victory {
     align-items: flex-end;
     justify-content: flex-start;
     gap: 12px;
-    overflow: visible;
+    /* Stay as wide as the screen. A long name or a comma amount can make
+       the row wider than that; the player thumbs the bar sideways instead
+       of losing ALL-IN or the stack figures off the right edge. */
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+    scroll-padding-inline: 8px;
+    /* Swipe the row. No track or thumb under the buttons, so the plaques
+       stay on the same baseline they had before the row could pan. */
+    scrollbar-width: none;
     --actionbar-pad-top: 8px;
     padding-top: var(--actionbar-pad-top);
     padding-left: calc(18px + env(safe-area-inset-left));
     padding-right: calc(18px + env(safe-area-inset-right));
     /* Hug the screen edge: safe-area clears the home indicator; the pad
        keeps amount badges and plaque glow inside the viewport when
-       safe-area is zero (desktop / some in-browser previews). */
+       safe-area is zero (desktop / some in-browser previews).
+       overflow-y is hidden with overflow-x, so this pad also keeps the
+       hanging suit marks inside the scrollport. */
     padding-bottom: max(var(--actionbar-bottom-pad), env(safe-area-inset-bottom, 0px));
+}
+
+.actionbar::-webkit-scrollbar {
+    display: none;
+    height: 0;
 }
 
 /* Safari / Chrome tab still reports a safe-area, but browser chrome
