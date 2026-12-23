@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-ace-high-flush-warning",
+      "merge": "31ff6d0",
+      "graphical": false,
+      "mustInclude": [
+        "ace-high flush",
+        "nut flush",
+        "higher flush",
+        "What would AI do"
+      ]
+    },
+    {
       "id": "showdown-name-shiny-capsules",
       "merge": "c7095cb",
       "graphical": true,
@@ -111,17 +122,6 @@
         "slider",
         "Poker Coach",
         "All-in"
-      ]
-    },
-    {
-      "id": "coach-name-flush-straight-threats",
-      "merge": "6f521e0",
-      "graphical": false,
-      "mustInclude": [
-        "three-heart",
-        "four-club",
-        "later streets",
-        "What would AI do"
       ]
     }
   ]
