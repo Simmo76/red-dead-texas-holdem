@@ -205,6 +205,45 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(Id(flags, "unnamed-made-hand"), Is.Not.Null);
         }
 
+        // Hand #5270: the old fallback claimed a higher flush could beat
+        // an ace-high flush that no remaining hand can beat.
+        [Test]
+        public void ImpossibleHigherFlushCopyFails()
+        {
+            var advice = Advice("RAISE $710", "raise", 96,
+                "You have an ace-high flush.",
+                "A higher flush can still beat you — that is part of the roughly 4% of the time you lose.");
+            var facts = Facts(boardCards: 5, category: HandCategory.Flush);
+            facts.HoleCards = new[] { Card.Parse("Ad"), Card.Parse("5h") };
+            facts.Board = new[]
+            {
+                Card.Parse("4d"), Card.Parse("2d"), Card.Parse("Ks"),
+                Card.Parse("Kd"), Card.Parse("9d")
+            };
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "impossible-higher-flush"), Is.Not.Null);
+        }
+
+        [Test]
+        public void RealHigherFlushCopyDoesNotFailImpossibleRule()
+        {
+            var advice = Advice("BET $45", "bet", 97,
+                "You have an ace-high flush.",
+                "This is not the nut flush — a higher flush still beats you (about 8% of random hands).");
+            var facts = Facts(boardCards: 4, category: HandCategory.Flush);
+            facts.HoleCards = new[] { Card.Parse("2s"), Card.Parse("Ts") };
+            facts.Board = new[]
+            {
+                Card.Parse("As"), Card.Parse("7h"), Card.Parse("8s"), Card.Parse("9s")
+            };
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "impossible-higher-flush"), Is.Null);
+        }
+
         [Test]
         public void NamedFlushValueBetDoesNotFailUnnamedRule()
         {

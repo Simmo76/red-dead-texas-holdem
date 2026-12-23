@@ -7,6 +7,62 @@ namespace CinematicPoker.Engine.Tests
     [TestFixture]
     public class LiveCoachHandNarrationTests
     {
+        // Hand #5270 river: A♦5♥ on 4♦2♦K♠K♦9♦ — ace-high flush. The ace is
+        // in hand, so no remaining hand makes a higher flush. Full houses
+        // and quad kings can still beat it because the board is paired.
+        [Test]
+        public void Hand5270AceHighFlushIsNotWarnedAboutAHigherFlush()
+        {
+            var hole = new[] { Card.Parse("Ad"), Card.Parse("5h") };
+            var board = new[]
+            {
+                Card.Parse("4d"), Card.Parse("2d"), Card.Parse("Ks"),
+                Card.Parse("Kd"), Card.Parse("9d")
+            };
+
+            HandValue hero = HandEvaluator.Evaluate(hole, board);
+            Assert.That(hero.Category, Is.EqualTo(HandCategory.Flush));
+            Assert.That(LiveCoachHandNarration.IsNutFlush(hole, board, hero), Is.True);
+            Assert.That(LiveCoachHandNarration.ApproxHigherFlushPercent(hole, board), Is.EqualTo(0));
+            Assert.That(LiveCoachHandNarration.BetterFlushBeats(hole, board, hero), Is.False);
+
+            LiveCoachHandContext quiet = LiveCoachHandNarration.From(hole, board, winPercent: 96);
+            Assert.That(quiet.YouHave, Does.Contain("ace-high flush").IgnoreCase);
+            Assert.That(quiet.RiskNote, Does.Not.Contain("higher flush").IgnoreCase);
+
+            LiveCoachHandContext loud = LiveCoachHandNarration.From(hole, board, winPercent: 94);
+            Assert.That(loud.RiskNote, Does.Contain("nut flush").IgnoreCase);
+            Assert.That(loud.RiskNote, Does.Not.Contain("higher flush").IgnoreCase);
+            Assert.That(loud.RiskNote, Does.Contain("full house").IgnoreCase);
+
+            CoachLesson lesson = LiveCoachRationale.UnopenedBet(96, boardCards: 5, quiet);
+            Assert.That(lesson.Lead, Does.Contain("ace-high flush").IgnoreCase);
+            Assert.That(lesson.Detail, Does.Not.Contain("higher flush").IgnoreCase);
+        }
+
+        // Ace-high flush that a straight flush can still beat: A♦3♣ on
+        // 5♦6♦7♦K♦2♣. 4♦8♦ makes 8-high straight flush.
+        [Test]
+        public void AceHighFlushStillNamesAStraightFlushWhenOneIsPossible()
+        {
+            var hole = new[] { Card.Parse("Ad"), Card.Parse("3c") };
+            var board = new[]
+            {
+                Card.Parse("5d"), Card.Parse("6d"), Card.Parse("7d"),
+                Card.Parse("Kd"), Card.Parse("2c")
+            };
+
+            HandValue hero = HandEvaluator.Evaluate(hole, board);
+            Assert.That(hero.Category, Is.EqualTo(HandCategory.Flush));
+            Assert.That(LiveCoachHandNarration.IsNutFlush(hole, board, hero), Is.False);
+            Assert.That(LiveCoachHandNarration.ApproxHigherFlushPercent(hole, board), Is.EqualTo(0));
+
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 90);
+            Assert.That(hand.YouHave, Does.Contain("ace-high flush").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Contain("straight flush").IgnoreCase);
+            Assert.That(hand.RiskNote, Does.Not.Contain("higher flush").IgnoreCase);
+        }
+
         // Hand #4125 turn: 2♠ T♠ on A♠ 7♥ 8♠ 9♠ — made flush, not the nuts.
         [Test]
         public void FlushHandNamesFlushAndWarnsHigherFlush()
