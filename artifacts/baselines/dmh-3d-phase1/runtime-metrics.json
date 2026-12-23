@@ -1,0 +1,96 @@
+{
+  "capturedAt": "2026-12-15T09:17:35.018Z",
+  "timezoneNote": "UTC timestamps; user zone Australia/Perth = UTC+8",
+  "environment": "cloud-agent-linux-chromium-llvmpipe",
+  "commit": "4eaad25",
+  "deviceGate": "PENDING — no physical iPhone 13; Chromium llvmpipe software GL only; FPS not comparable to device",
+  "startupMs": 67017,
+  "ready": {
+    "ok": true,
+    "audit": {
+      "backdrop": "SALOON",
+      "saloonLoaded": true,
+      "stdWithMap": 114,
+      "stdNoMap": 11,
+      "basicWithMap": 22,
+      "geometries": 90,
+      "textures": 168
+    },
+    "seats": 6,
+    "ms": 1.3999999999650754,
+    "render": {
+      "frame": 127,
+      "calls": 128,
+      "triangles": 719598,
+      "points": 0,
+      "lines": 0
+    }
+  },
+  "timing": {
+    "sampleCount": 150,
+    "avgMs": 523.79,
+    "p50Ms": 533.3,
+    "p95Ms": 583.4,
+    "p99Ms": 650,
+    "minMs": -11.8,
+    "maxMs": 650,
+    "approxFps": 1.9,
+    "drawCalls": 126,
+    "triangles": 719530,
+    "geometries": 92,
+    "textures": 168,
+    "seats": 6,
+    "saloon": true,
+    "gfxLite": false,
+    "mem": {
+      "usedJSHeapMB": 142.1,
+      "totalJSHeapMB": 143.1
+    },
+    "gpu": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "canvas": {
+      "cssW": 844,
+      "cssH": 390,
+      "bufW": 1477,
+      "bufH": 682
+    },
+    "audit": {
+      "backdrop": "SALOON",
+      "saloonLoaded": true,
+      "stdWithMap": 114,
+      "stdNoMap": 11,
+      "basicWithMap": 22,
+      "geometries": 92,
+      "textures": 168
+    }
+  },
+  "consoleTail": [],
+  "branch": "cursor/dmh-3d-phase1-baseline-b19c",
+  "qualityTier": 0,
+  "captureMethod": "canvas.toDataURL after pokerScene.renderNow; HTML overlays hidden",
+  "tableMetrics": {
+    "seats": 6,
+    "saloon": true,
+    "drawCalls": 300,
+    "triangles": 1004057,
+    "geometries": 102,
+    "textures": 186,
+    "audit": {
+      "backdrop": "SALOON",
+      "saloonLoaded": true,
+      "stdWithMap": 226,
+      "stdNoMap": 11,
+      "basicWithMap": 24,
+      "geometries": 102,
+      "textures": 186
+    },
+    "gpu": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)"
+  },
+  "rafTimingSoftwareGL": {
+    "avgMs": 187.44,
+    "p50": 16.7,
+    "p95": 616.6,
+    "p99": 4666.6,
+    "approxFps": 5.3,
+    "n": 90
+  }
+}
