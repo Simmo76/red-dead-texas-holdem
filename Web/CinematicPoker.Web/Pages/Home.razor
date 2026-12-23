@@ -2096,7 +2096,11 @@
         _settingsLoaded = !string.IsNullOrEmpty(_playerName) || JS is IJSInProcessRuntime;
         // The title menu is only for a fresh visit. Switching saloon/octagon
         // reloads this page; that return goes straight back to the table.
-        _resumePlay = ReadInGameSync() && !string.IsNullOrEmpty(_playerName);
+        // ?scene=saloon or ?scene=street keeps the title card up so that
+        // splash can be checked without clearing a saved hand.
+        _resumePlay = SceneFromUrl() == null
+            && ReadInGameSync()
+            && !string.IsNullOrEmpty(_playerName);
         if (_resumePlay) _introStarted = true;
         ReadInviteRoomFromUrl();
         NoteCoachPreviewFromUrl();
@@ -2499,7 +2503,8 @@
             // names. Keep a saved name only when it is still in the pool
             // (and not already taken); anything else is remapped to a fresh
             // pool name so retired names never resurface mid-session.
-            if (saved.tableScene == "street" || saved.tableScene == "saloon")
+            if (SceneFromUrl() == null
+                && (saved.tableScene == "street" || saved.tableScene == "saloon"))
                 _tableScene = saved.tableScene;
             string savedScene = string.IsNullOrEmpty(saved.tableScene) ? "saloon" : saved.tableScene;
             ClearSceneNpcNameMaps();
@@ -6758,9 +6763,23 @@
 
     private string ReadSceneSync()
     {
+        var forced = SceneFromUrl();
+        if (forced != null) return forced;
         if (JS is not IJSInProcessRuntime sync) return _tableScene;
         try { return sync.Invoke<string>("pokerInvite.scene") == "street" ? "street" : "saloon"; }
         catch (JSException) { return _tableScene; }
+    }
+
+    // ?scene=saloon or ?scene=street opens that title splash directly.
+    private string SceneFromUrl()
+    {
+        var uri = Nav.Uri;
+        if (uri.Contains("scene=street", StringComparison.OrdinalIgnoreCase)
+            || uri.Contains("scene=octagon", StringComparison.OrdinalIgnoreCase))
+            return "street";
+        if (uri.Contains("scene=saloon", StringComparison.OrdinalIgnoreCase))
+            return "saloon";
+        return null;
     }
 
     // True after the player has passed the title menu in this tab.

@@ -25,7 +25,7 @@
          vendored in fonts/ so the game needs no network at all — the
          @font-face declarations live at the top of css/app.css. -->
     <link rel="preload" href="fonts/rye-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="css/app.css?v=133" />
+    <link rel="stylesheet" href="css/app.css?v=134" />
     <!-- Certified Victor window only. Selectors never leave .victory-cert-slide. -->
     <link rel="stylesheet" href="css/certified-victor.css?v=15" />
     <script>
@@ -59,9 +59,15 @@
         // that return is a plain loader, not the title menu.
         (function () {
             try {
+                // ?scene=saloon or ?scene=street (octagon) opens that title
+                // card even if this browser last played the other scene.
+                var forced = new URLSearchParams(location.search).get('scene');
+                if (forced === 'octagon') forced = 'street';
+                if (forced === 'street' || forced === 'saloon')
+                    localStorage.setItem('cinematic-poker-table-scene', forced);
                 if (localStorage.getItem('cinematic-poker-table-scene') === 'street')
                     document.documentElement.classList.add('scene-street');
-                if (sessionStorage.getItem('cinematic-poker-in-game') === '1')
+                if (!forced && sessionStorage.getItem('cinematic-poker-in-game') === '1')
                     document.documentElement.classList.add('resume-play');
             } catch (e) { }
         })();
@@ -158,7 +164,7 @@
     <!-- Bump ?v= on scene/audio changes so phones don't serve a stale cache. -->
     <script src="js/poker-log.js?v=1"></script>
     <script src="js/poker-profile.js?v=1"></script>
-    <script src="js/poker-invite.js?v=5"></script>
+    <script src="js/poker-invite.js?v=6"></script>
     <script>
         // Local beta: the Blazor dev server runs on 5000 while the SignalR
         // process runs on 5080. Production keeps both behind one origin.
@@ -178,7 +184,7 @@
     <script src="js/poker-screenshot.js?v=17"></script>
     <script src="js/poker-cert-zoom.js?v=1"></script>
     <script src="js/poker-hands-zoom.js?v=4"></script>
-    <script type="module" src="js/poker-scene.js?v=133"></script>
+    <script type="module" src="js/poker-scene.js?v=134"></script>
     <script src="_framework/blazor.webassembly.js"></script>
 </body>
 

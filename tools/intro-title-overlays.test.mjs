@@ -31,6 +31,8 @@ assert(
 );
 assert(home.includes('src="img/intro-title.png'), 'Home.razor: shared intro-title.png');
 assert(home.includes('src="img/intro-tap.png'), 'Home.razor: shared intro-tap.png');
+assert(home.includes('scene=street'), 'Home.razor: ?scene=street opens the octagon title');
+assert(home.includes('scene=saloon'), 'Home.razor: ?scene=saloon opens the saloon title');
 
 assert(css.includes('intro-splash-street.jpg'), 'css: street splash asset');
 assert(css.includes('1819 / 865') || css.includes('1819/865'), 'css: street art aspect 1819×865');
@@ -49,6 +51,14 @@ assert(
 assert(
   !/\.intro-splash-art\.street[\s\S]{0,120}filter:\s*blur/.test(css),
   'css: street splash must not use blur fill',
+);
+assert(
+  /@keyframes intro-tap-breathe\s*\{[\s\S]*brightness\(1\.22\)[\s\S]*drop-shadow\(0 0 18px rgba\(255, 220, 120, 1\)\)/.test(css),
+  'css: Tap to Play glow brightens at the pulse peak',
+);
+assert(
+  /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*\.intro-tap-mark\s*\{[\s\S]*animation:\s*none/.test(css),
+  'css: Tap to Play glow stays still when reduced motion is requested',
 );
 
 console.log('intro-title-overlays: OK (shared plaques, street spacing, clean backdrop)');

@@ -885,7 +885,8 @@ html.resume-play .boot-screen .intro-tap-mark {
 }
 
 /* Separate plaque so the button can be swapped without repainting the title.
-   The whole splash is the hit target; this image is the cue. */
+   The whole splash is the hit target; this image is the cue. The gold halo
+   breathes in and out so the plate reads as a live button. */
 .intro-tap-mark {
     position: absolute;
     left: 50%;
@@ -895,17 +896,43 @@ html.resume-play .boot-screen .intro-tap-mark {
     height: auto;
     transform: translate(-50%, -50%);
     pointer-events: none;
-    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+    filter:
+        brightness(1)
+        drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45))
+        drop-shadow(0 0 2px rgba(255, 200, 80, 0.12))
+        drop-shadow(0 0 10px rgba(255, 150, 40, 0.08));
     animation: intro-tap-breathe 1.7s ease-in-out infinite;
 }
 
 @keyframes intro-tap-breathe {
-    0%, 100% { opacity: 0.86; }
-    50% { opacity: 1; }
+    0%, 100% {
+        opacity: 0.92;
+        filter:
+            brightness(1)
+            drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5))
+            drop-shadow(0 0 2px rgba(255, 200, 80, 0.12))
+            drop-shadow(0 0 10px rgba(255, 150, 40, 0.08));
+    }
+    50% {
+        opacity: 1;
+        filter:
+            brightness(1.22)
+            drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35))
+            drop-shadow(0 0 18px rgba(255, 220, 120, 1))
+            drop-shadow(0 0 42px rgba(255, 150, 40, 0.88));
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .intro-tap-mark { animation: none; }
+    .intro-tap-mark {
+        animation: none;
+        opacity: 1;
+        filter:
+            brightness(1.1)
+            drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45))
+            drop-shadow(0 0 14px rgba(255, 210, 100, 0.85))
+            drop-shadow(0 0 28px rgba(255, 150, 40, 0.45));
+    }
 }
 
 /* Name prompt: dim the art so the form stays readable. */
