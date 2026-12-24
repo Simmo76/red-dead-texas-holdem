@@ -1,7 +1,7 @@
 What to test in this build:
 
 1. Coach names the club flush on ace-high
-When you have no pair and the board shows three or four clubs, such as king-jack on queen-four-nine of clubs, tap What would AI do?
+When you have no pair and the board shows three or four clubs, such as King-Jack on queen-four-nine of clubs, tap What would AI do?
 Expect Why this play to warn that two clubs is a flush and one club is a flush draw. On a river with four clubs, expect it to say anyone holding a club already has a flush.
 
 2. Coach names the two-heart flush on a set
