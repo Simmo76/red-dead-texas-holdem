@@ -3,6 +3,28 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-ace-high-club-flush",
+      "merge": "e35293e",
+      "graphical": false,
+      "mustInclude": [
+        "four clubs",
+        "flush draw",
+        "What would AI do",
+        "king-jack"
+      ]
+    },
+    {
+      "id": "coach-trips-two-heart-flush",
+      "merge": "edddfe4",
+      "graphical": false,
+      "mustInclude": [
+        "two hearts",
+        "flush",
+        "three of a kind",
+        "What would AI do"
+      ]
+    },
+    {
       "id": "coach-portrait-clears-housing",
       "merge": "b9d1d6a",
       "graphical": true,
@@ -103,31 +125,6 @@
         "Kickers",
         "Why this play",
         "gold ring"
-      ]
-    },
-    {
-      "id": "coach-advice-hand-card-glow",
-      "merge": "735dcd1",
-      "graphical": true,
-      "preview": "play:advice",
-      "ready": ".ai-advice-why-lead",
-      "settleMs": 0,
-      "mustInclude": [
-        "hole cards",
-        "glow",
-        "Why this play",
-        "two pair"
-      ]
-    },
-    {
-      "id": "coach-board-pair-hero-flush-draw",
-      "merge": "0345562",
-      "graphical": false,
-      "mustInclude": [
-        "board's pair",
-        "flush draw",
-        "ace-high",
-        "What would AI do"
       ]
     }
   ]
