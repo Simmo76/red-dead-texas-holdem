@@ -120,7 +120,7 @@ namespace CinematicPoker.Engine.Coaching
                 case HandCategory.TwoPair:
                     return TwoPairRisk(hole, board, losePercent, opponents);
                 case HandCategory.ThreeOfAKind:
-                    return TripsRisk(board, losePercent);
+                    return TripsRisk(hole, board, losePercent);
                 case HandCategory.FullHouse:
                     return losePercent >= 5
                         ? "A better full house or four of a kind still beats you — that is part of the roughly "
@@ -830,17 +830,60 @@ namespace CinematicPoker.Engine.Coaching
             return string.Empty;
         }
 
-        private static string TripsRisk(IReadOnlyList<Card> board, int losePercent)
+        /// <summary>
+        /// Trips beaters, plus the live board flush/straight threat.
+        /// Hand #5348: set of queens on 6♥2♥T♥Q♣. Equity was high enough
+        /// that the old lose% gate left the two-heart flush silent.
+        /// </summary>
+        private static string TripsRisk(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            int losePercent)
         {
+            // Always name a live flush or straight. A set can be a big
+            // favourite versus random cards and still lose when the
+            // opponent holds two of the board's three suit cards.
+            string texture = BoardTextureRiskSentence(board);
+            string heroDraw = HeroFlushDrawRiskSuffix(hole, board);
+
             if (losePercent >= 8)
             {
-                return LiveCoachBoard.IsPaired(board) || LiveCoachBoard.IsFlushHeavy(board)
-                    ? "Full houses, quads, or a flush can still beat trips — you lose about "
-                        + losePercent + "% of the time."
-                    : "A higher set or full house can still beat you — about "
+                string core;
+                if (LiveCoachBoard.IsPaired(board))
+                {
+                    core = "Full houses or quads can still beat trips — you lose about "
+                        + losePercent + "% of the time.";
+                }
+                else if (LiveCoachBoard.IsFlushHeavy(board))
+                {
+                    core = "A flush can still beat trips — you lose about "
+                        + losePercent + "% of the time.";
+                }
+                else
+                {
+                    core = "A higher set or full house can still beat you — about "
                         + losePercent + "% of the time you lose.";
+                }
+                return core + texture + heroDraw;
             }
-            return string.Empty;
+
+            if (string.IsNullOrEmpty(texture) && string.IsNullOrEmpty(heroDraw))
+                return string.Empty;
+
+            // High equity used to stay silent. Lead with the threat itself
+            // rather than "Watch also", which assumes an earlier warning.
+            string note = string.Empty;
+            if (!string.IsNullOrEmpty(texture))
+            {
+                note = texture.TrimStart();
+                const string watchAlso = "Watch also for ";
+                if (note.StartsWith(watchAlso, StringComparison.Ordinal))
+                    note = "Opponents can still beat you with "
+                        + note.Substring(watchAlso.Length);
+            }
+            if (!string.IsNullOrEmpty(heroDraw))
+                note += heroDraw;
+            return note.TrimStart();
         }
 
         private static string FlushRisk(

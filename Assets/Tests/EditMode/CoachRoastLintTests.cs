@@ -109,6 +109,48 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(Id(flags, "unnamed-flush-threat"), Is.Not.Null);
         }
 
+        // Hand #5348: trips on three hearts must name the two-heart flush.
+        [Test]
+        public void TripsOnThreeHeartBoardMustNameFlushThreat()
+        {
+            var advice = Advice("CALL $53", "call", 94,
+                "You have a set of queens. Calling $53 is worth it — you win often enough that the pot covers the price. Put the chips in.",
+                "To break even you need to win about 29 times out of 100; we think you win about 94.");
+            var facts = Facts(boardCards: 4, category: HandCategory.ThreeOfAKind, facingBet: true);
+            facts.BoardFlushSuitCount = 3;
+            facts.HasFlushDraw = true;
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "unnamed-flush-threat"), Is.Not.Null);
+            Assert.That(Id(flags, "unnamed-hero-flush-draw"), Is.Not.Null);
+        }
+
+        [Test]
+        public void FixedTurnSetOfQueensThreeHeartCopyDoesNotFailTextureRules()
+        {
+            var hole = new[] { Card.Parse("Qh"), Card.Parse("Qd") };
+            var board = new[]
+            {
+                Card.Parse("6h"), Card.Parse("2h"), Card.Parse("Th"),
+                Card.Parse("Qc")
+            };
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 94);
+            CoachLesson lesson = LiveCoachRationale.FacingCall(53, 94, 29, hand);
+            var advice = Advice("CALL $53", "call", 94, lesson.Lead, lesson.Detail);
+            var facts = Facts(boardCards: 4, category: HandCategory.ThreeOfAKind, facingBet: true);
+            facts.BoardFlushSuitCount = LiveCoachBoard.MaxSuitCount(board);
+            facts.HasMadeStraightThreat = LiveCoachBoard.HasMadeStraightThreat(board);
+            facts.HasFlushDraw = LiveCoachBoard.HasFlushDraw(hole, board);
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "unnamed-flush-threat"), Is.Null);
+            Assert.That(Id(flags, "unnamed-hero-flush-draw"), Is.Null);
+            Assert.That(Id(flags, "unnamed-straight-threat"), Is.Null);
+            Assert.That(Fails(flags), Is.Empty);
+        }
+
         [Test]
         public void FixedRiverTwoPairFourClubCopyDoesNotFailTextureRules()
         {

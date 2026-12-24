@@ -77,19 +77,23 @@ namespace CinematicPoker.Engine.Coaching
                         "River copy invents a flush completing on a later card.");
             }
 
-            // One-pair and two-pair lessons must name live board flush /
-            // straight threats (three hearts flop, four-club river, Q9
-            // straight on K-T-J). Hand #4428: QT two pair on four clubs
-            // only said "sets and better two pair".
+            // One-pair, two-pair, and trips lessons must name live board
+            // flush / straight threats (three hearts flop, four-club river,
+            // Q9 straight on K-T-J). Hand #4428: QT two pair on four clubs
+            // only said "sets and better two pair". Hand #5348: set of
+            // queens on three hearts never said two hearts is a flush.
             if (boardCards >= 3
                 && (facts.Category == HandCategory.Pair
-                    || facts.Category == HandCategory.TwoPair)
+                    || facts.Category == HandCategory.TwoPair
+                    || facts.Category == HandCategory.ThreeOfAKind)
                 && !facts.AceKingCheap
                 && !facts.CheapPreflop)
             {
                 string holding = facts.Category == HandCategory.TwoPair
                     ? "Two-pair"
-                    : "One-pair";
+                    : facts.Category == HandCategory.ThreeOfAKind
+                        ? "Trips"
+                        : "One-pair";
                 if (facts.BoardFlushSuitCount >= 3
                     && !MentionsFlushThreat(copy))
                     Fail(flags, "unnamed-flush-threat",
@@ -104,19 +108,20 @@ namespace CinematicPoker.Engine.Coaching
                         + " copy never names a makeable straight on this board.");
             }
 
-            // Board-pair (or any one-pair) with a live flush draw must name
-            // *hero's* draw — not only "Watch also for a possible club flush"
-            // for opponents (A♣3♣ on 6♣8♣6♠ roast).
+            // Board-pair (or any one-pair / trips) with a live flush draw
+            // must name *hero's* draw — not only the opponent flush threat
+            // (A♣3♣ on 6♣8♣6♠ roast; set of queens with Q♥ on three hearts).
             if (boardCards >= 3
                 && boardCards < 5
-                && facts.Category == HandCategory.Pair
+                && (facts.Category == HandCategory.Pair
+                    || facts.Category == HandCategory.ThreeOfAKind)
                 && facts.HasFlushDraw
                 && !facts.AceKingCheap
                 && !facts.CheapPreflop
                 && !MentionsHeroFlushDraw(copy))
             {
                 Fail(flags, "unnamed-hero-flush-draw",
-                    "One-pair copy never names hero's live flush draw.");
+                    "One-pair or trips copy never names hero's live flush draw.");
             }
 
             // Hand #3981 / #3887: never call a clear favourite "not a clear favourite".
