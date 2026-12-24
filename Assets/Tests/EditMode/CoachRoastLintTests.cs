@@ -126,6 +126,46 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(Id(flags, "unnamed-hero-flush-draw"), Is.Not.Null);
         }
 
+        // Hand #5356: ace-high on a four-club river must name the flush.
+        [Test]
+        public void HighCardOnFourClubRiverMustNameFlushThreat()
+        {
+            var advice = Advice("CHECK", "check", 18,
+                "You have high card only (ace high). Weak showdown hand. Check and hope they check back.",
+                "Without a pair you are usually behind — you lose about 82% of the time from here. With about 18% equity you are usually behind. All five board cards are out — there is no later card to wait for.");
+            var facts = Facts(boardCards: 5, category: HandCategory.HighCard);
+            facts.BoardFlushSuitCount = 4;
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "unnamed-flush-threat"), Is.Not.Null);
+        }
+
+        [Test]
+        public void FixedRiverAceHighFourClubCopyDoesNotFailTextureRules()
+        {
+            var hole = new[] { Card.Parse("Kd"), Card.Parse("Js") };
+            var board = new[]
+            {
+                Card.Parse("Qc"), Card.Parse("4c"), Card.Parse("9c"),
+                Card.Parse("5h"), Card.Parse("Ac")
+            };
+            LiveCoachHandContext hand = LiveCoachHandNarration.From(hole, board, winPercent: 18);
+            CoachLesson lesson = LiveCoachRationale.UnopenedCheck(
+                18, boardCards: 5, HandCategory.HighCard, hand);
+            var advice = Advice("CHECK", "check", 18, lesson.Lead, lesson.Detail);
+            var facts = Facts(boardCards: 5, category: HandCategory.HighCard);
+            facts.BoardFlushSuitCount = LiveCoachBoard.MaxSuitCount(board);
+            facts.HasMadeStraightThreat = LiveCoachBoard.HasMadeStraightThreat(board);
+
+            IReadOnlyList<RoastFlag> flags = CoachRoastLint.Check(advice, facts);
+
+            Assert.That(Id(flags, "unnamed-flush-threat"), Is.Null);
+            Assert.That(Id(flags, "unnamed-straight-threat"), Is.Null);
+            Assert.That(Id(flags, "river-flush-draw-invented"), Is.Null);
+            Assert.That(Fails(flags), Is.Empty);
+        }
+
         [Test]
         public void FixedTurnSetOfQueensThreeHeartCopyDoesNotFailTextureRules()
         {

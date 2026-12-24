@@ -203,6 +203,30 @@ namespace CinematicPoker.Engine.Coaching
             IReadOnlyList<Card> board,
             int losePercent)
         {
+            // Hand #5356: K♦J♠ on Q♣4♣9♣5♥A♣. The gutshot note on earlier
+            // streets, and the ace-high river note, never named the club
+            // flush. Append the live board threat on every high-card path.
+            string note = HighCardRiskCore(hole, board, losePercent);
+            string texture = BoardTextureRiskSentence(board);
+            if (string.IsNullOrEmpty(texture))
+                return note;
+            if (string.IsNullOrEmpty(note))
+            {
+                string alone = texture.TrimStart();
+                const string watchAlso = "Watch also for ";
+                if (alone.StartsWith(watchAlso, StringComparison.Ordinal))
+                    alone = "Opponents can still have "
+                        + alone.Substring(watchAlso.Length);
+                return alone;
+            }
+            return note + texture;
+        }
+
+        private static string HighCardRiskCore(
+            IReadOnlyList<Card> hole,
+            IReadOnlyList<Card> board,
+            int losePercent)
+        {
             int boardCards = board?.Count ?? 0;
             string cardsLeft = boardCards >= 4
                 ? "One card is still to come."

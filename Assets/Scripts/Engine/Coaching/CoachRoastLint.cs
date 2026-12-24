@@ -77,13 +77,15 @@ namespace CinematicPoker.Engine.Coaching
                         "River copy invents a flush completing on a later card.");
             }
 
-            // One-pair, two-pair, and trips lessons must name live board
-            // flush / straight threats (three hearts flop, four-club river,
-            // Q9 straight on K-T-J). Hand #4428: QT two pair on four clubs
+            // Made-hand and high-card lessons must name live board flush /
+            // straight threats (three hearts flop, four-club river, Q9
+            // straight on K-T-J). Hand #4428: QT two pair on four clubs
             // only said "sets and better two pair". Hand #5348: set of
             // queens on three hearts never said two hearts is a flush.
+            // Hand #5356: K♦J♠ ace-high on four clubs never named the flush.
             if (boardCards >= 3
-                && (facts.Category == HandCategory.Pair
+                && (facts.Category == HandCategory.HighCard
+                    || facts.Category == HandCategory.Pair
                     || facts.Category == HandCategory.TwoPair
                     || facts.Category == HandCategory.ThreeOfAKind)
                 && !facts.AceKingCheap
@@ -93,7 +95,9 @@ namespace CinematicPoker.Engine.Coaching
                     ? "Two-pair"
                     : facts.Category == HandCategory.ThreeOfAKind
                         ? "Trips"
-                        : "One-pair";
+                        : facts.Category == HandCategory.HighCard
+                            ? "High-card"
+                            : "One-pair";
                 if (facts.BoardFlushSuitCount >= 3
                     && !MentionsFlushThreat(copy))
                     Fail(flags, "unnamed-flush-threat",
