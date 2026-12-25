@@ -1076,15 +1076,6 @@
                         }
                         <img class="settings-divider" src="img/settings/row_divider.png" alt="" draggable="false" />
                         <div class="settings-row">
-                            <span class="settings-label" id="settings-gallery-label">GALLERY OF WINS</span>
-                            <button type="button" class="set-plate set-selector" aria-labelledby="settings-gallery-label"
-                                    @onclick="OpenVictoryGalleryFromSettings">
-                                <SettingsPlateFrame Kind="selector" />
-                                <span class="set-face">VIEW WINS</span>
-                            </button>
-                        </div>
-                        <img class="settings-divider" src="img/settings/row_divider.png" alt="" draggable="false" />
-                        <div class="settings-row">
                             <label class="settings-label" for="settings-scene">SCENE</label>
                             <div class="set-plate set-selector @(_isGuest ? "is-disabled" : null)">
                                 <SettingsPlateFrame Kind="selector" />
@@ -1110,6 +1101,13 @@
                             <button type="button" class="set-plate set-utility" @onclick="ExportFromSettings">
                                 <SettingsPlateFrame Kind="utility" />
                                 <span class="set-face"><svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>EXPORT STATS</span>
+                            </button>
+                        </div>
+                        <div class="settings-action-row">
+                            <button type="button" class="set-plate set-utility" @onclick="OpenVictoryGalleryFromSettings"
+                                    title="Open the Gallery of Wins" aria-label="Gallery of Wins">
+                                <SettingsPlateFrame Kind="utility" />
+                                <span class="set-face"><svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="11" height="14" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="5" width="11" height="14" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>GALLERY OF WINS</span>
                             </button>
                         </div>
                         <div class="settings-action-row">
