@@ -2434,6 +2434,47 @@ html.resume-play .boot-screen .intro-tap-mark {
     pointer-events: auto;
 }
 
+/* Settings browse: leave the live hand alone and park BACK where NEXT HAND sits. */
+.game3d.gallery-browse .hud-stack,
+.game3d.gallery-browse .actionbar-left,
+.game3d.gallery-browse .slider-panel,
+.game3d.gallery-browse .ai-advice {
+    display: none;
+}
+
+.game3d.gallery-browse .gallery-back {
+    min-width: 132px;
+    min-height: 44px;
+    padding: 8px 22px;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+}
+
+.victory-gallery-empty {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(86vw, 520px);
+    min-height: min(62vh, 420px);
+    pointer-events: none;
+}
+
+.victory-gallery-empty-copy {
+    position: relative;
+    z-index: 1;
+    padding: 28px 32px;
+    text-align: center;
+    color: #f6e7c1;
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.victory-gallery-empty-copy p {
+    margin: 10px 0 0;
+    font-size: clamp(15px, 2.4vw, 20px);
+    letter-spacing: 0.04em;
+}
+
 /* Sensor housing on the right: the cap above would slide NEXT under it. */
 html.notch-right .game3d.banner-victory {
     --victory-next-edge: max(10px, env(safe-area-inset-right, 0px));
