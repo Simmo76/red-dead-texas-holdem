@@ -3,8 +3,22 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-called-win",
+      "merge": "0266679",
+      "graphical": true,
+      "preview": "coachpreview=1&coachcallwin=1",
+      "ready": ".coach-panel",
+      "settleMs": 2500,
+      "mustInclude": [
+        "WHAT WENT WELL",
+        "Well done",
+        "ONE THING TO TRY",
+        "calling"
+      ]
+    },
+    {
       "id": "coach-player-full-name",
-      "merge": "cac8ecd",
+      "merge": "737aeb9",
       "graphical": true,
       "preview": "coachpreview=1&coachseat=Morgan%20Cage-Breaker",
       "ready": ".coach-player-name",
@@ -111,20 +125,6 @@
         "nut flush",
         "higher flush",
         "What would AI do"
-      ]
-    },
-    {
-      "id": "showdown-name-shiny-capsules",
-      "merge": "c7095cb",
-      "graphical": true,
-      "preview": "showdownpreview=1",
-      "ready": ".showdown-strip",
-      "settleMs": 800,
-      "mustInclude": [
-        "showdown",
-        "gold-rimmed",
-        "shiny gold",
-        "dark outline"
       ]
     }
   ]
