@@ -420,9 +420,9 @@ namespace CinematicPoker.Engine.Coaching
             "You put chips in. One thing to try: before you bet or raise, name who can call and what you do when they do.";
 
         /// <summary>
-        /// Post-hand raise lesson. Uses the finished cards and who took the
-        /// pot. Never prices the raise from showdown equity, and never
-        /// repeats a fold-equity disclaimer as the thing to try.
+        /// Post-hand raise lesson. Uses the finished cards, the uncalled
+        /// return, and who took the pot. Never prices the raise from showdown
+        /// equity, and never repeats a fold-equity disclaimer as the thing to try.
         /// </summary>
         public static string RaiseLesson(
             CompletedHandRecord hand,
@@ -443,6 +443,7 @@ namespace CinematicPoker.Engine.Coaching
             HandValue? heroFinal = showdown ? ScoreCards(hand.HeroHoleCards, hand.FinalBoard) : null;
             HandValue? oppFinal = showdown ? BestShownOpponent(hand) : null;
             bool won = hand.HeroNet > 0 && !hand.HeroFolded;
+            long returned = HeroUncalledReturn(hand);
 
             if (won && hand.WonByFolds)
             {
@@ -468,8 +469,21 @@ namespace CinematicPoker.Engine.Coaching
 
                 string yours = HandOutcomeExplainer.CategoryPhrase(heroFinal.Value);
                 string theirs = WithArticle(HandOutcomeExplainer.CategoryPhrase(oppFinal.Value));
-                if (heroFinal.Value.Category >= HandCategory.ThreeOfAKind
-                    || oppFinal.Value.Category == HandCategory.HighCard)
+                bool crushed = heroFinal.Value.Category >= HandCategory.ThreeOfAKind
+                    || oppFinal.Value.Category == HandCategory.HighCard;
+                // Hand #5708 crushed the table, and part of the bet came back
+                // because they could not cover it. Keep the well-done, and
+                // name the size the player can use next time.
+                if (returned > 0)
+                {
+                    string lead = crushed
+                        ? "Well done. You crushed it with " + yours + ". They showed " + theirs + ". "
+                        : "Well done. Your " + yours + " held up against " + theirs + ". ";
+                    return lead + VictoryScreen.FormatGrouped(returned)
+                        + " came back — keep " + gerund + ", sized to the chips they have left.";
+                }
+
+                if (crushed)
                 {
                     return "Well done. You crushed it with " + yours + ". They showed " + theirs
                         + " — keep " + gerund + " when a worse hand will still call.";
@@ -498,6 +512,15 @@ namespace CinematicPoker.Engine.Coaching
             }
 
             return "This " + verb + " did not hold up. One thing to try: name who still calls, and which of those hands beat you, before the chips go in.";
+        }
+
+        private static long HeroUncalledReturn(CompletedHandRecord hand)
+        {
+            if (hand?.Returns == null) return 0;
+            long returned = 0;
+            foreach (UncalledReturn item in hand.Returns)
+                if (item != null && item.Seat == hand.HeroSeat) returned += item.Amount;
+            return returned;
         }
 
         private static bool FoldedBeforeFlop(CompletedHandRecord hand)
