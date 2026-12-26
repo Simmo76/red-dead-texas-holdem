@@ -5,7 +5,7 @@
 //   NODE_PATH=/tmp/pw/node_modules node tools/appstore/capture-what-to-test.mjs \
 //     --base http://127.0.0.1:5181 --task <id> --label before|after
 //
-// --preview overrides the manifest query (use play:advice or play:thinking
+// --preview overrides the manifest query (use play:advice, play:bet, or play:thinking
 // when that commit has no deep link). --seed-win stores a sample pot win so
 // ?victorygallery=1 can paint the certificate on builds that do not seed it.
 // Writes
@@ -109,6 +109,41 @@ async function playUntil(page, mode) {
         await page.waitForTimeout(1500);
         continue;
       }
+    } else if (mode === 'bet') {
+      const bet = page.locator('.actionbar .act.bet, .actionbar .act.raise');
+      if (await bet.count() && await bet.first().isVisible().catch(() => false)) {
+        await bet.first().click({ timeout: 3000 }).catch(() => {});
+        await page.waitForSelector('.slider-tooltip', { timeout: 8000 }).catch(() => {});
+        const coach = page.locator('.ai-advice.collapsed');
+        if (await coach.count() && await coach.first().isVisible().catch(() => false)) {
+          await coach.first().click({ timeout: 3000 }).catch(() => {});
+          await page.waitForTimeout(400);
+        }
+        const input = page.locator('.slider-control input[type="range"]');
+        const box = await input.boundingBox().catch(() => null);
+        if (box) {
+          const y = box.y + box.height / 2;
+          await page.mouse.move(box.x + 16, y);
+          await page.mouse.down();
+          await page.mouse.move(box.x + box.width * 0.22, y, { steps: 8 });
+          await page.waitForTimeout(200);
+        }
+        await shot(page);
+        await page.mouse.up().catch(() => {});
+        return;
+      }
+      const check = page.locator('.actionbar .act.check');
+      const call = page.locator('.actionbar .act.call');
+      if (await check.first().isVisible().catch(() => false)) {
+        await check.first().click({ timeout: 2000 }).catch(() => {});
+      } else if (await call.first().isVisible().catch(() => false)) {
+        await call.first().click({ timeout: 2000 }).catch(() => {});
+      } else {
+        const next = page.locator('.actionbar .ff-next');
+        if (await next.first().isVisible().catch(() => false)) {
+          await next.first().click({ timeout: 2000 }).catch(() => {});
+        }
+      }
     } else if (mode === 'thinking') {
       const showing = await page.evaluate(() => {
         const el = document.querySelector('.waiting');
@@ -209,6 +244,7 @@ const page = await context.newPage();
 page.setDefaultTimeout(30000);
 try {
   if (preview === 'play:advice') await playUntil(page, 'advice');
+  else if (preview === 'play:bet') await playUntil(page, 'bet');
   else if (preview === 'play:thinking') await playUntil(page, 'thinking');
   else if (preview === 'play:win') await playUntil(page, 'win');
   else if (preview) await openPreview(page);

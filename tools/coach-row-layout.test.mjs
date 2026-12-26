@@ -30,6 +30,6 @@ assert(
   /\.coach-layer\s*\{[^}]*z-index:\s*24/.test(css),
   'Hand Review stays above the live coach stack',
 );
-assert(index.includes('css/app.css?v=137'), 'stylesheet cache key bumped for the coach layout');
+assert(index.includes('css/app.css?v=138'), 'stylesheet cache key bumped for the coach layout');
 
 console.log('coach-row-layout: ok');
