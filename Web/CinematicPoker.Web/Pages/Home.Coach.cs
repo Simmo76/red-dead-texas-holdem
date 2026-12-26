@@ -172,8 +172,9 @@ namespace CinematicPoker.Web.Pages
             + (_victoryGalleryPreview ? " victory-gallery-preview" : "")
             + (_hudBoardExpanded ? " board-expanded" : "")
             + (_shotBusy ? " shot-busy" : "")
-            + (_banner != null && !_sessionOver && _playerWonPot ? " banner-victory" : "")
-            + (_banner != null && !_sessionOver && !_playerWonPot ? " banner-opponent" : "")
+            + (_galleryBrowse || (_banner != null && !_sessionOver && _playerWonPot) ? " banner-victory" : "")
+            + (!_galleryBrowse && _banner != null && !_sessionOver && !_playerWonPot ? " banner-opponent" : "")
+            + (_galleryBrowse ? " gallery-browse" : "")
             + (_coachOpen && _coachUseScene ? " coach-open" : "")
             + (_coachOpen && !_coachUseScene ? " coach-panel-only" : "")
             + (_coachOpen && _awaitingHuman ? " coach-live" : "");
@@ -323,13 +324,13 @@ namespace CinematicPoker.Web.Pages
         public async Task OpenCoachReview()
         {
             if (_isGuest) return;
-            if (!_coachPreview && _awaitingHuman && _banner == null) return;
-            if (!_coachPreview && _game?.Phase == GamePhase.HandInProgress && !_handHasCompleted) return;
+            if (!_coachPreview && !_galleryBrowse && _awaitingHuman && _banner == null) return;
+            if (!_coachPreview && !_galleryBrowse && _game?.Phase == GamePhase.HandInProgress && !_handHasCompleted) return;
 
             CompletedHandRecord hand = _coachPreview ? _coachPreviewHand : ReviewableHand;
             // The certificate on screen is a specific win. Review that hand,
             // not whichever saved hand happens to reuse its hand number.
-            if (!_coachPreview && _playerWonPot && ActiveVictoryRecord is { } victory)
+            if (!_coachPreview && (_playerWonPot || _galleryBrowse) && ActiveVictoryRecord is { } victory)
             {
                 CompletedHandRecord victoryHand = FindHandForVictory(victory);
                 if (victoryHand != null)
@@ -342,7 +343,7 @@ namespace CinematicPoker.Web.Pages
             EnsureHandBoardForCoach(hand);
             FillFaces(hand);
             _coachReview = _coachService.Explain(hand);
-            if (_playerWonPot)
+            if (_playerWonPot || _galleryBrowse)
                 PersistVictoryCoachForHand(hand, _coachReview);
             _coachKeyOpen = false;
             _coachKeyTracked = false;

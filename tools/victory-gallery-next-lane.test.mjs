@@ -184,6 +184,9 @@ assert(
 assert(actionRight[0].includes('z-index: 25'), 'NEXT stacks above the certificate');
 
 assert(razor.includes('victorygallery=1'), 'Home.razor: ?victorygallery=1 deep link');
+assert(razor.includes('OpenVictoryGalleryFromSettings'), 'Settings can open the stored victory carousel');
+assert(razor.includes('_galleryBrowse'), 'gallery browse is separate from a live pot win');
+assert(css.includes('.game3d.gallery-browse .gallery-back'), 'gallery browse shows a back control');
 assert(razor.includes('victorygallery=quick'), 'Home.razor: ?victorygallery=quick deep link');
 assert(
   razor.includes('PrepareVictoryGalleryPreview'),

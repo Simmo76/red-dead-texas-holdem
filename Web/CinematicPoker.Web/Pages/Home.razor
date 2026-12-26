@@ -268,15 +268,16 @@
     }
 
     @* Session-over celebration owns the screen — keep the last-hand result
-       out of the DOM so its Export status cannot stack under Winner Takes All. *@
-    @if (_banner != null && !_sessionOver)
+       out of the DOM so its Export status cannot stack under Winner Takes All.
+       Settings can also open the stored win carousel while a hand is live. *@
+    @if (_galleryBrowse || (_banner != null && !_sessionOver))
     {
         @* While the result is announced, fade the table (3D cards, board
            HUD) behind a dim veil so the banner and the hand-compare strip
            are the only bright things on screen. Sits above the z:5 HUD
            layers but below .hud-bottom (8) and .banner (12). *@
         <div class="result-dim" aria-hidden="true"></div>
-        @if (_playerWonPot)
+        @if (_galleryBrowse || _playerWonPot)
         {
             <img class="victory-gallery-plaque" src="@VictoryGalleryPlaqueImage" alt="Gallery of Wins"
                  width="2149" height="280" decoding="async" />
@@ -292,14 +293,29 @@
                         @if (_winGallery.Count == 0)
                         {
                             <div class="victory-carousel-slide victory-carousel-slide-active">
-                                @RenderVictoryBanner(
-                                    null,
-                                    VictoryDisplayAmount,
-                                    VictoryDisplayHoleCards,
-                                    VictoryDisplayHeadline,
-                                    VictoryDisplayBoardCards,
-                                    VictoryDisplayFooter,
-                                    isActive: true)
+                                @if (_galleryBrowse)
+                                {
+                                    <div class="banner victory-cert-slide banner-win victory-gallery-empty" role="status">
+                                        <img class="cert-plaque-bg" src="img/victory/ui/background.png" alt=""
+                                             aria-hidden="true" draggable="false" />
+                                        <div class="victory-gallery-empty-copy">
+                                            <div class="cert-brand">DEAD MAN'S HAND</div>
+                                            <p>No wins recorded yet.</p>
+                                            <p>Win a pot and the certificate lands here.</p>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    @RenderVictoryBanner(
+                                        null,
+                                        VictoryDisplayAmount,
+                                        VictoryDisplayHoleCards,
+                                        VictoryDisplayHeadline,
+                                        VictoryDisplayBoardCards,
+                                        VictoryDisplayFooter,
+                                        isActive: true)
+                                }
                             </div>
                         }
                         else
@@ -629,7 +645,16 @@
                 <span class="hud-stack-amt">@VictoryScreen.FormatMoney(ShownStack(0))</span>
             </div>
         }
-        @if (_awaitingHuman && _legal != null && !_showSlider)
+        @if (_galleryBrowse)
+        {
+            <div class="actionbar-right">
+                <button type="button" class="act ff gallery-back" @onclick="CloseVictoryGalleryBrowse"
+                        title="Back to the table" aria-label="Back to the table">
+                    BACK
+                </button>
+            </div>
+        }
+        else if (_awaitingHuman && _legal != null && !_showSlider)
         {
             <div class="actionbar-left">
                 @if (_legal.CanFold)
@@ -761,7 +786,7 @@
 
     </div>
 
-    @if (_sessionOver)
+    @if (_sessionOver && !_galleryBrowse)
     {
         <div class="overlay @(_humanWon ? "win-celebration" : _humanLost && !_isGuest ? "game-over-overlay" : "")" role="dialog" aria-label="@_sessionOverMessage">
             @if (_humanWon)
@@ -1076,6 +1101,13 @@
                             <button type="button" class="set-plate set-utility" @onclick="ExportFromSettings">
                                 <SettingsPlateFrame Kind="utility" />
                                 <span class="set-face"><svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>EXPORT STATS</span>
+                            </button>
+                        </div>
+                        <div class="settings-action-row">
+                            <button type="button" class="set-plate set-utility" @onclick="OpenVictoryGalleryFromSettings"
+                                    title="Open the Gallery of Wins" aria-label="Gallery of Wins">
+                                <SettingsPlateFrame Kind="utility" />
+                                <span class="set-face"><svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="11" height="14" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="5" width="11" height="14" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>GALLERY OF WINS</span>
                             </button>
                         </div>
                         <div class="settings-action-row">
@@ -1696,6 +1728,9 @@
     private const int MaxVictoryWins = 200;
     private readonly List<VictoryWinRecord> _winGallery = new();
     private int _winGalleryIndex;
+    // Settings opens the stored certificate carousel without finishing a pot.
+    // BACK returns to the live table; NEXT HAND stays on the real result.
+    private bool _galleryBrowse;
     private sealed class VictoryWinRecord
     {
         public int version = 1;
@@ -1780,14 +1815,15 @@
         || !ShowShowdownCompare;
 
     private bool CanFastForward =>
-        _ffPreview
+        !_galleryBrowse
+        && (_ffPreview
         || _showdownPreview
         || (_victoryGalleryPreview && _playerWonPot && _awaitingNextHand)
         || (_game != null && !_sessionOver && !_awaitingHuman
             && (_awaitingNextHand
                 || (SeatOf(0) is { Folded: true }
                     && (_game.Phase == GamePhase.HandInProgress || _pending.Count > 0))
-                || (_game.Phase != GamePhase.HandInProgress && _pending.Count > 0)));
+                || (_game.Phase != GamePhase.HandInProgress && _pending.Count > 0))));
 
     // Title for the single button shown while the result is on screen.
     private string NextHandButtonTitle =>
@@ -1843,6 +1879,11 @@
         for (int elapsed = 0; elapsed < ms; elapsed += sliceMs)
         {
             if (token != _loopToken) return;
+            if (GalleryBrowseHoldsTable)
+            {
+                await WaitWhileGalleryBrowse(token);
+                if (token != _loopToken) return;
+            }
             if (_skipToNextHand && CanFastForward) return;
             if (_skipRequested && CanFastForward)
             {
@@ -2665,6 +2706,7 @@
         _bannerReason = null;
         _bannerAmount = null;
         _playerWonPot = false;
+        _galleryBrowse = false;
         _shotBusy = false;
         _shotStatus = null;
         _haulAnimToken++;
@@ -2806,6 +2848,7 @@
         _bannerReason = null;
         _bannerAmount = null;
         _playerWonPot = false;
+        _galleryBrowse = false;
         _shotBusy = false;
         _shotStatus = null;
         _haulAnimToken++;
@@ -2904,6 +2947,8 @@
         {
         while (token == _loopToken)
         {
+            await WaitWhileGalleryBrowse(token);
+            if (token != _loopToken) return;
             SeatFriendsWithChips();
             // A finished table (James won, or only NPCs remain) still holds
             // on the result until NEXT HAND. Do not overlay immediately —
@@ -3055,7 +3100,7 @@
 
     private async Task Act(PlayerAction action)
     {
-        if (!_awaitingHuman) return;
+        if (!_awaitingHuman || _galleryBrowse) return;
         GameLog.Info("ui", $"human action {action}{(_isGuest ? " (guest, sent to host)" : "")}");
         if (_isGuest)
         {
@@ -3270,7 +3315,7 @@
     private bool AnotherHumanSeated =>
         _isGuest ? _guestHumanSeats.Count > 0 : _remote.Count > 0;
 
-    private bool ShowAiAdvice => _awaitingHuman && !AnotherHumanSeated;
+    private bool ShowAiAdvice => _awaitingHuman && !AnotherHumanSeated && !_galleryBrowse;
 
     private bool CoachAdvicePanelOpen =>
         ShowAiAdvice && !_adviceCollapsed && _advice != null;
@@ -4716,6 +4761,7 @@
         _bannerReason = null;
         _bannerAmount = null;
         _playerWonPot = false;
+        _galleryBrowse = false;
         _shotBusy = false;
         _shotStatus = null;
         _haulAnimToken++;
@@ -5097,9 +5143,55 @@
         OpenExportPanel();
     }
 
+    // Open the stored win carousel from Settings. A live pot-win gallery is
+    // already on screen, so that path only closes the panel.
+    private async Task OpenVictoryGalleryFromSettings()
+    {
+        _settingsOpen = false;
+        _soundMenuOpen = false;
+        if (_banner != null && !_sessionOver && _playerWonPot && !_galleryBrowse)
+            return;
+        if (_winGallery.Count > 0)
+            _winGalleryIndex = _winGallery.Count - 1;
+        _galleryBrowse = true;
+        _shotStatus = null;
+        GameLog.Info("ui", "gallery opened from settings");
+        await ResetVictoryCarouselTrackAsync();
+        if (_sceneReady)
+        {
+            try { await JS.InvokeVoidAsync("pokerScene.healGraphics"); }
+            catch (JSException) { }
+        }
+    }
+
+    private async Task CloseVictoryGalleryBrowse()
+    {
+        if (!_galleryBrowse) return;
+        _galleryBrowse = false;
+        _shotStatus = null;
+        try { await JS.InvokeVoidAsync("pokerVictorySwipe.reset"); }
+        catch (JSException) { }
+        catch (InvalidOperationException) { }
+        if (_sceneReady)
+        {
+            try { await JS.InvokeVoidAsync("pokerScene.healGraphics"); }
+            catch (JSException) { }
+        }
+    }
+
+    private bool GalleryBrowseHoldsTable =>
+        _galleryBrowse && !_hosting && !_isGuest;
+
+    private async Task WaitWhileGalleryBrowse(int token)
+    {
+        while (token == _loopToken && GalleryBrowseHoldsTable)
+            await Task.Delay(50);
+    }
+
     private async Task RestartFromSettings()
     {
         _settingsOpen = false;
+        _galleryBrowse = false;
         if (_coachOpen || _coachFlow.ReviewOpen)
             await CloseCoach(false);
         try { await JS.InvokeVoidAsync("pokerVictorySwipe.reset"); }
@@ -5316,6 +5408,8 @@
         while (_pending.Count > 0)
         {
             if (token != _loopToken) return; // session restarted; new loop owns the queue
+            await WaitWhileGalleryBrowse(token);
+            if (token != _loopToken) return;
             PokerEvent evt = _pending.Dequeue();
             ApplyEvent(evt);
             StateHasChanged();
@@ -5440,6 +5534,7 @@
                 _bannerReason = null;
                 _bannerAmount = null;
                 _playerWonPot = false;
+                _galleryBrowse = false;
                 _shotBusy = false;
                 _shotStatus = null;
                 _pendingFocusSeat = -1;
@@ -5786,7 +5881,7 @@
     }
 
     private VictoryWinRecord ActiveVictoryRecord =>
-        _playerWonPot && _winGallery.Count > 0
+        (_playerWonPot || _galleryBrowse) && _winGallery.Count > 0
         && _winGalleryIndex >= 0 && _winGalleryIndex < _winGallery.Count
             ? _winGallery[_winGalleryIndex]
             : null;
@@ -6671,7 +6766,8 @@
     // Multi-seat compares stay on screen. A fold-win that only lists the
     // player is already shown on the victory banner, so skip the strip.
     private bool ShowShowdownCompare =>
-        _showdownView.Count > 0
+        !_galleryBrowse
+        && _showdownView.Count > 0
         && !(_playerWonPot && _showdownView.TrueForAll(r => r.Seat == 0));
 
     private void RememberShownHand(int seat, IReadOnlyList<Card> hole, bool winner)
