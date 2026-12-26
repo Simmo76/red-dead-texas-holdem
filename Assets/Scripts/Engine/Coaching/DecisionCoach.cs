@@ -420,9 +420,9 @@ namespace CinematicPoker.Engine.Coaching
             "You put chips in. One thing to try: before you bet or raise, name who can call and what you do when they do.";
 
         /// <summary>
-        /// Post-hand raise lesson. Uses the finished cards and who took the
-        /// pot. Never prices the raise from showdown equity, and never
-        /// repeats a fold-equity disclaimer as the thing to try.
+        /// Post-hand raise lesson. Uses the finished cards, the uncalled
+        /// return, and who took the pot. Never prices the raise from showdown
+        /// equity, and never repeats a fold-equity disclaimer as the thing to try.
         /// </summary>
         public static string RaiseLesson(
             CompletedHandRecord hand,
@@ -443,10 +443,22 @@ namespace CinematicPoker.Engine.Coaching
             HandValue? heroFinal = showdown ? ScoreCards(hand.HeroHoleCards, hand.FinalBoard) : null;
             HandValue? oppFinal = showdown ? BestShownOpponent(hand) : null;
             bool won = hand.HeroNet > 0 && !hand.HeroFolded;
+            long returned = HeroUncalledReturn(hand);
 
             if (won && hand.WonByFolds)
             {
-                return "Well done. Your " + verb + " took the pot. One thing to try: when they fold, check whether a smaller size would have done the same work.";
+                return "They folded. Check whether a smaller " + verb
+                    + " would have won the same pot.";
+            }
+
+            // Hand #5708: a trips river bet won, but part of the bet came
+            // back because they could not cover it. The thing to try is the
+            // size, not a restatement of the showdown.
+            if (won && returned > 0)
+            {
+                return VictoryScreen.FormatGrouped(returned)
+                    + " came back because they could not cover the " + verb
+                    + ". Size the next " + verb + " to the chips they have left.";
             }
 
             if (won && showdown && heroFinal.HasValue && oppFinal.HasValue
@@ -457,7 +469,7 @@ namespace CinematicPoker.Engine.Coaching
                     || spot.VisibleBoard == null || spot.VisibleBoard.Count < 3;
                 if (preflop)
                 {
-                    return "Well done. The raise did its job. One thing to try: before the flop, raise hands you are happy to keep playing if they call.";
+                    return "The raise got called and held up. One thing to try: before the flop, raise hands you are happy to keep playing if they call.";
                 }
 
                 if (!heldMade)
@@ -466,22 +478,16 @@ namespace CinematicPoker.Engine.Coaching
                         + " a draw, name the cards you need before the chips go in.";
                 }
 
-                string yours = HandOutcomeExplainer.CategoryPhrase(heroFinal.Value);
                 string theirs = WithArticle(HandOutcomeExplainer.CategoryPhrase(oppFinal.Value));
-                if (heroFinal.Value.Category >= HandCategory.ThreeOfAKind
-                    || oppFinal.Value.Category == HandCategory.HighCard)
-                {
-                    return "Well done. You crushed it with " + yours + ". They showed " + theirs
-                        + " — keep " + gerund + " when a worse hand will still call.";
-                }
-
-                return "Well done. Your " + yours + " held up against " + theirs
-                    + ". Keep " + gerund + " when a worse hand will still call.";
+                return "They called and showed " + theirs
+                    + ". One thing to try: keep " + gerund
+                    + " a size a weaker hand will still pay.";
             }
 
             if (won)
             {
-                return "Well done. You crushed it. There is no clear leak to fix on this " + verb + ".";
+                return "You won the pot. One thing to try: next time you " + verb
+                    + ", pick a size a weaker hand can still call.";
             }
 
             if (hand.HeroFolded)
@@ -498,6 +504,15 @@ namespace CinematicPoker.Engine.Coaching
             }
 
             return "This " + verb + " did not hold up. One thing to try: name who still calls, and which of those hands beat you, before the chips go in.";
+        }
+
+        private static long HeroUncalledReturn(CompletedHandRecord hand)
+        {
+            if (hand?.Returns == null) return 0;
+            long returned = 0;
+            foreach (UncalledReturn item in hand.Returns)
+                if (item != null && item.Seat == hand.HeroSeat) returned += item.Amount;
+            return returned;
         }
 
         private static bool FoldedBeforeFlop(CompletedHandRecord hand)
