@@ -21,7 +21,7 @@ namespace CinematicPoker.Engine.Coaching
             if (hand == null || !hand.Complete) return null;
 
             string note = FromFoldedWinner(hand)
-                ?? FromShowdown(hand)
+                ?? FromShowdown(hand, selection)
                 ?? FromFoldOut(hand)
                 ?? FromPricedSpot(hand, selection, advice)
                 ?? FromBoard(hand)
@@ -62,7 +62,7 @@ namespace CinematicPoker.Engine.Coaching
                 + ". One thing to try: decide which turn and river cards keep you in before the flop call.";
         }
 
-        private static string FromShowdown(CompletedHandRecord hand)
+        private static string FromShowdown(CompletedHandRecord hand, LessonSelection selection)
         {
             if (hand.WonByFolds) return null;
             if (hand.FinalBoard == null || hand.FinalBoard.Count < 5) return null;
@@ -107,6 +107,10 @@ namespace CinematicPoker.Engine.Coaching
 
             if (heroWins)
             {
+                // The raise lesson already named the crush and the value bet.
+                // Do not staple a second, vaguer value-size lecture under it.
+                if (selection?.Kind == LessonKind.UnpricedRaise)
+                    return "The weaker hand paid. That is the value line to keep for next time.";
                 return "You were ahead in hand class at showdown. One thing to try: once you beat their likely hand class, prefer value sizes that still get called.";
             }
 
@@ -335,7 +339,9 @@ namespace CinematicPoker.Engine.Coaching
 
             if (selection?.Kind == LessonKind.UnpricedRaise)
             {
-                return "A raise needs fold equity and a size, not just showdown strength. One thing to try: name who folds and what you do when they call before you put the raise in.";
+                if (hand.HeroNet > 0 && !hand.HeroFolded)
+                    return "The chips you put in got the job done. One thing to try: keep the size to what a worse hand will still pay.";
+                return "One thing to try: before you bet or raise, name who folds and what you do when they call.";
             }
 
             return null;

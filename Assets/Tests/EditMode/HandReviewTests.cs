@@ -210,6 +210,8 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual("Your pair of eights beat their high card.", review.WhyWon);
             Assert.That(review.WhyWon, Does.Not.Contain("split"));
             Assert.That(review.ChipDetail, Does.Contain("+300"));
+            Assert.That(review.Lesson, Does.Contain("Well done").IgnoreCase);
+            Assert.That(review.Lesson, Does.Not.Contain("name the price").IgnoreCase);
         }
 
         [Test]
@@ -899,8 +901,70 @@ namespace CinematicPoker.Engine.Tests
             hand.HeroActions.Add(action);
             HandReview review = await new HandReviewService(new DecisionCoach(source)).ReviewAsync(hand, 3, CancellationToken.None);
             Assert.AreEqual(0, source.Calls);
-            Assert.That(review.Lesson, Does.Contain("fold equity").Or.Contain("raise"));
+            Assert.That(review.Lesson, Does.Not.Contain("fold equity").IgnoreCase);
+            Assert.That(review.Lesson, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("bet").IgnoreCase.Or.Contain("raise").IgnoreCase);
             Assert.IsNull(review.KeyDecision.CallEv);
+        }
+
+        // Regression: hand #5708 — trips river value bet won the table. The
+        // review must congratulate the crush instead of reciting fold equity.
+        [Test]
+        public async Task TripsRiverValueWinCongratulatesInsteadOfFoldEquity()
+        {
+            var source = new FixedEquitySource(0.9);
+            CompletedHandRecord hand = CoachFixtures.TripsRiverValueWin();
+            HandReview review = await new HandReviewService(new DecisionCoach(source))
+                .ReviewAsync(hand, 1, CancellationToken.None);
+
+            Assert.AreEqual(LessonKind.UnpricedRaise, review.LessonKind);
+            Assert.AreEqual(0, source.Calls);
+            Assert.That(review.WhyWon, Does.Contain("three of a kind").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("Well done").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("crushed").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("three of a kind").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("pair of fours").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("betting"));
+            Assert.That(review.Lesson, Does.Not.Contain("beting"));
+            Assert.That(review.Lesson, Does.Not.Contain("fold equity").IgnoreCase);
+            Assert.That(review.Lesson, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(review.Lesson, Does.Not.Contain("Showdown equity").IgnoreCase);
+            Assert.That(review.Assumptions ?? "", Does.Not.Contain("fold equity").IgnoreCase);
+            Assert.That(review.Assumptions ?? "", Does.Not.Contain("showdown strength").IgnoreCase);
+            Assert.That(review.Assumptions ?? "", Does.Not.Contain("ahead in hand class").IgnoreCase);
+            Assert.That(review.Assumptions ?? "", Does.Contain("weaker hand paid").IgnoreCase);
+        }
+
+        [Test]
+        public async Task LostRaiseNamesTheBetterShownHand()
+        {
+            var source = new FixedEquitySource(0.2);
+            CompletedHandRecord hand = CoachFixtures.FlushOverTwoPair();
+            HeroDecisionSnapshot spot = CoachFixtures.PricedCall(100, 0);
+            spot.HandId = hand.HandId;
+            spot.IncrementalCall = 0;
+            spot.CanBet = true;
+            spot.CanCheck = true;
+            spot.VisibleBoard = hand.FinalBoard;
+            spot.HeroHoleCards = hand.HeroHoleCards;
+            hand.Decisions.Add(spot);
+            hand.HeroActions.Add(new AcceptedHeroAction
+            {
+                DecisionId = 1,
+                Action = "bet",
+                AddedAmount = 30,
+                RaiseTo = 30
+            });
+
+            HandReview review = await new HandReviewService(new DecisionCoach(source))
+                .ReviewAsync(hand, 2, CancellationToken.None);
+
+            Assert.AreEqual(0, source.Calls);
+            Assert.That(review.Lesson, Does.Contain("flush").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("two pair").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("name the hands that still beat you").IgnoreCase);
+            Assert.That(review.Lesson, Does.Not.Contain("fold equity").IgnoreCase);
+            Assert.That(review.Lesson, Does.Not.Contain("Well done").IgnoreCase);
         }
 
         [Test]
