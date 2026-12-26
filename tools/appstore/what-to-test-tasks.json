@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-well-done-value-bet",
+      "merge": "f389e3f",
+      "graphical": false,
+      "mustInclude": [
+        "Well done",
+        "Hand Review",
+        "bet or raise",
+        "might fold"
+      ]
+    },
+    {
       "id": "coach-ace-high-club-flush",
       "merge": "e35293e",
       "graphical": false,
@@ -111,20 +122,6 @@
         "portrait",
         "Why this play",
         "finger-pan"
-      ]
-    },
-    {
-      "id": "coach-glow-named-cards-only",
-      "merge": "ceae847",
-      "graphical": true,
-      "preview": "play:advice",
-      "ready": ".ai-advice-why-lead",
-      "settleMs": 0,
-      "mustInclude": [
-        "named",
-        "Kickers",
-        "Why this play",
-        "gold ring"
       ]
     }
   ]
