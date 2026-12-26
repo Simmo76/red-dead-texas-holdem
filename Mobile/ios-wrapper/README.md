@@ -73,7 +73,8 @@ game code the wrapper ships — it just doesn't exercise the native shell.
 
 The [`iOS TestFlight Build`](../../.github/workflows/ios-testflight.yml)
 workflow builds, signs and uploads the wrapper to TestFlight on a GitHub
-macOS runner — trigger it from the repo's **Actions** tab. One-time setup:
+`xcode-27` runner (Xcode 27 and the iOS 27 SDK) — trigger it from the repo's
+**Actions** tab. One-time setup:
 
 1. **Apple Developer Program** membership active.
 2. **Create the app record** in
