@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "ios-silent-switch-sounds",
+      "merge": "737aeb9",
+      "graphical": false,
+      "mustInclude": [
+        "silent switch",
+        "chips",
+        "voices",
+        "clicks"
+      ]
+    },
+    {
       "id": "coach-player-full-name",
       "merge": "cac8ecd",
       "graphical": true,
@@ -111,20 +122,6 @@
         "nut flush",
         "higher flush",
         "What would AI do"
-      ]
-    },
-    {
-      "id": "showdown-name-shiny-capsules",
-      "merge": "c7095cb",
-      "graphical": true,
-      "preview": "showdownpreview=1",
-      "ready": ".showdown-strip",
-      "settleMs": 800,
-      "mustInclude": [
-        "showdown",
-        "gold-rimmed",
-        "shiny gold",
-        "dark outline"
       ]
     }
   ]
