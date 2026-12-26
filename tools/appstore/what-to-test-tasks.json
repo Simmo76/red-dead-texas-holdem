@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "saloon-more-ragtime",
+      "merge": "d08e6ed",
+      "graphical": false,
+      "mustInclude": [
+        "Maple Leaf Rag",
+        "The Entertainer",
+        "saloon",
+        "octagon"
+      ]
+    },
+    {
       "id": "coach-called-win",
       "merge": "0266679",
       "graphical": true,
@@ -113,17 +124,6 @@
         "chop",
         "higher straight",
         "nut flush",
-        "What would AI do"
-      ]
-    },
-    {
-      "id": "coach-ace-high-flush-warning",
-      "merge": "31ff6d0",
-      "graphical": false,
-      "mustInclude": [
-        "ace-high flush",
-        "nut flush",
-        "higher flush",
         "What would AI do"
       ]
     }
