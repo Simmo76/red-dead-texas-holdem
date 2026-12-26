@@ -58,6 +58,7 @@ namespace CinematicPoker.Web.Pages
         private bool _coachPreviewHighlight;
         private bool _coachPreviewWin;
         private bool _coachPreviewRaiseWin;
+        private string _coachPreviewSeat = "";
         private bool _coachLoaded;
         private bool _coachEscapeBound;
         private bool _coachFocusPending;
@@ -195,6 +196,7 @@ namespace CinematicPoker.Web.Pages
             _coachPreviewHighlight = uri.Contains("coachhighlight=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewWin = uri.Contains("coachwin=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewRaiseWin = uri.Contains("coachraisewin=1", StringComparison.OrdinalIgnoreCase);
+            _coachPreviewSeat = CoachPreviewQuery(uri, "coachseat");
             _introStarted = true;
             if (string.IsNullOrEmpty(_playerName))
                 _playerName = "Preview";
@@ -415,6 +417,7 @@ namespace CinematicPoker.Web.Pages
                     ? CoachFixtures.Kicker()
                     : CoachFixtures.FlushOverTwoPair();
             }
+            ApplyCoachPreviewSeatName();
             await OpenCoachReview();
         }
 
@@ -445,6 +448,32 @@ namespace CinematicPoker.Web.Pages
         /// without dealing the next hand.
         /// </summary>
         public Task ViewVictoryCertificate() => CloseCoach(false);
+
+        // coachseat= names the opponent under the hole cards on ?coachpreview=1,
+        // so a long handle such as Frankie Fast-Hand can be checked.
+        private static string CoachPreviewQuery(string uri, string key)
+        {
+            int q = uri.IndexOf('?');
+            if (q < 0) return "";
+            foreach (string part in uri.Substring(q + 1).Split('&'))
+            {
+                int eq = part.IndexOf('=');
+                if (eq <= 0) continue;
+                if (!part.Substring(0, eq).Equals(key, StringComparison.OrdinalIgnoreCase)) continue;
+                return Uri.UnescapeDataString(part.Substring(eq + 1).Replace('+', ' '));
+            }
+            return "";
+        }
+
+        private void ApplyCoachPreviewSeatName()
+        {
+            if (string.IsNullOrWhiteSpace(_coachPreviewSeat) || _coachPreviewHand?.SeatNames == null) return;
+            string name = _coachPreviewSeat.Trim();
+            if (name.Length > 24) name = name.Substring(0, 24).Trim();
+            var seats = _coachPreviewHand.SeatNames.Keys.Where(seat => seat != _coachPreviewHand.HeroSeat).ToList();
+            if (seats.Count == 0) _coachPreviewHand.SeatNames[1] = name;
+            else foreach (int seat in seats) _coachPreviewHand.SeatNames[seat] = name;
+        }
 
         /// <summary>
         /// Optional query hooks for QA: coachkey=1 and coachhighlight=1 on

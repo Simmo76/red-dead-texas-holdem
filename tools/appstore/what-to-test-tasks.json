@@ -3,6 +3,20 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-player-full-name",
+      "merge": "cac8ecd",
+      "graphical": true,
+      "preview": "coachpreview=1&coachseat=Morgan%20Cage-Breaker",
+      "ready": ".coach-player-name",
+      "settleMs": 900,
+      "mustInclude": [
+        "Hand Review",
+        "Morgan Cage-Breaker",
+        "ellipsis",
+        "hole cards"
+      ]
+    },
+    {
       "id": "coach-well-done-value-bet",
       "merge": "f389e3f",
       "graphical": false,
@@ -111,17 +125,6 @@
         "gold-rimmed",
         "shiny gold",
         "dark outline"
-      ]
-    },
-    {
-      "id": "coach-advice-tap-close",
-      "merge": "dec660b",
-      "graphical": false,
-      "mustInclude": [
-        "close",
-        "portrait",
-        "Why this play",
-        "finger-pan"
       ]
     }
   ]
