@@ -3571,7 +3571,9 @@ button.act.plaque.ff-next:hover {
     font-family: Georgia, "Times New Roman", serif;
     cursor: pointer;
     animation: fadein-plain 0.3s ease-out;
-    /* Above the bet slider (2) and the action plaques in this same stack. */
+    /* Above the bet slider track (2) and the action plaques in this same
+       stack. The amount tooltip sits higher still, so a drag readout is
+       never hidden under the coach chip or the open coach window. */
     position: relative;
     z-index: 4;
     transform: translateZ(0);
@@ -4262,7 +4264,9 @@ button.act.plaque.ff-next:hover {
     width: auto;
     max-width: none;
     height: var(--slider-track-h);
-    z-index: 2;
+    /* No z-index here. A stacking context on the control would trap the
+       amount tooltip under the coach row (4). The track, thumb, and input
+       carry the slider layer themselves. */
 }
 
 .slider-control::before {
@@ -4271,7 +4275,7 @@ button.act.plaque.ff-next:hover {
     left: 0;
     right: 0;
     top: 50%;
-    z-index: 0;
+    z-index: 2;
     height: var(--slider-track-art-h);
     transform: translateY(-50%);
     background: url("../img/ui/slider-track-plaque.png?v=3") center / 100% 100% no-repeat;
@@ -4280,7 +4284,7 @@ button.act.plaque.ff-next:hover {
 
 .slider-control input[type="range"] {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     width: 100%;
     height: var(--slider-track-h);
     margin: 0;
@@ -4311,7 +4315,9 @@ button.act.plaque.ff-next:hover {
     opacity: 0;
     pointer-events: none;
     transition: opacity 120ms ease, transform 120ms ease;
-    z-index: 1;
+    /* Above the coach chip and open window (4), and the rest of the
+       betting HUD in this stack. Taps still pass through to the slider. */
+    z-index: 6;
 }
 
 .slider-tooltip::after {
@@ -4359,7 +4365,7 @@ button.act.plaque.ff-next:hover {
 .slider-thumb-symbol {
     position: absolute;
     top: 50%;
-    z-index: 1;
+    z-index: 3;
     width: 60px;
     height: 60px;
     transform: translate(-50%, -50%);
