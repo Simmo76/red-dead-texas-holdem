@@ -4322,6 +4322,12 @@ html.notch-right .game3d.banner-victory {
     flex-direction: column;
     align-items: center;
     gap: 4px;
+    /* Grow with the handle so "Frankie Fast-Hand" stays readable. The
+       row already wraps, so a wide name drops to the next line instead
+       of clipping. */
+    flex: 0 0 auto;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .coach-player-cards {
@@ -4330,14 +4336,13 @@ html.notch-right .game3d.banner-victory {
 }
 
 .coach-player-name {
-    max-width: 92px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    max-width: 100%;
     text-align: center;
     font-size: 11px;
     letter-spacing: 0.5px;
+    line-height: 1.2;
     color: var(--gold);
+    overflow-wrap: break-word;
 }
 
 .coach-card-row img {
