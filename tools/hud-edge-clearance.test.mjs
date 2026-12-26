@@ -141,25 +141,34 @@ assert(
   'hand rail drops the phantom right inset when the housing is on the left',
 );
 assert(
-  /html\.notch-left \.hud-bottom-row:has\(\.ai-advice\.collapsed\)\s*\{[^}]*padding-left:\s*max\(14px,\s*env\(safe-area-inset-left/.test(css),
-  'collapsed coach clears a left landscape housing (raise slider lifts the portrait into it)',
+  /@media \(max-height: 500px\) and \(orientation: landscape\)[\s\S]*?\.hud-bottom-row \{ gap: 8px; padding: 0 14px 2px 4px; \}/.test(css),
+  'phone landscape coach row shares the stack plaque left edge (4px)',
 );
 assert(
-  !/html\.notch-right \.hud-bottom-row(?::has\([^)]*\))?\s*\{[^}]*safe-area-inset-left/.test(css),
+  /html\.notch-left \.hud-bottom:has\(\.slider-panel\) \.hud-bottom-row:has\(\.ai-advice\.collapsed\)\s*\{[^}]*padding-left:\s*max\(4px,\s*env\(safe-area-inset-left/.test(css),
+  'collapsed coach clears a left landscape housing only while the raise slider lifts the portrait into it',
+);
+assert(
+  !/html\.notch-left \.hud-bottom-row:has\(\.ai-advice\.collapsed\)\s*\{[^}]*safe-area-inset-left/.test(css),
+  'closed slider must not park the coach on the housing inset, right of the stack',
+);
+assert(
+  !/html\.notch-right \.hud-bottom-row(?::has\([^)]*\))?\s*\{[^}]*safe-area-inset-left/.test(css)
+    && !/html\.notch-right[\s\S]{0,80}hud-bottom-row:has\(\.ai-advice\.collapsed\)\s*\{[^}]*safe-area-inset-left/.test(css),
   'coach row must not take the phantom left inset when the housing is on the right',
 );
 // Pro-class landscape safe inset is 59px. The Dynamic Island itself ends
-// near 48px, so parking the portrait on the safe edge clears the housing.
-// The old 14px row start put 34px of the 58px portrait under that island.
+// near 48px, so parking the portrait on the safe edge clears the housing
+// while the raise slider has lifted the chip into that band.
 {
   const safe = 59;
   const island = 48;
-  const iconLeft = Math.max(14, safe);
+  const iconLeft = Math.max(4, safe);
   assert(
     iconLeft >= island,
-    `iPhone 14 Pro: coach portrait starts at ${iconLeft}px, inside the ${island}px housing`,
+    `iPhone 14 Pro: lifted coach portrait starts at ${iconLeft}px, inside the ${island}px housing`,
   );
-  assert(14 < island, 'sanity: the old 14px coach inset sits under the landscape housing');
+  assert(4 < island, 'sanity: the stack-aligned 4px coach inset sits under the landscape housing');
 }
 
 // placeNotch must mark both landscape flips (incl. Android 270).

@@ -175,6 +175,8 @@ html.resume-play .boot-screen .intro-tap-mark {
     height: 100%;
     display: block;
     touch-action: none;
+    /* Own stacking slot so the WebGL table cannot composite over the HUD. */
+    z-index: 0;
 }
 
 /* ------------------------------------------------------------- topbar */
@@ -2661,6 +2663,15 @@ html.notch-right .game3d.banner-victory {
     pointer-events: none;
 }
 
+/* While the live coach is on the table, lift this stack above the canvas
+   and the top bar so the coach row and the open window paint over them.
+   Hand Review (24), the hand-break veil (40), and modal overlays (50)
+   stay above. Advice is gone once the hand is over, so the result banner
+   (12) still covers the idle bottom chrome. */
+.hud-bottom:has(.ai-advice) {
+    z-index: 18;
+}
+
 .hud-bottom .actionbar,
 .hud-bottom .ai-advice {
     pointer-events: auto;
@@ -3560,6 +3571,10 @@ button.act.plaque.ff-next:hover {
     font-family: Georgia, "Times New Roman", serif;
     cursor: pointer;
     animation: fadein-plain 0.3s ease-out;
+    /* Above the bet slider (2) and the action plaques in this same stack. */
+    position: relative;
+    z-index: 4;
+    transform: translateZ(0);
 }
 
 /* Open plate grows up from the action bar. The plate itself is the
@@ -3583,6 +3598,18 @@ button.act.plaque.ff-next:hover {
         100svh - var(--ai-advice-top-gap) - var(--ai-advice-actionbar-reserve)
     );
     min-height: 0;
+}
+
+/* The raise slider makes the action bar taller than Fold/Call. Reserve
+   that taller chrome so the open coach window stays under the top edge. */
+.hud-bottom:has(.slider-panel) .ai-advice:not(.collapsed) {
+    --ai-advice-actionbar-reserve: calc(
+        var(--slider-plaque-h)
+        + 60px
+        + var(--actionbar-pad-top, 8px)
+        + max(var(--actionbar-bottom-pad), env(safe-area-inset-bottom, 0px))
+        + 16px
+    );
 }
 
 /* The coach medallion anchors the advisor: the framed plate with the
@@ -5859,16 +5886,18 @@ html.notch-right .settings-overlay {
     .showdown-cards .hud-card { width: 63px; }
     .showdown-name { padding: 7px 16px 6px; }
     .showdown-name-text, .showdown-hand { font-size: 16px; }
-    .hud-bottom-row { gap: 8px; padding: 0 14px; }
+    /* Same left edge as the stack plaque (action bar padding-left: 4px). */
+    .hud-bottom-row { gap: 8px; padding: 0 14px 2px 4px; }
     /* Raise slider lifts the collapsed coach into the vertical middle of
        the left edge. A landscape Dynamic Island sits there and covers the
-       portrait when the row stays at 14px. Inset only that chip, and only
-       for the real left housing: the open plate already rises above the
-       housing, and shifting it covers the pot amount. The action bar below
-       still hugs the edge. iOS reports the inset on both sides, so
-       notch-right must not pull this phantom left gap. */
-    html.notch-left .hud-bottom-row:has(.ai-advice.collapsed) {
-        padding-left: max(14px, env(safe-area-inset-left, 0px));
+       portrait when the row stays on the stack edge. Inset only that chip,
+       and only while the slider is open: with the slider closed the chip
+       sits below the housing, in line with the stack. The open plate
+       already rises above the housing, and shifting it covers the pot.
+       iOS reports the inset on both sides, so notch-right must not pull
+       this phantom left gap. */
+    html.notch-left .hud-bottom:has(.slider-panel) .hud-bottom-row:has(.ai-advice.collapsed) {
+        padding-left: max(4px, env(safe-area-inset-left, 0px));
     }
     .ai-advice-plate { width: 330px; }
     .ai-advice:not(.collapsed) .ai-advice-plate-body { padding: 14px 16px 16px 46px; gap: 7px; }
