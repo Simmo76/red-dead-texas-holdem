@@ -1,5 +1,5 @@
 // Sound effects (Kenney CC0 casino pack), per-backdrop background music
-// (bundled Wikimedia Commons saloon music + OpenGameArt CC0 beach/western/disco beds),
+// (bundled saloon ragtime music + OpenGameArt CC0 beach/western/disco beds),
 // owner-supplied outlaw table voice packs (win / fold-or-lose / random banter),
 // and owner-supplied Octagon announcer one-liners,
 // and a short dealer call for the player's winning hand (B. Patrick pack).
@@ -233,13 +233,20 @@ window.pokerAudio = (function () {
         playClip(BUTTON_SOUND_URL, 1.6, 1);
     }
 
-    // Wikimedia Commons ragtime recordings, re-encoded to MP3 for iOS Safari.
+    // Saloon ragtime beds, re-encoded to MP3 for iOS Safari.
     // Shuffle without repeats; beds crossfade so there is no hard gap.
     const SALOON_MUSIC_TRACKS = [
         'audio/saloon/top-liner-rag.mp3',
         'audio/saloon/black-and-white-rag.mp3',
         'audio/saloon/wireless-rag.mp3',
-        'audio/saloon/bachelors-button.mp3'
+        'audio/saloon/bachelors-button.mp3',
+        'audio/saloon/five-card-shuffle.mp3',
+        'audio/saloon/the-entertainer-cuerden.mp3',
+        'audio/saloon/the-entertainer-macleod.mp3',
+        'audio/saloon/fig-leaf-rag-distressed.mp3',
+        'audio/saloon/maple-leaf-rag.mp3',
+        'audio/saloon/heliotrope-bouquet.mp3',
+        'audio/saloon/grace-and-beauty.mp3'
     ];
     const STREET_MUSIC_TRACKS = [
         'audio/street/urban-battle-bpm135.mp3',
