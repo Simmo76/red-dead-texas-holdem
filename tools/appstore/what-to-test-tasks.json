@@ -3,6 +3,31 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "bet-amount-tooltip",
+      "merge": "cb4dec6",
+      "graphical": true,
+      "preview": "play:bet",
+      "ready": ".slider-tooltip",
+      "settleMs": 0,
+      "mustInclude": [
+        "Bet or Raise",
+        "dollar amount",
+        "Poker Coach",
+        "fully visible"
+      ]
+    },
+    {
+      "id": "coach-uncalled-bet-size",
+      "merge": "0a746b5",
+      "graphical": false,
+      "mustInclude": [
+        "Well done",
+        "came back",
+        "chips they have left",
+        "WHAT WENT WELL"
+      ]
+    },
+    {
       "id": "coach-row-lines-up",
       "merge": "796fdd6",
       "graphical": true,
@@ -100,34 +125,6 @@
         "Raise",
         "housing",
         "portrait"
-      ]
-    },
-    {
-      "id": "cage-exits-the-cage",
-      "merge": "62e7e4b",
-      "graphical": true,
-      "preview": "winpreview=1&scene=street",
-      "ready": ".win-rides-img",
-      "settleMs": 900,
-      "mustInclude": [
-        "EXITS THE CAGE WITH",
-        "RIDES OFF WITH",
-        "octagon",
-        "saloon"
-      ]
-    },
-    {
-      "id": "tap-to-play-glow",
-      "merge": "f0d5fe2",
-      "graphical": true,
-      "preview": "scene=saloon",
-      "ready": ".intro-overlay .intro-tap-mark",
-      "settleMs": 600,
-      "mustInclude": [
-        "TAP TO PLAY",
-        "gold glow",
-        "saloon",
-        "octagon"
       ]
     }
   ]
