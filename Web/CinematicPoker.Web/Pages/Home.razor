@@ -1270,7 +1270,7 @@
                 <div class="coach-block">
                     <div class="coach-mark" aria-hidden="true">✦</div>
                     <div>
-                        <p class="coach-kicker">ONE THING TO TRY</p>
+                        <p class="coach-kicker">@(string.IsNullOrEmpty(_coachReview.LessonHeading) ? "ONE THING TO TRY" : _coachReview.LessonHeading)</p>
                         <p class="coach-copy" aria-live="polite">
                             <span class="coach-sr">With the information you had then. </span>
                             @CoachHighlighted(string.IsNullOrEmpty(_coachReview.Lesson) ? "No lesson for this hand." : _coachReview.Lesson)

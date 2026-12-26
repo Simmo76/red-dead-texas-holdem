@@ -253,9 +253,43 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.Greater(hand.HeroNet, 0);
             Assert.That(review.Lesson, Does.Contain("favourable price"));
+            Assert.That(review.Lesson, Does.Contain("You called").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("Well done").IgnoreCase);
+            Assert.That(review.Lesson, Does.Not.Contain("Calling on the"));
+            Assert.That(review.LessonHeading, Is.EqualTo("WHAT WENT WELL"));
             Assert.That(review.Lesson, Does.Not.Contain("bad call"));
             Assert.That(review.Lesson, Does.Not.Contain("third spade"));
             Assert.That(review.Assumptions, Does.Not.Contain("bad call"));
+        }
+
+        // Regression: hand #5731 — hero raised the turn, called the river, and
+        // won. Hand Review offered "Calling on the river" under ONE THING TO TRY.
+        [Test]
+        public async Task WonCallAfterARaiseCreditsTheActionsAlreadyTaken()
+        {
+            var source = new FixedEquitySource(0.96);
+            CompletedHandRecord hand = CoachFixtures.TripsCallAfterRaiseWin();
+            LessonSelection selected = DecisionCoach.Select(hand);
+            Assert.AreEqual(LessonKind.LargeCall, selected.Kind);
+            Assert.AreEqual(4, selected.Spot.DecisionId);
+
+            HandReview review = await new HandReviewService(new DecisionCoach(source))
+                .ReviewAsync(hand, 1, CancellationToken.None);
+
+            Assert.AreEqual("WHY YOU WON", review.Heading);
+            Assert.That(review.WhyWon, Does.Contain("three of a kind").IgnoreCase);
+            Assert.That(review.WhyWon, Does.Contain("two pair, tens and fours").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("Well done").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("You raised on the turn and called on the river").IgnoreCase);
+            Assert.That(review.Lesson, Does.Not.Contain("and you called").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("favourable price"));
+            Assert.That(review.Lesson, Does.Contain("32%"));
+            Assert.That(review.Lesson, Does.Contain("96%"));
+            Assert.That(review.Lesson, Does.Not.Contain("Calling on the"));
+            Assert.That(review.Lesson, Does.Not.Contain("One thing to try").IgnoreCase);
+            Assert.AreEqual("WHAT WENT WELL", review.LessonHeading);
+            Assert.That(review.KeyDecision.Lesson, Does.Contain("You raised on the turn").IgnoreCase);
+            Assert.LessOrEqual(HandReviewService.FirstPanelWords(review), 65);
         }
 
         [Test]
@@ -1196,6 +1230,9 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.AreEqual(LessonKind.LargeCall, review.LessonKind);
             Assert.That(review.Lesson, Does.Contain("favourable price"));
+            Assert.That(review.Lesson, Does.Contain("You called").IgnoreCase);
+            Assert.That(review.Lesson, Does.Not.Contain("Well done").IgnoreCase);
+            Assert.AreEqual("YOUR CALL", review.LessonHeading);
             Assert.That(review.Lesson, Does.Not.Contain("third heart"));
         }
 

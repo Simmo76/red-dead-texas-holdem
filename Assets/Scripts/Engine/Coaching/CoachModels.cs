@@ -224,6 +224,12 @@ namespace CinematicPoker.Engine.Coaching
         public string Heading { get; set; }
         public string WhyWon { get; set; }
         public string Lesson { get; set; }
+        /// <summary>
+        /// Panel kicker above <see cref="Lesson"/>. "ONE THING TO TRY" when the
+        /// line asks for a next-hand change; "WHAT WENT WELL" or "YOUR CALL"
+        /// when it credits an action the player already took.
+        /// </summary>
+        public string LessonHeading { get; set; }
         public string ChipDetail { get; set; }
         public List<string> PotLines { get; set; } = new List<string>();
         public List<string> HighlightCodes { get; set; } = new List<string>();

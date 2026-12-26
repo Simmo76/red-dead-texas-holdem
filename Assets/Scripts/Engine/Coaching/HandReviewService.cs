@@ -30,6 +30,7 @@ namespace CinematicPoker.Engine.Coaching
             LessonSelection selection = DecisionCoach.Select(hand);
             review.LessonKind = selection.Kind;
             review.Lesson = selection.Lesson;
+            review.LessonHeading = LessonHeading(review.Lesson);
             if (selection.Spot != null && !NeedsPrice(selection.Kind))
             {
                 review.KeyDecision = new DecisionAdvice
@@ -99,9 +100,11 @@ namespace CinematicPoker.Engine.Coaching
             if (HeroWonByFolds(hand) && advice != null && advice.ReasonCode == "side_pot")
                 advice = FoldWinAdvice(advice);
 
+            CreditCompletedCall(hand, advice);
             review.KeyDecision = advice;
             review.LessonKind = selection.Kind;
             review.Lesson = PanelLesson(hand, selection, advice);
+            review.LessonHeading = LessonHeading(review.Lesson);
             review.Assumptions = HandClosingInsight.Build(hand, review, selection, advice);
             if (advice.Cancelled || advice.ReasonCode == "equity_unavailable")
                 review.Status = ReviewStatus.Partial;
@@ -168,6 +171,95 @@ namespace CinematicPoker.Engine.Coaching
 
             Remember(advice.ReasonCode);
             return advice.Lesson;
+        }
+
+        /// <summary>
+        /// A favourable call is something the player already did. On a win,
+        /// say so, and name a postflop bet or raise from the same hand so the
+        /// review does not hand back that call as homework.
+        /// </summary>
+        private static void CreditCompletedCall(CompletedHandRecord hand, DecisionAdvice advice)
+        {
+            if (advice == null || advice.ReasonCode != "favourable_call" || string.IsNullOrEmpty(advice.Lesson))
+                return;
+            if (hand == null || hand.HeroNet <= 0 || hand.HeroFolded)
+                return;
+            if (advice.Lesson.StartsWith("Well done", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            string called = advice.Lesson;
+            if (called.StartsWith("You called ", StringComparison.Ordinal))
+                called = "called " + called.Substring("You called ".Length);
+
+            string aggression = PostflopAggression(hand);
+            advice.Lesson = string.IsNullOrEmpty(aggression)
+                ? "Well done. " + advice.Lesson
+                : "Well done. " + aggression + " and " + called;
+        }
+
+        private static string PostflopAggression(CompletedHandRecord hand)
+        {
+            if (hand?.Decisions == null || hand.HeroActions == null) return null;
+
+            var actions = new Dictionary<int, AcceptedHeroAction>();
+            foreach (AcceptedHeroAction action in hand.HeroActions)
+            {
+                if (action != null) actions[action.DecisionId] = action;
+            }
+
+            HeroDecisionSnapshot bestSpot = null;
+            AcceptedHeroAction bestAction = null;
+            long bestScore = -1;
+            foreach (HeroDecisionSnapshot spot in hand.Decisions)
+            {
+                if (spot == null || spot.Street == CoachStreet.Preflop) continue;
+                if (!actions.TryGetValue(spot.DecisionId, out AcceptedHeroAction action) || action == null)
+                    continue;
+                if (!IsAggression(action)) continue;
+                long chips = action.AddedAmount > 0 ? action.AddedAmount : action.RaiseTo;
+                int streetWeight = spot.Street == CoachStreet.River ? 4
+                    : spot.Street == CoachStreet.Turn ? 3
+                    : 2;
+                long score = chips * streetWeight;
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestSpot = spot;
+                    bestAction = action;
+                }
+            }
+
+            if (bestSpot == null || bestAction == null) return null;
+            string verb = bestAction.Action == "bet" ? "bet" : "raised";
+            return "You " + verb + " " + StreetPhrase(bestSpot.Street);
+        }
+
+        private static bool IsAggression(AcceptedHeroAction action) =>
+            action.Action == "bet" || action.Action == "raise"
+            || (action.Action == "all-in" && action.RaiseTo > 0 && action.AddedAmount > 0);
+
+        private static string StreetPhrase(CoachStreet street) => street switch
+        {
+            CoachStreet.Flop => "on the flop",
+            CoachStreet.Turn => "on the turn",
+            CoachStreet.River => "on the river",
+            _ => "before the flop"
+        };
+
+        /// <summary>
+        /// The second review block used to say ONE THING TO TRY even when the
+        /// lesson only confirmed a call or a raise the player had already made.
+        /// </summary>
+        public static string LessonHeading(string lesson)
+        {
+            if (string.IsNullOrWhiteSpace(lesson)) return "ONE THING TO TRY";
+            if (lesson.IndexOf("one thing to try", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "ONE THING TO TRY";
+            if (lesson.StartsWith("Well done", StringComparison.OrdinalIgnoreCase))
+                return "WHAT WENT WELL";
+            if (lesson.StartsWith("You called", StringComparison.OrdinalIgnoreCase))
+                return "YOUR CALL";
+            return "ONE THING TO TRY";
         }
 
         private static bool NeedsPrice(LessonKind kind) =>
