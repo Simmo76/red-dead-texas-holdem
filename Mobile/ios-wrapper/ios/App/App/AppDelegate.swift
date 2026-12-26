@@ -17,7 +17,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // app uses the .playback category (background music uses HTML <audio>
     // elements, which are exempt — so without this, music plays but
     // chips/voices/clicks stay silent on most phones).
-    private func configureAudioSession() {
+    func configureAudioSession() {
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
             try AVAudioSession.sharedInstance().setActive(true)
@@ -32,6 +32,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidEnterBackground(_ application: UIApplication) {
+        pauseAudioForBackground()
+    }
+
+    // Under the UIScene lifecycle required by the iOS 27 SDK, iOS delivers
+    // background and foreground transitions to SceneDelegate instead of
+    // these AppDelegate methods. Both paths call the same helpers.
+    func pauseAudioForBackground() {
         // Let other apps play audio; the WebView pauses beds/clips on visibilitychange.
         do {
             try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)

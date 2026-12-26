@@ -106,14 +106,27 @@ jobs:
     if: >-
       (github.event_name == 'push' && needs.detect.outputs.app == 'true') ||
       (github.event_name == 'workflow_dispatch' && inputs.update_notes != true)
-    # macos-26 defaults to Xcode 26.x. Apple rejects uploads built with
-    # anything older than the iOS 26 SDK (macos-15 defaults to Xcode 16.4).
-    runs-on: macos-26
+    # xcode-27 defaults to Xcode 27.1 and the iOS 27.1 SDK. Starting April
+    # 2027, App Store Connect rejects iOS uploads built with an older SDK.
+    # macos-26 ships Xcode 26.6 and the iOS 26.5 SDK, which drew ITMS-90725.
+    runs-on: xcode-27
     defaults:
       run:
         working-directory: Mobile/ios-wrapper
     steps:
       - uses: actions/checkout@v4
+
+      - name: Confirm Xcode 27 and the iOS 27 SDK
+        run: |
+          set -eu
+          xcodebuild -version
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK ${sdk}"
+          major="${sdk%%.*}"
+          if [ "${major}" -lt 27 ]; then
+            echo "Uploads need the iOS 27 SDK or later (got ${sdk})."
+            exit 1
+          fi
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
