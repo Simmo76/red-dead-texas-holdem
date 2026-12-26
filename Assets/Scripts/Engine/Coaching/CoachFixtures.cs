@@ -238,6 +238,72 @@ namespace CinematicPoker.Engine.Coaching
             return hand;
         }
 
+        /// <summary>
+        /// Hand #5731. Hero raised the turn, called the river, and won with
+        /// three of a kind. The review must credit those actions instead of
+        /// offering the river call as something still to try.
+        /// </summary>
+        public static CompletedHandRecord TripsCallAfterRaiseWin()
+        {
+            var hand = Base("fixture-trips-call-win", 0, "You");
+            hand.SeatNames[5] = "Opponent";
+            hand.FinalBoard = Cards("5c", "4h", "Td", "4d", "Qc");
+            hand.HeroHoleCards = Cards("4s", "3s");
+            hand.RevealedHands.Add(Shown(0, "4s", "3s"));
+            hand.RevealedHands.Add(Shown(5, "Ad", "Th"));
+            Award(hand, 0, 6494, 0, false);
+            hand.HeroNet = 3264;
+            hand.Complete = true;
+            hand.BigBlind = 10;
+
+            hand.Decisions.Add(CallSpot(hand, 1, CoachStreet.Flop, 78, 24, "5c", "4h", "Td"));
+            hand.HeroActions.Add(new AcceptedHeroAction { DecisionId = 1, Action = "call", AddedAmount = 24 });
+
+            var turnRaise = CallSpot(hand, 2, CoachStreet.Turn, 192, 90, "5c", "4h", "Td", "4d");
+            turnRaise.CanRaise = true;
+            turnRaise.CanCall = true;
+            hand.Decisions.Add(turnRaise);
+            hand.HeroActions.Add(new AcceptedHeroAction
+            {
+                DecisionId = 2,
+                Action = "raise",
+                AddedAmount = 400,
+                RaiseTo = 400
+            });
+
+            hand.Decisions.Add(CallSpot(hand, 3, CoachStreet.Turn, 1621, 719, "5c", "4h", "Td", "4d"));
+            hand.HeroActions.Add(new AcceptedHeroAction { DecisionId = 3, Action = "call", AddedAmount = 719 });
+
+            // Pot 4417 before the call; 2077 to call is 32% to break even.
+            var river = CallSpot(hand, 4, CoachStreet.River, 4417, 2077, "5c", "4h", "Td", "4d", "Qc");
+            river.HeroStack = 4000;
+            hand.Decisions.Add(river);
+            hand.HeroActions.Add(new AcceptedHeroAction { DecisionId = 4, Action = "call", AddedAmount = 2077 });
+            return hand;
+        }
+
+        private static HeroDecisionSnapshot CallSpot(
+            CompletedHandRecord hand,
+            int decisionId,
+            CoachStreet street,
+            long potBefore,
+            long call,
+            params string[] board)
+        {
+            var spot = PricedCall(potBefore, call);
+            spot.HandId = hand.HandId;
+            spot.DecisionId = decisionId;
+            spot.Street = street;
+            spot.HeroHoleCards = Cards("4s", "3s");
+            spot.VisibleBoard = Cards(board);
+            spot.CanCheck = false;
+            spot.CanCall = true;
+            spot.CanFold = true;
+            spot.BigBlind = 10;
+            spot.HeroStack = 4000;
+            return spot;
+        }
+
         /// <summary>Hero full house over an opponent who only plays board two pair.</summary>
         public static CompletedHandRecord FullHouseBeatsTwoPair()
         {

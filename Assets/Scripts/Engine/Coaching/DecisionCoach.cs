@@ -339,7 +339,9 @@ namespace CinematicPoker.Engine.Coaching
             else if (called && ahead)
             {
                 advice.ReasonCode = "favourable_call";
-                advice.Lesson = "Calling " + where + " had a favourable price (" + bePct + "% to break even, about " + eqPct
+                // Past tense: the player already called. The gerund read as an
+                // instruction to try a call they had just made.
+                advice.Lesson = "You called " + where + " at a favourable price (" + bePct + "% to break even, about " + eqPct
                     + "% estimated).";
             }
             else if (called && !ahead)

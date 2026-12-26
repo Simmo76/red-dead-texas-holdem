@@ -58,6 +58,7 @@ namespace CinematicPoker.Web.Pages
         private bool _coachPreviewHighlight;
         private bool _coachPreviewWin;
         private bool _coachPreviewRaiseWin;
+        private bool _coachPreviewCallWin;
         private string _coachPreviewSeat = "";
         private bool _coachLoaded;
         private bool _coachEscapeBound;
@@ -196,6 +197,7 @@ namespace CinematicPoker.Web.Pages
             _coachPreviewHighlight = uri.Contains("coachhighlight=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewWin = uri.Contains("coachwin=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewRaiseWin = uri.Contains("coachraisewin=1", StringComparison.OrdinalIgnoreCase);
+            _coachPreviewCallWin = uri.Contains("coachcallwin=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewSeat = CoachPreviewQuery(uri, "coachseat");
             _introStarted = true;
             if (string.IsNullOrEmpty(_playerName))
@@ -406,6 +408,11 @@ namespace CinematicPoker.Web.Pages
             {
                 _coachPreviewHand = CoachFixtures.TripsRiverValueWin();
             }
+            else if (_coachPreviewCallWin)
+            {
+                _coachPreviewHand = CoachFixtures.TripsCallAfterRaiseWin();
+                PrepareCoachWinCertificate(_coachPreviewHand);
+            }
             else if (_coachPreviewWin)
             {
                 _coachPreviewHand = CoachFixtures.PairBeatsHighCard();
@@ -481,6 +488,8 @@ namespace CinematicPoker.Web.Pages
         /// coachwin=1 uses a hand the main player won and shows View Certificate.
         /// coachraisewin=1 reviews a trips river value bet so the well-done
         /// lesson can be checked without playing the pot.
+        /// coachcallwin=1 reviews a trips win after a turn raise and a river
+        /// call, so the review can be checked for crediting those actions.
         /// </summary>
         private async Task ApplyCoachPreviewChromeAsync()
         {
