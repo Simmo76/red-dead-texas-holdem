@@ -44,7 +44,9 @@ namespace CinematicPoker.Engine.Coaching
                     Caveat = "With the information you had then.",
                     Detail = selection.Kind == LessonKind.FreeCheckFold
                         ? "Checking was legal. Folding gave the pot away for nothing."
-                        : "No exact equity is attached to this lesson."
+                        : selection.Kind == LessonKind.UnpricedRaise
+                            ? "This review judges the finished hand."
+                            : "No exact equity is attached to this lesson."
                 };
             }
             else if (selection.Spot != null)

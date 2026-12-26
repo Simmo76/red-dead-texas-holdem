@@ -198,6 +198,46 @@ namespace CinematicPoker.Engine.Coaching
             return hand;
         }
 
+        /// <summary>
+        /// Heads-up trips value bet that won the pot (hand #5708). The river
+        /// bet is the key decision — the review must congratulate a crush,
+        /// not recite a fold-equity disclaimer.
+        /// </summary>
+        public static CompletedHandRecord TripsRiverValueWin()
+        {
+            var hand = Base("fixture-trips-value", 0, "You");
+            hand.SeatNames[1] = "Opponent";
+            hand.FinalBoard = Cards("Jd", "4s", "4d", "6s", "2h");
+            hand.HeroHoleCards = Cards("4c", "8c");
+            hand.RevealedHands.Add(Shown(0, "4c", "8c"));
+            hand.RevealedHands.Add(Shown(1, "Ah", "3s"));
+            Award(hand, 0, 4176, 0, false);
+            hand.Returns.Add(new UncalledReturn { Seat = 0, Amount = 698 });
+            hand.HeroNet = 2088;
+            hand.Complete = true;
+
+            var river = PricedCall(1812, 0);
+            river.HandId = hand.HandId;
+            river.DecisionId = 1;
+            river.Street = CoachStreet.River;
+            river.HeroHoleCards = Cards("4c", "8c");
+            river.VisibleBoard = Cards("Jd", "4s", "4d", "6s", "2h");
+            river.IncrementalCall = 0;
+            river.CanBet = true;
+            river.CanCheck = true;
+            river.CanCall = false;
+            river.PotBefore = 1812;
+            hand.Decisions.Add(river);
+            hand.HeroActions.Add(new AcceptedHeroAction
+            {
+                DecisionId = 1,
+                Action = "bet",
+                AddedAmount = 1880,
+                RaiseTo = 1880
+            });
+            return hand;
+        }
+
         /// <summary>Hero full house over an opponent who only plays board two pair.</summary>
         public static CompletedHandRecord FullHouseBeatsTwoPair()
         {

@@ -196,7 +196,7 @@ namespace CinematicPoker.Engine.Coaching
                 }
                 else if (IsUnpricedRaise(action))
                 {
-                    pick = Qualitative(spot, action, LessonKind.UnpricedRaise, RaiseLesson());
+                    pick = Qualitative(spot, action, LessonKind.UnpricedRaise, RaiseLesson(hand, spot, action));
                 }
 
                 if (pick == null) continue;
@@ -410,8 +410,93 @@ namespace CinematicPoker.Engine.Coaching
         public static string FreeCheckLesson() =>
             "You folded when checking was free. A free check keeps the pot without paying more.";
 
+        /// <summary>
+        /// Fallback when a raise is reviewed without the finished hand.
+        /// The player-facing review uses <see cref="RaiseLesson(CompletedHandRecord, HeroDecisionSnapshot, AcceptedHeroAction)"/>.
+        /// </summary>
         public static string RaiseLesson() =>
-            "You raised. Showdown equity alone doesn't say a raise was better — that needs fold equity and a size.";
+            "You put chips in. One thing to try: before you bet or raise, name who can call and what you do when they do.";
+
+        /// <summary>
+        /// Post-hand raise lesson. Uses the finished cards and who took the
+        /// pot. Never prices the raise from showdown equity, and never
+        /// repeats a fold-equity disclaimer as the thing to try.
+        /// </summary>
+        public static string RaiseLesson(
+            CompletedHandRecord hand,
+            HeroDecisionSnapshot spot,
+            AcceptedHeroAction action)
+        {
+            if (hand == null || !hand.Complete)
+                return RaiseLesson();
+
+            string verb = RaiseVerb(action);
+            string past = verb == "raise" ? "raised" : "bet";
+            string gerund = verb == "raise" ? "raising" : "betting";
+            HandValue? held = ScoreHeld(spot);
+            bool showdown = !hand.WonByFolds
+                && hand.FinalBoard != null
+                && hand.FinalBoard.Count >= 5
+                && !hand.HeroFolded;
+            HandValue? heroFinal = showdown ? ScoreCards(hand.HeroHoleCards, hand.FinalBoard) : null;
+            HandValue? oppFinal = showdown ? BestShownOpponent(hand) : null;
+            bool won = hand.HeroNet > 0 && !hand.HeroFolded;
+
+            if (won && hand.WonByFolds)
+            {
+                return "Well done. Your " + verb + " took the pot. One thing to try: when they fold, check whether a smaller size would have done the same work.";
+            }
+
+            if (won && showdown && heroFinal.HasValue && oppFinal.HasValue
+                && heroFinal.Value.CompareTo(oppFinal.Value) > 0)
+            {
+                bool heldMade = held.HasValue && held.Value.Category >= HandCategory.Pair;
+                bool preflop = spot == null || spot.Street == CoachStreet.Preflop
+                    || spot.VisibleBoard == null || spot.VisibleBoard.Count < 3;
+                if (preflop)
+                {
+                    return "Well done. The raise did its job. One thing to try: before the flop, raise hands you are happy to keep playing if they call.";
+                }
+
+                if (!heldMade)
+                {
+                    return "You got there after the " + verb + ". One thing to try: when you " + verb
+                        + " a draw, name the cards you need before the chips go in.";
+                }
+
+                string yours = HandOutcomeExplainer.CategoryPhrase(heroFinal.Value);
+                string theirs = WithArticle(HandOutcomeExplainer.CategoryPhrase(oppFinal.Value));
+                if (heroFinal.Value.Category >= HandCategory.ThreeOfAKind
+                    || oppFinal.Value.Category == HandCategory.HighCard)
+                {
+                    return "Well done. You crushed it with " + yours + ". They showed " + theirs
+                        + " — keep " + gerund + " when a worse hand will still call.";
+                }
+
+                return "Well done. Your " + yours + " held up against " + theirs
+                    + ". Keep " + gerund + " when a worse hand will still call.";
+            }
+
+            if (won)
+            {
+                return "Well done. You crushed it. There is no clear leak to fix on this " + verb + ".";
+            }
+
+            if (hand.HeroFolded)
+            {
+                return "You " + past + ", then folded later. One thing to try: decide the worst hand you will continue with before you put the " + verb + " in.";
+            }
+
+            if (showdown && heroFinal.HasValue && oppFinal.HasValue
+                && oppFinal.Value.CompareTo(heroFinal.Value) > 0)
+            {
+                return "They called and showed " + WithArticle(HandOutcomeExplainer.CategoryPhrase(oppFinal.Value))
+                    + ", which beat your " + HandOutcomeExplainer.CategoryPhrase(heroFinal.Value)
+                    + ". One thing to try: before you " + verb + ", name the hands that still beat you on this board.";
+            }
+
+            return "This " + verb + " did not hold up. One thing to try: name who still calls, and which of those hands beat you, before the chips go in.";
+        }
 
         private static bool FoldedBeforeFlop(CompletedHandRecord hand)
         {
@@ -440,6 +525,14 @@ namespace CinematicPoker.Engine.Coaching
                 {
                     Kind = LessonKind.Neutral,
                     Lesson = "You folded before the flop. A routine fold does not need a manufactured mistake."
+                };
+            }
+            if (hand != null && hand.HeroNet > 0 && !hand.HeroFolded)
+            {
+                return new LessonSelection
+                {
+                    Kind = LessonKind.Neutral,
+                    Lesson = "Well done. You won that pot. There is no clear leak in the spots we could review."
                 };
             }
             return new LessonSelection { Kind = LessonKind.Neutral, Lesson = NeutralLesson() };
@@ -504,7 +597,7 @@ namespace CinematicPoker.Engine.Coaching
             if (selection.Kind == LessonKind.FreeCheckFold)
                 advice.Detail = "With the information you had then, checking was legal and free. Folding was not required.";
             else if (selection.Kind == LessonKind.UnpricedRaise)
-                advice.Detail = "With the information you had then, this review does not price the raise. No fold equity was estimated.";
+                advice.Detail = "With the information you had then, this review judges the finished hand. It does not invent a fold percentage.";
             return advice;
         }
 
@@ -691,6 +784,57 @@ namespace CinematicPoker.Engine.Coaching
             CoachStreet.Turn => "on the turn",
             _ => "on the river"
         };
+
+        private static string RaiseVerb(AcceptedHeroAction action)
+        {
+            if (action == null) return "bet";
+            if (action.Action == "raise" || action.Action == "all-in") return "raise";
+            return "bet";
+        }
+
+        private static HandValue? ScoreHeld(HeroDecisionSnapshot spot)
+        {
+            if (spot?.HeroHoleCards == null || spot.HeroHoleCards.Count != 2) return null;
+            if (spot.VisibleBoard == null || spot.VisibleBoard.Count < 3) return null;
+            return ScoreCards(spot.HeroHoleCards, spot.VisibleBoard);
+        }
+
+        private static HandValue? ScoreCards(IReadOnlyList<Card> hole, IReadOnlyList<Card> board)
+        {
+            if (hole == null || hole.Count != 2 || board == null || board.Count < 3) return null;
+            if (hole.Count + board.Count < 5 || hole.Count + board.Count > 7) return null;
+            return HandEvaluator.Evaluate(hole, board);
+        }
+
+        private static HandValue? BestShownOpponent(CompletedHandRecord hand)
+        {
+            if (hand?.RevealedHands == null || hand.FinalBoard == null || hand.FinalBoard.Count < 5)
+                return null;
+            HandValue? best = null;
+            foreach (RevealedHand shown in hand.RevealedHands)
+            {
+                if (shown == null || shown.Seat == hand.HeroSeat) continue;
+                HandValue? value = ScoreCards(shown.HoleCards, hand.FinalBoard);
+                if (!value.HasValue) continue;
+                if (!best.HasValue || value.Value.CompareTo(best.Value) > 0)
+                    best = value;
+            }
+            return best;
+        }
+
+        private static string WithArticle(string phrase)
+        {
+            if (string.IsNullOrEmpty(phrase)) return phrase;
+            if (phrase.StartsWith("a ", StringComparison.Ordinal)
+                || phrase.StartsWith("an ", StringComparison.Ordinal)
+                || phrase.StartsWith("the ", StringComparison.Ordinal)
+                || phrase.StartsWith("two pair", StringComparison.Ordinal)
+                || phrase.StartsWith("three ", StringComparison.Ordinal)
+                || phrase.StartsWith("four ", StringComparison.Ordinal))
+                return phrase;
+            char c = char.ToLowerInvariant(phrase[0]);
+            return "aeiou".IndexOf(c) >= 0 ? "an " + phrase : "a " + phrase;
+        }
 
         private static string SuitWord(Suit suit) => suit switch
         {
