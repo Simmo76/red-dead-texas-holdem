@@ -3,6 +3,31 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-row-lines-up",
+      "merge": "796fdd6",
+      "graphical": true,
+      "preview": "play:advice",
+      "ready": ".ai-advice.collapsed",
+      "settleMs": 0,
+      "mustInclude": [
+        "Poker Coach",
+        "stack plaque",
+        "left edge",
+        "open coach window"
+      ]
+    },
+    {
+      "id": "saloon-ragtime-playlist",
+      "merge": "d08e6ed",
+      "graphical": false,
+      "mustInclude": [
+        "saloon",
+        "ragtime",
+        "Maple Leaf Rag",
+        "octagon"
+      ]
+    },
+    {
       "id": "coach-called-win",
       "merge": "0266679",
       "graphical": true,
@@ -103,28 +128,6 @@
         "gold glow",
         "saloon",
         "octagon"
-      ]
-    },
-    {
-      "id": "coach-impossible-straight-flush-threats",
-      "merge": "a8158a6",
-      "graphical": false,
-      "mustInclude": [
-        "chop",
-        "higher straight",
-        "nut flush",
-        "What would AI do"
-      ]
-    },
-    {
-      "id": "coach-ace-high-flush-warning",
-      "merge": "31ff6d0",
-      "graphical": false,
-      "mustInclude": [
-        "ace-high flush",
-        "nut flush",
-        "higher flush",
-        "What would AI do"
       ]
     }
   ]
