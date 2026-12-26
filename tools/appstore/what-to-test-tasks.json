@@ -3,6 +3,17 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-uncalled-bet-size",
+      "merge": "0a746b5",
+      "graphical": false,
+      "mustInclude": [
+        "Well done",
+        "came back",
+        "chips they have left",
+        "WHAT WENT WELL"
+      ]
+    },
+    {
       "id": "coach-row-lines-up",
       "merge": "796fdd6",
       "graphical": true,
@@ -114,20 +125,6 @@
         "RIDES OFF WITH",
         "octagon",
         "saloon"
-      ]
-    },
-    {
-      "id": "tap-to-play-glow",
-      "merge": "f0d5fe2",
-      "graphical": true,
-      "preview": "scene=saloon",
-      "ready": ".intro-overlay .intro-tap-mark",
-      "settleMs": 600,
-      "mustInclude": [
-        "TAP TO PLAY",
-        "gold glow",
-        "saloon",
-        "octagon"
       ]
     }
   ]
