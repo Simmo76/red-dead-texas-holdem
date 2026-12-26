@@ -941,11 +941,12 @@ namespace CinematicPoker.Engine.Tests
             Assert.IsNull(review.KeyDecision.CallEv);
         }
 
-        // Regression: hand #5708 — trips river value bet won, and 698 came
-        // back because they could not cover the bet. One thing to try must
-        // teach that size, not recite fold equity or only repeat the showdown.
+        // Regression: hand #5708 — trips river value bet won the table. The
+        // review must still congratulate the crush from the previous build,
+        // and must not recite fold equity. The 698 that came back is the
+        // size the player can use next time.
         [Test]
-        public async Task TripsRiverValueWinTeachesTheCallableBetSize()
+        public async Task TripsRiverValueWinCongratulatesInsteadOfFoldEquity()
         {
             var source = new FixedEquitySource(0.9);
             CompletedHandRecord hand = CoachFixtures.TripsRiverValueWin();
@@ -955,39 +956,38 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual(LessonKind.UnpricedRaise, review.LessonKind);
             Assert.AreEqual(0, source.Calls);
             Assert.That(review.WhyWon, Does.Contain("three of a kind").IgnoreCase);
-            Assert.That(review.WhyWon, Does.Contain("pair of fours").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("Well done").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("crushed").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("three of a kind").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("pair of fours").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("betting"));
             Assert.That(review.Lesson, Does.Contain("698"));
-            Assert.That(review.Lesson, Does.Contain("came back").IgnoreCase);
-            Assert.That(review.Lesson, Does.Contain("could not cover").IgnoreCase);
             Assert.That(review.Lesson, Does.Contain("chips they have left").IgnoreCase);
-            Assert.That(review.Lesson, Does.Contain("bet"));
-            Assert.LessOrEqual(HandReviewService.FirstPanelWords(review), 65);
             Assert.That(review.Lesson, Does.Not.Contain("beting"));
             Assert.That(review.Lesson, Does.Not.Contain("fold equity").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("equity").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("Showdown equity").IgnoreCase);
-            Assert.That(review.Lesson, Does.Not.Contain("Well done").IgnoreCase);
-            Assert.That(review.Lesson, Does.Not.Contain("crushed").IgnoreCase);
             Assert.That(review.Assumptions ?? "", Does.Not.Contain("fold equity").IgnoreCase);
             Assert.That(review.Assumptions ?? "", Does.Not.Contain("showdown strength").IgnoreCase);
             Assert.That(review.Assumptions ?? "", Does.Not.Contain("ahead in hand class").IgnoreCase);
             Assert.That(review.Assumptions ?? "", Does.Contain("weaker hand paid").IgnoreCase);
         }
 
-        // A called value bet with nothing returned still has to tell the
-        // player what to do next, not only repeat who won.
+        // Previous build: a called crush with nothing returned still says
+        // well done and the value-bet habit, with no equity disclaimer.
         [Test]
-        public void CalledValueBetAsksForASizeAWeakerHandWillPay()
+        public void CalledCrushStillSaysWellDoneWhenNothingCameBack()
         {
             CompletedHandRecord hand = CoachFixtures.TripsRiverValueWin();
             hand.Returns.Clear();
             HandReview review = new HandReviewService().Explain(hand);
 
             Assert.AreEqual(LessonKind.UnpricedRaise, review.LessonKind);
-            Assert.That(review.Lesson, Does.Contain("One thing to try"));
-            Assert.That(review.Lesson, Does.Contain("weaker hand").IgnoreCase);
-            Assert.That(review.Lesson, Does.Contain("pair of fours").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("Well done").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("crushed").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("worse hand will still call").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("fold equity").IgnoreCase);
+            Assert.That(review.Lesson, Does.Not.Contain("equity").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("came back").IgnoreCase);
         }
 

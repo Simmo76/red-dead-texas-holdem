@@ -486,7 +486,7 @@ namespace CinematicPoker.Web.Pages
         /// Optional query hooks for QA: coachkey=1 and coachhighlight=1 on
         /// ?coachpreview=1 land in the demo with the panels and rings on.
         /// coachwin=1 uses a hand the main player won and shows View Certificate.
-        /// coachraisewin=1 reviews a trips river value bet so the bet-size
+        /// coachraisewin=1 reviews a trips river value bet so the well-done
         /// lesson can be checked without playing the pot.
         /// coachcallwin=1 reviews a trips win after a turn raise and a river
         /// call, so the review can be checked for crediting those actions.

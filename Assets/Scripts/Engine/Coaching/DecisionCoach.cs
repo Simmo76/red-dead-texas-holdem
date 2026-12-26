@@ -447,18 +447,7 @@ namespace CinematicPoker.Engine.Coaching
 
             if (won && hand.WonByFolds)
             {
-                return "They folded. Check whether a smaller " + verb
-                    + " would have won the same pot.";
-            }
-
-            // Hand #5708: a trips river bet won, but part of the bet came
-            // back because they could not cover it. The thing to try is the
-            // size, not a restatement of the showdown.
-            if (won && returned > 0)
-            {
-                return VictoryScreen.FormatGrouped(returned)
-                    + " came back because they could not cover the " + verb
-                    + ". Size the next " + verb + " to the chips they have left.";
+                return "Well done. Your " + verb + " took the pot. One thing to try: when they fold, check whether a smaller size would have done the same work.";
             }
 
             if (won && showdown && heroFinal.HasValue && oppFinal.HasValue
@@ -469,7 +458,7 @@ namespace CinematicPoker.Engine.Coaching
                     || spot.VisibleBoard == null || spot.VisibleBoard.Count < 3;
                 if (preflop)
                 {
-                    return "The raise got called and held up. One thing to try: before the flop, raise hands you are happy to keep playing if they call.";
+                    return "Well done. The raise did its job. One thing to try: before the flop, raise hands you are happy to keep playing if they call.";
                 }
 
                 if (!heldMade)
@@ -478,16 +467,35 @@ namespace CinematicPoker.Engine.Coaching
                         + " a draw, name the cards you need before the chips go in.";
                 }
 
+                string yours = HandOutcomeExplainer.CategoryPhrase(heroFinal.Value);
                 string theirs = WithArticle(HandOutcomeExplainer.CategoryPhrase(oppFinal.Value));
-                return "They called and showed " + theirs
-                    + ". One thing to try: keep " + gerund
-                    + " a size a weaker hand will still pay.";
+                bool crushed = heroFinal.Value.Category >= HandCategory.ThreeOfAKind
+                    || oppFinal.Value.Category == HandCategory.HighCard;
+                // Hand #5708 crushed the table, and part of the bet came back
+                // because they could not cover it. Keep the well-done, and
+                // name the size the player can use next time.
+                if (returned > 0)
+                {
+                    string lead = crushed
+                        ? "Well done. You crushed it with " + yours + ". They showed " + theirs + ". "
+                        : "Well done. Your " + yours + " held up against " + theirs + ". ";
+                    return lead + VictoryScreen.FormatGrouped(returned)
+                        + " came back — keep " + gerund + ", sized to the chips they have left.";
+                }
+
+                if (crushed)
+                {
+                    return "Well done. You crushed it with " + yours + ". They showed " + theirs
+                        + " — keep " + gerund + " when a worse hand will still call.";
+                }
+
+                return "Well done. Your " + yours + " held up against " + theirs
+                    + ". Keep " + gerund + " when a worse hand will still call.";
             }
 
             if (won)
             {
-                return "You won the pot. One thing to try: next time you " + verb
-                    + ", pick a size a weaker hand can still call.";
+                return "Well done. You crushed it. There is no clear leak to fix on this " + verb + ".";
             }
 
             if (hand.HeroFolded)
