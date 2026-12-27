@@ -3,6 +3,33 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-plain-fold-advice",
+      "merge": "d78d4cf",
+      "graphical": true,
+      "preview": "coachpreview=1&coachcallwin=1",
+      "ready": ".coach-panel",
+      "settleMs": 2500,
+      "mustInclude": [
+        "should have folded",
+        "chance of winning",
+        "Hand Review",
+        "break even"
+      ]
+    },
+    {
+      "id": "skip-gold-circle",
+      "merge": "08332a3",
+      "graphical": true,
+      "preview": "ffpreview=1",
+      "ready": "button.act.plaque.ff[aria-label=\"Skip\"]",
+      "settleMs": 800,
+      "mustInclude": [
+        "Skip arrows",
+        "gold circle",
+        "Next Hand"
+      ]
+    },
+    {
       "id": "bet-amount-tooltip",
       "merge": "cb4dec6",
       "graphical": true,
@@ -100,31 +127,6 @@
         "flush draw",
         "What would AI do",
         "king-jack"
-      ]
-    },
-    {
-      "id": "coach-trips-two-heart-flush",
-      "merge": "edddfe4",
-      "graphical": false,
-      "mustInclude": [
-        "two hearts",
-        "flush",
-        "three of a kind",
-        "What would AI do"
-      ]
-    },
-    {
-      "id": "coach-portrait-clears-housing",
-      "merge": "b9d1d6a",
-      "graphical": true,
-      "preview": "play:advice",
-      "ready": ".ai-advice.collapsed",
-      "settleMs": 0,
-      "mustInclude": [
-        "Poker Coach",
-        "Raise",
-        "housing",
-        "portrait"
       ]
     }
   ]
