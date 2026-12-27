@@ -319,12 +319,12 @@ namespace CinematicPoker.Engine.Coaching
 
             if (code == "short_price" && (advice.ActionTaken == "call" || advice.ActionTaken == "all-in"))
             {
-                return "The estimate said this call was short of break-even. One thing to try: walk away when the percent you need is higher than the share you think you have.";
+                return "This call cost more than your chance of winning. One thing to try: fold when you need to win more often than you are likely to.";
             }
 
             if (code == "folded_favourable_price")
             {
-                return "Folding gave up a price that looked good on the numbers. One thing to try: when the break-even percent is low, default to continuing unless the board is scary.";
+                return "You folded a call that was likely to pay. One thing to try: stay in when your chance of winning is clearly higher than the price, unless the board is scary.";
             }
 
             if (code == "close_price")

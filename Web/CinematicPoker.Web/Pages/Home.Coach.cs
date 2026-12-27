@@ -59,6 +59,7 @@ namespace CinematicPoker.Web.Pages
         private bool _coachPreviewWin;
         private bool _coachPreviewRaiseWin;
         private bool _coachPreviewCallWin;
+        private bool _coachPreviewShortCall;
         private string _coachPreviewSeat = "";
         private bool _coachLoaded;
         private bool _coachEscapeBound;
@@ -198,6 +199,7 @@ namespace CinematicPoker.Web.Pages
             _coachPreviewWin = uri.Contains("coachwin=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewRaiseWin = uri.Contains("coachraisewin=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewCallWin = uri.Contains("coachcallwin=1", StringComparison.OrdinalIgnoreCase);
+            _coachPreviewShortCall = uri.Contains("coachshortcall=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewSeat = CoachPreviewQuery(uri, "coachseat");
             _introStarted = true;
             if (string.IsNullOrEmpty(_playerName))
@@ -408,6 +410,10 @@ namespace CinematicPoker.Web.Pages
             {
                 _coachPreviewHand = CoachFixtures.TripsRiverValueWin();
             }
+            else if (_coachPreviewShortCall)
+            {
+                _coachPreviewHand = CoachFixtures.ShortTurnCall();
+            }
             else if (_coachPreviewCallWin)
             {
                 _coachPreviewHand = CoachFixtures.TripsCallAfterRaiseWin();
@@ -490,6 +496,8 @@ namespace CinematicPoker.Web.Pages
         /// lesson can be checked without playing the pot.
         /// coachcallwin=1 reviews a trips win after a turn raise and a river
         /// call, so the review can be checked for crediting those actions.
+        /// coachshortcall=1 reviews a weak turn call, so the fold advice can
+        /// be checked in plain language.
         /// </summary>
         private async Task ApplyCoachPreviewChromeAsync()
         {
