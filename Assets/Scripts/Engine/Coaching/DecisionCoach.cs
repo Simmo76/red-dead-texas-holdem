@@ -317,7 +317,8 @@ namespace CinematicPoker.Engine.Coaching
             advice.Method = estimate.Method;
             advice.CloseDecision = close;
             advice.PriceLine = breakEven.HasValue
-                ? "You needed " + bePct + "% equity to break even. Our estimate was " + eqPct + "%, assuming no further betting."
+                ? "Your chance of winning was about " + eqPct + "%. This call paid if you won about "
+                    + bePct + "% of the time, if nobody bet again."
                 : null;
             advice.Caveat = spot.PlayersBehind > 0
                 ? "Someone could still bet after you. The price ignores that."
@@ -333,33 +334,34 @@ namespace CinematicPoker.Engine.Coaching
             if (close)
             {
                 advice.ReasonCode = "close_price";
-                advice.Lesson = "The price " + where + " was close (" + bePct + "% to break even, about " + eqPct
-                    + "% estimated). Either call or fold can be fine.";
+                advice.Lesson = "Calling or folding " + where + " was fine. Your chance of winning was about "
+                    + eqPct + "%, close to the " + bePct + "% this call needed.";
             }
             else if (called && ahead)
             {
                 advice.ReasonCode = "favourable_call";
                 // Past tense: the player already called. The gerund read as an
                 // instruction to try a call they had just made.
-                advice.Lesson = "You called " + where + " at a favourable price (" + bePct + "% to break even, about " + eqPct
-                    + "% estimated).";
+                advice.Lesson = "You called " + where + ". That was the right call. Your chance of winning was about "
+                    + eqPct + "%, and you only needed about " + bePct + "%.";
             }
             else if (called && !ahead)
             {
                 advice.ReasonCode = "short_price";
-                advice.Lesson = "You needed " + bePct + "% equity to break even. Our estimate was " + eqPct + "%, assuming no further betting.";
+                advice.Lesson = "You should have folded " + where + ". Your chance of winning was about "
+                    + eqPct + "%. This call only paid if you won about " + bePct + "% of the time.";
             }
             else if (!called && ahead)
             {
                 advice.ReasonCode = "folded_favourable_price";
-                advice.Lesson = "Folding " + where + " gave up a price that looked favourable (" + bePct
-                    + "% needed, about " + eqPct + "% estimated).";
+                advice.Lesson = "You should have called " + where + ". Your chance of winning was about "
+                    + eqPct + "%, and you only needed about " + bePct + "%.";
             }
             else
             {
                 advice.ReasonCode = "folded_short_price";
-                advice.Lesson = "Folding " + where + " matched the price (" + bePct + "% needed, about " + eqPct
-                    + "% estimated). Winning the pot was not required.";
+                advice.Lesson = "Folding " + where + " was right. Your chance of winning was only about "
+                    + eqPct + "%, and calling needed about " + bePct + "%.";
             }
 
             if (spot.CanCheck)

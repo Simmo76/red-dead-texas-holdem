@@ -274,7 +274,7 @@ namespace CinematicPoker.Engine.Coaching
             hand.Decisions.Add(CallSpot(hand, 3, CoachStreet.Turn, 1621, 719, "5c", "4h", "Td", "4d"));
             hand.HeroActions.Add(new AcceptedHeroAction { DecisionId = 3, Action = "call", AddedAmount = 719 });
 
-            // Pot 4417 before the call; 2077 to call is 32% to break even.
+            // Pot 4417 before the call; 2077 to call needs about 32% wins.
             var river = CallSpot(hand, 4, CoachStreet.River, 4417, 2077, "5c", "4h", "Td", "4d", "Qc");
             river.HeroStack = 4000;
             hand.Decisions.Add(river);
@@ -302,6 +302,31 @@ namespace CinematicPoker.Engine.Coaching
             spot.BigBlind = 10;
             spot.HeroStack = 4000;
             return spot;
+        }
+
+        /// <summary>
+        /// Weak high card calls the turn and loses. The review must say to fold
+        /// and name the chance of winning, not recite equity or break-even.
+        /// Pot 77, call 23 is 23% to make the call pay.
+        /// </summary>
+        public static CompletedHandRecord ShortTurnCall()
+        {
+            var hand = Base("fixture-short-turn-call", 0, "You");
+            hand.SeatNames[1] = "Jesse Deadeye";
+            hand.FinalBoard = Cards("Ah", "Kd", "9s", "4c", "3h");
+            hand.HeroHoleCards = Cards("7c", "2d");
+            hand.RevealedHands.Add(Shown(0, "7c", "2d"));
+            hand.RevealedHands.Add(Shown(1, "As", "Qh"));
+            Award(hand, 0, 100, 1, false);
+            hand.HeroNet = -23;
+            hand.Complete = true;
+            hand.BigBlind = 10;
+
+            var turn = CallSpot(hand, 1, CoachStreet.Turn, 77, 23, "Ah", "Kd", "9s", "4c");
+            turn.HeroHoleCards = Cards("7c", "2d");
+            hand.Decisions.Add(turn);
+            hand.HeroActions.Add(new AcceptedHeroAction { DecisionId = 1, Action = "call", AddedAmount = 23 });
+            return hand;
         }
 
         /// <summary>Hero full house over an opponent who only plays board two pair.</summary>

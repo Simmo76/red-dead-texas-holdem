@@ -1382,15 +1382,15 @@
                         }
                         @if (_coachReview.KeyDecision.EquityShare.HasValue || _coachReview.KeyDecision.ReasonCode == "equity_unavailable" || _coachReview.KeyDecision.ReasonCode == "cancelled")
                         {
-                            <p>@CoachHighlighted("Estimated share: " + CoachPct(_coachReview.KeyDecision.EquityShare))</p>
+                            <p>@CoachHighlighted("Chance of winning: " + CoachPct(_coachReview.KeyDecision.EquityShare))</p>
                         }
                         @if (_coachReview.KeyDecision.BreakEvenEquity.HasValue)
                         {
-                            <p>@CoachHighlighted("Break-even: " + CoachPct(_coachReview.KeyDecision.BreakEvenEquity))</p>
+                            <p>@CoachHighlighted("Needed to win: " + CoachPct(_coachReview.KeyDecision.BreakEvenEquity))</p>
                         }
                         @if (_coachReview.KeyDecision.CallEv.HasValue)
                         {
-                            <p>@CoachHighlighted("Call value: " + CoachChips(_coachReview.KeyDecision.CallEv))</p>
+                            <p>@CoachHighlighted("What the call was worth: " + CoachChips(_coachReview.KeyDecision.CallEv))</p>
                         }
                         @if (!string.IsNullOrEmpty(_coachReview.KeyDecision.Detail))
                         {

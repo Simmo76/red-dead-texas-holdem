@@ -40,8 +40,12 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual(0.25, advice.BreakEvenEquity.Value, 1e-9);
             Assert.AreEqual(20, advice.CallEv.Value, 1e-6);
             Assert.AreEqual(
-                "You needed 25% equity to break even. Our estimate was 35%, assuming no further betting.",
+                "Your chance of winning was about 35%. This call paid if you won about 25% of the time, if nobody bet again.",
                 advice.PriceLine);
+            Assert.That(advice.PriceLine, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Contain("chance of winning").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Not.Contain("break even").IgnoreCase);
             Assert.IsFalse(advice.CloseDecision);
             Assert.AreEqual(1, source.Calls);
 
@@ -232,9 +236,11 @@ namespace CinematicPoker.Engine.Tests
             var action = new AcceptedHeroAction { DecisionId = 1, Action = "call", AddedAmount = 50 };
             DecisionAdvice advice = await coach.AnalyseAsync(spot, action, LessonKind.PricedCall, seed: 7, CancellationToken.None);
             Assert.AreEqual("favourable_call", advice.ReasonCode);
-            Assert.That(advice.Lesson, Does.Contain("favourable price"));
+            Assert.That(advice.Lesson, Does.Contain("right call"));
+            Assert.That(advice.Lesson, Does.Contain("chance of winning"));
             Assert.That(advice.Lesson, Does.Not.Contain("Losing"));
             Assert.That(advice.Lesson, Does.Not.Contain("bad call"));
+            Assert.That(advice.Lesson, Does.Not.Contain("equity").IgnoreCase);
         }
 
         [Test]
@@ -252,7 +258,7 @@ namespace CinematicPoker.Engine.Tests
                 .ReviewAsync(hand, 1, CancellationToken.None);
 
             Assert.Greater(hand.HeroNet, 0);
-            Assert.That(review.Lesson, Does.Contain("favourable price"));
+            Assert.That(review.Lesson, Does.Contain("right call"));
             Assert.That(review.Lesson, Does.Contain("You called").IgnoreCase);
             Assert.That(review.Lesson, Does.Contain("Well done").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("Calling on the"));
@@ -282,9 +288,11 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(review.Lesson, Does.Contain("Well done").IgnoreCase);
             Assert.That(review.Lesson, Does.Contain("You raised on the turn and called on the river").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("and you called").IgnoreCase);
-            Assert.That(review.Lesson, Does.Contain("favourable price"));
+            Assert.That(review.Lesson, Does.Contain("right call"));
+            Assert.That(review.Lesson, Does.Contain("chance of winning"));
             Assert.That(review.Lesson, Does.Contain("32%"));
             Assert.That(review.Lesson, Does.Contain("96%"));
+            Assert.That(review.Lesson, Does.Not.Contain("equity").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("Calling on the"));
             Assert.That(review.Lesson, Does.Not.Contain("One thing to try").IgnoreCase);
             Assert.AreEqual("WHAT WENT WELL", review.LessonHeading);
@@ -1183,7 +1191,7 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.AreEqual("fold", review.KeyDecision.ActionTaken);
             Assert.That(review.Lesson, Does.Contain("third club"));
-            Assert.That(review.Lesson, Does.Not.Contain("favourable price"));
+            Assert.That(review.Lesson, Does.Not.Contain("right call"));
             Assert.That(review.Lesson, Does.Not.Contain("bad call"));
         }
 
@@ -1206,8 +1214,9 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.AreEqual("call", review.KeyDecision.ActionTaken);
             Assert.That(review.Lesson, Does.Contain("third club"));
-            Assert.That(review.Lesson, Does.Not.Contain("favourable price"));
-            Assert.That(review.KeyDecision.Lesson, Does.Contain("favourable price"));
+            Assert.That(review.Lesson, Does.Not.Contain("right call"));
+            Assert.That(review.KeyDecision.Lesson, Does.Contain("right call"));
+            Assert.That(review.KeyDecision.Lesson, Does.Contain("chance of winning"));
         }
 
         [Test]
@@ -1227,9 +1236,10 @@ namespace CinematicPoker.Engine.Tests
             HandReview review = await new HandReviewService(new DecisionCoach(source))
                 .ReviewAsync(hand, 1, CancellationToken.None);
 
-            Assert.That(review.Lesson, Does.Contain("Folding"));
-            Assert.That(review.Lesson, Does.Contain("favourable"));
+            Assert.That(review.Lesson, Does.Contain("You should have called"));
+            Assert.That(review.Lesson, Does.Contain("chance of winning"));
             Assert.That(review.Lesson, Does.Not.Contain("third club"));
+            Assert.That(review.Lesson, Does.Not.Contain("equity").IgnoreCase);
         }
 
         [Test]
@@ -1251,9 +1261,11 @@ namespace CinematicPoker.Engine.Tests
                 .ReviewAsync(hand, 1, CancellationToken.None);
 
             Assert.AreEqual(LessonKind.LargeCall, review.LessonKind);
-            Assert.That(review.Lesson, Does.Contain("favourable price"));
+            Assert.That(review.Lesson, Does.Contain("right call"));
+            Assert.That(review.Lesson, Does.Contain("chance of winning"));
             Assert.That(review.Lesson, Does.Contain("You called").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("Well done").IgnoreCase);
+            Assert.That(review.Lesson, Does.Not.Contain("equity").IgnoreCase);
             Assert.AreEqual("YOUR CALL", review.LessonHeading);
             Assert.That(review.Lesson, Does.Not.Contain("third heart"));
         }
@@ -1267,10 +1279,11 @@ namespace CinematicPoker.Engine.Tests
             HandReview first = await service.ReviewAsync(PricedFoldHand("fold-1", 100, 100), 1, CancellationToken.None);
             HandReview second = await service.ReviewAsync(SmallCallHand("call-2"), 1, CancellationToken.None);
 
-            Assert.That(first.Lesson, Does.Contain("matched the price"));
+            Assert.That(first.Lesson, Does.Contain("Folding"));
+            Assert.That(first.Lesson, Does.Contain("was right"));
             Assert.AreNotEqual(first.Lesson, second.Lesson);
-            Assert.That(second.Lesson, Does.Not.Contain("matched the price"));
-            Assert.That(second.Lesson, Does.Not.Contain("favourable price"));
+            Assert.That(second.Lesson, Does.Not.Contain("was right"));
+            Assert.That(second.Lesson, Does.Not.Contain("right call"));
             Assert.That(second.Lesson, Does.Not.Contain("bad call"));
         }
 
@@ -1280,12 +1293,52 @@ namespace CinematicPoker.Engine.Tests
             var source = new FixedEquitySource(0.5);
             var service = new HandReviewService(new DecisionCoach(source));
             HandReview fine = await service.ReviewAsync(SmallCallHand("fine"), 1, CancellationToken.None);
-            Assert.That(fine.Lesson, Does.Contain("favourable price"));
+            Assert.That(fine.Lesson, Does.Contain("right call"));
 
             source.Share = 0.1;
             HandReview shortCall = await service.ReviewAsync(PricedCallHand("short", 40, 40), 1, CancellationToken.None);
-            Assert.That(shortCall.Lesson, Does.Contain("to break even"));
-            Assert.That(shortCall.Lesson, Does.Not.Contain("favourable price"));
+            Assert.That(shortCall.Lesson, Does.Contain("You should have folded"));
+            Assert.That(shortCall.Lesson, Does.Contain("chance of winning"));
+            Assert.That(shortCall.Lesson, Does.Not.Contain("right call"));
+            Assert.That(shortCall.Lesson, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(shortCall.Lesson, Does.Not.Contain("break even").IgnoreCase);
+        }
+
+        // Photographed review: the lesson said "23% equity to break even".
+        // A new player needs the fold and the chance of winning, in those words.
+        [Test]
+        public async Task ShortCallLessonSaysFoldAndChanceOfWinning()
+        {
+            var source = new FixedEquitySource(0.19);
+            // 23 / 100 is exactly 23%. A 19% chance is outside the close band,
+            // the same gap the photographed review treated as a short call.
+            HeroDecisionSnapshot spot = CoachFixtures.PricedCall(77, 23);
+            spot.Street = CoachStreet.Turn;
+            var action = new AcceptedHeroAction { DecisionId = 1, Action = "call", AddedAmount = 23 };
+            DecisionAdvice advice = await new DecisionCoach(source)
+                .AnalyseAsync(spot, action, LessonKind.PricedCall, 1, CancellationToken.None);
+
+            Assert.AreEqual("short_price", advice.ReasonCode);
+            Assert.AreEqual(
+                "You should have folded on the turn. Your chance of winning was about 19%. This call only paid if you won about 23% of the time.",
+                advice.Lesson);
+            Assert.That(advice.Lesson, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Not.Contain("break even").IgnoreCase);
+            Assert.That(advice.PriceLine, Does.Not.Contain("equity").IgnoreCase);
+
+            CompletedHandRecord hand = CoachFixtures.ShortTurnCall();
+            HandReview review = await new HandReviewService(new DecisionCoach(source))
+                .ReviewAsync(hand, 1, CancellationToken.None);
+            Assert.AreEqual(advice.Lesson, review.Lesson);
+            Assert.That(review.Lesson, Does.Contain("on the turn"));
+            Assert.LessOrEqual(HandReviewService.FirstPanelWords(review), 65);
+
+            HandReview live = await new HandReviewService()
+                .ReviewAsync(CoachFixtures.ShortTurnCall(), 1, CancellationToken.None);
+            Assert.That(live.Lesson, Does.Contain("You should have folded on the turn"));
+            Assert.That(live.Lesson, Does.Contain("chance of winning"));
+            Assert.That(live.Lesson, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(live.Lesson, Does.Not.Contain("break even").IgnoreCase);
         }
 
         [Test]

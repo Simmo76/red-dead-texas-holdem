@@ -47,7 +47,7 @@ namespace CinematicPoker.Engine.Coaching
                         ? "Checking was legal. Folding gave the pot away for nothing."
                         : selection.Kind == LessonKind.UnpricedRaise
                             ? "This review judges the finished hand."
-                            : "No exact equity is attached to this lesson."
+                            : "This note is about the finished hand."
                 };
             }
             else if (selection.Spot != null)
@@ -301,7 +301,7 @@ namespace CinematicPoker.Engine.Coaching
             if (hand != null && hand.HeroFolded && CalledEarlier(hand))
                 options.Add("You called, then folded. One thing to try: decide which cards you will continue with before that first call.");
             options.Add(StreetTip(selection?.Spot == null ? CoachStreet.Preflop : selection.Spot.Street));
-            options.Add("One thing to try: name the break-even percent before the chips go in.");
+            options.Add("One thing to try: before you call, ask whether you win often enough to pay that price.");
             options.Add("One thing to try: judge this street on its own, not on the last pot you lost.");
             for (int i = 0; i < options.Count; i++)
             {
