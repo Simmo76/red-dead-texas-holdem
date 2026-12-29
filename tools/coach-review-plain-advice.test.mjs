@@ -25,6 +25,14 @@ assert(
   'DecisionCoach: priced lessons name the chance of winning',
 );
 assert(
+  coach.includes('This call paid if you won about ') && coach.includes('% of the time.'),
+  'DecisionCoach: a right call says the needed percent was a chance of winning',
+);
+assert(
+  !coach.includes('you only needed about ') && !coach.includes('calling needed about '),
+  'DecisionCoach: a needed percent must say it was a chance of winning, not a bare percent',
+);
+assert(
   !coach.includes('% equity to break even') && !coach.includes('assuming no further betting'),
   'DecisionCoach: review copy must not recite equity or break-even',
 );

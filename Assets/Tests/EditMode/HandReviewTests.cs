@@ -238,6 +238,9 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual("favourable_call", advice.ReasonCode);
             Assert.That(advice.Lesson, Does.Contain("right call"));
             Assert.That(advice.Lesson, Does.Contain("chance of winning"));
+            Assert.That(advice.Lesson, Does.Contain("paid if you won"));
+            Assert.That(advice.Lesson, Does.Contain("of the time"));
+            Assert.That(advice.Lesson, Does.Not.Contain("only needed"));
             Assert.That(advice.Lesson, Does.Not.Contain("Losing"));
             Assert.That(advice.Lesson, Does.Not.Contain("bad call"));
             Assert.That(advice.Lesson, Does.Not.Contain("equity").IgnoreCase);
@@ -292,6 +295,8 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(review.Lesson, Does.Contain("chance of winning"));
             Assert.That(review.Lesson, Does.Contain("32%"));
             Assert.That(review.Lesson, Does.Contain("96%"));
+            Assert.That(review.Lesson, Does.Contain("of the time").IgnoreCase);
+            Assert.That(review.Lesson, Does.Not.Contain("only needed").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("equity").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("Calling on the"));
             Assert.That(review.Lesson, Does.Not.Contain("One thing to try").IgnoreCase);
@@ -1238,6 +1243,8 @@ namespace CinematicPoker.Engine.Tests
 
             Assert.That(review.Lesson, Does.Contain("You should have called"));
             Assert.That(review.Lesson, Does.Contain("chance of winning"));
+            Assert.That(review.Lesson, Does.Contain("of the time"));
+            Assert.That(review.Lesson, Does.Not.Contain("only needed"));
             Assert.That(review.Lesson, Does.Not.Contain("third club"));
             Assert.That(review.Lesson, Does.Not.Contain("equity").IgnoreCase);
         }
@@ -1302,6 +1309,27 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(shortCall.Lesson, Does.Not.Contain("right call"));
             Assert.That(shortCall.Lesson, Does.Not.Contain("equity").IgnoreCase);
             Assert.That(shortCall.Lesson, Does.Not.Contain("break even").IgnoreCase);
+        }
+
+        // Photographed review: the lesson said "you only needed about 28%".
+        // A new player needs to hear that the percent was a chance of winning
+        // this call had to beat.
+        [Test]
+        public async Task FavourableCallLessonSaysWhatTheNeededPercentWasFor()
+        {
+            var source = new FixedEquitySource(0.35);
+            HeroDecisionSnapshot spot = CoachFixtures.PricedCall(150, 50);
+            var action = new AcceptedHeroAction { DecisionId = 1, Action = "call", AddedAmount = 50 };
+            DecisionAdvice advice = await new DecisionCoach(source)
+                .AnalyseAsync(spot, action, LessonKind.PricedCall, 1, CancellationToken.None);
+
+            Assert.AreEqual("favourable_call", advice.ReasonCode);
+            Assert.AreEqual(
+                "You called on the river. That was the right call. Your chance of winning was about 35%. This call paid if you won about 25% of the time.",
+                advice.Lesson);
+            Assert.That(advice.Lesson, Does.Not.Contain("only needed").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Not.Contain("equity").IgnoreCase);
+            Assert.That(advice.Lesson, Does.Not.Contain("break even").IgnoreCase);
         }
 
         // Photographed review: the lesson said "23% equity to break even".
