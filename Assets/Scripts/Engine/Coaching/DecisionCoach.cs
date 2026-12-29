@@ -335,7 +335,7 @@ namespace CinematicPoker.Engine.Coaching
             {
                 advice.ReasonCode = "close_price";
                 advice.Lesson = "Calling or folding " + where + " was fine. Your chance of winning was about "
-                    + eqPct + "%, close to the " + bePct + "% this call needed.";
+                    + eqPct + "%, close to the " + bePct + "% you needed to win.";
             }
             else if (called && ahead)
             {
@@ -343,7 +343,7 @@ namespace CinematicPoker.Engine.Coaching
                 // Past tense: the player already called. The gerund read as an
                 // instruction to try a call they had just made.
                 advice.Lesson = "You called " + where + ". That was the right call. Your chance of winning was about "
-                    + eqPct + "%, and you only needed about " + bePct + "%.";
+                    + eqPct + "%. This call paid if you won about " + bePct + "% of the time.";
             }
             else if (called && !ahead)
             {
@@ -355,13 +355,13 @@ namespace CinematicPoker.Engine.Coaching
             {
                 advice.ReasonCode = "folded_favourable_price";
                 advice.Lesson = "You should have called " + where + ". Your chance of winning was about "
-                    + eqPct + "%, and you only needed about " + bePct + "%.";
+                    + eqPct + "%. This call paid if you won about " + bePct + "% of the time.";
             }
             else
             {
                 advice.ReasonCode = "folded_short_price";
                 advice.Lesson = "Folding " + where + " was right. Your chance of winning was only about "
-                    + eqPct + "%, and calling needed about " + bePct + "%.";
+                    + eqPct + "%. This call only paid if you won about " + bePct + "% of the time.";
             }
 
             if (spot.CanCheck)
