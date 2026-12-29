@@ -3,6 +3,20 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-needed-win-chance",
+      "merge": "74cbdd99",
+      "graphical": true,
+      "preview": "coachpreview=1&coachcallwin=1",
+      "ready": ".coach-panel",
+      "settleMs": 4000,
+      "mustInclude": [
+        "chance of winning",
+        "of the time",
+        "Hand Review",
+        "right price"
+      ]
+    },
+    {
       "id": "coach-plain-fold-advice",
       "merge": "d78d4cf",
       "graphical": true,
@@ -116,17 +130,6 @@
         "Hand Review",
         "bet or raise",
         "might fold"
-      ]
-    },
-    {
-      "id": "coach-ace-high-club-flush",
-      "merge": "e35293e",
-      "graphical": false,
-      "mustInclude": [
-        "four clubs",
-        "flush draw",
-        "What would AI do",
-        "king-jack"
       ]
     }
   ]
