@@ -3,6 +3,31 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "fold-skips-loss-sound",
+      "merge": "515fdd98",
+      "graphical": false,
+      "mustInclude": [
+        "Fold after you have posted",
+        "lose sound",
+        "stay silent",
+        "showdown"
+      ]
+    },
+    {
+      "id": "coach-needed-win-chance",
+      "merge": "74cbdd99",
+      "graphical": true,
+      "preview": "coachpreview=1&coachcallwin=1",
+      "ready": ".coach-panel",
+      "settleMs": 2500,
+      "mustInclude": [
+        "This call paid",
+        "chance of winning",
+        "Hand Review",
+        "needed percent"
+      ]
+    },
+    {
       "id": "coach-plain-fold-advice",
       "merge": "d78d4cf",
       "graphical": true,
@@ -105,28 +130,6 @@
         "Morgan Cage-Breaker",
         "ellipsis",
         "hole cards"
-      ]
-    },
-    {
-      "id": "coach-well-done-value-bet",
-      "merge": "f389e3f",
-      "graphical": false,
-      "mustInclude": [
-        "Well done",
-        "Hand Review",
-        "bet or raise",
-        "might fold"
-      ]
-    },
-    {
-      "id": "coach-ace-high-club-flush",
-      "merge": "e35293e",
-      "graphical": false,
-      "mustInclude": [
-        "four clubs",
-        "flush draw",
-        "What would AI do",
-        "king-jack"
       ]
     }
   ]
