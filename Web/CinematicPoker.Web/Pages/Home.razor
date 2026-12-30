@@ -1659,6 +1659,9 @@
     // reveal more than two hands or award a fold-win without a showdown.
     private bool _victoryPlayedThisHand;
     private bool _playerLossPlayedThisHand;
+    // A fold gives the pot up on purpose. Remember it so the lose cue stays
+    // for a hand the player stayed in and lost.
+    private bool _playerFoldedThisHand;
 
     // The engine resolves a hand synchronously (a call on the turn can deal
     // the river, reveal hands and award the pot in one burst), so its events
@@ -5436,6 +5439,7 @@
                 _awardsThisHand.Clear();
                 _victoryPlayedThisHand = false;
                 _playerLossPlayedThisHand = false;
+                _playerFoldedThisHand = false;
                 _banner = null;
                 _bannerReason = null;
                 _bannerAmount = null;
@@ -5478,6 +5482,8 @@
                 break;
 
             case PlayerFolded foldedEvt:
+                if (foldedEvt.Seat == 0)
+                    _playerFoldedThisHand = true;
                 SceneAction(foldedEvt.Seat, "fold");
                 // Letting a big pot go stings. The fold plays first; the
                 // disappointment follows when that gesture lets go.
@@ -5581,7 +5587,9 @@
             ? change
             : 0;
         _playerWonPot = stackChange > 0;
-        if (stackChange < 0)
+        // Folding already surrendered the chips. The lose cue is for a
+        // showdown or all-in the player stayed in and lost.
+        if (stackChange < 0 && !_playerFoldedThisHand)
             PlayPlayerLoss();
 
         PotAwarded mainAward = _awardsThisHand.FirstOrDefault(a => a.PotIndex == 0)
