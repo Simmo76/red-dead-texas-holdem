@@ -470,7 +470,8 @@ namespace CinematicPoker.Engine.Coaching
                 }
 
                 string yours = HandOutcomeExplainer.CategoryPhrase(heroFinal.Value);
-                string theirs = WithArticle(HandOutcomeExplainer.CategoryPhrase(oppFinal.Value));
+                string yoursWithArticle = HandOutcomeExplainer.WithArticle(yours);
+                string theirs = HandOutcomeExplainer.WithArticle(HandOutcomeExplainer.CategoryPhrase(oppFinal.Value));
                 bool crushed = heroFinal.Value.Category >= HandCategory.ThreeOfAKind
                     || oppFinal.Value.Category == HandCategory.HighCard;
                 // Hand #5708 crushed the table, and part of the bet came back
@@ -479,7 +480,7 @@ namespace CinematicPoker.Engine.Coaching
                 if (returned > 0)
                 {
                     string lead = crushed
-                        ? "Well done. You crushed it with " + yours + ". They showed " + theirs + ". "
+                        ? "Well done. You crushed it with " + yoursWithArticle + ". They showed " + theirs + ". "
                         : "Well done. Your " + yours + " held up against " + theirs + ". ";
                     return lead + VictoryScreen.FormatGrouped(returned)
                         + " came back — keep " + gerund + ", sized to the chips they have left.";
@@ -487,7 +488,7 @@ namespace CinematicPoker.Engine.Coaching
 
                 if (crushed)
                 {
-                    return "Well done. You crushed it with " + yours + ". They showed " + theirs
+                    return "Well done. You crushed it with " + yoursWithArticle + ". They showed " + theirs
                         + " — keep " + gerund + " when a worse hand will still call.";
                 }
 
@@ -508,7 +509,7 @@ namespace CinematicPoker.Engine.Coaching
             if (showdown && heroFinal.HasValue && oppFinal.HasValue
                 && oppFinal.Value.CompareTo(heroFinal.Value) > 0)
             {
-                return "They called and showed " + WithArticle(HandOutcomeExplainer.CategoryPhrase(oppFinal.Value))
+                return "They called and showed " + HandOutcomeExplainer.WithArticle(HandOutcomeExplainer.CategoryPhrase(oppFinal.Value))
                     + ", which beat your " + HandOutcomeExplainer.CategoryPhrase(heroFinal.Value)
                     + ". One thing to try: before you " + verb + ", name the hands that still beat you on this board.";
             }
@@ -847,20 +848,6 @@ namespace CinematicPoker.Engine.Coaching
                     best = value;
             }
             return best;
-        }
-
-        private static string WithArticle(string phrase)
-        {
-            if (string.IsNullOrEmpty(phrase)) return phrase;
-            if (phrase.StartsWith("a ", StringComparison.Ordinal)
-                || phrase.StartsWith("an ", StringComparison.Ordinal)
-                || phrase.StartsWith("the ", StringComparison.Ordinal)
-                || phrase.StartsWith("two pair", StringComparison.Ordinal)
-                || phrase.StartsWith("three ", StringComparison.Ordinal)
-                || phrase.StartsWith("four ", StringComparison.Ordinal))
-                return phrase;
-            char c = char.ToLowerInvariant(phrase[0]);
-            return "aeiou".IndexOf(c) >= 0 ? "an " + phrase : "a " + phrase;
         }
 
         private static string SuitWord(Suit suit) => suit switch

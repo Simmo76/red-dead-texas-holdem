@@ -221,7 +221,7 @@ namespace CinematicPoker.Engine.Coaching
             {
                 return "The board had enough of one suit for "
                     + winnerName + " to make "
-                    + WithArticle(HandOutcomeExplainer.ShortCategory(winner.Category))
+                    + HandOutcomeExplainer.WithArticle(HandOutcomeExplainer.ShortCategory(winner.Category))
                     + ". One thing to try: once three of a suit are out, treat made pairs as vulnerable to one card.";
             }
 
@@ -237,12 +237,12 @@ namespace CinematicPoker.Engine.Coaching
                 && loser.Category <= HandCategory.TwoPair)
             {
                 return "The board paired into "
-                    + WithArticle(HandOutcomeExplainer.ShortCategory(winner.Category))
+                    + HandOutcomeExplainer.WithArticle(HandOutcomeExplainer.ShortCategory(winner.Category))
                     + ". One thing to try: when the board pairs, re-check whether two pair or trips still win.";
             }
 
             return winnerName + " showed "
-                + WithArticle(HandOutcomeExplainer.ShortCategory(winner.Category))
+                + HandOutcomeExplainer.WithArticle(HandOutcomeExplainer.ShortCategory(winner.Category))
                 + " against your "
                 + HandOutcomeExplainer.ShortCategory(loser.Category)
                 + ". One thing to try: name the hand class that beats you on this board before the last chips go in.";
@@ -255,7 +255,7 @@ namespace CinematicPoker.Engine.Coaching
                 string pairedWin = PairedBoardWinNote(hand, hero);
                 if (pairedWin != null) return pairedWin;
 
-                return "You took it with " + WithArticle(HandOutcomeExplainer.CategoryPhrase(hero))
+                return "You took it with " + HandOutcomeExplainer.WithArticle(HandOutcomeExplainer.CategoryPhrase(hero))
                     + ". One thing to try: when opponents never show, judge the hand by the price you paid, not by the cards you held.";
             }
 
@@ -390,8 +390,8 @@ namespace CinematicPoker.Engine.Coaching
             string name = HandOutcomeExplainer.SeatName(hand, seat);
             string handName = HandOutcomeExplainer.CategoryPhrase(value);
             if (seat == hand.HeroSeat)
-                return "You showed " + WithArticle(handName) + " at showdown.";
-            return name + " showed " + WithArticle(handName) + " at showdown.";
+                return "You showed " + HandOutcomeExplainer.WithArticle(handName) + " at showdown.";
+            return name + " showed " + HandOutcomeExplainer.WithArticle(handName) + " at showdown.";
         }
 
         private static string Soften(CompletedHandRecord hand, HandReview review, DecisionAdvice advice)
@@ -502,15 +502,5 @@ namespace CinematicPoker.Engine.Coaching
 
         private static string StraightLabel(Rank high) =>
             high == Rank.Five ? "five-high straight" : HandOutcomeExplainer.Word(high) + "-high straight";
-
-        private static string WithArticle(string phrase)
-        {
-            if (string.IsNullOrEmpty(phrase)) return phrase;
-            if (phrase.StartsWith("a ", StringComparison.Ordinal) || phrase.StartsWith("an ", StringComparison.Ordinal)
-                || phrase.StartsWith("the ", StringComparison.Ordinal))
-                return phrase;
-            char c = char.ToLowerInvariant(phrase[0]);
-            return "aeiou".IndexOf(c) >= 0 ? "an " + phrase : "a " + phrase;
-        }
     }
 }

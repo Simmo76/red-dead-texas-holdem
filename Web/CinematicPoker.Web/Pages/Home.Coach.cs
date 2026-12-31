@@ -58,6 +58,7 @@ namespace CinematicPoker.Web.Pages
         private bool _coachPreviewHighlight;
         private bool _coachPreviewWin;
         private bool _coachPreviewRaiseWin;
+        private bool _coachPreviewFlushWin;
         private bool _coachPreviewCallWin;
         private bool _coachPreviewShortCall;
         private string _coachPreviewSeat = "";
@@ -198,6 +199,7 @@ namespace CinematicPoker.Web.Pages
             _coachPreviewHighlight = uri.Contains("coachhighlight=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewWin = uri.Contains("coachwin=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewRaiseWin = uri.Contains("coachraisewin=1", StringComparison.OrdinalIgnoreCase);
+            _coachPreviewFlushWin = uri.Contains("coachflushwin=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewCallWin = uri.Contains("coachcallwin=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewShortCall = uri.Contains("coachshortcall=1", StringComparison.OrdinalIgnoreCase);
             _coachPreviewSeat = CoachPreviewQuery(uri, "coachseat");
@@ -410,6 +412,10 @@ namespace CinematicPoker.Web.Pages
             {
                 _coachPreviewHand = CoachFixtures.TripsRiverValueWin();
             }
+            else if (_coachPreviewFlushWin)
+            {
+                _coachPreviewHand = CoachFixtures.FlushRiverValueWin();
+            }
             else if (_coachPreviewShortCall)
             {
                 _coachPreviewHand = CoachFixtures.ShortTurnCall();
@@ -494,6 +500,8 @@ namespace CinematicPoker.Web.Pages
         /// coachwin=1 uses a hand the main player won and shows View Certificate.
         /// coachraisewin=1 reviews a trips river value bet so the well-done
         /// lesson can be checked without playing the pot.
+        /// coachflushwin=1 reviews a flush river value bet so the well-done
+        /// line can be checked for "a flush".
         /// coachcallwin=1 reviews a trips win after a turn raise and a river
         /// call, so the review can be checked for crediting those actions.
         /// coachshortcall=1 reviews a weak turn call, so the fold advice can
