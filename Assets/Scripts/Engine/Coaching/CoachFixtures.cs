@@ -239,6 +239,45 @@ namespace CinematicPoker.Engine.Coaching
         }
 
         /// <summary>
+        /// River flush crushes a pair of tens, and part of the bet comes back.
+        /// The well-done line must say "a flush", not bare "flush".
+        /// </summary>
+        public static CompletedHandRecord FlushRiverValueWin()
+        {
+            var hand = Base("fixture-flush-value", 0, "You");
+            hand.SeatNames[1] = "Opponent";
+            hand.FinalBoard = Cards("Kh", "9h", "4h", "8c", "3d");
+            hand.HeroHoleCards = Cards("Ah", "2h");
+            hand.RevealedHands.Add(Shown(0, "Ah", "2h"));
+            hand.RevealedHands.Add(Shown(1, "Ts", "Td"));
+            Award(hand, 0, 1680, 0, false);
+            hand.Returns.Add(new UncalledReturn { Seat = 0, Amount = 434 });
+            hand.HeroNet = 841;
+            hand.Complete = true;
+
+            var river = PricedCall(840, 0);
+            river.HandId = hand.HandId;
+            river.DecisionId = 1;
+            river.Street = CoachStreet.River;
+            river.HeroHoleCards = Cards("Ah", "2h");
+            river.VisibleBoard = Cards("Kh", "9h", "4h", "8c", "3d");
+            river.IncrementalCall = 0;
+            river.CanBet = true;
+            river.CanCheck = true;
+            river.CanCall = false;
+            river.PotBefore = 840;
+            hand.Decisions.Add(river);
+            hand.HeroActions.Add(new AcceptedHeroAction
+            {
+                DecisionId = 1,
+                Action = "bet",
+                AddedAmount = 860,
+                RaiseTo = 860
+            });
+            return hand;
+        }
+
+        /// <summary>
         /// Hand #5731. Hero raised the turn, called the river, and won with
         /// three of a kind. The review must credit those actions instead of
         /// offering the river call as something still to try.

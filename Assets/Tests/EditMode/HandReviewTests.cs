@@ -187,6 +187,9 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual("HAND RESULT", review.Heading);
             Assert.That(review.WhyWon, Does.Contain("main pot"));
             Assert.That(review.WhyWon, Does.Contain("side pot"));
+            Assert.That(review.WhyWon, Does.Contain("with two pair"));
+            Assert.That(review.WhyWon, Does.Contain("with a flush"));
+            Assert.That(review.WhyWon, Does.Not.Contain("with flush"));
             Assert.That(string.Join(" ", review.PotLines), Does.Contain("150"));
             Assert.That(string.Join(" ", review.PotLines), Does.Contain("100"));
             Assert.That(review.ChipDetail, Does.Contain("+100"));
@@ -971,8 +974,8 @@ namespace CinematicPoker.Engine.Tests
             Assert.That(review.WhyWon, Does.Contain("three of a kind").IgnoreCase);
             Assert.That(review.Lesson, Does.Contain("Well done").IgnoreCase);
             Assert.That(review.Lesson, Does.Contain("crushed").IgnoreCase);
-            Assert.That(review.Lesson, Does.Contain("three of a kind").IgnoreCase);
-            Assert.That(review.Lesson, Does.Contain("pair of fours").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("with a three of a kind").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("a pair of fours").IgnoreCase);
             Assert.That(review.Lesson, Does.Contain("betting"));
             Assert.That(review.Lesson, Does.Contain("698"));
             Assert.That(review.Lesson, Does.Contain("chips they have left").IgnoreCase);
@@ -998,10 +1001,59 @@ namespace CinematicPoker.Engine.Tests
             Assert.AreEqual(LessonKind.UnpricedRaise, review.LessonKind);
             Assert.That(review.Lesson, Does.Contain("Well done").IgnoreCase);
             Assert.That(review.Lesson, Does.Contain("crushed").IgnoreCase);
+            Assert.That(review.Lesson, Does.Contain("with a three of a kind").IgnoreCase);
             Assert.That(review.Lesson, Does.Contain("worse hand will still call").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("fold equity").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("equity").IgnoreCase);
             Assert.That(review.Lesson, Does.Not.Contain("came back").IgnoreCase);
+        }
+
+        // Regression: Hand Review said "You crushed it with flush." Singular
+        // hand names after "with" need an article, including three/four of a
+        // kind. Two pair stays bare.
+        [Test]
+        public void FlushCrushLessonSaysAFlush()
+        {
+            HandReview review = new HandReviewService().Explain(CoachFixtures.FlushRiverValueWin());
+
+            Assert.AreEqual("Your flush beat their pair of tens.", review.WhyWon);
+            Assert.That(review.Lesson, Does.Contain("You crushed it with a flush"));
+            Assert.That(review.Lesson, Does.Contain("a pair of tens"));
+            Assert.That(review.Lesson, Does.Not.Contain("with flush"));
+            Assert.That(review.Lesson, Does.Contain("434"));
+            Assert.That(review.Lesson, Does.Contain("chips they have left").IgnoreCase);
+        }
+
+        [Test]
+        public void SoloTwoPairWinDoesNotSayATwoPair()
+        {
+            var hand = new CompletedHandRecord
+            {
+                HandId = "solo-two-pair",
+                HeroSeat = 0,
+                Complete = true,
+                HeroNet = 40,
+                HeroHoleCards = Cards("Ah", "Kd"),
+                FinalBoard = Cards("As", "Kc", "9h", "4d", "2s"),
+                SeatNames = new Dictionary<int, string> { { 0, "You" }, { 1, "Sam" } },
+                RevealedHands = new List<RevealedHand>
+                {
+                    new RevealedHand { Seat = 0, HoleCards = Cards("Ah", "Kd") }
+                }
+            };
+            hand.Awards.Add(new PotAwardRecord
+            {
+                PotIndex = 0,
+                Amount = 80,
+                ByFold = false,
+                WinnerSeats = new List<int> { 0 },
+                Payouts = new Dictionary<int, long> { { 0, 80 } }
+            });
+
+            HandReview review = new HandReviewService().Explain(hand);
+            Assert.AreEqual("You won with two pair, aces and kings.", review.WhyWon);
+            Assert.That(review.Assumptions, Does.Contain("You took it with two pair, aces and kings"));
+            Assert.That(review.Assumptions, Does.Not.Contain("a two pair"));
         }
 
         [Test]

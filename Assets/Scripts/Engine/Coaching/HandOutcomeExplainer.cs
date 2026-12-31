@@ -374,14 +374,16 @@ namespace CinematicPoker.Engine.Coaching
                 return "You split " + potName + ".";
             if (heroWins)
             {
-                string cat = values.TryGetValue(hand.HeroSeat, out HandValue value) ? " with " + ShortCategory(value.Category) : "";
+                string cat = values.TryGetValue(hand.HeroSeat, out HandValue value)
+                    ? " with " + WithArticle(ShortCategory(value.Category))
+                    : "";
                 return "You won " + potName + cat + ".";
             }
 
             string winner = SeatName(hand, pot.WinnerSeats != null && pot.WinnerSeats.Count > 0 ? pot.WinnerSeats[0] : -1);
             string theirCat = "";
             if (pot.WinnerSeats != null && pot.WinnerSeats.Count > 0 && values.TryGetValue(pot.WinnerSeats[0], out HandValue winnerValue))
-                theirCat = " with " + ShortCategory(winnerValue.Category);
+                theirCat = " with " + WithArticle(ShortCategory(winnerValue.Category));
             return winner + " won " + potName + theirCat + ".";
         }
 
@@ -536,7 +538,11 @@ namespace CinematicPoker.Engine.Coaching
             return ShortCategory(value.Category);
         }
 
-        private static string WithArticle(string phrase)
+        /// <summary>
+        /// "flush" → "a flush", "pair of tens" → "a pair of tens".
+        /// "two pair" stays bare: English does not say "a two pair".
+        /// </summary>
+        public static string WithArticle(string phrase)
         {
             if (string.IsNullOrEmpty(phrase)) return phrase;
             if (phrase.StartsWith("a ", StringComparison.Ordinal)
