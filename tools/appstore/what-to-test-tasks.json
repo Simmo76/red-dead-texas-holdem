@@ -3,6 +3,20 @@
   "galleryUrl": "https://simmo76.github.io/red-dead-texas-holdem/what-to-test/",
   "tasks": [
     {
+      "id": "coach-flush-article",
+      "merge": "d5347964",
+      "graphical": true,
+      "preview": "coachpreview=1&coachraisewin=1",
+      "ready": ".coach-panel",
+      "settleMs": 2500,
+      "mustInclude": [
+        "a flush",
+        "Hand Review",
+        "a pair of tens",
+        "Two pair"
+      ]
+    },
+    {
       "id": "fold-skips-loss-sound",
       "merge": "1c22e3bb",
       "graphical": false,
@@ -116,20 +130,6 @@
         "Well done",
         "ONE THING TO TRY",
         "calling"
-      ]
-    },
-    {
-      "id": "coach-player-full-name",
-      "merge": "737aeb9",
-      "graphical": true,
-      "preview": "coachpreview=1&coachseat=Morgan%20Cage-Breaker",
-      "ready": ".coach-player-name",
-      "settleMs": 900,
-      "mustInclude": [
-        "Hand Review",
-        "Morgan Cage-Breaker",
-        "ellipsis",
-        "hole cards"
       ]
     }
   ]
