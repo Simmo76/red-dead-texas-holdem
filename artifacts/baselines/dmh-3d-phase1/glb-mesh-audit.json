@@ -1,0 +1,427 @@
+[
+  {
+    "file": "Jacob.glb",
+    "path": "Web/CinematicPoker.Web/wwwroot/models/characters/western/Jacob.glb",
+    "scene_render_vertices": 806148,
+    "scene_upload_vertices": 163032,
+    "mesh_count": 19,
+    "total_gl_primitives_tris": 194811,
+    "total_mesh_vertices": 120804,
+    "animation_clips": 0,
+    "clip_names": [],
+    "textures": [],
+    "meshes": [
+      {
+        "name": "Boots_low.001",
+        "tris": 10004,
+        "verts": 7089
+      },
+      {
+        "name": "gun_belt_low.001",
+        "tris": 11234,
+        "verts": 7498
+      },
+      {
+        "name": "Hair_cap.001",
+        "tris": 1362,
+        "verts": 737
+      },
+      {
+        "name": "Hair_full.001",
+        "tris": 5476,
+        "verts": 5491
+      },
+      {
+        "name": "Hair_full.002",
+        "tris": 10762,
+        "verts": 10414
+      },
+      {
+        "name": "Sheriff_hands.002",
+        "tris": 8938,
+        "verts": 4948
+      },
+      {
+        "name": "Hat_low.002",
+        "tris": 2050,
+        "verts": 1094
+      },
+      {
+        "name": "Hat_low.001",
+        "tris": 2050,
+        "verts": 1094
+      },
+      {
+        "name": "Jacob_head.002",
+        "tris": 21596,
+        "verts": 12392
+      },
+      {
+        "name": "Jacob_head.001",
+        "tris": 21596,
+        "verts": 12392
+      },
+      {
+        "name": "Jacob_head.003",
+        "tris": 21596,
+        "verts": 12392
+      },
+      {
+        "name": "Jacob_head.004",
+        "tris": 21596,
+        "verts": 12392
+      },
+      {
+        "name": "Jacob_head.005",
+        "tris": 21596,
+        "verts": 12392
+      },
+      {
+        "name": "Holster_low.002",
+        "tris": 3204,
+        "verts": 1963
+      },
+      {
+        "name": "Jacket_low.001",
+        "tris": 4847,
+        "verts": 2898
+      },
+      {
+        "name": "Jacket_low.002",
+        "tris": 4847,
+        "verts": 2898
+      },
+      {
+        "name": "Jacket_low.003",
+        "tris": 4847,
+        "verts": 2898
+      },
+      {
+        "name": "pants_low.001",
+        "tris": 8605,
+        "verts": 4911
+      },
+      {
+        "name": "pants_low.002",
+        "tris": 8605,
+        "verts": 4911
+      }
+    ]
+  },
+  {
+    "file": "Sheriff.glb",
+    "path": "Web/CinematicPoker.Web/wwwroot/models/characters/western/Sheriff.glb",
+    "scene_render_vertices": 297945,
+    "scene_upload_vertices": 62930,
+    "mesh_count": 11,
+    "total_gl_primitives_tris": 99315,
+    "total_mesh_vertices": 62930,
+    "animation_clips": 0,
+    "clip_names": [],
+    "textures": [],
+    "meshes": [
+      {
+        "name": "AmmoBelt.001",
+        "tris": 12582,
+        "verts": 8954
+      },
+      {
+        "name": "Boots.001",
+        "tris": 11090,
+        "verts": 7413
+      },
+      {
+        "name": "Sheriff_hands.002",
+        "tris": 8422,
+        "verts": 4672
+      },
+      {
+        "name": "Hat.001",
+        "tris": 1582,
+        "verts": 853
+      },
+      {
+        "name": "LP.002",
+        "tris": 23524,
+        "verts": 14036
+      },
+      {
+        "name": "Hosler.001",
+        "tris": 1650,
+        "verts": 1061
+      },
+      {
+        "name": "Jacket.001",
+        "tris": 8399,
+        "verts": 5203
+      },
+      {
+        "name": "Pants.001",
+        "tris": 6377,
+        "verts": 4380
+      },
+      {
+        "name": "Shirt.002",
+        "tris": 7084,
+        "verts": 4773
+      },
+      {
+        "name": "Tie.002",
+        "tris": 1420,
+        "verts": 946
+      },
+      {
+        "name": "Vest.002",
+        "tris": 17185,
+        "verts": 10639
+      }
+    ]
+  },
+  {
+    "file": "Bandit.glb",
+    "path": "Web/CinematicPoker.Web/wwwroot/models/characters/western/Bandit.glb",
+    "scene_render_vertices": 265674,
+    "scene_upload_vertices": 57104,
+    "mesh_count": 12,
+    "total_gl_primitives_tris": 88558,
+    "total_mesh_vertices": 57104,
+    "animation_clips": 0,
+    "clip_names": [],
+    "textures": [],
+    "meshes": [
+      {
+        "name": "Mesh.008",
+        "tris": 992,
+        "verts": 598
+      },
+      {
+        "name": "Mesh.022",
+        "tris": 10268,
+        "verts": 6898
+      },
+      {
+        "name": "Mesh.021",
+        "tris": 11458,
+        "verts": 8221
+      },
+      {
+        "name": "Mesh.030",
+        "tris": 12948,
+        "verts": 11180
+      },
+      {
+        "name": "Sheriff_hands.002",
+        "tris": 8388,
+        "verts": 4654
+      },
+      {
+        "name": "Mesh.009",
+        "tris": 1984,
+        "verts": 1161
+      },
+      {
+        "name": "Michael_head.002",
+        "tris": 21596,
+        "verts": 12355
+      },
+      {
+        "name": "Mesh.023",
+        "tris": 1884,
+        "verts": 1149
+      },
+      {
+        "name": "Mesh.006",
+        "tris": 7613,
+        "verts": 4430
+      },
+      {
+        "name": "Mesh.020",
+        "tris": 3526,
+        "verts": 1922
+      },
+      {
+        "name": "Mesh.005",
+        "tris": 1512,
+        "verts": 898
+      },
+      {
+        "name": "Mesh.007",
+        "tris": 6389,
+        "verts": 3638
+      }
+    ]
+  },
+  {
+    "file": "CowboyGirl.glb",
+    "path": "Web/CinematicPoker.Web/wwwroot/models/characters/western/CowboyGirl.glb",
+    "scene_render_vertices": 245928,
+    "scene_upload_vertices": 50742,
+    "mesh_count": 12,
+    "total_gl_primitives_tris": 81976,
+    "total_mesh_vertices": 50742,
+    "animation_clips": 0,
+    "clip_names": [],
+    "textures": [],
+    "meshes": [
+      {
+        "name": "Mesh.044",
+        "tris": 2060,
+        "verts": 1137
+      },
+      {
+        "name": "Mesh.057",
+        "tris": 7420,
+        "verts": 5030
+      },
+      {
+        "name": "body LP close.017",
+        "tris": 10238,
+        "verts": 5656
+      },
+      {
+        "name": "Mesh.046",
+        "tris": 8312,
+        "verts": 5946
+      },
+      {
+        "name": "Mesh.051",
+        "tris": 894,
+        "verts": 487
+      },
+      {
+        "name": "Mesh.054",
+        "tris": 10794,
+        "verts": 8542
+      },
+      {
+        "name": "Mesh.045",
+        "tris": 1984,
+        "verts": 1144
+      },
+      {
+        "name": "body LP close.016",
+        "tris": 15898,
+        "verts": 8569
+      },
+      {
+        "name": "Mesh.050",
+        "tris": 5324,
+        "verts": 3408
+      },
+      {
+        "name": "Mesh.047",
+        "tris": 11550,
+        "verts": 6734
+      },
+      {
+        "name": "Mesh.048",
+        "tris": 2936,
+        "verts": 1550
+      },
+      {
+        "name": "Mesh.056",
+        "tris": 4566,
+        "verts": 2539
+      }
+    ]
+  },
+  {
+    "file": "mighty-cat.glb",
+    "path": "Web/CinematicPoker.Web/wwwroot/models/characters/western/mighty-cat.glb",
+    "scene_render_vertices": 0,
+    "scene_upload_vertices": 0,
+    "mesh_count": 0,
+    "total_gl_primitives_tris": 0,
+    "total_mesh_vertices": 0,
+    "animation_clips": 12,
+    "clip_names": [
+      "IdleBlackjack01",
+      "IdleBlackjack02",
+      "IdleBlackjack03",
+      "IdlePoker01",
+      "IdlePoker02",
+      "IdlePoker03",
+      "Win01",
+      "Win02",
+      "Win03",
+      "Lose01",
+      "Lose02",
+      "Lose03"
+    ],
+    "textures": [],
+    "meshes": []
+  },
+  {
+    "file": "backdrop.glb",
+    "path": "Web/CinematicPoker.Web/wwwroot/models/env/backdrop.glb",
+    "scene_render_vertices": 561771,
+    "scene_upload_vertices": 191989,
+    "mesh_count": 1,
+    "total_gl_primitives_tris": 187257,
+    "total_mesh_vertices": 191989,
+    "animation_clips": 0,
+    "clip_names": [],
+    "textures": [],
+    "meshes": [
+      {
+        "name": "",
+        "tris": 187257,
+        "verts": 191989
+      }
+    ]
+  },
+  {
+    "file": "chip.glb",
+    "path": "Web/CinematicPoker.Web/wwwroot/models/props/chips/chip.glb",
+    "scene_render_vertices": 1080,
+    "scene_upload_vertices": 266,
+    "mesh_count": 1,
+    "total_gl_primitives_tris": 360,
+    "total_mesh_vertices": 266,
+    "animation_clips": 0,
+    "clip_names": [],
+    "textures": [],
+    "meshes": [
+      {
+        "name": "Cylinder.003",
+        "tris": 360,
+        "verts": 266
+      }
+    ]
+  },
+  {
+    "file": "chair.glb",
+    "path": "Web/CinematicPoker.Web/wwwroot/models/props/furniture/chair.glb",
+    "scene_render_vertices": 1260,
+    "scene_upload_vertices": 578,
+    "mesh_count": 2,
+    "total_gl_primitives_tris": 420,
+    "total_mesh_vertices": 578,
+    "animation_clips": 0,
+    "clip_names": [],
+    "textures": [
+      {
+        "name": null,
+        "dims": "512x512",
+        "size": "339.07 KB"
+      },
+      {
+        "name": null,
+        "dims": "512x512",
+        "size": "266 KB"
+      }
+    ],
+    "meshes": [
+      {
+        "name": "",
+        "tris": 44,
+        "verts": 42
+      },
+      {
+        "name": "",
+        "tris": 376,
+        "verts": 536
+      }
+    ]
+  }
+]
